@@ -77,9 +77,9 @@ function stronghold() {
     </div>
     <div class="stronghold-status">
       <div class="window-controls" aria-hidden="true">
-        <span class="plate window-control">RU <b>⌄</b></span>
-        <span class="plate window-control">−</span>
-        <span class="plate window-control">×</span>
+        <span class="window-control window-language">RU <span class="window-icon icon-chevron"></span></span>
+        <span class="window-control"><span class="window-icon icon-minimize"></span></span>
+        <span class="window-control"><span class="window-icon icon-close"></span></span>
       </div>
       <p class="launcher-version">Лаунчер <span>1.0.0</span></p>
     </div>

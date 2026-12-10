@@ -9,10 +9,13 @@
   --ivory-plate: url("assets/ivory-plate.webp");
   --bronze-plate: url("assets/bronze-plate.webp");
   --divider: url("assets/engraved-divider.webp");
-  --about-plate: url("assets/stronghold-about-plate.webp");
   --about-panel: url("assets/stronghold-about-panel.webp");
   --install-ivory: url("assets/stronghold-ivory-install.webp");
-  --chrome-bronze: url("assets/stronghold-bronze-chrome.webp");
+  --ivory-modal: url("assets/ivory-dialog-panel.webp");
+  --window-square: url("assets/ivory-window-square.webp");
+  --window-language: url("assets/ivory-window-language.webp");
+  --window-version: url("assets/ivory-window-version.webp");
+  --secondary-action: url("assets/ivory-secondary-action.webp");
 }
 
 * { box-sizing: border-box; }
@@ -138,39 +141,74 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   font: 600 21px/1 var(--serif);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.stronghold-status { position: absolute; top: 30px; right: 35px; display: grid; gap: 8px; }
-.window-controls { display: flex; gap: 5px; }
+.stronghold-status { position: absolute; top: 24px; right: 30px; display: grid; gap: 9px; }
+.window-controls { display: flex; gap: 6px; }
 .window-control {
-  --plate-image: var(--chrome-bronze);
   display: grid;
-  place-content: center;
-  min-width: 46px;
-  min-height: 36px;
-  padding: 2px 6px;
-  font-size: 22px;
-  border-image-slice: 30% 11% fill;
-  border-image-width: 7px 8px;
+  place-items: center;
+  width: 47px;
+  height: 33px;
+  background: var(--window-square) center / 100% 100% no-repeat;
 }
-.window-control:first-child { display: flex; align-items: center; gap: 6px; min-width: 72px; font-size: 16px; }
-.window-control b { color: #dec38a; }
+.window-language {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 91px;
+  background-image: var(--window-language);
+  color: #ffedc5;
+  font: 600 15px/1 var(--serif);
+}
+.window-icon { display: inline-grid; place-items: center; width: 16px; height: 16px; filter: drop-shadow(0 1px 1px #0b0805); }
+.window-icon::before, .window-icon::after {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #e7cb97;
+}
+.icon-minimize::before { content: ""; }
+.icon-close::before { content: ""; transform: rotate(45deg); }
+.icon-close::after { content: ""; transform: rotate(-45deg); }
+.icon-chevron { width: 12px; }
+.icon-chevron::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid #e7cb97;
+  border-bottom: 2px solid #e7cb97;
+  border-radius: 0 0 1px 0;
+  background: none;
+  transform: translateY(-2px) rotate(45deg);
+}
 .launcher-version {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   justify-self: end;
+  width: 146px;
+  height: 27px;
   margin: 0;
-  padding: 5px 10px;
-  border: 1px solid #a68c647d;
-  background: #211a17de;
-  color: #ebdcc1;
-  font-size: 13px;
+  background: var(--window-version) center / 100% 100% no-repeat;
+  color: #f1e4cb;
+  font: 500 14px/1 var(--serif);
+  font-variant-numeric: tabular-nums;
 }
-.launcher-version span { margin-left: 4px; font-variant-numeric: tabular-nums; }
 .rail { position: absolute; bottom: 40px; right: 35px; width: 382px; display: grid; gap: 8px; }
 .stronghold .primary, dialog[data-surface="install"] .primary {
-  --plate-image: var(--install-ivory);
-  border-image-slice: 29% 14% fill;
-  border-image-width: 16px 27px;
+  border-image: none;
+  border-color: transparent;
+  background: var(--install-ivory) center / 100% 100% no-repeat;
 }
 .stronghold .primary { min-height: 76px; font-size: 28px; }
-.stronghold .build-settings { --plate-image: var(--chrome-bronze); justify-self: end; }
+.stronghold .build-settings, .about-button {
+  border-image: none;
+  border-color: transparent;
+  background: var(--secondary-action) center / 100% 100% no-repeat;
+}
+.stronghold .build-settings { justify-self: end; width: 204px; min-height: 51px; padding: 8px 14px; font-size: 16px; }
 .install-status {
   display: flex;
   gap: 10px;
@@ -206,14 +244,14 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   border-image-slice: 29% 11% fill;
 }
 .about-button {
-  --plate-image: var(--about-plate);
   position: absolute;
   left: 35px;
   bottom: 45px;
-  border-image-slice: 10% 12% fill;
-  min-width: 174px;
-  min-height: 48px;
-  padding: 7px 17px;
+  width: 176px;
+  height: 44px;
+  min-height: 44px;
+  padding: 5px 16px;
+  border: 0;
   font-size: 18px;
 }
 
@@ -315,7 +353,16 @@ dialog::backdrop { background: #1e1411bb; }
 dialog header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 11px; border-bottom: 1px solid #9a744e; }
 dialog h2 { margin: 0; color: #412e1e; font: 600 26px var(--serif); }
 dialog p { margin: 16px 0 0; line-height: 1.5; }
-.dismiss { width: 34px; height: 34px; border: 1px solid #92714d; background: #33251d; color: #fff0cf; font-size: 21px; }
+.dismiss {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: var(--window-square) center / 100% 100% no-repeat;
+}
+.dismiss:hover { filter: brightness(1.16); }
 .dialog-form { display: grid; gap: 16px; margin-top: 16px; }
 .preferences { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .preferences label { display: grid; gap: 5px; font-size: 13px; }
@@ -323,12 +370,12 @@ dialog p { margin: 16px 0 0; line-height: 1.5; }
 .dialog-form .primary { min-height: 45px; justify-self: end; font-size: 18px; }
 .first-install-language { grid-template-columns: minmax(0, 1fr); }
 dialog[data-surface="install"] {
-  padding: 18px 22px 22px;
-  border: 12px solid transparent;
-  border-image: var(--install-ivory) 22% 10% fill / 12px 19px stretch;
+  padding: 6px 10px 8px;
+  border: 22px solid transparent;
+  border-image: var(--ivory-modal) 160 fill / 22px stretch;
   background: none;
 }
-dialog[data-surface="install"] .primary { min-height: 51px; padding-inline: 25px; }
+dialog[data-surface="install"] .primary { min-width: 247px; min-height: 49px; padding-inline: 24px; }
 .summary { display: grid; grid-template-columns: 1fr auto; gap: 9px 18px; margin: 17px 0 0; font-size: 15px; }
 .summary dd { margin: 0; font-weight: 650; }
 
