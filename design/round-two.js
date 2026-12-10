@@ -1,6 +1,6 @@
 const profiles = {
-  fixed: { name: 'Исправленная ваниль', note: 'UORP, OblivionPerfFix и загрузчики' },
-  full: { name: 'Полная сборка', note: 'Исправленная ваниль и дополнительные моды' },
+  fixed: { name: 'Исправленная ваниль', note: 'Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.' },
+  full: { name: 'Полная сборка Krinik Oblivion Mod Pack', note: 'Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.' },
 };
 
 function brand(packVersion = '') {
@@ -54,18 +54,28 @@ function choices(group) {
 function updateNotices({ packVersion, launcherVersion }) {
   const notices = [];
   if (packVersion) notices.push(`
-    <div><p>Новая версия сборки <strong>${packVersion}</strong></p>
-    <button class="plate" type="button" data-action="pack-update">Обновить сборку</button></div>`);
+    <li><p>Доступна новая версия сборки <strong>${packVersion}</strong></p>
+    <button class="plate" type="button" data-action="pack-update">Обновить сборку</button></li>`);
   if (launcherVersion) notices.push(`
-    <div><p>Новая версия лаунчера <strong>${launcherVersion}</strong></p>
-    <button class="plate" type="button" data-action="launcher-update">Обновить лаунчер</button></div>`);
+    <li><p>Доступна новая версия лаунчера <strong>${launcherVersion}</strong></p>
+    <button class="plate" type="button" data-action="launcher-update">Обновить лаунчер</button></li>`);
   return notices.length
-    ? `<section class="update-notices" aria-label="Уведомления об обновлениях">${notices.join('')}</section>`
+    ? `<ul class="update-notices update-list" aria-label="Доступные обновления">${notices.join('')}</ul>`
     : '';
 }
 
 function stronghold() {
   const installed = previewState === 'installed' || previewState === 'installed-updates';
+  const menu = installed ? route.get('menu') : null;
+  const playButton = '<button class="plate primary menu-play" type="button" data-action="play">Играть</button>';
+  const settingsButton = '<button class="plate build-settings" type="button" data-action="setup">Настройки сборки</button>';
+  let actionMenu = '';
+  if (menu === 'conan' || menu === 'paired') {
+    actionMenu = `<div class="rail menu-${menu}">${playButton}${settingsButton}</div>`;
+  } else if (menu === 'compact') {
+    actionMenu = `<div class="rail menu-compact">${playButton}
+      <button class="menu-gear" type="button" data-action="setup" aria-label="Настройки сборки" title="Настройки сборки">⚙</button></div>`;
+  }
   const matchPackUpdate = previewState === 'installed-updates';
   const hasLauncherUpdate = matchPackUpdate || previewState === 'launcher-update';
   return `
@@ -82,16 +92,45 @@ function stronghold() {
       </div>
       <p class="launcher-version">Лаунчер <span>1.0.0</span></p>
     </div>
-    <div class="rail" aria-label="Установка и действия со сборкой">
-      <div class="install-status">
+    ${actionMenu || `<div class="rail" aria-label="Установка и действия со сборкой">
+      <div class="install-status${installed ? ' installed-status' : ''}">
         <span class="status-dot" aria-hidden="true"></span>
-        <strong>${installed ? 'Сборка установлена' : 'Игра найдена'}</strong>
+        <div class="detected-game${installed ? ' installed-game' : ''}">
+          <strong>${installed ? 'Сборка установлена' : 'Oblivion Remastered'}</strong>
+          <small>Версия игры: 1.512.105.0 · билд 237883</small>
+          <small>Папка игры: D:\\Games\\Oblivion Remastered</small>
+        </div>
         <button class="text-action" type="button" data-action="folder">Сменить папку</button>
       </div>
-      ${installed ? '<button class="plate build-settings" type="button" data-action="setup">Настройка сборки</button>' : ''}
+      ${installed ? '<button class="plate build-settings" type="button" data-action="setup">Настройки сборки</button>' : ''}
       ${installed ? '<button class="plate primary" type="button" data-action="play">Играть</button>' : install}
-    </div>
+    </div>`}
+    <section class="task-progress" aria-live="polite" hidden>
+      <div class="task-heading"><strong></strong><span></span></div>
+      <progress max="100" aria-label="Ход установки"></progress>
+      <small></small>
+    </section>
     <button class="plate about-button" type="button" data-action="about">О сборке</button>`;
+}
+
+function showTaskProgress(launcher, title, percent, detail = '') {
+  const task = launcher.querySelector('.task-progress');
+  if (!task) return;
+  task.hidden = !title;
+  launcher.classList.toggle('has-task', !!title);
+  if (!title) return;
+  task.querySelector('strong').textContent = title;
+  task.querySelector('.task-heading span').textContent = Number.isFinite(percent) ? Math.floor(percent) + '%' : '';
+  const bar = task.querySelector('progress');
+  if (Number.isFinite(percent)) bar.value = percent;
+  else bar.removeAttribute('value');
+  const note = task.querySelector('small');
+  note.textContent = detail;
+  note.hidden = !detail;
+}
+
+function exampleInstall(launcher) {
+  showTaskProgress(launcher, 'Устанавливаем исправленную ваниль', 64, 'Подготавливаем русский перевод');
 }
 
 // The comparison opens with the game found, before the first installation.
@@ -161,6 +200,9 @@ for (const { id, name, content } of focused ? [focused] : previews) {
   const launcher = section.querySelector('.launcher');
   preference.set(launcher, { pack: 'full', language: 'ru', voice: voices[1] });
   previewRoot.append(section);
+  if (id === 'stronghold' && previewState === 'install-progress') exampleInstall(launcher);
+  if (id === 'stronghold' && previewState === 'download-progress')
+    showTaskProgress(launcher, 'Скачиваем файлы сборки', 42, '2,1 из 5 ГБ · 24 МБ/с · прошло 1:30 · осталось 2:04');
 }
 
 const messages = {
@@ -205,7 +247,7 @@ function showSummary(state, includeVoice = true) {
   list.className = 'summary';
   const selections = [
     ['Сборка', profiles[state.pack].name],
-    ['Язык текста', languageNames[state.language]],
+    ['Язык сборки', languageNames[state.language]],
   ];
   if (includeVoice) selections.push(['Озвучка', state.voice]);
   for (const [label, value] of selections) {
@@ -221,19 +263,30 @@ function showSummary(state, includeVoice = true) {
   openDialog('Параметры установки');
 }
 
-function showSetup(launcher, installing = false, onPlan = null, available = null) {
+function showSetup(launcher, installing = false, onPlan = null, available = null, folderPicker = null) {
   const state = preference.get(launcher);
   const chooseVoice = !installing && !onPlan;
   dialogBody.innerHTML = `
     <form class="dialog-form">
+      <label class="game-folder-label">Папка игры<span class="game-folder-field"><input name="gameFolder" type="text" spellcheck="false"><button type="button" class="folder-browse">Обзор…</button></span></label>
       <div class="preferences${chooseVoice ? '' : ' first-install-language'}">
-        <label>Язык текста<select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></label>
+        <label>Язык сборки<span class="pack-language-select"><select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></span></label>
         ${chooseVoice ? `<label>Озвучка<select name="voice">${voices.map(voice => `<option>${voice}</option>`).join('')}</select></label>` : ''}
       </div>
       ${choices('dialog-pack')}
-      <button class="plate primary" type="submit">${onPlan ? 'Рассчитать план' : installing ? 'Установить сборку' : 'Применить'}</button>
+      <button class="plate primary" type="submit">${installing ? 'Установить сборку' : 'Применить'}</button>
     </form>`;
   const form = dialogBody.querySelector('form');
+  if (form.elements.gameFolder) {
+    const field = form.elements.gameFolder;
+    field.value = folderPicker ? folderPicker.root ?? '' : state.gameFolder || 'D:\\Games\\Oblivion Remastered';
+    field.readOnly = !!folderPicker;
+    form.querySelector('.folder-browse').onclick = () => {
+      if (folderPicker) { folderPicker.choose(); return; }
+      const selected = window.prompt('Укажите полный путь к папке игры', field.value);
+      if (selected?.trim()) field.value = selected.trim();
+    };
+  }
   const language = form.elements.language;
   const radios = [...form.querySelectorAll('input[name="dialog-pack"]')];
   if (available) {
@@ -260,19 +313,25 @@ function showSetup(launcher, installing = false, onPlan = null, available = null
     event.preventDefault();
     const values = new FormData(form);
     const updated = {
+      gameFolder: values.get('gameFolder') ?? state.gameFolder,
       pack: values.get('dialog-pack'),
       language: values.get('language'),
       voice: values.get('voice') ?? (values.get('language') === 'ru' ? voices[1] : voices[0]),
     };
     preference.set(launcher, updated);
+    if (updated.gameFolder) {
+      const pathLine = launcher.querySelector('.detected-game small:last-child');
+      if (pathLine) pathLine.textContent = 'Папка игры: ' + updated.gameFolder;
+    }
     updateSetup(launcher);
     dialog.close();
     if (onPlan) onPlan(updated);
+    else if (installing && launcher.matches('.stronghold')) exampleInstall(launcher);
     else if (installing) showSummary(updated, false);
   });
-  const title = installing ? 'Установка сборки' : launcher.matches('.stronghold')
-    ? 'Настройка сборки' : 'Сборка, язык текста и озвучка';
-  openDialog(title, installing ? 'install' : 'default');
+  const title = installing ? 'Установка сборки' : 'Настройки сборки';
+
+  openDialog(title, 'install');
 }
 
 previewRoot.addEventListener('change', event => {

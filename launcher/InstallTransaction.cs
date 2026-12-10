@@ -5,7 +5,7 @@ using static Komp.Launcher.Planner;
 
 namespace Komp.Launcher;
 
-internal sealed class InstallTransaction(Planner planner, string payloadRoot, string? standRoot)
+internal sealed class InstallTransaction(Planner planner, string payloadRoot, string? standRoot, string? archiveCache = null)
 {
     private const string Work = ".komp/transaction";
     internal const string Pending = Work + "/undo.json";
@@ -14,7 +14,8 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
         [property: JsonRequired] string? Before,
         [property: JsonRequired] string? After);
 
-    internal Game Apply(Game game, string intent, FilePlan confirmed)
+    internal Game Apply(Game game, string intent, FilePlan confirmed, Planner? previous = null,
+        Action<string, double?>? progress = null)
     {
         var root = game.Root ?? throw new InvalidOperationException("Сначала выберите папку игры.");
         using var locked = Lock(root);
@@ -23,21 +24,30 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
             throw new InvalidOperationException("Сначала восстановите прерванную установку.");
 
         var plan = planner.Plan(game, intent, confirmed.Target, confirmed.Target == "clean"
-            ? game.Installed!.Language : confirmed.Language);
+            ? game.Installed!.Language : confirmed.Language, previous);
         if (!plan.Applicable || JsonSerializer.Serialize(plan, Json) != JsonSerializer.Serialize(confirmed, Json))
             throw new InvalidOperationException("Файлы изменились после расчёта. Проверьте новый план.");
 
-        var prior = planner.Inspect(root).Installed;
-        var next = plan.Target == "clean" ? null : planner.Installation(plan);
+        var prior = (previous ?? planner).Inspect(root).Installed;
+        var next = plan.Target == "clean" ? null : planner.Installation(plan, root);
         var oldFiles = (prior?.Files ?? []).ToDictionary(file => file.Path, StringComparer.OrdinalIgnoreCase);
         var newFiles = (next?.Files ?? []).ToDictionary(file => file.Path, StringComparer.OrdinalIgnoreCase);
         var changes = new List<Change>();
         var work = At(root, Work);
         RemoveWork(work);
         Directory.CreateDirectory(work);
-        using var payload = new PackPayload(payloadRoot);
+        using var payload = new PackPayload(payloadRoot, archiveCache);
+        var stageCount = 0;
+        var lastUpdate = Stopwatch.StartNew();
         try
         {
+            var scratch = At(work, "cook");
+            if (plan.Operations.Any(op => op.Kind == "prepare"))
+            {
+                progress?.Invoke("Подготавливаем русский перевод", null);
+                RussianPatchPreparation.Cook(root, scratch, payload, planner, plan);
+            }
+            var cooked = new List<InstalledFile>();
             foreach (var op in plan.Operations)
             {
                 oldFiles.TryGetValue(op.Path, out var oldFile);
@@ -54,6 +64,13 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
                 {
                     case "keep":
                         RequireHash(target, oldFile!.Sha256);
+                        if (newFile is null) cooked.Add(oldFile);
+                        break;
+                    case "prepare":
+                        var prepared = At(scratch, op.Path);
+                        var preparedHash = Hash(prepared);
+                        Stage(op.Path, oldFile?.Sha256, prepared, preparedHash);
+                        cooked.Add(new InstalledFile(op.Path, preparedHash, null));
                         break;
                     case "write":
                     case "replace":
@@ -65,8 +82,20 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
                         if (original is not null) Stage(backupPath, original, null, null);
                         break;
                 }
+                stageCount++;
+                progress?.Invoke("Подготавливаем файлы", 50d * stageCount / plan.Operations.Length);
             }
 
+            if (next is not null)
+            {
+                var staged = changes.Select((change, index) => (change, index)).Where(x => x.change.After is not null)
+                    .ToDictionary(x => x.change.Path, x => At(work, x.index + ".new"), StringComparer.OrdinalIgnoreCase);
+                var entries = next.Files.Concat(cooked).Select(file => {
+                    var info = new FileInfo(staged.TryGetValue(file.Path, out var temporary) ? temporary : At(root, file.Path));
+                    return file with { Bytes = info.Length, WriteTime = info.LastWriteTimeUtc.Ticks };
+                }).ToArray();
+                next = next with { Files = entries };
+            }
             var journal = At(root, Journal);
             if (prior is null) RequireHash(journal, null);
             else if (JsonSerializer.Serialize(Read<InstalledPack>(journal), Json) != JsonSerializer.Serialize(prior, Json))
@@ -76,7 +105,7 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
             Stage(Journal, TryHash(journal), next is null ? null : nextJournal, TryHash(nextJournal));
 
             RequireGameClosed(root);
-            if (planner.Inspect(root).Status != game.Status)
+            if ((previous ?? planner).Inspect(root).Status != game.Status)
                 throw new InvalidOperationException("Состояние игры изменилось. Рассчитайте план заново.");
 
             Save(Path.Combine(work, "prepare.json"), changes);
@@ -108,10 +137,13 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
                     }
                 }
                 RequireHash(destination, change.After);
+                progress?.Invoke("Записываем файлы", 50d + 50d * (index + 1) / (changes.Count + 1));
             }
+            progress?.Invoke("Проверяем установленные файлы", 50d + 50d * changes.Count / (changes.Count + 1));
             if (planner.Inspect(root, verifyPendingResult: true).Status != (next is null ? "ready" : "installed"))
                 throw new InvalidDataException("Проверка результата установки не пройдена.");
             File.Move(At(root, Pending), Path.Combine(work, "done.json"));
+            progress?.Invoke("Готово", 100);
         }
         catch
         {
@@ -131,7 +163,11 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
             RequireHash(destination, before);
             var index = changes.Count;
             var staged = Path.Combine(work, index + ".new");
-            if (operation is not null) payload.Stage(operation, staged);
+            if (operation is not null) payload.Stage(operation, staged, done => {
+                if (progress is null || lastUpdate.ElapsedMilliseconds < 200 || operation.Bytes == 0) return;
+                lastUpdate.Restart();
+                progress("Подготавливаем файлы", 50d * (stageCount + (double)done / operation.Bytes) / plan.Operations.Length);
+            });
             else if (after is not null) CopyVerified(source!, staged, after);
             changes.Add(new Change(relative, before, after));
         }
@@ -150,21 +186,36 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
         return planner.Inspect(root);
     }
 
-    internal void Play(Game game)
+    internal void Play(Game game, string? privateUser = null)
     {
         var root = game.Root ?? throw new InvalidOperationException("Сначала выберите папку игры.");
         using var locked = Lock(root);
         RequireGameClosed(root);
-        var installed = planner.Inspect(root).Installed
+        var running = Process.GetProcessesByName("OblivionRemastered-Win64-Shipping");
+        try
+        {
+            if (running.Any(p => !p.HasExited))
+                throw new InvalidOperationException("Oblivion Remastered уже запущена. Закройте игру перед новым запуском.");
+        }
+        finally { foreach (var instance in running) instance.Dispose(); }
+        var installed = planner.Inspect(root, startup: true).Installed
             ?? throw new InvalidOperationException("Проверьте состояние сборки перед запуском.");
-        var loader = Path.GetDirectoryName(Shipping)!.Replace('\\', '/') + "/obse64_loader.exe";
-        var path = At(root, installed.Files.Any(file => Matches(file.Path, loader)) ? loader : "OblivionRemastered.exe");
-        using var process = Process.Start(new ProcessStartInfo(path)
+        var entry = installed.Launch?.Entry ?? (installed.Files.Any(file => Matches(file.Path, Obse)) ? Obse : Bootstrap);
+        var path = At(root, entry);
+        var start = new ProcessStartInfo(path)
         {
             WorkingDirectory = Path.GetDirectoryName(path)!,
             UseShellExecute = false,
             CreateNoWindow = true,
-        });
+        };
+        if (privateUser is not null)
+        {
+            CheckRoot(privateUser);
+            Directory.CreateDirectory(privateUser);
+            start.ArgumentList.Add("-SaveToUserDir");
+            start.ArgumentList.Add("-UserDir=" + privateUser);
+        }
+        using var process = Process.Start(start) ?? throw new IOException("Не удалось запустить игру.");
     }
 
     private FileStream Lock(string root)

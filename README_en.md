@@ -24,11 +24,11 @@ Both editions offer two languages. Russian includes Segnetofaza’s text and Syn
 
 ## Launcher
 
-The Windows launcher can find Oblivion Remastered in Steam libraries or accept a folder you select. We have verified installation, language switching, removal and file restoration on the test stand. Gameplay verification for 0.1.0 is in progress. The screenshot shows the launcher’s edition and language choices.
+The Windows launcher searches Steam libraries and accepts a game folder selected by the player. The complete local Fixed Vanilla candidate installs in Russian or English with one confirmation. Progress appears in the main window. On an isolated Deluxe copy we verified launch, speech in the Imperial Prison, saving, reloading and restoration of the original files.
 
-![Language and pack choices in the launcher prototype](art/storefront/launcher_setup.webp)
+![Fixed Vanilla installation progress in the Windows launcher](art/storefront/launcher_progress.webp)
 
-Planned features include updates for the launcher and pack, individual mod controls and diagnostic reports.
+Launcher self-update and the full Krinik pack are still in development.
 
 ## Links
 

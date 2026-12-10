@@ -1,6 +1,16 @@
 # KOMP launcher references
 
+Nikolai approved the MVP 0.1.0 mockups on 2026-12-10 at 23:38 Minsk time. The [Stronghold sheet](flow-map-stronghold.html) is the visual reference for implementation. Installation, About and update notices use the same aged paper, fine patterned edge and dark ink. Secondary actions share their dark plate and gold trim. Preserve the panorama, the relative prominence of Play, common margins and optical alignment of icons with their labels. Inspect the complete window and enlarged details before showing a change.
+
 The approved white KOMP mark comes from Nikolai's `Белый логотип KRINIK OBLIVION MOD PACK.png`. The launcher uses [the lossless transparent WebP](assets/komp-logo-white.webp), 1884 × 835. Its decoded RGBA pixels match the original.
+
+## Game folder
+
+The main screen shows the detected game version and folder as read-only text. Place the game folder field and Browse action in both the first-install and pack-settings dialogs. Design for one installed copy. Nikolai, 2026-12-10.
+
+## Conan installed state
+
+Before installation, show the selected game folder and version as text. After installation, omit the redundant installed-status plate. Keep a framed control for each action. The prototype follows the state rows and installed branch in Conan's KrinikConanLauncher.cs, as requested by Nikolai on 2026-12-10.
 
 ## What we observed
 
@@ -119,3 +129,5 @@ Build the silhouette around pale, weathered limestone, layered circular defenses
 LIGHTING AND FINISH
 Give northern Cyrodiil the grounded, richly textured atmosphere of Oblivion Remastered. Use cool blue water, deep green woodland, patches of grassland, and snow along the northern ridges. Let soft late-afternoon light catch the pale stone and upper roofs of the capital while cloud shadows add depth across the valley. Keep haze strongest beyond Bruma so the three outer towns remain readable. Preserve low-contrast stretches of water, forest, or sky near the outer corners for launcher controls. Deliver the artwork edge to edge, without lettering, logos, map labels, borders, a watermark, or any interface drawn into the image.
 ```
+
+The owner approved the progress state on the same KUIPS sheet on 2026-12-11 at 01:03 Minsk time. On installation the setup dialog closes. Download and installation progress occupy the main canvas in place of the action rail.

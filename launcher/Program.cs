@@ -2,7 +2,8 @@ namespace Komp.Launcher;
 
 internal sealed record Stand(string? Catalog, int Port, string?[] Folders, string Output,
     string[] SearchRoots, string? SteamRoot = null, int Width = 1280, int Height = 720,
-    bool DpiUnaware = false, string? RuntimeDirectory = null, string? ApplyRoot = null, string? Feed = null);
+    bool DpiUnaware = false, string? RuntimeDirectory = null, string? ApplyRoot = null, string? Feed = null,
+    string[]? ImportFiles = null, string? GameUserDirectory = null, bool InspectPlans = false);
 
 internal static class Program
 {
@@ -13,30 +14,42 @@ internal static class Program
         {
             Stand? stand = null;
             string? catalogPath = null;
+            var bundled = Path.Combine(AppContext.BaseDirectory, "catalog.json");
             if (args is ["--stand", var config])
             {
                 stand = Planner.Read<Stand>(config);
                 if (stand.Folders is null || stand.SearchRoots is null || stand.Port is < 1024 or > 65535 ||
                     string.IsNullOrWhiteSpace(stand.Output) ||
-                    (string.IsNullOrWhiteSpace(stand.Catalog) && (stand.Feed is null || stand.ApplyRoot is not null)))
+                    (string.IsNullOrWhiteSpace(stand.Catalog) && stand.Feed is null && !File.Exists(bundled)))
                     throw new InvalidDataException("Проверьте параметры стенда.");
                 if (stand.Feed is not null && (!Uri.TryCreate(stand.Feed, UriKind.Absolute, out var feed) ||
                     feed.Scheme != "http" || !feed.IsLoopback || feed.Query.Length != 0))
                     throw new InvalidDataException("Лента стенда должна находиться на локальном HTTP-сервере.");
+                if (stand.GameUserDirectory is not null && stand.ApplyRoot is null)
+                    throw new InvalidDataException("Для запуска на стенде нужна отдельная копия игры.");
                 var output = Path.GetFullPath(stand.Output);
                 if (stand.Folders.OfType<string>().Concat(stand.SearchRoots)
                     .Any(folder => Within(folder, output)))
                     throw new InvalidDataException("Стенд должен хранить отчёт вне папки игры.");
                 CheckStandOutput(output);
-                catalogPath = stand.Catalog;
+                catalogPath = stand.Catalog ?? (File.Exists(bundled) ? bundled : null);
                 if (stand.ApplyRoot is not null)
                 {
                     var applyRoot = Path.GetFullPath(stand.ApplyRoot);
-                    var run = Path.GetDirectoryName(Path.GetFullPath(catalogPath!))!;
+                    var run = Path.GetDirectoryName(Path.GetFullPath(stand.Catalog ?? stand.Output))!;
                     if (!Within(run, applyRoot) || string.Equals(run, applyRoot, StringComparison.OrdinalIgnoreCase) ||
                         Within(applyRoot, output))
                         throw new InvalidDataException("Стенд может изменять только отдельные копии игры рядом с каталогом.");
                     CheckStandOutput(applyRoot);
+                    if (stand.GameUserDirectory is { } user)
+                    {
+                        user = Path.GetFullPath(user);
+                        if (!Within(run, user) || Within(applyRoot, user) || Within(user, applyRoot) ||
+                            Within(user, output))
+                            throw new InvalidDataException("Настройки и сохранения стенда должны лежать в отдельной папке.");
+                        CheckStandOutput(user);
+                        stand = stand with { GameUserDirectory = user };
+                    }
                     stand = stand with { ApplyRoot = applyRoot };
                 }
             }
@@ -46,19 +59,15 @@ internal static class Program
                 throw new InvalidDataException("Проверьте параметры запуска KOMP.");
             else
             {
-                var bundled = Path.Combine(AppContext.BaseDirectory, "catalog.json");
                 if (File.Exists(bundled)) catalogPath = bundled;
             }
 
-            var planner = new Planner(catalogPath is null ? null : Planner.Read<Catalog>(catalogPath));
-            var installer = catalogPath is not null && (stand is null || stand.ApplyRoot is not null)
-                ? new InstallTransaction(planner, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogPath))!, "payload"), stand?.ApplyRoot)
-                : null;
+            var planner = catalogPath is null ? new Planner(null) : Planner.Load(catalogPath);
 
             Application.SetHighDpiMode(stand?.DpiUnaware == true ? HighDpiMode.DpiUnaware : HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new LauncherWindow(planner, stand, installer));
+            Application.Run(new LauncherWindow(planner, stand, catalogPath));
             return 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)

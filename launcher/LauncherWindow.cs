@@ -8,9 +8,15 @@ namespace Komp.Launcher;
 internal sealed class LauncherWindow : Form
 {
     private const string UiAddress = "https://komp.test/round-two.html?screen=stronghold";
-    private readonly Planner planner;
+    private Planner planner;
+    private readonly Planner initialPlanner;
+    private readonly string? initialCatalog;
+    private string? catalogFile;
+    private readonly PackDownload downloads;
+    private CancellationTokenSource? activeDownload;
     private readonly Stand? stand;
-    private readonly InstallTransaction? installer;
+    private InstallTransaction? installer;
+    private readonly Queue<string> imports;
     private readonly Queue<string?> picks;
     private readonly Stopwatch startup = Stopwatch.StartNew();
     private readonly WebView2 web = new() { Dock = DockStyle.Fill };
@@ -20,14 +26,25 @@ internal sealed class LauncherWindow : Form
     private bool searched;
     private readonly CancellationTokenSource lifetime = new();
     private ReleaseList? releases;
+    private GameRelease? offer;
     private string? feedStatus;
-    private (string Intent, FilePlan Plan)? confirmed;
+    private bool openInstallAfterDownload;
+    private int feedView;
+    private sealed record Choice(string Intent, FilePlan Plan, Planner Planner, string Catalog, InstallTransaction Installer,
+        Planner? Previous = null);
+    private Choice? confirmed;
 
-    internal LauncherWindow(Planner planner, Stand? stand, InstallTransaction? installer)
+    internal LauncherWindow(Planner planner, Stand? stand, string? catalogFile)
     {
         this.planner = planner;
+        initialPlanner = planner;
+        this.catalogFile = initialCatalog = catalogFile;
+        imports = new Queue<string>(stand?.ImportFiles ?? []);
+        var storage = Path.Combine(stand?.Output ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP"), "Releases");
+        downloads = new PackDownload(storage, stand?.Feed is { } url ? new Uri(url) : null);
         this.stand = stand;
-        this.installer = installer;
+        installer = InstallerFor(planner, catalogFile);
         picks = new Queue<string?>(stand?.Folders ?? []);
         Text = "Krinik Oblivion Mod Pack";
         FormBorderStyle = FormBorderStyle.None;
@@ -112,21 +129,42 @@ internal sealed class LauncherWindow : Form
     // The local page sends actions. It cannot provide a filesystem path or edit a calculated plan.
     private async Task Receive(CoreWebView2WebMessageReceivedEventArgs source)
     {
-        if (!IsUi(source.Source) || busy) return;
+        if (!IsUi(source.Source) || source.WebMessageAsJson.Length > 1024) return;
+        JsonDocument request;
+        try { request = JsonDocument.Parse(source.WebMessageAsJson); }
+        catch (JsonException) { return; }
+        using var lifetimeOfRequest = request;
+        var payload = request.RootElement;
+        if (payload.ValueKind != JsonValueKind.Object || !payload.TryGetProperty("action", out var action) ||
+            action.ValueKind != JsonValueKind.String) return;
+        var command = action.GetString();
+        if (command == "stand-capture" && stand is not null)
+        {
+            if (!payload.TryGetProperty("frame", out var name) || name.ValueKind != JsonValueKind.String) return;
+            var frame = name.GetString();
+            if (frame is not ("native-home" or "native-install-dialog" or "first-launch" or "native-progress")) return;
+            using var stream = new MemoryStream();
+            await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, stream);
+            Post(new { kind = "captured", frame, jpeg = Convert.ToBase64String(stream.ToArray()) });
+            return;
+        }
+        if (busy)
+        {
+            if (command == "cancel-download") activeDownload?.Cancel();
+            return;
+        }
         try
         {
-            if (source.WebMessageAsJson.Length > 1024) return;
-            using var request = JsonDocument.Parse(source.WebMessageAsJson);
-            var payload = request.RootElement;
-            if (payload.ValueKind != JsonValueKind.Object || !payload.TryGetProperty("action", out var action)) return;
-            switch (action.GetString())
+            switch (command)
             {
                 case "ready":
                     Post(new { kind = "ready", game, dpi = DeviceDpi, runtime = web.CoreWebView2.Environment.BrowserVersionString,
                         elapsedMs = startup.ElapsedMilliseconds, clientWidth = ClientSize.Width,
                         clientHeight = ClientSize.Height, zoom = web.ZoomFactor,
                         launcherVersion = Application.ProductVersion.Split('+')[0], release = planner.Release,
-                        canApply = installer is not null, canPlay = stand is null, profiles = planner.Profiles.Select(p => new { p.Id, p.Language }) });
+                        canApply = installer is not null, canAcquire = stand is null || stand.ApplyRoot is not null,
+                        inspectPlans = stand?.InspectPlans == true, canPlay = stand is null || stand.GameUserDirectory is not null,
+                        profiles = planner.Profiles.Select(p => new { p.Id, p.Language }) });
                     if (!searched)
                     {
                         searched = true;
@@ -134,7 +172,7 @@ internal sealed class LauncherWindow : Form
                         busy = true;
                         Post(new { kind = "game", game = new Game("searching") });
                         copies = await Task.Run(() => Discovery.Find(stand?.SearchRoots, stand?.SteamRoot));
-                        if (copies.Length == 1) game = await Task.Run(() => planner.Inspect(copies[0]));
+                        if (copies.Length == 1) await InspectFolder(copies[0]);
                         Post(new { kind = "game", game });
                         PostFeed();
                         if (copies.Length > 1) Post(new { kind = "copies", copies });
@@ -145,7 +183,7 @@ internal sealed class LauncherWindow : Form
                     var folder = ChooseFolder();
                     if (folder is null) { Post(new { kind = "cancelled", game }); PostFeed(); break; }
                     busy = true;
-                    game = await Task.Run(() => planner.Inspect(folder));
+                    await InspectFolder(folder);
                     Post(new { kind = "game", game });
                     PostFeed();
                     break;
@@ -154,13 +192,76 @@ internal sealed class LauncherWindow : Form
                     var index = payload.GetProperty("index").GetInt32();
                     if (index < 0 || index >= copies.Length) return;
                     busy = true;
-                    game = await Task.Run(() => planner.Inspect(copies[index]));
+                    await InspectFolder(copies[index]);
                     Post(new { kind = "game", game });
                     PostFeed();
                     break;
                 case "retry-feed" when feedStatus is "offline" or "invalid" ||
                     (feedStatus == "loaded" && releases?.InvalidEntries == true):
                     _ = RefreshFeed();
+                    break;
+                case "get-pack":
+                    if (releases?.ForGame(game) is not { } release || game.Root is null ||
+                        !File.Exists(Planner.At(game.Root, Planner.Data + "/AltarDeluxe.esp"))) return;
+                    busy = true;
+                    confirmed = null;
+                    openInstallAfterDownload = payload.TryGetProperty("setup", out var setup) && setup.ValueKind == JsonValueKind.True;
+                    Post(new { kind = "working", message = "Готовим файлы сборки…" });
+                    using (var transfer = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
+                    {
+                        activeDownload = transfer;
+                        var meter = new Progress<Transfer>(value => Post(new { kind = "transfer", value }));
+                        try
+                        {
+                            var recipe = await Task.Run(() => downloads.Fetch(release, meter, transfer.Token));
+                            if (game.Installed is null)
+                            {
+                                ActivateCatalog(recipe);
+                                game = await Task.Run(() => planner.Inspect(game.Root));
+                            }
+                            Post(new { kind = "game", game });
+                            PostFeed();
+                            if (game.Installed is not null) await UpdatePlan(recipe);
+                            else Post(new { kind = "pack-received", version = release.Asset.Version, setup = openInstallAfterDownload });
+                        }
+                        catch (OperationCanceledException) { Post(new { kind = "transfer-stopped" }); }
+                        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException)
+                        {
+                            Post(new { kind = "transfer-error", message = ex is HttpRequestException ?
+                                "Соединение прервалось. Проверьте сеть и продолжите загрузку." : ex.Message });
+                        }
+                        finally { activeDownload = null; }
+                    }
+                    break;
+                case "update-pack" when game.Installed is not null && offer is { } update &&
+                    Planner.Matches(update.Fingerprint, game.Fingerprint):
+                    busy = true;
+                    confirmed = null;
+                    if (!Version.TryParse(game.Installed.Version, out var from) || Version.Parse(update.Asset.Version) <= from)
+                        throw new InvalidOperationException("Сборка уже обновлена.");
+                    if (!await Task.Run(() => downloads.Received(update)))
+                        throw new InvalidOperationException("Сначала скачайте выпуск сборки.");
+                    await UpdatePlan(downloads.RecipePath(update));
+                    break;
+                case "import-archive" when confirmed is { } active && catalogFile is not null:
+                    var name = payload.GetProperty("name").GetString();
+                    if (name is null || !active.Plan.Archives.TryGetValue(name, out var archive)) return;
+                    var inputFile = PickArchive();
+                    if (inputFile is null) break;
+                    busy = true;
+                    var archiveRoot = downloads.ArchiveCache;
+                    Planner.CheckRoot(archiveRoot);
+                    Directory.CreateDirectory(archiveRoot);
+                    var destination = Planner.At(archiveRoot, archive.Sha256.ToLowerInvariant());
+                    await Task.Run(async () => {
+                        using var input = File.OpenRead(inputFile);
+                        if (input.Length != archive.Size) throw new InvalidDataException("Выберите архив указанной версии.");
+                        if (!Path.GetFullPath(inputFile).Equals(destination, StringComparison.OrdinalIgnoreCase))
+                            await PackDownload.StoreVerified(input, destination, archive.Size, archive.Sha256, lifetime.Token);
+                        else if (!Planner.Matches(Planner.Hash(inputFile), archive.Sha256))
+                            throw new InvalidDataException("Выбранный архив повреждён.");
+                    });
+                    Post(new { kind = "archive-imported", name });
                     break;
                 case "plan":
                     confirmed = null;
@@ -170,24 +271,33 @@ internal sealed class LauncherWindow : Form
                     if (intent is not ("install" or "remove") || target is not ("fixed" or "full" or "clean")
                         || language is not ("ru" or "en")) return;
                     busy = true;
+                    var automatic = intent == "install" && installer is not null && stand?.InspectPlans != true;
+                    if (automatic) Post(new { kind = "working", message = "Проверяем файлы установки…" });
                     var plan = await Task.Run(() => planner.Plan(game, intent, target, language));
                     if (stand is not null)
                         File.WriteAllText(Path.Combine(stand.Output, "last-plan.json"), JsonSerializer.Serialize(plan, Planner.Json));
-                    if (plan.Applicable && installer is not null) confirmed = (intent, plan);
+                    if (plan.Applicable && installer is not null)
+                    {
+                        confirmed = new(intent, plan, planner, catalogFile!, installer);
+                        if (automatic)
+                        {
+                            await ApplyConfirmed(confirmed);
+                            break;
+                        }
+                    }
                     Post(new { kind = "plan", plan });
                     break;
                 case "apply" when installer is not null && confirmed is { } choice:
-                    confirmed = null;
-                    await ChangeGame(() => installer.Apply(game, choice.Intent, choice.Plan), choice.Plan.Target);
+                    await ApplyConfirmed(choice);
                     break;
                 case "recover" when installer is not null && game.Status == "interrupted":
                     confirmed = null;
                     await ChangeGame(() => installer.Recover(game), "recovered");
                     break;
-                case "play" when stand is null && installer is not null:
+                case "play" when (stand is null || stand.GameUserDirectory is not null) && installer is not null:
                     confirmed = null;
                     busy = true;
-                    try { await Task.Run(() => installer.Play(game)); }
+                    try { await Task.Run(() => installer.Play(game, stand?.GameUserDirectory)); }
                     catch
                     {
                         game = await Task.Run(() => planner.Inspect(game.Root));
@@ -200,27 +310,54 @@ internal sealed class LauncherWindow : Form
                 case "close":
                     Close();
                     break;
-                case "stand-capture" when stand is not null:
-                    var frame = payload.GetProperty("frame").GetString();
-                    if (frame is not ("native-home" or "native-install-dialog")) return;
-                    using (var stream = File.Create(Path.Combine(stand.Output, frame + ".png")))
-                        await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, stream);
-                    Post(new { kind = "captured", frame });
-                    break;
+
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or
-            InvalidOperationException or ArgumentException or System.ComponentModel.Win32Exception)
+            InvalidOperationException or ArgumentException or HttpRequestException or OperationCanceledException or System.ComponentModel.Win32Exception)
         {
             Post(new { kind = "game", game });
-            Post(new { kind = "error", message = ex is IOException or UnauthorizedAccessException
+            Post(new { kind = "error", message = ex is HttpRequestException or OperationCanceledException
+                ? "Скачивание прервалось. Проверьте подключение и повторите установку."
+                : ex is IOException or UnauthorizedAccessException
                 ? "Не удалось открыть файлы. Проверьте права доступа и закройте другие программы, работающие с папкой игры."
                 : ex.Message });
         }
         finally { busy = false; }
     }
 
-    private async Task ChangeGame(Func<Game> change, string target)
+    private async Task ApplyConfirmed(Choice choice)
+    {
+        confirmed = null;
+        busy = true;
+        if (choice.Plan.Target != "clean")
+        {
+            var meter = new Progress<Transfer>(value => Post(new { kind = "dependency-progress", value }));
+            await Task.Run(() => downloads.Acquire(choice.Plan, choice.Catalog, meter, lifetime.Token));
+            await Task.Run(() => downloads.Remember(choice.Catalog, choice.Planner, lifetime.Token));
+        }
+        var progress = new Progress<(string Phase, double? Percent)>(update =>
+            Post(new { kind = "install-progress", phase = update.Phase, percent = update.Percent, target = choice.Plan.Target }));
+        await ChangeGame(() => choice.Installer.Apply(game, choice.Intent, choice.Plan, choice.Previous,
+            (phase, percent) => ((IProgress<(string, double?)>)progress).Report((phase, percent))),
+            choice.Plan.Target, choice.Previous is null ? null : choice.Catalog);
+    }
+
+    private async Task UpdatePlan(string recipe)
+    {
+        var installed = game.Installed!;
+        var next = Planner.Load(recipe);
+        if (!next.Profiles.Any(p => p.Id == installed.Profile && p.Language == installed.Language))
+            throw new InvalidOperationException("В этом выпуске пока нет вашего варианта сборки на выбранном языке.");
+        var apply = InstallerFor(next, recipe) ?? throw new InvalidOperationException("Установка на стенде отключена.");
+        var plan = await Task.Run(() => next.Plan(game, "install", installed.Profile, installed.Language, planner));
+        if (stand is not null)
+            File.WriteAllText(Path.Combine(stand.Output, "last-plan.json"), JsonSerializer.Serialize(plan, Planner.Json));
+        if (plan.Applicable) confirmed = new("install", plan, next, recipe, apply, planner);
+        Post(new { kind = "plan", plan });
+    }
+
+    private async Task ChangeGame(Func<Game> change, string target, string? activate = null)
     {
         busy = true;
         Post(new { kind = "working" });
@@ -230,6 +367,7 @@ internal sealed class LauncherWindow : Form
             game = await Task.Run(() => planner.Inspect(game.Root));
             throw;
         }
+        if (activate is not null) ActivateCatalog(activate);
         Post(new { kind = "game", game });
         PostFeed();
         if (game.Status is not ("installed" or "ready"))
@@ -261,11 +399,74 @@ internal sealed class LauncherWindow : Form
         PostFeed();
     }
 
-    private void PostFeed()
+    private async Task InspectFolder(string folder)
+    {
+        var initial = await Task.Run(() => initialPlanner.Inspect(folder, startup: true));
+        string? cached = null;
+        if (initial.Fingerprint is not null && initial.Root is not null && initial.Status != "installed")
+        {
+            var journal = Planner.At(initial.Root, Planner.Journal);
+            InstalledPack? receipt = null;
+            if (File.Exists(journal))
+            {
+                try { receipt = Planner.Read<InstalledPack>(journal); }
+                catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException)
+                { game = new Game("incomplete", initial.Root, Fingerprint: initial.Fingerprint); return; }
+            }
+            cached = receipt?.RecipeId is not null ? downloads.InstalledRecipe(receipt.RecipeId)
+                : downloads.Cached(initial.Fingerprint, receipt?.Version);
+            if (receipt is { RecipeId: null } && initial.Status != "interrupted" && cached is null)
+            {
+                var legacy = Path.Combine(AppContext.BaseDirectory, "compat", "local-010", "catalog.json");
+                if (File.Exists(legacy) && (await Task.Run(() => Planner.Load(legacy).Inspect(folder))).Status == "installed")
+                    cached = legacy;
+            }
+        }
+        var next = cached ?? initialCatalog;
+        if (next != catalogFile) ActivateCatalog(next);
+        game = cached is null ? initial : await Task.Run(() => planner.Inspect(folder, startup: true));
+    }
+
+    private void ActivateCatalog(string? file)
+    {
+        var next = file == initialCatalog ? initialPlanner : Planner.Load(file!);
+        installer = InstallerFor(next, file);
+        planner = next;
+        catalogFile = file;
+        Post(new { kind = "catalog", canApply = installer is not null, release = planner.Release,
+            profiles = planner.Profiles.Select(p => new { p.Id, p.Language }) });
+    }
+
+    private InstallTransaction? InstallerFor(Planner source, string? file) =>
+        file is not null && (stand is null || stand.ApplyRoot is not null)
+            ? new InstallTransaction(source, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file))!, "payload"),
+                stand?.ApplyRoot, downloads.ArchiveCache) : null;
+
+    private string? PickArchive()
+    {
+        if (stand is not null) return imports.Count > 0 ? imports.Dequeue() : null;
+        using var picker = new OpenFileDialog { Title = "Выберите скачанный архив", CheckFileExists = true };
+        return picker.ShowDialog(this) == DialogResult.OK ? picker.FileName : null;
+    }
+
+    private async void PostFeed()
     {
         if (feedStatus is null || IsDisposed) return;
+        var view = ++feedView;
         var match = releases?.ForGame(game);
         var status = feedStatus;
+        if (status is "offline" or "invalid" && game.Installed is not null && game.Fingerprint is { } fingerprint)
+        {
+            try
+            {
+                var saved = await Task.Run(() => downloads.SavedOffer(fingerprint));
+                if (view != feedView || IsDisposed) return;
+                if (saved is not null && Version.TryParse(game.Installed.Version, out var from) && Version.Parse(saved.Asset.Version) > from)
+                { match = saved; status = "downloaded"; }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+            { if (view != feedView || IsDisposed) return; }
+        }
         if (status == "loaded")
         {
             if (releases!.Packs.Count == 0) status = releases.InvalidEntries ? "invalid" : "empty";
@@ -274,10 +475,29 @@ internal sealed class LauncherWindow : Form
             else if (!File.Exists(Path.Combine(game.Root!, Planner.Data, "AltarDeluxe.esp"))) status = "deluxe-missing";
             else if (Version.TryParse(game.Installed?.Version, out var installed) && installed >= Version.Parse(match.Asset.Version))
                 status = "current";
-            else status = "available";
+            else
+            {
+                var local = catalogFile;
+                var selected = planner;
+                var localVersion = selected.Release;
+                var installedGame = game.Installed is not null;
+                try
+                {
+                    if (game.Status == "ready" && local is not null && Version.TryParse(localVersion, out var localNumber) &&
+                        localNumber >= Version.Parse(match.Asset.Version) && await Task.Run(() => PackDownload.HasPayload(local, selected)))
+                        status = "current";
+                    else if (installedGame && await Task.Run(() => downloads.Received(match))) status = "downloaded";
+                    else status = "available";
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
+                { status = "available"; }
+                if (view != feedView || IsDisposed) return;
+            }
         }
         var latest = releases?.Launcher;
+        offer = match;
         Post(new { kind = "feed", status, root = game.Root, pack = status == "available" ? match : null,
+            downloadedVersion = status == "downloaded" ? match?.Asset.Version : null,
             partial = status != "invalid" && feedStatus == "loaded" && releases!.InvalidEntries,
             launcher = latest is not null && Version.Parse(latest.Version) > Version.Parse(Application.ProductVersion.Split('+')[0])
                 ? latest.Version : null });

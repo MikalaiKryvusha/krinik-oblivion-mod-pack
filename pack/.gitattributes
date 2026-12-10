@@ -1,0 +1,2 @@
+# The catalog pins the exact CRLF bytes of the game's plugin lists.
+**/payload/plugins-*.txt -text whitespace=cr-at-eol

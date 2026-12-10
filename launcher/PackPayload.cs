@@ -6,32 +6,56 @@ using static Komp.Launcher.Planner;
 namespace Komp.Launcher;
 
 // Archive files stay open for reading until staging ends. Only a pinned entry is streamed to disk.
-internal sealed class PackPayload(string root) : IDisposable
+internal sealed class PackPayload(string root, string? archiveCache = null) : IDisposable
 {
     private readonly Dictionary<string, (FileStream File, bool Zip)> archives = new(StringComparer.OrdinalIgnoreCase);
 
-    internal void Stage(Operation operation, string destination)
+    private string ArchivePath(string source, SourceArchive? archive)
     {
         CheckRoot(root);
-        var source = At(root, operation.Source!);
+        var path = At(root, source);
+        if (archiveCache is not null && archive is not null)
+        {
+            CheckRoot(archiveCache);
+            var imported = At(archiveCache, archive.Sha256.ToLowerInvariant());
+            if (File.Exists(imported)) return imported;
+        }
+        return path;
+    }
+
+    internal FileStream OpenVerified(string name, SourceArchive archive)
+    {
+        var source = ArchivePath(name, archive);
+        if (!File.Exists(source)) throw new InvalidDataException("Выберите скачанный архив: " + name);
+        var file = File.OpenRead(source);
+        try
+        {
+            if (file.Length != archive.Size || !Matches(Convert.ToHexString(SHA256.HashData(file)), archive.Sha256))
+                throw new InvalidDataException("Неверная контрольная сумма архива: " + name);
+            file.Position = 0;
+            return file;
+        }
+        catch { file.Dispose(); throw; }
+    }
+
+    internal void Stage(Operation operation, string destination, Action<long>? progress = null)
+    {
+        var source = ArchivePath(operation.Source!, operation.Archive);
         if (!File.Exists(source))
             throw new InvalidDataException("Поместите файл в папку payload рядом с каталогом сборки: " + operation.Source);
         if (operation.Entry is null)
         {
             using var input = File.OpenRead(source);
-            Copy(input, destination, operation);
+            Copy(input, destination, operation, progress);
             return;
         }
 
         var archive = operation.Archive ?? throw new InvalidDataException("В каталоге отсутствует описание архива.");
         if (!archives.TryGetValue(source, out var inputArchive))
         {
-            var file = File.OpenRead(source);
+            var file = OpenVerified(operation.Source!, archive);
             try
             {
-                if (file.Length != archive.Size || !Matches(Convert.ToHexString(SHA256.HashData(file)), archive.Sha256))
-                    throw new InvalidDataException("Неверная контрольная сумма архива: " + operation.Source);
-                file.Position = 0;
                 Span<byte> signature = stackalloc byte[4];
                 file.ReadExactly(signature);
                 file.Position = 0;
@@ -52,7 +76,7 @@ internal sealed class PackPayload(string root) : IDisposable
             if (entry is null || entry.Length != operation.Bytes)
                 throw new InvalidDataException("Проверьте содержимое архива: " + operation.Source);
             using var input = entry.Open();
-            Copy(input, destination, operation);
+            Copy(input, destination, operation, progress);
             return;
         }
 
@@ -72,7 +96,7 @@ internal sealed class PackPayload(string root) : IDisposable
         var errors = process.StandardError.ReadToEndAsync();
         try
         {
-            Copy(process.StandardOutput.BaseStream, destination, operation);
+            Copy(process.StandardOutput.BaseStream, destination, operation, progress);
             process.WaitForExit();
             if (process.ExitCode != 0)
                 throw new InvalidDataException("Не удалось прочитать файл из архива " + operation.Source + ": " +
@@ -88,7 +112,7 @@ internal sealed class PackPayload(string root) : IDisposable
         }
     }
 
-    private static void Copy(Stream input, string destination, Operation operation)
+    private static void Copy(Stream input, string destination, Operation operation, Action<long>? progress)
     {
         using (var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
@@ -100,6 +124,7 @@ internal sealed class PackPayload(string root) : IDisposable
                 total += read;
                 if (total > operation.Bytes) break;
                 output.Write(buffer, 0, read);
+                progress?.Invoke(total);
             }
             if (total != operation.Bytes)
                 throw new InvalidDataException("Неверный размер файла сборки: " + operation.Path);

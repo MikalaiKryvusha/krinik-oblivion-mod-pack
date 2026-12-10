@@ -6,11 +6,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <AssemblyName>Komp.Launcher</AssemblyName>
     <Version>0.1.0</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="../pack/compat/local-010/**/*" Link="compat/local-010/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <Content Include="../design/round-two.html;../design/round-two.css;../design/round-two.js;../design/native-preview.js"
              Link="ui/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

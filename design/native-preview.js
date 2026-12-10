@@ -11,7 +11,10 @@
   const folder = screen.querySelector('[data-action="folder"]');
   const version = document.createElement('span');
   version.className = 'native-version';
-  status.append(version);
+  const gameInfo = status.querySelector('.detected-game');
+  gameInfo.querySelectorAll('small').forEach(item => item.remove());
+  const rootText = document.createElement('small');
+  gameInfo.append(version, rootText);
   const remove = document.createElement('button');
   remove.className = 'plate build-settings';
   remove.type = 'button';
@@ -26,46 +29,87 @@
   primary.after(play);
   let game = { status: 'unselected' };
   let canApply = false;
+  let canAcquire = false;
+  let inspectPlans = false;
   let canPlay = false;
   let available = [];
-  const notices = document.createElement('section');
-  notices.className = 'update-notices';
+  let reopenSetup = false;
+  const notices = document.createElement('ul');
+  notices.className = 'update-notices update-list';
   notices.setAttribute('aria-live', 'polite');
   notices.hidden = true;
   screen.querySelector('.stronghold-heading').append(notices);
   const feedLabels = {
     checking: 'Проверяем выпуски KOMP…',
-    empty: 'В канале пока нет выпусков сборки.',
+    empty: 'Сборка ещё не опубликована.',
     unsupported: 'Для этой версии игры пока нет выпуска.',
     'deluxe-missing': 'Для этого выпуска нужны файлы Deluxe.',
-    offline: 'Не удалось связаться с каналом выпусков.',
-    invalid: 'Не удалось проверить описание выпуска.',
+    offline: 'Не удалось проверить обновления. Проверьте подключение к интернету.',
+    invalid: 'Файлы выпуска не удалось проверить.',
   };
   function showFeed(data) {
     if ((game.root ?? null) !== data.root || ['checking', 'searching'].includes(game.status)) return;
     notices.replaceChildren();
     notices.dataset.feed = data.status;
-    const lines = [];
-    if (data.pack) {
-      lines.push(`Доступна сборка ${data.pack.asset.version} для игры ${data.pack.gameVersion} · билд ${data.pack.build}`);
-    } else if (feedLabels[data.status]) lines.push(feedLabels[data.status]);
-    if (data.launcher) lines.push(`Доступен лаунчер ${data.launcher}`);
-    if (data.partial) lines.push('Некоторые записи канала не прошли проверку.');
-    for (const text of lines) {
+    if (game.status === 'catalog-missing') {
+      const incompatible = data.status === 'deluxe-missing' || data.status === 'unsupported';
+      primary.disabled = incompatible;
+      folder.hidden = !incompatible;
+    }
+    function notice(text, action, onclick) {
+      const card = document.createElement('li');
       const line = document.createElement('p');
       line.textContent = text;
-      notices.append(line);
+      card.append(line);
+      if (action) {
+        const button = document.createElement('button');
+        button.className = 'plate';
+        button.textContent = action;
+        button.onclick = onclick;
+        card.append(button);
+      }
+      notices.append(card);
     }
-    if (data.partial || data.status === 'offline' || data.status === 'invalid') {
-      const retry = document.createElement('button');
-      retry.className = 'plate';
-      retry.textContent = 'Проверить ещё раз';
-      retry.onclick = () => send('retry-feed');
-      notices.append(retry);
+    if (data.pack) {
+      notice(`Доступна новая версия сборки ${data.pack.asset.version}`, game.installed ? 'Обновить сборку' :
+        inspectPlans && 'Скачать сборку', () => send('get-pack'));
+    } else if (data.downloadedVersion) {
+      notice(`Доступна новая версия сборки ${data.downloadedVersion}`, 'Обновить сборку', () => send('update-pack'));
+    } else if (feedLabels[data.status]) {
+      const retry = ['offline', 'invalid'].includes(data.status);
+      notice(feedLabels[data.status], retry && 'Проверить ещё раз', () => send('retry-feed'));
     }
-    notices.hidden = !lines.length;
+    if (data.launcher) notice(`Доступна новая версия лаунчера ${data.launcher}`);
+    notices.hidden = !notices.childElementCount;
   }
 
+  const formatBytes = n => new Intl.NumberFormat('ru', { maximumFractionDigits: 1 }).format(n / 1048576) + ' МБ';
+  let transferring = false;
+  const transferPause = document.createElement('button');
+  transferPause.textContent = 'Приостановить';
+  transferPause.className = 'text-action';
+  transferPause.hidden = true;
+  transferPause.onclick = () => send('cancel-download');
+  screen.querySelector('.task-progress').append(transferPause);
+  window.addEventListener('keydown', event => {
+    if (transferring && event.key === 'Escape') send('cancel-download');
+  });
+  function showTransfer(value, pausable = true) {
+    transferring = pausable;
+    transferPause.hidden = !pausable;
+    if (dialog.open) dialog.close();
+    const remaining = value.bytesPerSecond > 0 ? Math.ceil((value.total - value.done) / value.bytesPerSecond) : null;
+    const time = seconds => Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2,'0');
+    const detail = formatBytes(value.done) + ' из ' + formatBytes(value.total) +
+      (remaining === null ? '' : ' · ' + formatBytes(value.bytesPerSecond) + '/с') +
+      ' · прошло ' + time(value.elapsed) + (remaining === null ? '' : ' · осталось ' + time(remaining));
+    showTaskProgress(screen, 'Скачиваем файлы сборки', value.done * 100 / value.total, detail);
+  }
+  function stopProgress() {
+    transferring = false;
+    transferPause.hidden = true;
+    showTaskProgress(screen, null);
+  }
   const gameLabels = {
     unselected: 'Выберите папку с игрой',
     searching: 'Ищем Oblivion Remastered',
@@ -80,7 +124,7 @@
   };
   const actionLabels = {
     keep: 'Сохранить', write: 'Добавить', replace: 'Заменить',
-    restore: 'Вернуть исходный файл', remove: 'Удалить', conflict: 'Конфликт',
+    restore: 'Вернуть исходный файл', remove: 'Удалить', conflict: 'Конфликт', prepare: 'Подготовить перевод',
   };
 
   screen.classList.add('native-preview');
@@ -102,21 +146,76 @@
     game = next;
     if (['checking', 'searching'].includes(next.status)) notices.hidden = true;
     screen.dataset.nativeStatus = game.status;
-    statusText.textContent = gameLabels[game.status];
+    status.hidden = game.status === 'installed';
+    statusText.textContent = ['ready', 'catalog-missing'].includes(game.status) ? 'Oblivion Remastered' : gameLabels[game.status];
     version.textContent = game.version ? `Версия ${game.version} · билд ${game.build}` : '';
     version.hidden = !game.version;
+    rootText.textContent = game.root ? 'Папка игры: ' + game.root : '';
+    rootText.hidden = !game.root;
     if (game.root) status.title = game.root;
     else status.removeAttribute('title');
     folder.textContent = game.root ? 'Сменить папку' : 'Выбрать папку';
+    folder.hidden = ['ready','catalog-missing','installed'].includes(game.status);
     folder.disabled = game.status === 'searching' || game.status === 'checking';
     primary.classList.toggle('primary', !canPlay || game.status !== 'installed');
     primary.classList.toggle('build-settings', canPlay && game.status === 'installed');
-    primary.disabled = game.status !== 'ready' && game.status !== 'installed' &&
+    primary.disabled = !['ready','installed','catalog-missing'].includes(game.status) &&
       !(canApply && game.status === 'interrupted');
-    primary.textContent = game.status === 'installed' ? 'Настройка сборки' : 'Установить сборку';
+    primary.textContent = game.status === 'installed' ? 'Настройки сборки' : 'Установить сборку';
     if (game.status === 'interrupted') primary.textContent = 'Восстановить сборку';
-    remove.hidden = game.status !== 'installed';
+    remove.hidden = true;
     play.hidden = !canPlay || game.status !== 'installed';
+  }
+
+  function chooseFromSetup() {
+    reopenSetup = true;
+    dialog.close();
+    showGame({ ...game, status: 'checking' });
+    send('choose-folder');
+  }
+
+  function openSetup(prepared = false) {
+    if (!prepared && !game.installed && canAcquire && !inspectPlans && notices.dataset.feed === 'available') {
+      if (dialog.open) dialog.close();
+      send('get-pack', {setup:true});
+      return;
+    }
+    if (game.installed) Object.assign(preference.get(screen), { pack: game.installed.profile, language: game.installed.language });
+    if (!available.length || game.status === 'catalog-missing') {
+      const label = document.createElement('label');
+      label.className = 'game-folder-label';
+      label.textContent = 'Папка игры';
+      const field = document.createElement('input');
+      field.value = game.root ?? '';
+      field.readOnly = true;
+      const browse = document.createElement('button');
+      browse.textContent = 'Обзор…';
+      browse.className = 'folder-browse';
+      browse.onclick = chooseFromSetup;
+      const row = document.createElement('span');
+      row.className = 'game-folder-field';
+      row.append(field, browse);
+      label.append(row);
+      dialogBody.replaceChildren(label);
+      if (notices.dataset.feed === 'available') {
+        const get = document.createElement('button');
+        get.className = 'plate primary';
+        get.textContent = 'Скачать сборку';
+        get.onclick = () => { dialog.close(); send('get-pack'); };
+        dialogBody.append(get);
+      }
+      openDialog('Установка сборки', 'install');
+      return;
+    }
+    showSetup(screen, !game.installed, selection =>
+      send('plan', { intent:'install', target:selection.pack, language:selection.language }), available,
+      { root:game.root, choose:chooseFromSetup });
+    if (game.installed) {
+      const uninstall = remove.cloneNode(true);
+      uninstall.hidden = false;
+      uninstall.onclick = () => { dialog.close(); showRemoval(); };
+      dialogBody.append(uninstall);
+    }
   }
 
   function showCopies(copies) {
@@ -181,18 +280,27 @@
     const plugins = document.createElement('p');
     plugins.textContent = `Порядок плагинов: ${plan.plugins.join(', ')}.`;
     dialogBody.replaceChildren(headline, detail, operations, plugins);
-    if (Object.keys(plan.archives).length) {
+    const authorDownloads = Object.entries(plan.archives).filter(([, archive]) => !archive.bundled);
+    if (authorDownloads.length) {
       const instruction = document.createElement('p');
-      instruction.textContent = 'Скачайте архивы по ссылкам и поместите их в папку payload рядом с каталогом сборки.';
+      instruction.textContent = 'Если архива ещё нет, скачайте его у автора и выберите файл на компьютере.';
       const archives = document.createElement('ul');
-      for (const [file, archive] of Object.entries(plan.archives)) {
+      for (const [file, archive] of authorDownloads) {
         const row = document.createElement('li');
         const link = document.createElement('a');
         link.textContent = archive.title;
         link.href = archive.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        row.append(link, ` · ${file}`);
+        row.append(link, ` · ${file} `);
+        if (canApply && plan.applicable) {
+          const pick = document.createElement('button');
+          pick.type = 'button';
+          pick.dataset.archive = file;
+          pick.textContent = 'Выбрать архив';
+          pick.onclick = () => send('import-archive', { name: file });
+          row.append(pick);
+        }
         archives.append(row);
       }
       dialogBody.append(instruction, archives);
@@ -237,20 +345,49 @@
     if (action === 'native-play') send('play');
     if (action === 'install') {
       if (game.status === 'interrupted') { send('recover'); return; }
-      if (game.installed) {
-        const choice = preference.get(screen);
-        choice.pack = game.installed.profile;
-        choice.language = game.installed.language;
-      }
-      showSetup(screen, !game.installed, selection =>
-        send('plan', { intent: 'install', target: selection.pack, language: selection.language }), available);
+      openSetup();
     }
   });
 
   bridge.addEventListener('message', ({ data }) => {
+    if (data.kind === 'catalog') {
+      canApply = data.canApply;
+      available = data.profiles;
+      screen.querySelector('.pack-version').textContent = data.release ?? '';
+    }
+    if (data.kind === 'archive-imported') {
+      const pick = [...dialogBody.querySelectorAll('[data-archive]')].find(button => button.dataset.archive === data.name);
+      if (pick) { pick.disabled = true; pick.textContent = 'Архив проверен'; }
+    }
+    if (data.kind === 'transfer') showTransfer(data.value);
+    if (data.kind === 'dependency-progress') showTransfer(data.value, false);
+    if (data.kind === 'install-progress') {
+      const title = data.target === 'fixed' ? 'Устанавливаем исправленную ваниль' :
+        data.target === 'full' ? 'Устанавливаем полную сборку' : 'Восстанавливаем игру';
+      showTaskProgress(screen, title, data.percent, data.phase);
+    }
+    if (['pack-received', 'transfer-stopped', 'transfer-error'].includes(data.kind)) {
+      stopProgress();
+      const result = document.createElement('p');
+      result.textContent = data.kind === 'pack-received' ? `Файлы выпуска ${data.version} проверены.` :
+        data.message ?? 'Скачанная часть сохранена.';
+      dialogBody.replaceChildren(result);
+      if (data.kind !== 'pack-received') {
+        const resume = document.createElement('button');
+        resume.textContent = 'Продолжить загрузку';
+        resume.className = 'plate primary';
+        resume.onclick = () => { dialog.close(); send('get-pack'); };
+        dialogBody.append(resume);
+      }
+      if (dialog.open) dialog.close();
+      if (data.kind === 'pack-received' && data.setup) { openSetup(true); return; }
+      openDialog(data.kind === 'pack-received' ? 'Сборка скачана' : 'Загрузка остановлена', 'install');
+    }
     if (data.kind === 'ready') {
       canApply = data.canApply;
       canPlay = data.canPlay;
+      canAcquire = data.canAcquire;
+      inspectPlans = data.inspectPlans;
       available = data.profiles;
       screen.querySelector('.launcher-version span').textContent = data.launcherVersion;
       const packVersion = screen.querySelector('.pack-version');
@@ -263,17 +400,28 @@
       screen.dataset.clientHeight = data.clientHeight;
       screen.dataset.zoom = data.zoom;
     }
-    if (['game', 'ready', 'cancelled'].includes(data.kind)) showGame(data.game);
+    if (['game', 'ready', 'cancelled'].includes(data.kind)) {
+      showGame(data.game);
+      if (reopenSetup) {
+        reopenSetup = false;
+        if (['ready','installed','catalog-missing'].includes(game.status)) openSetup();
+      }
+    }
     if (data.kind === 'copies') showCopies(data.copies);
     if (data.kind === 'feed') showFeed(data);
-    if (data.kind === 'plan') showPlan(data.plan);
+    if (data.kind === 'plan') {
+      stopProgress();
+      if (dialog.open) dialog.close();
+      showPlan(data.plan);
+    }
     if (data.kind === 'working') {
-      const note = document.createElement('p');
-      note.textContent = 'Проверяем и применяем изменения.';
-      dialogBody.replaceChildren(note);
-      openDialog('Сборка');
+      if (dialog.open) dialog.close();
+      transferPause.hidden = true;
+      showTaskProgress(screen, 'Подготовка', null, data.message ?? 'Проверяем файлы…');
     }
     if (data.kind === 'applied') {
+      stopProgress();
+      if (!inspectPlans && !['clean','recovered'].includes(data.target)) return;
       const note = document.createElement('p');
       note.textContent = data.target === 'clean' ? 'Сборка удалена. Исходные файлы восстановлены.'
         : data.target === 'recovered' ? 'Восстановлено состояние до прерванной операции.'
@@ -290,6 +438,7 @@
       openDialog('Готово');
     }
     if (data.kind === 'error') {
+      stopProgress();
       const message = document.createElement('p');
       message.textContent = data.message;
       dialogBody.replaceChildren(message);

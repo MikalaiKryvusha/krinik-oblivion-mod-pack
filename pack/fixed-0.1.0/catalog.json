@@ -1,0 +1,307 @@
+{
+  "release": "0.1.0",
+  "executableSha256": "bb14a12bc70888904c026126efa143b97411f064e04577157a13c12e4110b8a0",
+  "gameVersion": "1.512.105.0",
+  "gameBuild": "237883",
+  "stockPlugins": [
+    "Oblivion.esm",
+    "DLCBattlehornCastle.esp",
+    "DLCFrostcrag.esp",
+    "DLCHorseArmor.esp",
+    "DLCMehrunesRazor.esp",
+    "DLCOrrery.esp",
+    "DLCShiveringIsles.esp",
+    "DLCSpellTomes.esp",
+    "DLCThievesDen.esp",
+    "DLCVileLair.esp",
+    "Knights.esp",
+    "AltarESPMain.esp",
+    "AltarDeluxe.esp",
+    "AltarESPLocal.esp"
+  ],
+  "requiredFiles": [
+    "OblivionRemastered/Content/Dev/ObvData/Data/AltarDeluxe.esp"
+  ],
+  "artifacts": {
+    "uorp": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Unofficial Oblivion Remastered Patch.esp",
+      "source": "UORP-1.0.9.7z",
+      "entry": "Unofficial Oblivion Remastered Patch.esp",
+      "size": 3890171,
+      "sha256": "7a98b9e99d6b33c8cd83d75dbdc9e7ad132fcb7cf511c3f52f0878ddb0826310",
+      "original": null
+    },
+    "uorp-deluxe": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Unofficial Oblivion Remastered Patch - Deluxe.esp",
+      "source": "UORP-Deluxe-1.0.2.7z",
+      "entry": "Unofficial Oblivion Remastered Patch - Deluxe.esp",
+      "size": 41212,
+      "sha256": "a4a13ce053eb6b36a2c764de64ff24197c27437d42452a255642bd2374694c6a",
+      "original": null
+    },
+    "version.dll": {
+      "path": "OblivionRemastered/Binaries/Win64/version.dll",
+      "source": "OblivionPerfFix-2.0.0.zip",
+      "entry": "OblivionRemastered/Binaries/Win64/version.dll",
+      "size": 3206656,
+      "sha256": "c1665375a9e00c96a5688b1ba4e17573dfb348ad56f636fe22c6f0ac4e2f6728",
+      "original": null
+    },
+    "OblivionPerfFix.ini": {
+      "path": "OblivionRemastered/Binaries/Win64/OblivionPerfFix.ini",
+      "source": "OblivionPerfFix-2.0.0.zip",
+      "entry": "OblivionRemastered/Binaries/Win64/OblivionPerfFix.ini",
+      "size": 176408,
+      "sha256": "23256c7ee69f9f5760c7bbf4c7e6fd9b41161212650b2519e5d55ac459a1abe7",
+      "original": null
+    },
+    "ru-text-Textures_P.pak": {
+      "path": "OblivionRemastered/Content/Paks/~mods/SFRusTranslationTextures_P.pak",
+      "source": "OblivionRemastered_rus_101.rar",
+      "entry": "OblivionRemastered/Content/Paks/~mods/SFRusTranslationTextures_P.pak",
+      "size": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd",
+      "original": null
+    },
+    "ru-text-Textures_P.ucas": {
+      "path": "OblivionRemastered/Content/Paks/~mods/SFRusTranslationTextures_P.ucas",
+      "source": "OblivionRemastered_rus_101.rar",
+      "entry": "OblivionRemastered/Content/Paks/~mods/SFRusTranslationTextures_P.ucas",
+      "size": 566961888,
+      "sha256": "6a215a373c81c883cac5c773558e0706754d1bba49e4d3a04962b0e9f6dffbc0",
+      "original": null
+    },
+    "ru-text-Textures_P.utoc": {
+      "path": "OblivionRemastered/Content/Paks/~mods/SFRusTranslationTextures_P.utoc",
+      "source": "OblivionRemastered_rus_101.rar",
+      "entry": "OblivionRemastered/Content/Paks/~mods/SFRusTranslationTextures_P.utoc",
+      "size": 215584,
+      "sha256": "6733e1d5c54227cc00c8ff28dd919990c13b93a55979e20e89ab80da02df567e",
+      "original": null
+    },
+    "ru-text-_P.pak": {
+      "path": "OblivionRemastered/Content/Paks/~mods/SFRusTranslation_P.pak",
+      "source": "OblivionRemastered_rus_101.rar",
+      "entry": "OblivionRemastered/Content/Paks/~mods/SFRusTranslation_P.pak",
+      "size": 41158380,
+      "sha256": "dc97838f03f0d8ab64397cec8a375dd1ff1c9633f072726ffff6bba05b729f58",
+      "original": null
+    },
+    "all-original-voices": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/AllOriginalVoices.esp",
+      "source": "All-Original-Voices-Deluxe-1.0.7z",
+      "entry": "AllOriginalVoices/AllOriginalVoices.esp",
+      "size": 815479,
+      "sha256": "4a7072ad7ab94c3732fca915759f6a506f624010f5ed0dac93a01110397b8311",
+      "original": null
+    },
+    "voice-0": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/DLCShiveringIsles - Voices.bsa",
+      "source": "1C_by_SynthVoiceRu.zip",
+      "entry": "Content/Dev/ObvData/Data/DLCShiveringIsles - Voices.bsa",
+      "size": 461058579,
+      "sha256": "d92c39a65879b5a645ff85985e8d883d7dd02247f87dc938971825f61c774e0b",
+      "original": "2aa94a4eecfa1a77c6a70d7c915e59e8b927722bfb1e0fa6a39f583e5ee357c7"
+    },
+    "voice-1": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Oblivion - Voices1.bsa",
+      "source": "1C_by_SynthVoiceRu.zip",
+      "entry": "Content/Dev/ObvData/Data/Oblivion - Voices1.bsa",
+      "size": 959674681,
+      "sha256": "c4f594587ca8a8c34243ade72b745c82eba2c3faf7266ebe24061efd90068e10",
+      "original": "10118ac6db105d7b1eba94817a7b8bb2f9efae1d18eaa5c233dddd04054a911b"
+    },
+    "voice-2": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Oblivion - Voices2.bsa",
+      "source": "1C_by_SynthVoiceRu.zip",
+      "entry": "Content/Dev/ObvData/Data/Oblivion - Voices2.bsa",
+      "size": 1535918019,
+      "sha256": "cb62fb1cd3e53e6a3cfa038816a288b836bcbe99008a6e634c5e870ebfa106de",
+      "original": "ab1383de23944d74c93a2042c634ec1471358bcb7dde019e099378a472571ffa"
+    },
+    "voice-3": {
+      "path": "OblivionRemastered/Content/Paks/OblivionRemastered-Windows_P.pak",
+      "source": "1C_by_SynthVoiceRu.zip",
+      "entry": "Content/Paks/OblivionRemastered-Windows_P.pak",
+      "size": 2007540774,
+      "sha256": "cc187e554f6a250dbf2b8c78ec2266cf336e52aea231909b9eaf92520f7480ec",
+      "original": null
+    },
+    "order-fixed-en": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt",
+      "source": "plugins-fixed-en.txt",
+      "size": 351,
+      "sha256": "8ed529ea2d88f01412d6d4fcd957da9a84f61753339a4f3aaefb77e75a525de0",
+      "original": "f757fc0a9993a580cbbe27ed7e8653b8dfb763222f24f3eb862a048c1addcc6b"
+    },
+    "order-fixed-ru": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt",
+      "source": "plugins-fixed-ru.txt",
+      "size": 421,
+      "sha256": "6e30b6a8cad5609add34a7ffec074c5b487dcf5794fc385ce0bef9402114f736",
+      "original": "f757fc0a9993a580cbbe27ed7e8653b8dfb763222f24f3eb862a048c1addcc6b"
+    },
+    "uorp-ru-plugin": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Unofficial Oblivion Remastered Patch - RU.esp",
+      "source": "UORP-RU-1.0.3.zip",
+      "entry": "Deluxe/Unofficial Oblivion Remastered Patch - RU.esp",
+      "size": 84892,
+      "sha256": "02a574e5b09d241027bb6670b101312a15386766b3f9a08bf8cdffa73f3a5d12",
+      "original": null
+    },
+    "uorp-ru-strings": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader/Unofficial Oblivion Remastered Patch - RU.json",
+      "source": "UORP-RU-1.0.3.zip",
+      "entry": "Common/Unofficial Oblivion Remastered Patch - RU.json",
+      "size": 7466,
+      "sha256": "2a113313b6922a843bed50991ed854952a819017be4df29bc6dc17642359ca62",
+      "original": null
+    },
+    "ru-lang": {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader/ru.lang",
+      "source": "MagicLoader-ru-lang-1.0.zip",
+      "entry": "ru.lang",
+      "size": 166,
+      "sha256": "826747b95d250ecaf3c0a50faf5114b8d64c98364d85cbca47ce8306c6c4b88e",
+      "original": null
+    }
+  },
+  "profiles": [
+    {
+      "id": "fixed",
+      "language": "en",
+      "artifacts": [
+        "uorp",
+        "uorp-deluxe",
+        "version.dll",
+        "OblivionPerfFix.ini",
+        "order-fixed-en"
+      ],
+      "plugins": [
+        "Oblivion.esm",
+        "DLCBattlehornCastle.esp",
+        "DLCFrostcrag.esp",
+        "DLCHorseArmor.esp",
+        "DLCMehrunesRazor.esp",
+        "DLCOrrery.esp",
+        "DLCShiveringIsles.esp",
+        "DLCSpellTomes.esp",
+        "DLCThievesDen.esp",
+        "DLCVileLair.esp",
+        "Knights.esp",
+        "AltarESPMain.esp",
+        "AltarDeluxe.esp",
+        "AltarESPLocal.esp",
+        "Unofficial Oblivion Remastered Patch.esp",
+        "Unofficial Oblivion Remastered Patch - Deluxe.esp"
+      ],
+      "voice": "original",
+      "launch": "game"
+    },
+    {
+      "id": "fixed",
+      "language": "ru",
+      "artifacts": [
+        "uorp",
+        "uorp-deluxe",
+        "version.dll",
+        "OblivionPerfFix.ini",
+        "ru-text-Textures_P.pak",
+        "ru-text-Textures_P.ucas",
+        "ru-text-Textures_P.utoc",
+        "ru-text-_P.pak",
+        "voice-0",
+        "voice-1",
+        "voice-2",
+        "voice-3",
+        "all-original-voices",
+        "order-fixed-ru",
+        "uorp-ru-plugin",
+        "uorp-ru-strings",
+        "ru-lang"
+      ],
+      "plugins": [
+        "Oblivion.esm",
+        "DLCBattlehornCastle.esp",
+        "DLCFrostcrag.esp",
+        "DLCHorseArmor.esp",
+        "DLCMehrunesRazor.esp",
+        "DLCOrrery.esp",
+        "DLCShiveringIsles.esp",
+        "DLCSpellTomes.esp",
+        "DLCThievesDen.esp",
+        "DLCVileLair.esp",
+        "Knights.esp",
+        "AltarESPMain.esp",
+        "AltarDeluxe.esp",
+        "AltarESPLocal.esp",
+        "AllOriginalVoices.esp",
+        "Unofficial Oblivion Remastered Patch.esp",
+        "Unofficial Oblivion Remastered Patch - Deluxe.esp",
+        "Unofficial Oblivion Remastered Patch - RU.esp"
+      ],
+      "voice": "SynthVoiceRu",
+      "preparation": "uorp-ru-1.0.3",
+      "launch": "game"
+    }
+  ],
+  "archives": {
+    "OblivionPerfFix-2.0.0.zip": {
+      "title": "OblivionPerfFix 2.0.0",
+      "size": 1283812,
+      "sha256": "62e1cbe5eab58b3589e6a9f7bc33e3bc345755cf05ce2a4e8cce735db8fc9bd8",
+      "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.0",
+      "bundled": true
+    },
+    "OblivionRemastered_rus_101.rar": {
+      "title": "Segnetofaza 1.0.1",
+      "size": 589392611,
+      "sha256": "7bb7e7c86970958f53071f7354ca4b948deb0cca96031bd72c2cf986f11c056c",
+      "url": "https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f"
+    },
+    "1C_by_SynthVoiceRu.zip": {
+      "title": "SynthVoiceRu · 1C",
+      "size": 4964194037,
+      "sha256": "3170d7582416105f0350cc9584b5d05fdafaff31a99052a0295e4b58e21670c5",
+      "url": "https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951"
+    },
+    "All-Original-Voices-Deluxe-1.0.7z": {
+      "title": "All Original Voices Deluxe 1.0",
+      "size": 784480,
+      "sha256": "b38c1ed45fda90fd6e6ca1331dc2fda417be94b1e033dece186b56d25459edef",
+      "url": "https://www.nexusmods.com/oblivionremastered/mods/1237?tab=files&file_id=2995"
+    },
+    "UORP-1.0.9.7z": {
+      "title": "Unofficial Oblivion Remastered Patch 1.0.9",
+      "size": 1121889,
+      "sha256": "966ff69c7da2136f754333daba3407b24ac6635e806bcaaf6ae90dda8d5cfb2d",
+      "url": "https://www.nexusmods.com/oblivionremastered/mods/477?tab=files&file_id=17138",
+      "bundled": true
+    },
+    "UORP-Deluxe-1.0.2.7z": {
+      "title": "Unofficial Oblivion Remastered Patch Deluxe 1.0.2",
+      "size": 10358,
+      "sha256": "656feaab3b89694203462269ca796530e7fcac49bab1ae4920348cd005fec0aa",
+      "url": "https://www.nexusmods.com/oblivionremastered/mods/477?tab=files&file_id=14232",
+      "bundled": true
+    },
+    "UORP-RU-1.0.3.zip": {
+      "title": "Русский перевод UORP Deluxe 1.0.3",
+      "size": 253283,
+      "sha256": "cc047bf53bccdbc544acd8654eba86829568c7c2cb601bbe0bb338620e478a8b",
+      "url": "https://www.nexusmods.com/oblivionremastered/mods/3312?tab=files&file_id=14576"
+    },
+    "MagicLoader-2.9b.zip": {
+      "title": "MagicLoader 2.9b",
+      "size": 39861809,
+      "sha256": "f4fc3b55c1ed905b962ca22ef1e9a7d3138533ca9788682aa34866e293c4b4e5",
+      "url": "https://www.nexusmods.com/oblivionremastered/mods/1966?tab=files&file_id=20962"
+    },
+    "MagicLoader-ru-lang-1.0.zip": {
+      "title": "MagicLoader Russian Language Support 1.0",
+      "size": 277,
+      "sha256": "0d80e9071a736aa1555a0ad6cf404b9c7a18ae763a8e72dba61c5ec23b70c7b3",
+      "url": "https://www.nexusmods.com/oblivionremastered/mods/1966?tab=files&file_id=18318"
+    }
+  }
+}

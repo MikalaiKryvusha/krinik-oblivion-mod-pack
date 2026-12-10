@@ -3,15 +3,18 @@ using System.Text.Json;
 
 namespace Komp.Launcher;
 
-internal sealed record SourceArchive(string Title, long Size, string Sha256, string Url);
+internal sealed record SourceArchive(string Title, long Size, string Sha256, string Url, bool Bundled = false, string? DownloadUrl = null);
 internal sealed record Artifact(string Path, string Source, long Size, string Sha256, string? Original, string? Entry = null);
-internal sealed record Profile(string Id, string Language, string[] Artifacts, string[] Plugins, string Voice = "original");
+internal sealed record Profile(string Id, string Language, string[] Artifacts, string[] Plugins, string Voice = "original",
+    string? Launch = null, string? Preparation = null);
 internal sealed record Catalog(
     string Release, string ExecutableSha256, string GameVersion, string GameBuild,
     string[] StockPlugins, Dictionary<string, Artifact> Artifacts, Profile[] Profiles,
     Dictionary<string, SourceArchive>? Archives = null, string[]? RequiredFiles = null);
-internal sealed record InstalledFile(string Path, string Sha256, string? Original);
-internal sealed record InstalledPack(string Profile, string Language, string Version, InstalledFile[] Files);
+internal sealed record InstalledFile(string Path, string Sha256, string? Original, long? Bytes = null, long? WriteTime = null);
+internal sealed record LaunchRecord(string Entry, string Fingerprint, long ShippingSize, long ShippingWriteTime);
+internal sealed record InstalledPack(string Profile, string Language, string Version, InstalledFile[] Files, LaunchRecord? Launch = null,
+    string? RecipeId = null);
 internal sealed record Game(string Status, string? Root = null, string? Version = null,
     string? Build = null, string? Fingerprint = null, InstalledPack? Installed = null);
 internal sealed record Operation(
@@ -26,15 +29,18 @@ internal sealed record FilePlan(
 internal sealed class Planner
 {
     internal const string Shipping = "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe";
+    internal const string Obse = "OblivionRemastered/Binaries/Win64/obse64_loader.exe";
+    internal const string Bootstrap = "OblivionRemastered.exe";
     internal const string Data = "OblivionRemastered/Content/Dev/ObvData/Data";
     internal const string Journal = ".komp/installation.json";
     internal const string Originals = ".komp/originals/";
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly Catalog? catalog;
 
-    internal Planner(Catalog? catalog)
+    internal Planner(Catalog? catalog, string? recipeId = null)
     {
         this.catalog = catalog;
+        RecipeId = recipeId;
         if (catalog is null) return;
         if (!IsDigest(catalog.ExecutableSha256) || string.IsNullOrWhiteSpace(catalog.Release) ||
             catalog.Profiles is not { Length: > 0 } || catalog.Artifacts is null || catalog.StockPlugins is null)
@@ -44,7 +50,9 @@ internal sealed class Planner
         {
             CheckRelative(name);
             if (archive is null || archive.Size <= 0 || !IsDigest(archive.Sha256) ||
-                !Uri.TryCreate(archive.Url, UriKind.Absolute, out var address) || address.Scheme != "https")
+                !Uri.TryCreate(archive.Url, UriKind.Absolute, out var address) || address.Scheme != "https" ||
+                archive.DownloadUrl is not null && (!Uri.TryCreate(archive.DownloadUrl, UriKind.Absolute, out var direct) ||
+                    direct.Scheme != "https" || direct.UserInfo.Length != 0))
                 throw new InvalidDataException("Проверьте описание исходного архива: " + name);
         }
         foreach (var item in catalog.Artifacts.Values)
@@ -65,35 +73,84 @@ internal sealed class Planner
                 profile.Plugins is null || profile.Artifacts.Any(id => id is null || !catalog.Artifacts.ContainsKey(id)))
                 throw new InvalidDataException("Проверьте варианты сборки в каталоге.");
             var paths = profile.Artifacts.Select(id => catalog.Artifacts[id].Path).ToArray();
+            if (profile.Preparation is not null &&
+                (profile.Preparation != RussianPatchPreparation.Id || profile.Language != "ru" ||
+                 catalog.Archives?.TryGetValue(RussianPatchPreparation.Tool, out var tool) != true ||
+                 !Matches(tool?.Sha256, RussianPatchPreparation.ToolHash) ||
+                 RussianPatchPreparation.Inputs.Except(paths, StringComparer.OrdinalIgnoreCase).Any() ||
+                 RussianPatchPreparation.Outputs.Intersect(paths, StringComparer.OrdinalIgnoreCase).Any()))
+                throw new InvalidDataException("Проверьте состав русского перевода и версию MagicLoader.");
+            if (profile.Launch is not (null or "game" or "obse") || profile.Launch == "obse" &&
+                !paths.Contains(Obse, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException("Для этого способа запуска в каталоге отсутствует загрузчик.");
             if (paths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != paths.Length)
                 throw new InvalidDataException("Вариант сборки содержит повторяющиеся пути.");
         }
     }
 
     internal string? Release => catalog?.Release;
+    internal string? RecipeId { get; }
+    internal IEnumerable<(string Source, long Size, string Sha256)> LocalPayload =>
+        catalog is null ? [] : catalog.Artifacts.Values.Where(a => a.Entry is null)
+            .Select(a => (a.Source, a.Size, a.Sha256))
+            .Concat((catalog.Archives ?? []).Where(pair => pair.Value.Bundled)
+                .Select(pair => (Source: pair.Key, pair.Value.Size, pair.Value.Sha256)))
+            .DistinctBy(a => a.Source, StringComparer.OrdinalIgnoreCase);
+    internal static Planner Load(string file)
+    {
+        var metadata = File.ReadAllBytes(file);
+        var catalog = JsonSerializer.Deserialize<Catalog>(metadata, Json) ?? throw new InvalidDataException("Пустой каталог сборки.");
+        return new Planner(catalog, Convert.ToHexString(SHA256.HashData(metadata)).ToLowerInvariant());
+    }
     internal Profile[] Profiles => catalog?.Profiles ?? [];
     internal bool IsArchiveLink(string url) => catalog?.Archives?.Values.Any(a => a.Url == url) == true;
 
-    internal InstalledPack Installation(FilePlan plan)
+    internal IEnumerable<Artifact> PreparationInputs(FilePlan plan)
+    {
+        var profile = catalog!.Profiles.Single(p => p.Id == plan.Target && p.Language == plan.Language);
+        return profile.Artifacts.Select(id => catalog.Artifacts[id]).Where(item =>
+            RussianPatchPreparation.Inputs.Contains(item.Path, StringComparer.OrdinalIgnoreCase));
+    }
+
+    internal Operation PreparationOperation(Artifact item) => new("write", item.Path, item.Source, item.Size,
+        item.Sha256, Entry: item.Entry, Archive: item.Entry is null ? null : catalog!.Archives![item.Source]);
+
+    internal InstalledPack Installation(FilePlan plan, string root)
     {
         var profile = catalog!.Profiles.Single(p => p.Id == plan.Target && p.Language == plan.Language);
         var files = profile.Artifacts.Select(id => catalog.Artifacts[id])
             .Select(item => new InstalledFile(item.Path, item.Sha256, item.Original)).ToArray();
-        return new InstalledPack(plan.Target, plan.Language, plan.Release, files);
+        var entry = LaunchEntry(profile, files);
+        var shipping = new FileInfo(At(root, Shipping));
+        return new InstalledPack(plan.Target, plan.Language, plan.Release, files,
+            new(entry, catalog.ExecutableSha256, shipping.Length, shipping.LastWriteTimeUtc.Ticks), RecipeId);
     }
+
+    private static string LaunchEntry(Profile profile, InstalledFile[] files) =>
+        profile.Launch == "obse" || profile.Launch is null && files.Any(file => Matches(file.Path, Obse)) ? Obse : Bootstrap;
 
     internal static T Read<T>(string path) where T : class =>
         JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json)
         ?? throw new InvalidDataException("Пустой файл данных.");
 
-    internal Game Inspect(string? root, bool verifyPendingResult = false)
+    internal Game Inspect(string? root, bool verifyPendingResult = false, bool startup = false)
     {
         if (root is null) return new("unselected");
         root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         if (!IsGameFolder(root))
             return new("invalid", root);
 
-        var fingerprint = Hash(At(root, Shipping));
+        var journal = At(root, Journal);
+        InstalledPack? saved = null;
+        if (startup && File.Exists(journal))
+        {
+            try { saved = Read<InstalledPack>(journal); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException) { }
+        }
+        var shipping = new FileInfo(At(root, Shipping));
+        var fast = saved?.Launch is { } route && IsDigest(route.Fingerprint) && route.ShippingSize == shipping.Length &&
+            route.ShippingWriteTime == shipping.LastWriteTimeUtc.Ticks && route.Entry is Bootstrap or Obse;
+        var fingerprint = fast ? saved!.Launch!.Fingerprint : Hash(shipping.FullName);
         if (catalog is null) return new("catalog-missing", root, Fingerprint: fingerprint);
         if (!Matches(fingerprint, catalog.ExecutableSha256) ||
             catalog.RequiredFiles?.Any(file => !File.Exists(At(root, file))) == true)
@@ -102,16 +159,17 @@ internal sealed class Planner
         if (!verifyPendingResult && File.Exists(At(root, InstallTransaction.Pending)))
             return new("interrupted", root, catalog.GameVersion, catalog.GameBuild, fingerprint);
 
-        var journal = At(root, Journal);
         if (!File.Exists(journal))
             return new("ready", root, catalog.GameVersion, catalog.GameBuild, fingerprint);
 
         try
         {
-            var installed = Read<InstalledPack>(journal);
+            var installed = saved ?? Read<InstalledPack>(journal);
             var profile = catalog.Profiles.SingleOrDefault(p => p.Id == installed.Profile && p.Language == installed.Language);
-            if (installed.Version != catalog.Release || profile is null ||
-                !ValidJournal(root, installed, profile))
+            if (installed.Version != catalog.Release || installed.RecipeId is not null && !Matches(RecipeId, installed.RecipeId) || profile is null ||
+                !ValidJournal(root, installed, profile, verifyFiles: !fast) ||
+                installed.Launch is { } launch && (!Matches(launch.Entry, LaunchEntry(profile, installed.Files)) ||
+                    !File.Exists(At(root, launch.Entry))))
                 return new("incomplete", root, catalog.GameVersion, catalog.GameBuild, fingerprint);
 
             return new("installed", root, catalog.GameVersion, catalog.GameBuild, fingerprint, installed);
@@ -132,14 +190,17 @@ internal sealed class Planner
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { return false; }
     }
 
-    internal FilePlan Plan(Game game, string intent, string target, string language)
+    internal FilePlan Plan(Game game, string intent, string target, string language, Planner? previous = null)
     {
         if (catalog is null || game.Root is null || game.Status is not ("ready" or "installed"))
             throw new InvalidOperationException("Сначала выберите поддерживаемую копию игры.");
         // Re-read the selected tree before deriving a plan. The user can change it outside the window.
-        var current = Inspect(game.Root);
+        var current = (previous ?? this).Inspect(game.Root);
         if (current.Status != game.Status || !Matches(current.Fingerprint, game.Fingerprint))
             throw new InvalidOperationException("Состояние игры изменилось. Выберите папку повторно.");
+        if (!Matches(catalog.ExecutableSha256, current.Fingerprint) ||
+            catalog.RequiredFiles?.Any(file => !File.Exists(At(game.Root, file))) == true)
+            throw new InvalidOperationException("Этот выпуск не подходит для выбранной игры.");
         if (intent == "remove")
         {
             if (current.Installed is null || target != "clean" && !(target == "fixed" && current.Installed.Profile == "full"))
@@ -154,7 +215,8 @@ internal sealed class Planner
         var wanted = (profile?.Artifacts ?? []).Select(id => catalog.Artifacts[id])
             .ToDictionary(item => item.Path, StringComparer.OrdinalIgnoreCase);
         var installed = (current.Installed?.Files ?? []).ToDictionary(item => item.Path, StringComparer.OrdinalIgnoreCase);
-        var paths = wanted.Keys.Concat(installed.Keys).Distinct(StringComparer.OrdinalIgnoreCase)
+        var generated = profile?.Preparation == RussianPatchPreparation.Id ? RussianPatchPreparation.Outputs : [];
+        var paths = wanted.Keys.Concat(installed.Keys).Concat(generated).Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase);
         var work = new List<Operation>();
         foreach (var path in paths)
@@ -162,7 +224,16 @@ internal sealed class Planner
             CheckArtifactPath(path);
             wanted.TryGetValue(path, out var item);
             installed.TryGetValue(path, out var prior);
-            work.Add(Compare(game.Root, path, item, prior));
+            if (generated.Contains(path, StringComparer.OrdinalIgnoreCase))
+            {
+                var existing = At(game.Root, path);
+                if (Directory.Exists(existing) || !Matches(TryHash(existing), prior?.Sha256))
+                    work.Add(new("conflict", path, Reason: "Файл перевода уже изменён или принадлежит другой установке."));
+                else if (prior is not null && previous is null && current.Installed?.Profile == profile!.Id && current.Installed.Language == profile.Language)
+                    work.Add(new("keep", path, Sha256: prior.Sha256));
+                else work.Add(new("prepare", path));
+            }
+            else work.Add(Compare(game.Root, path, item, prior));
         }
 
         var shippedPlugins = catalog.Profiles.SelectMany(item => item.Plugins).Concat(catalog.StockPlugins)
@@ -176,21 +247,34 @@ internal sealed class Planner
         var archives = work.Where(op => op.Archive is not null)
             .GroupBy(op => op.Source!, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.First().Archive!);
+        if (work.Any(op => op.Kind == "prepare"))
+            archives[RussianPatchPreparation.Tool] = catalog.Archives![RussianPatchPreparation.Tool];
         var bytes = work.Where(op => op.Archive is null).Sum(op => op.Bytes) + archives.Values.Sum(archive => archive.Size);
         return new(catalog.Release, catalog.GameBuild, target, target == "clean" ? "original" : language,
             work.All(op => op.Kind != "conflict"), bytes, profile?.Plugins ?? catalog.StockPlugins,
             foreign, work.ToArray(), profile?.Voice ?? "original", archives);
     }
 
-    private bool ValidJournal(string root, InstalledPack installed, Profile profile)
+    private bool ValidJournal(string root, InstalledPack installed, Profile profile, bool verifyFiles = true)
     {
         var expected = profile.Artifacts.Select(id => catalog!.Artifacts[id]).ToArray();
-        if (installed.Files is null || installed.Files.Length != expected.Length ||
+        var generated = profile.Preparation == RussianPatchPreparation.Id ? RussianPatchPreparation.Outputs : [];
+        if (installed.Files is null || installed.Files.Length != expected.Length + generated.Length ||
             installed.Files.Any(file => file is null || string.IsNullOrEmpty(file.Path))) return false;
         var byPath = installed.Files.ToDictionary(file => file.Path, StringComparer.OrdinalIgnoreCase);
+        if (generated.Any(path => !byPath.TryGetValue(path, out var file) || file.Original is not null ||
+            !IsDigest(file.Sha256) || !Intact(file))) return false;
         return expected.All(item =>
             byPath.TryGetValue(item.Path, out var file) && Matches(file.Sha256, item.Sha256) &&
-            Matches(file.Original, item.Original) && Matches(TryHash(At(root, file.Path)), file.Sha256));
+            Matches(file.Original, item.Original) && Intact(file));
+
+        bool Intact(InstalledFile file)
+        {
+            var info = new FileInfo(At(root, file.Path));
+            if (!info.Exists || (file.Bytes is not null && info.Length != file.Bytes)) return false;
+            if (!verifyFiles && file.Bytes == info.Length && file.WriteTime == info.LastWriteTimeUtc.Ticks) return true;
+            return Matches(Hash(info.FullName), file.Sha256);
+        }
     }
 
     private Operation Compare(string root, string path, Artifact? needed, InstalledFile? prior)

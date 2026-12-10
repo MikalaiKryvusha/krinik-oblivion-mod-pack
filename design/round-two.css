@@ -9,7 +9,6 @@
   --ivory-plate: url("assets/ivory-plate.webp");
   --bronze-plate: url("assets/bronze-plate.webp");
   --divider: url("assets/engraved-divider.webp");
-  --about-panel: url("assets/stronghold-about-panel.webp");
   --install-ivory: url("assets/stronghold-ivory-install.webp");
   --ivory-modal: url("assets/ivory-dialog-panel.webp");
   --window-square: url("assets/ivory-window-square.webp");
@@ -66,7 +65,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   margin-top: 7px;
   background: var(--divider) center / contain no-repeat;
 }
-.brand-logo { display: block; width: 316px; height: auto; filter: drop-shadow(0 2px 3px #140b06); }
+.brand-logo { display: block; width: 316px; height: auto; filter: drop-shadow(0 1px 1px #140b0670) drop-shadow(0 2px 4px #140b06); }
 
 .game-status {
   position: absolute;
@@ -133,7 +132,12 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   --veil: linear-gradient(180deg, #17110e48, transparent 26%, transparent 73%, #18110d50);
 }
 .stronghold-heading { position: absolute; top: 31px; left: 40px; display: grid; justify-items: start; gap: 10px; }
+.stronghold { --rail-bottom: 40px; }
 .stronghold .brand { position: relative; }
+.stronghold .about-button { bottom: calc(var(--rail-bottom) + 35px); }
+.stronghold .stronghold-status { position: static; }
+.stronghold .window-controls { position: absolute; top: 24px; right: 30px; }
+.stronghold .launcher-version { position: absolute; left: 50px; bottom: var(--rail-bottom); }
 .pack-version {
   margin-top: 9px;
   color: #f3ead4;
@@ -195,7 +199,20 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   font: 500 14px/1 var(--serif);
   font-variant-numeric: tabular-nums;
 }
-.rail { position: absolute; bottom: 40px; right: 35px; width: 382px; display: grid; gap: 8px; }
+.rail { position: absolute; bottom: var(--rail-bottom, 40px); right: 35px; width: 382px; display: grid; gap: 8px; }
+.stronghold.has-task .rail { display: none; }
+.task-progress {
+  position: absolute; right: 35px; bottom: var(--rail-bottom); width: 480px; display: grid; gap: 8px;
+  padding: 2px 6px; border: 17px solid transparent; border-image: var(--ivory-modal) 160 fill / 17px stretch;
+  color: #412e1e; filter: drop-shadow(0 3px 4px #110c0866);
+}
+.task-progress[hidden] { display: none; }
+.task-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 600 18px var(--serif); }
+.task-heading span, .task-progress small { font-variant-numeric: tabular-nums; }
+.task-progress small { color: #4a3524; font: 13px "Segoe UI", sans-serif; }
+.task-progress progress { display: block; appearance: none; width: 100%; height: 10px; }
+.task-progress progress::-webkit-progress-bar { background: #d3bea0; border: 1px solid #816141; box-shadow: inset 0 1px 2px #50391f44; }
+.task-progress progress::-webkit-progress-value { background: linear-gradient(#b28b4d, #805328); }
 .stronghold .primary, dialog[data-surface="install"] .primary {
   border-image: none;
   border-color: transparent;
@@ -208,6 +225,18 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   background: var(--secondary-action) center / 100% 100% no-repeat;
 }
 .stronghold .build-settings { justify-self: end; width: 204px; min-height: 51px; padding: 8px 14px; font-size: 16px; }
+.stronghold .build-settings { justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 224px; }
+.stronghold .build-settings::before { content: "⚙"; font: 20px/1 "Segoe UI Symbol", sans-serif; color: #ead7ac; transform: translateY(-2px); }
+.stronghold .menu-conan { top: 125px; width: 285px; display: flex; flex-direction: column; justify-content: space-between; }
+.stronghold .menu-conan .build-settings { align-self: center; }
+.stronghold .menu-paired { width: 470px; grid-template-columns: 215px 1fr; align-items: center; }
+.menu-paired .build-settings { grid-area: 1 / 1; }
+.menu-compact { grid-template-columns: 1fr 54px; align-items: center; }
+.menu-gear { display: grid; place-items: center; height: 50px; border: 0; color: #f0dfc0; font: 24px "Segoe UI Symbol", sans-serif; background: var(--window-square) center / 100% 100% no-repeat; cursor: pointer; }
+.game-folder-label { display: grid; gap: 5px; font-size: 13px; }
+.game-folder-field { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.game-folder-field input, .folder-browse { min-width: 0; min-height: 36px; border: 1px solid #896741; background: #f2e3bf; color: #322315; padding-inline: 8px; font: inherit; }
+.stronghold:not(.native-preview) .install-status .text-action, .stronghold .install-status.installed-status { display: none; }
 .install-status {
   display: flex;
   gap: 10px;
@@ -220,6 +249,21 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 }
 .install-status strong { font: 600 15px var(--serif); }
 .install-status .text-action { padding-left: 9px; border-left: 1px solid #b196626b; }
+.stronghold .install-status {
+  justify-self: stretch; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 0;
+  background: linear-gradient(90deg, #1d1714d9, #1d1714a6 55%, transparent);
+}
+.stronghold .install-status .status-dot { display: none; }
+.detected-game { min-width: 0; display: grid; gap: 2px; text-shadow: 0 1px 3px #160e08; }
+.stronghold .install-status:has(.installed-game) { justify-content: center; background: none; }
+.stronghold .installed-game { display: none; }
+.detected-game small { font-size: 12px; line-height: 1.25; color: #f3e7d0; }
+
+
+.stronghold .install-status .text-action {
+  flex: none; padding: 8px 15px; border: 0; background: var(--secondary-action) center / 100% 100% no-repeat;
+  color: #f1e4cb; font: 600 15px/1.2 var(--serif);
+}
 .update-notices {
   width: 281px;
   display: grid;
@@ -231,6 +275,13 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   text-align: center;
 }
 .update-notices > div + div { border-top: 1px solid #a2845a5c; padding-top: 8px; }
+.update-notices.update-list { margin: 0; padding: 0; gap: 12px; list-style: none; border: 0; background: none; box-shadow: none; }
+.update-list > li {
+  padding: 0 5px; border: 14px solid transparent;
+  border-image: var(--ivory-modal) 160 fill / 14px stretch;
+  filter: drop-shadow(0 3px 4px #110c085c);
+}
+.update-list.update-notices p, .update-list.update-notices strong { color: #412e1e; text-shadow: none; }
 .update-notices p { color: #eee0be; font: 500 17px var(--serif); margin: 0 0 6px; }
 .update-notices strong { color: #f4d18e; }
 .update-notices .plate {
@@ -242,6 +293,8 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   padding: 6px 12px;
   border-image-slice: 29% 11% fill;
 }
+.update-notices.update-list { width: 325px; }
+.update-list .plate { background: var(--secondary-action) center / 100% 100% no-repeat; border: 0; color: #f0dfc0; min-height: 44px; width: 220px; font: 600 16px var(--serif); }
 .about-button {
   position: absolute;
   left: 35px;
@@ -367,31 +420,31 @@ dialog p { margin: 16px 0 0; line-height: 1.5; }
 .preferences label { display: grid; gap: 5px; font-size: 13px; }
 .preferences select { height: 39px; padding: 3px 7px; border: 1px solid #896741; background: #f2e3bf; color: #322315; }
 .dialog-form .primary { min-height: 45px; justify-self: end; font-size: 18px; }
+.pack-language-select { position: relative; display: block; }
+.pack-language-select select { width: 100%; appearance: none; padding-right: 40px; }
+.pack-language-select::after {
+  content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px;
+  border: solid #493620; border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
 .first-install-language { grid-template-columns: minmax(0, 1fr); }
-dialog[data-surface="install"] {
+dialog[data-surface="install"], dialog[data-surface="about"] {
   padding: 6px 10px 8px;
   border: 22px solid transparent;
   border-image: var(--ivory-modal) 160 fill / 22px stretch;
   background: none;
 }
+dialog[data-surface="install"] { width: 568px; }
 dialog[data-surface="install"] .primary { min-width: 247px; min-height: 49px; padding-inline: 24px; }
 .summary { display: grid; grid-template-columns: 1fr auto; gap: 9px 18px; margin: 17px 0 0; font-size: 15px; }
 .summary dd { margin: 0; font-weight: 650; }
 
 dialog[data-surface="about"] {
-  width: 528px;
-  padding: 27px 28px 30px;
-  color: #f3e7d0;
-  color-scheme: dark;
-  border: 13px solid transparent;
-  border-image: var(--about-panel) 10% 8% fill / 13px stretch;
-  background: none;
+  width: 552px;
+  padding: 12px 18px 16px;
 }
-dialog[data-surface="about"] header { border-color: #a38a65a0; }
-dialog[data-surface="about"] h2 { color: #f6e8cd; }
 .about-author { display: grid; gap: 3px; }
 .about-author strong { font: 600 20px var(--serif); }
-.about-author span { color: #d9c9ad; font-size: 13px; }
+.about-author span { color: #533f30; font-size: 13px; }
 .about-links { margin: 17px 0 0; }
 .about-links > div {
   display: grid;
@@ -399,10 +452,10 @@ dialog[data-surface="about"] h2 { color: #f6e8cd; }
   padding: 9px 0;
   border-top: 1px solid #a38a6555;
 }
-.about-links dt { color: #dbcdb5; font-size: 13px; }
+.about-links dt { color: #382719; font: 700 16px/1.2 var(--serif); }
 .about-links dd { min-width: 0; margin: 0; }
-.about-links a { color: #f1d6a2; font-size: 14px; overflow-wrap: anywhere; text-underline-offset: 3px; }
-.about-links a:focus-visible { outline: 2px solid #fff0bc; outline-offset: 3px; }
+.about-links a { color: #573616; font-size: 14px; overflow-wrap: anywhere; text-underline-offset: 3px; }
+.about-links a:focus-visible { outline: 2px solid #614023; outline-offset: 3px; }
 
 .native-preview .install-status { max-width: 380px; flex-wrap: wrap; }
 .native-preview .native-version { flex-basis: 100%; color: #decba8; font-size: 11px; }
@@ -417,3 +470,5 @@ dialog[data-surface="about"] h2 { color: #f6e8cd; }
 .native-operations { max-height: 200px; overflow: auto; margin: 12px 0; padding: 0; list-style: none; }
 .native-operations li { padding: 6px 0; border-bottom: 1px solid #a48b6a80; overflow-wrap: anywhere; }
 .native-operations small { display: block; color: #634b36; }
+
+dialog progress { width: 100%; accent-color: #825d2b; margin: 14px 0; }
