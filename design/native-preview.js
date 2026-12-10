@@ -1,4 +1,4 @@
-// The same Ivory page runs as a design preview and in the native read-only shell.
+// The same Ivory page runs as a design preview and in the Windows launcher.
 (() => {
   const bridge = window.chrome?.webview;
   const screen = document.querySelector('[data-screen="stronghold"]');
@@ -18,14 +18,26 @@
   remove.dataset.action = 'native-remove';
   remove.textContent = 'Удалить сборку';
   primary.before(remove);
+  const play = document.createElement('button');
+  play.className = 'plate primary';
+  play.type = 'button';
+  play.dataset.action = 'native-play';
+  play.textContent = 'Играть';
+  primary.after(play);
   let game = { status: 'unselected' };
+  let canApply = false;
+  let canPlay = false;
+  let available = [];
 
   const gameLabels = {
     unselected: 'Выберите папку с игрой',
     searching: 'Ищем Oblivion Remastered',
+    checking: 'Проверяем папку игры',
     invalid: 'В этой папке игра не найдена',
     unsupported: 'Билд игры отсутствует в каталоге',
+    'catalog-missing': 'Поместите каталог сборки рядом с лаунчером',
     incomplete: 'Состояние установки требует проверки',
+    interrupted: 'Установка была прервана',
     ready: 'Игра найдена',
     installed: 'Сборка установлена',
   };
@@ -58,10 +70,15 @@
     if (game.root) status.title = game.root;
     else status.removeAttribute('title');
     folder.textContent = game.root ? 'Сменить папку' : 'Выбрать папку';
-    folder.disabled = game.status === 'searching';
-    primary.disabled = game.status !== 'ready' && game.status !== 'installed';
+    folder.disabled = game.status === 'searching' || game.status === 'checking';
+    primary.classList.toggle('primary', !canPlay || game.status !== 'installed');
+    primary.classList.toggle('build-settings', canPlay && game.status === 'installed');
+    primary.disabled = game.status !== 'ready' && game.status !== 'installed' &&
+      !(canApply && game.status === 'interrupted');
     primary.textContent = game.status === 'installed' ? 'Настройка сборки' : 'Установить сборку';
+    if (game.status === 'interrupted') primary.textContent = 'Восстановить сборку';
     remove.hidden = game.status !== 'installed';
+    play.hidden = !canPlay || game.status !== 'installed';
   }
 
   function showCopies(copies) {
@@ -73,6 +90,7 @@
       option.textContent = root;
       option.addEventListener('click', () => {
         dialog.close();
+        showGame({ ...game, status: 'checking' });
         send('choose-copy', { index });
       });
       list.append(option);
@@ -87,7 +105,8 @@
     form.innerHTML = `
       <label class="native-label">Состояние после удаления
         <select name="target">
-          ${game.installed.profile === 'full' ? '<option value="fixed">Исправленная ваниль</option>' : ''}
+          ${game.installed.profile === 'full' && available.some(p => p.id === 'fixed' && p.language === game.installed.language)
+            ? '<option value="fixed">Исправленная ваниль</option>' : ''}
           <option value="clean">Чистая игра</option>
         </select>
       </label>
@@ -106,7 +125,7 @@
     const headline = document.createElement('p');
     headline.textContent = `${plan.target === 'clean' ? 'Чистая игра' : profiles[plan.target].name} · билд ${plan.gameBuild} · каталог ${plan.release}`;
     const detail = document.createElement('p');
-    detail.textContent = plan.applicable ? `Данные для загрузки: ${plan.downloadBytes} байт.`
+    detail.textContent = plan.applicable ? `Данные сборки: ${plan.downloadBytes} байт.`
       : 'Есть конфликты. Сначала проверьте перечисленные файлы.';
     const operations = document.createElement('ul');
     operations.className = 'native-operations';
@@ -124,15 +143,44 @@
     const plugins = document.createElement('p');
     plugins.textContent = `Порядок плагинов: ${plan.plugins.join(', ')}.`;
     dialogBody.replaceChildren(headline, detail, operations, plugins);
+    if (Object.keys(plan.archives).length) {
+      const instruction = document.createElement('p');
+      instruction.textContent = 'Скачайте архивы по ссылкам и поместите их в папку payload рядом с каталогом сборки.';
+      const archives = document.createElement('ul');
+      for (const [file, archive] of Object.entries(plan.archives)) {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.textContent = archive.title;
+        link.href = archive.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        row.append(link, ` · ${file}`);
+        archives.append(row);
+      }
+      dialogBody.append(instruction, archives);
+    }
     if (plan.language === 'ru') {
       const voice = document.createElement('p');
-      voice.textContent = 'Русская озвучка по умолчанию · SynthVoiceRu';
+      voice.textContent = plan.voice === 'original'
+        ? 'Оригинальная озвучка.'
+        : `Озвучка · ${plan.voice}`;
       dialogBody.append(voice);
     }
     if (plan.foreignPlugins.length) {
       const other = document.createElement('p');
       other.textContent = `Сторонние плагины: ${plan.foreignPlugins.join(', ')}.`;
       dialogBody.append(other);
+    }
+    if (canApply && plan.applicable) {
+      const apply = document.createElement('button');
+      apply.className = 'plate primary';
+      apply.type = 'button';
+      apply.textContent = 'Применить изменения';
+      apply.addEventListener('click', () => {
+        dialog.close();
+        send('apply');
+      });
+      dialogBody.append(apply);
     }
     openDialog('План изменений');
   }
@@ -141,24 +189,31 @@
     const button = event.target.closest('button[data-action]');
     if (!button) return;
     const { action } = button.dataset;
-    if (!['folder', 'install', 'native-remove'].includes(action)) return;
+    if (!['folder', 'install', 'native-remove', 'native-play'].includes(action)) return;
     event.stopPropagation();
-    if (action === 'folder') send('choose-folder');
+    if (action === 'folder') {
+      showGame({ ...game, status: 'checking' });
+      send('choose-folder');
+    }
     if (action === 'native-remove') showRemoval();
+    if (action === 'native-play') send('play');
     if (action === 'install') {
+      if (game.status === 'interrupted') { send('recover'); return; }
       if (game.installed) {
         const choice = preference.get(screen);
         choice.pack = game.installed.profile;
         choice.language = game.installed.language;
       }
       showSetup(screen, !game.installed, selection =>
-        send('plan', { intent: 'install', target: selection.pack, language: selection.language }));
+        send('plan', { intent: 'install', target: selection.pack, language: selection.language }), available);
     }
   });
 
   bridge.addEventListener('message', ({ data }) => {
-    if (data.kind === 'game' || data.kind === 'ready') showGame(data.game);
     if (data.kind === 'ready') {
+      canApply = data.canApply;
+      canPlay = data.canPlay;
+      available = data.profiles;
       screen.querySelector('.launcher-version span').textContent = data.launcherVersion;
       const packVersion = screen.querySelector('.pack-version');
       packVersion.textContent = data.release ?? '';
@@ -170,12 +225,36 @@
       screen.dataset.clientHeight = data.clientHeight;
       screen.dataset.zoom = data.zoom;
     }
+    if (['game', 'ready', 'cancelled'].includes(data.kind)) showGame(data.game);
     if (data.kind === 'copies') showCopies(data.copies);
     if (data.kind === 'plan') showPlan(data.plan);
+    if (data.kind === 'working') {
+      const note = document.createElement('p');
+      note.textContent = 'Проверяем и применяем изменения.';
+      dialogBody.replaceChildren(note);
+      openDialog('Сборка');
+    }
+    if (data.kind === 'applied') {
+      const note = document.createElement('p');
+      note.textContent = data.target === 'clean' ? 'Сборка удалена. Исходные файлы восстановлены.'
+        : data.target === 'recovered' ? 'Восстановлено состояние до прерванной операции.'
+        : 'Сборка установлена.';
+      dialogBody.replaceChildren(note);
+      if (data.target !== 'clean' && data.target !== 'recovered' && game.installed) {
+        const language = document.createElement('p');
+        language.textContent = game.installed.language === 'ru'
+          ? 'Выберите русский текст в настройках игры.'
+          : 'Проверьте, что в настройках игры выбран английский текст.';
+        dialogBody.append(language);
+      }
+      if (dialog.open) dialog.close();
+      openDialog('Готово');
+    }
     if (data.kind === 'error') {
       const message = document.createElement('p');
       message.textContent = data.message;
       dialogBody.replaceChildren(message);
+      if (dialog.open) dialog.close();
       openDialog('Проверка установки');
     }
   });

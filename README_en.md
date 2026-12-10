@@ -16,19 +16,19 @@
 
 ## Pack editions
 
-**Krinik Oblivion Fixed Vanila Mod Pack** will keep the original gameplay and include the unofficial patch (UORP), OblivionPerfFix, and mod loaders.
+**Krinik Oblivion Fixed Vanila Mod Pack** will keep the original gameplay and include UORP, UORP Deluxe and OblivionPerfFix.
 
 **Krinik Oblivion Mod Pack** will build on that foundation with mods selected by Krinik. The full pack will include Russian translations, mod adaptations, and compatibility patches.
 
-Both editions will offer English and Russian text. The Russian text uses Segnetofaza’s translation. SynthVoiceRu will be the default option for Russian voice-overs.
+Both editions offer two languages. Russian includes Segnetofaza’s text and SynthVoiceRu dialogue. English uses the game's original text and voices.
 
 ## Launcher
 
-Using test data, the Windows prototype finds Oblivion Remastered in Steam libraries and calculates the file changes an installation or removal would require. The screenshot from the test run shows the launcher’s edition and language choices.
+The Windows launcher can find Oblivion Remastered in Steam libraries or accept a folder you select. We have verified installation, language switching, removal and file restoration on the test stand. Gameplay verification for 0.1.0 is in progress. The screenshot shows the launcher’s edition and language choices.
 
 ![Language and pack choices in the launcher prototype](art/storefront/launcher_setup.webp)
 
-The finished launcher will let you pick a game folder, download and install a compatible pack, and update the pack and launcher independently. You’ll be able to read what each mod changes and turn individual mods on or off when the resulting setup is compatible. If you hit a problem, the launcher will help you prepare a report for the author.
+Planned features include updates for the launcher and pack, individual mod controls and diagnostic reports.
 
 ## Links
 

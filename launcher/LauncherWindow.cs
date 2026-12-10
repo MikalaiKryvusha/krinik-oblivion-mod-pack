@@ -10,6 +10,7 @@ internal sealed class LauncherWindow : Form
     private const string UiAddress = "https://komp.test/round-two.html?screen=stronghold";
     private readonly Planner planner;
     private readonly Stand? stand;
+    private readonly InstallTransaction? installer;
     private readonly Queue<string?> picks;
     private readonly Stopwatch startup = Stopwatch.StartNew();
     private readonly WebView2 web = new() { Dock = DockStyle.Fill };
@@ -17,11 +18,13 @@ internal sealed class LauncherWindow : Form
     private string[] copies = [];
     private bool busy;
     private bool searched;
+    private (string Intent, FilePlan Plan)? confirmed;
 
-    internal LauncherWindow(Planner planner, Stand? stand)
+    internal LauncherWindow(Planner planner, Stand? stand, InstallTransaction? installer)
     {
         this.planner = planner;
         this.stand = stand;
+        this.installer = installer;
         picks = new Queue<string?>(stand?.Folders ?? []);
         Text = "Krinik Oblivion Mod Pack";
         FormBorderStyle = FormBorderStyle.None;
@@ -40,6 +43,7 @@ internal sealed class LauncherWindow : Form
         else StartPosition = FormStartPosition.CenterScreen;
         Controls.Add(web);
         SizeChanged += (_, _) => FitArt();
+        FormClosing += (_, e) => { if (busy) e.Cancel = true; };
         Shown += async (_, _) => await LoadUi();
     }
 
@@ -50,7 +54,7 @@ internal sealed class LauncherWindow : Form
         try
         {
             var data = stand is null
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP", "Preview")
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP", "WebView")
                 : Path.Combine(stand.Output, "webview");
             var options = new CoreWebView2EnvironmentOptions();
             if (stand is not null)
@@ -71,7 +75,7 @@ internal sealed class LauncherWindow : Form
             core.NewWindowRequested += (_, eventArgs) =>
             {
                 eventArgs.Handled = true;
-                if (stand is null && AllowedLink(eventArgs.Uri))
+                if (stand is null && (AllowedLink(eventArgs.Uri) || planner.IsArchiveLink(eventArgs.Uri)))
                     Process.Start(new ProcessStartInfo(eventArgs.Uri) { UseShellExecute = true });
             };
             core.WebMessageReceived += async (_, eventArgs) => await Receive(eventArgs);
@@ -100,7 +104,7 @@ internal sealed class LauncherWindow : Form
         web.ZoomFactor = Math.Min(ClientSize.Width / (1280 * scale), ClientSize.Height / (720 * scale));
     }
 
-    // The local page can ask for typed operations. File access stays in the native planner.
+    // The local page sends actions. It cannot provide a filesystem path or edit a calculated plan.
     private async Task Receive(CoreWebView2WebMessageReceivedEventArgs source)
     {
         if (!IsUi(source.Source) || busy) return;
@@ -116,7 +120,8 @@ internal sealed class LauncherWindow : Form
                     Post(new { kind = "ready", game, dpi = DeviceDpi, runtime = web.CoreWebView2.Environment.BrowserVersionString,
                         elapsedMs = startup.ElapsedMilliseconds, clientWidth = ClientSize.Width,
                         clientHeight = ClientSize.Height, zoom = web.ZoomFactor,
-                        launcherVersion = Application.ProductVersion.Split('+')[0], release = planner.Release });
+                        launcherVersion = Application.ProductVersion.Split('+')[0], release = planner.Release,
+                        canApply = installer is not null, canPlay = stand is null, profiles = planner.Profiles.Select(p => new { p.Id, p.Language }) });
                     if (!searched)
                     {
                         searched = true;
@@ -129,13 +134,15 @@ internal sealed class LauncherWindow : Form
                     }
                     break;
                 case "choose-folder":
+                    confirmed = null;
                     var folder = ChooseFolder();
-                    if (folder is null) { Post(new { kind = "cancelled" }); break; }
+                    if (folder is null) { Post(new { kind = "cancelled", game }); break; }
                     busy = true;
                     game = await Task.Run(() => planner.Inspect(folder));
                     Post(new { kind = "game", game });
                     break;
                 case "choose-copy":
+                    confirmed = null;
                     var index = payload.GetProperty("index").GetInt32();
                     if (index < 0 || index >= copies.Length) return;
                     busy = true;
@@ -143,6 +150,7 @@ internal sealed class LauncherWindow : Form
                     Post(new { kind = "game", game });
                     break;
                 case "plan":
+                    confirmed = null;
                     var intent = payload.GetProperty("intent").GetString();
                     var target = payload.GetProperty("target").GetString();
                     var language = payload.GetProperty("language").GetString();
@@ -152,7 +160,26 @@ internal sealed class LauncherWindow : Form
                     var plan = await Task.Run(() => planner.Plan(game, intent, target, language));
                     if (stand is not null)
                         File.WriteAllText(Path.Combine(stand.Output, "last-plan.json"), JsonSerializer.Serialize(plan, Planner.Json));
+                    if (plan.Applicable && installer is not null) confirmed = (intent, plan);
                     Post(new { kind = "plan", plan });
+                    break;
+                case "apply" when installer is not null && confirmed is { } choice:
+                    confirmed = null;
+                    await ChangeGame(() => installer.Apply(game, choice.Intent, choice.Plan), choice.Plan.Target);
+                    break;
+                case "recover" when installer is not null && game.Status == "interrupted":
+                    confirmed = null;
+                    await ChangeGame(() => installer.Recover(game), "recovered");
+                    break;
+                case "play" when stand is null && installer is not null:
+                    confirmed = null;
+                    busy = true;
+                    try { await Task.Run(() => installer.Play(game)); }
+                    catch
+                    {
+                        game = await Task.Run(() => planner.Inspect(game.Root));
+                        throw;
+                    }
                     break;
                 case "minimize":
                     WindowState = FormWindowState.Minimized;
@@ -169,13 +196,31 @@ internal sealed class LauncherWindow : Form
                     break;
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or
+            InvalidOperationException or ArgumentException or System.ComponentModel.Win32Exception)
         {
             Post(new { kind = "game", game });
             Post(new { kind = "error", message = ex is IOException or UnauthorizedAccessException
-                ? "Не удалось прочитать данные игры или каталога." : ex.Message });
+                ? "Не удалось открыть файлы. Проверьте права доступа и закройте другие программы, работающие с папкой игры."
+                : ex.Message });
         }
         finally { busy = false; }
+    }
+
+    private async Task ChangeGame(Func<Game> change, string target)
+    {
+        busy = true;
+        Post(new { kind = "working" });
+        try { game = await Task.Run(change); }
+        catch
+        {
+            game = await Task.Run(() => planner.Inspect(game.Root));
+            throw;
+        }
+        Post(new { kind = "game", game });
+        if (game.Status is not ("installed" or "ready"))
+            throw new InvalidOperationException("Проверьте состояние сборки после операции.");
+        Post(new { kind = "applied", target });
     }
 
     private string? ChooseFolder()

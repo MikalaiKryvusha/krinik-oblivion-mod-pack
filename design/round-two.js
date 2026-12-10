@@ -222,7 +222,7 @@ function showSummary(state, includeVoice = true) {
   openDialog('Параметры установки');
 }
 
-function showSetup(launcher, installing = false, onPlan = null) {
+function showSetup(launcher, installing = false, onPlan = null, available = null) {
   const state = preference.get(launcher);
   const chooseVoice = !installing && !onPlan;
   dialogBody.innerHTML = `
@@ -235,8 +235,27 @@ function showSetup(launcher, installing = false, onPlan = null) {
       <button class="plate primary" type="submit">${onPlan ? 'Рассчитать план' : installing ? 'Установить сборку' : 'Применить'}</button>
     </form>`;
   const form = dialogBody.querySelector('form');
+  const language = form.elements.language;
+  const radios = [...form.querySelectorAll('input[name="dialog-pack"]')];
+  if (available) {
+    for (const option of language.options)
+      option.hidden = option.disabled = !available.some(p => p.language === option.value);
+  }
+  language.value = state.language;
+  if (language.selectedOptions[0]?.disabled)
+    language.value = [...language.options].find(option => !option.disabled).value;
   form.elements['dialog-pack'].value = state.pack;
-  form.elements.language.value = state.language;
+  function filterProfiles() {
+    if (!available) return;
+    for (const radio of radios) {
+      radio.disabled = !available.some(p => p.id === radio.value && p.language === language.value);
+      radio.closest('label').hidden = radio.disabled;
+    }
+    if (!radios.some(radio => radio.checked && !radio.disabled))
+      radios.find(radio => !radio.disabled).checked = true;
+  }
+  language.addEventListener('change', filterProfiles);
+  filterProfiles();
   if (form.elements.voice) form.elements.voice.value = state.voice;
   form.addEventListener('submit', event => {
     event.preventDefault();

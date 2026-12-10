@@ -2,7 +2,7 @@ namespace Komp.Launcher;
 
 internal sealed record Stand(string Catalog, int Port, string?[] Folders, string Output,
     string[] SearchRoots, string? SteamRoot = null, int Width = 1280, int Height = 720,
-    bool DpiUnaware = false, string? RuntimeDirectory = null);
+    bool DpiUnaware = false, string? RuntimeDirectory = null, string? ApplyRoot = null);
 
 internal static class Program
 {
@@ -12,7 +12,7 @@ internal static class Program
         try
         {
             Stand? stand = null;
-            Catalog? catalog = null;
+            string? catalogPath = null;
             if (args is ["--stand", var config])
             {
                 stand = Planner.Read<Stand>(config);
@@ -24,15 +24,37 @@ internal static class Program
                     .Any(folder => Within(folder, output)))
                     throw new InvalidDataException("Стенд должен хранить отчёт вне папки игры.");
                 CheckStandOutput(output);
-                catalog = Planner.Read<Catalog>(stand.Catalog);
+                catalogPath = stand.Catalog;
+                if (stand.ApplyRoot is not null)
+                {
+                    var applyRoot = Path.GetFullPath(stand.ApplyRoot);
+                    var run = Path.GetDirectoryName(Path.GetFullPath(catalogPath))!;
+                    if (!Within(run, applyRoot) || string.Equals(run, applyRoot, StringComparison.OrdinalIgnoreCase) ||
+                        Within(applyRoot, output))
+                        throw new InvalidDataException("Стенд может изменять только отдельные копии игры рядом с каталогом.");
+                    CheckStandOutput(applyRoot);
+                    stand = stand with { ApplyRoot = applyRoot };
+                }
             }
-            else if (args is ["--catalog", var catalogPath])
-                catalog = Planner.Read<Catalog>(catalogPath);
+            else if (args is ["--catalog", var specified])
+                catalogPath = specified;
+            else if (args.Length != 0)
+                throw new InvalidDataException("Проверьте параметры запуска KOMP.");
+            else
+            {
+                var bundled = Path.Combine(AppContext.BaseDirectory, "catalog.json");
+                if (File.Exists(bundled)) catalogPath = bundled;
+            }
+
+            var planner = new Planner(catalogPath is null ? null : Planner.Read<Catalog>(catalogPath));
+            var installer = catalogPath is not null && (stand is null || stand.ApplyRoot is not null)
+                ? new InstallTransaction(planner, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogPath))!, "payload"), stand?.ApplyRoot)
+                : null;
 
             Application.SetHighDpiMode(stand?.DpiUnaware == true ? HighDpiMode.DpiUnaware : HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new LauncherWindow(new Planner(catalog), stand));
+            Application.Run(new LauncherWindow(planner, stand, installer));
             return 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
@@ -58,7 +80,7 @@ internal static class Program
         }
     }
 
-    private static bool Within(string root, string path)
+    internal static bool Within(string root, string path)
     {
         var relative = Path.GetRelativePath(Path.GetFullPath(root), path);
         return !Path.IsPathRooted(relative) && relative != ".." &&
