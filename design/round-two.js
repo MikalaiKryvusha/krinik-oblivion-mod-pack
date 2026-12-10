@@ -6,8 +6,7 @@ const profiles = {
 function brand(packVersion = '') {
   return `
     <div class="brand">
-      <span class="brand-name">Krinik Oblivion</span>
-      <span class="brand-sub">Mod Pack</span>
+      <img class="brand-logo" src="assets/komp-logo-white.webp" alt="Krinik Oblivion Mod Pack" width="1884" height="835">
       ${packVersion ? `<span class="pack-version" aria-label="Пример версии сборки ${packVersion}">${packVersion}</span>` : ''}
     </div>`;
 }

@@ -28,6 +28,43 @@
   let canApply = false;
   let canPlay = false;
   let available = [];
+  const notices = document.createElement('section');
+  notices.className = 'update-notices';
+  notices.setAttribute('aria-live', 'polite');
+  notices.hidden = true;
+  screen.querySelector('.stronghold-heading').append(notices);
+  const feedLabels = {
+    checking: 'Проверяем выпуски KOMP…',
+    empty: 'В канале пока нет выпусков сборки.',
+    unsupported: 'Для этой версии игры пока нет выпуска.',
+    'deluxe-missing': 'Для этого выпуска нужны файлы Deluxe.',
+    offline: 'Не удалось связаться с каналом выпусков.',
+    invalid: 'Не удалось проверить описание выпуска.',
+  };
+  function showFeed(data) {
+    if ((game.root ?? null) !== data.root || ['checking', 'searching'].includes(game.status)) return;
+    notices.replaceChildren();
+    notices.dataset.feed = data.status;
+    const lines = [];
+    if (data.pack) {
+      lines.push(`Доступна сборка ${data.pack.asset.version} для игры ${data.pack.gameVersion} · билд ${data.pack.build}`);
+    } else if (feedLabels[data.status]) lines.push(feedLabels[data.status]);
+    if (data.launcher) lines.push(`Доступен лаунчер ${data.launcher}`);
+    if (data.partial) lines.push('Некоторые записи канала не прошли проверку.');
+    for (const text of lines) {
+      const line = document.createElement('p');
+      line.textContent = text;
+      notices.append(line);
+    }
+    if (data.partial || data.status === 'offline' || data.status === 'invalid') {
+      const retry = document.createElement('button');
+      retry.className = 'plate';
+      retry.textContent = 'Проверить ещё раз';
+      retry.onclick = () => send('retry-feed');
+      notices.append(retry);
+    }
+    notices.hidden = !lines.length;
+  }
 
   const gameLabels = {
     unselected: 'Выберите папку с игрой',
@@ -35,7 +72,7 @@
     checking: 'Проверяем папку игры',
     invalid: 'В этой папке игра не найдена',
     unsupported: 'Билд игры отсутствует в каталоге',
-    'catalog-missing': 'Поместите каталог сборки рядом с лаунчером',
+    'catalog-missing': 'Игра найдена',
     incomplete: 'Состояние установки требует проверки',
     interrupted: 'Установка была прервана',
     ready: 'Игра найдена',
@@ -63,6 +100,7 @@
 
   function showGame(next) {
     game = next;
+    if (['checking', 'searching'].includes(next.status)) notices.hidden = true;
     screen.dataset.nativeStatus = game.status;
     statusText.textContent = gameLabels[game.status];
     version.textContent = game.version ? `Версия ${game.version} · билд ${game.build}` : '';
@@ -227,6 +265,7 @@
     }
     if (['game', 'ready', 'cancelled'].includes(data.kind)) showGame(data.game);
     if (data.kind === 'copies') showCopies(data.copies);
+    if (data.kind === 'feed') showFeed(data);
     if (data.kind === 'plan') showPlan(data.plan);
     if (data.kind === 'working') {
       const note = document.createElement('p');

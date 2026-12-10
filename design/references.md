@@ -1,5 +1,7 @@
 # KOMP launcher references
 
+The approved white KOMP mark comes from Nikolai's `Белый логотип KRINIK OBLIVION MOD PACK.png`. The launcher uses [the lossless transparent WebP](assets/komp-logo-white.webp), 1884 × 835. Its decoded RGBA pixels match the original.
+
 ## What we observed
 
 | Reference | What we carry into KOMP |

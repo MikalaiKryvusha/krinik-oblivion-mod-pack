@@ -66,8 +66,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   margin-top: 7px;
   background: var(--divider) center / contain no-repeat;
 }
-.brand-name { font: 600 51px/1.05 var(--serif); letter-spacing: .045em; }
-.brand-sub { margin-top: 8px; padding-left: .35em; font: 600 16px/1 var(--serif); letter-spacing: .35em; text-transform: uppercase; }
+.brand-logo { display: block; width: 316px; height: auto; filter: drop-shadow(0 2px 3px #140b06); }
 
 .game-status {
   position: absolute;
@@ -259,7 +258,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   --veil: linear-gradient(180deg, #161314eb, #17131255 19%, transparent 38%, transparent 63%, #100b0b80 83%, #0e0908f7);
 }
 .title-screen .brand { top: 26px; left: 50%; transform: translateX(-50%); }
-.title-screen .brand-name { font-size: 68px; letter-spacing: .025em; }
+.title-screen .brand-logo { width: 370px; }
 .title-screen .brand::after { width: 324px; margin-top: 1px; }
 .title-screen .game-status { top: 30px; right: 31px; min-width: 294px; }
 .title-controls { position: absolute; bottom: 34px; left: 60px; right: 60px; display: grid; justify-items: center; gap: 12px; }
@@ -273,7 +272,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
     linear-gradient(180deg, #241b1478, transparent 27%, transparent 70%, #25190f96);
 }
 .chronicle .brand { top: 30px; left: 37px; }
-.chronicle .brand-name { font-size: 44px; }
+.chronicle .brand-logo { width: 280px; }
 .chronicle .game-status { top: 32px; right: 35px; }
 .journal {
   position: absolute;
@@ -316,7 +315,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
     linear-gradient(180deg, #1b100fe0 0%, #23130b10 20%, transparent 47%, #21110c77 69%, #1a0d0bf2 99%);
 }
 .imperial-seal .brand { top: 32px; left: 39px; }
-.imperial-seal .brand-name { font-size: 46px; }
+.imperial-seal .brand-logo { width: 290px; }
 .imperial-seal .brand::after { margin-top: 3px; }
 .imperial-seal .game-status { right: 34px; top: 32px; }
 .imperial-seal .side-actions { right: 34px; top: 105px; bottom: auto; }

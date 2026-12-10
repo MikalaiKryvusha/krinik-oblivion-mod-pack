@@ -1,8 +1,8 @@
 namespace Komp.Launcher;
 
-internal sealed record Stand(string Catalog, int Port, string?[] Folders, string Output,
+internal sealed record Stand(string? Catalog, int Port, string?[] Folders, string Output,
     string[] SearchRoots, string? SteamRoot = null, int Width = 1280, int Height = 720,
-    bool DpiUnaware = false, string? RuntimeDirectory = null, string? ApplyRoot = null);
+    bool DpiUnaware = false, string? RuntimeDirectory = null, string? ApplyRoot = null, string? Feed = null);
 
 internal static class Program
 {
@@ -17,8 +17,12 @@ internal static class Program
             {
                 stand = Planner.Read<Stand>(config);
                 if (stand.Folders is null || stand.SearchRoots is null || stand.Port is < 1024 or > 65535 ||
-                    string.IsNullOrWhiteSpace(stand.Output) || string.IsNullOrWhiteSpace(stand.Catalog))
+                    string.IsNullOrWhiteSpace(stand.Output) ||
+                    (string.IsNullOrWhiteSpace(stand.Catalog) && (stand.Feed is null || stand.ApplyRoot is not null)))
                     throw new InvalidDataException("Проверьте параметры стенда.");
+                if (stand.Feed is not null && (!Uri.TryCreate(stand.Feed, UriKind.Absolute, out var feed) ||
+                    feed.Scheme != "http" || !feed.IsLoopback || feed.Query.Length != 0))
+                    throw new InvalidDataException("Лента стенда должна находиться на локальном HTTP-сервере.");
                 var output = Path.GetFullPath(stand.Output);
                 if (stand.Folders.OfType<string>().Concat(stand.SearchRoots)
                     .Any(folder => Within(folder, output)))
@@ -28,7 +32,7 @@ internal static class Program
                 if (stand.ApplyRoot is not null)
                 {
                     var applyRoot = Path.GetFullPath(stand.ApplyRoot);
-                    var run = Path.GetDirectoryName(Path.GetFullPath(catalogPath))!;
+                    var run = Path.GetDirectoryName(Path.GetFullPath(catalogPath!))!;
                     if (!Within(run, applyRoot) || string.Equals(run, applyRoot, StringComparison.OrdinalIgnoreCase) ||
                         Within(applyRoot, output))
                         throw new InvalidDataException("Стенд может изменять только отдельные копии игры рядом с каталогом.");

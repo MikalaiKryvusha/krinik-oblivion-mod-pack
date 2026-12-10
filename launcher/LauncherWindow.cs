@@ -18,6 +18,9 @@ internal sealed class LauncherWindow : Form
     private string[] copies = [];
     private bool busy;
     private bool searched;
+    private readonly CancellationTokenSource lifetime = new();
+    private ReleaseList? releases;
+    private string? feedStatus;
     private (string Intent, FilePlan Plan)? confirmed;
 
     internal LauncherWindow(Planner planner, Stand? stand, InstallTransaction? installer)
@@ -41,9 +44,11 @@ internal sealed class LauncherWindow : Form
             ShowInTaskbar = false;
         }
         else StartPosition = FormStartPosition.CenterScreen;
+        if (stand is null || stand.Feed is not null) feedStatus = "checking";
         Controls.Add(web);
         SizeChanged += (_, _) => FitArt();
         FormClosing += (_, e) => { if (busy) e.Cancel = true; };
+        FormClosed += (_, _) => lifetime.Cancel();
         Shown += async (_, _) => await LoadUi();
     }
 
@@ -125,21 +130,24 @@ internal sealed class LauncherWindow : Form
                     if (!searched)
                     {
                         searched = true;
+                        if (feedStatus is not null) _ = RefreshFeed();
                         busy = true;
                         Post(new { kind = "game", game = new Game("searching") });
                         copies = await Task.Run(() => Discovery.Find(stand?.SearchRoots, stand?.SteamRoot));
                         if (copies.Length == 1) game = await Task.Run(() => planner.Inspect(copies[0]));
                         Post(new { kind = "game", game });
+                        PostFeed();
                         if (copies.Length > 1) Post(new { kind = "copies", copies });
                     }
                     break;
                 case "choose-folder":
                     confirmed = null;
                     var folder = ChooseFolder();
-                    if (folder is null) { Post(new { kind = "cancelled", game }); break; }
+                    if (folder is null) { Post(new { kind = "cancelled", game }); PostFeed(); break; }
                     busy = true;
                     game = await Task.Run(() => planner.Inspect(folder));
                     Post(new { kind = "game", game });
+                    PostFeed();
                     break;
                 case "choose-copy":
                     confirmed = null;
@@ -148,6 +156,11 @@ internal sealed class LauncherWindow : Form
                     busy = true;
                     game = await Task.Run(() => planner.Inspect(copies[index]));
                     Post(new { kind = "game", game });
+                    PostFeed();
+                    break;
+                case "retry-feed" when feedStatus is "offline" or "invalid" ||
+                    (feedStatus == "loaded" && releases?.InvalidEntries == true):
+                    _ = RefreshFeed();
                     break;
                 case "plan":
                     confirmed = null;
@@ -218,9 +231,56 @@ internal sealed class LauncherWindow : Form
             throw;
         }
         Post(new { kind = "game", game });
+        PostFeed();
         if (game.Status is not ("installed" or "ready"))
             throw new InvalidOperationException("Проверьте состояние сборки после операции.");
         Post(new { kind = "applied", target });
+    }
+
+    private async Task RefreshFeed()
+    {
+        feedStatus = "checking";
+        PostFeed();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        try
+        {
+            releases = await ReleaseFeed.Read(new Uri(stand?.Feed ?? ReleaseFeed.Public), timeout.Token);
+            feedStatus = "loaded";
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        {
+            feedStatus = "offline";
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or InvalidOperationException or
+            KeyNotFoundException or FormatException or OverflowException)
+        {
+            feedStatus = "invalid";
+        }
+        PostFeed();
+    }
+
+    private void PostFeed()
+    {
+        if (feedStatus is null || IsDisposed) return;
+        var match = releases?.ForGame(game);
+        var status = feedStatus;
+        if (status == "loaded")
+        {
+            if (releases!.Packs.Count == 0) status = releases.InvalidEntries ? "invalid" : "empty";
+            else if (game.Fingerprint is null) status = "unselected";
+            else if (match is null) status = "unsupported";
+            else if (!File.Exists(Path.Combine(game.Root!, Planner.Data, "AltarDeluxe.esp"))) status = "deluxe-missing";
+            else if (Version.TryParse(game.Installed?.Version, out var installed) && installed >= Version.Parse(match.Asset.Version))
+                status = "current";
+            else status = "available";
+        }
+        var latest = releases?.Launcher;
+        Post(new { kind = "feed", status, root = game.Root, pack = status == "available" ? match : null,
+            partial = status != "invalid" && feedStatus == "loaded" && releases!.InvalidEntries,
+            launcher = latest is not null && Version.Parse(latest.Version) > Version.Parse(Application.ProductVersion.Split('+')[0])
+                ? latest.Version : null });
     }
 
     private string? ChooseFolder()
