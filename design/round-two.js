@@ -147,7 +147,7 @@ const dialogTitle = dialog.querySelector('#dialog-title');
 const dialogBody = dialog.querySelector('#dialog-body');
 const preference = new WeakMap();
 const languageNames = { ru: 'Русский текст', en: 'Английский текст' };
-const voices = ['Оригинальная', 'Русская (вариант 1)', 'Русская (вариант 2)'];
+const voices = ['Оригинальная', 'SynthVoiceRu', 'Русская (вариант 2)'];
 
 const requestedScreen = route.get('screen');
 const focused = previews.find(({ id }) => id === requestedScreen);
@@ -160,7 +160,7 @@ for (const { id, name, content } of focused ? [focused] : previews) {
     <h1 class="preview-label">${name}</h1>
     <article class="launcher ${id}" data-screen="${id}" aria-label="KOMP · ${name}">${content}</article>`;
   const launcher = section.querySelector('.launcher');
-  preference.set(launcher, { pack: 'full', language: 'ru', voice: voices[0] });
+  preference.set(launcher, { pack: 'full', language: 'ru', voice: voices[1] });
   previewRoot.append(section);
 }
 
@@ -194,7 +194,7 @@ function showAbout() {
   dialogBody.innerHTML = `
     <p class="about-author"><strong>Николай Кривуша</strong><span>Автор Krinik Oblivion Mod Pack</span></p>
     <dl class="about-links">
-      <div><dt>Почта</dt><dd><a href="mailto:kotkrinik@yandex.ru">kotkrinik@yandex.ru</a></dd></div>
+      <div><dt>Почта</dt><dd><a href="mailto:kotkrinik@yandex.ru" target="_blank" rel="noopener noreferrer">kotkrinik@yandex.ru</a></dd></div>
       <div><dt>Репозиторий проекта</dt><dd><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack" target="_blank" rel="noopener noreferrer">https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack</a></dd></div>
       <div><dt>GitHub автора</dt><dd><a href="https://github.com/MikalaiKryvusha" target="_blank" rel="noopener noreferrer">https://github.com/MikalaiKryvusha</a></dd></div>
     </dl>`;
@@ -222,16 +222,17 @@ function showSummary(state, includeVoice = true) {
   openDialog('Параметры установки');
 }
 
-function showSetup(launcher, installing = false) {
+function showSetup(launcher, installing = false, onPlan = null) {
   const state = preference.get(launcher);
+  const chooseVoice = !installing && !onPlan;
   dialogBody.innerHTML = `
     <form class="dialog-form">
-      <div class="preferences${installing ? ' first-install-language' : ''}">
+      <div class="preferences${chooseVoice ? '' : ' first-install-language'}">
         <label>Язык текста<select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></label>
-        ${!installing ? `<label>Озвучка<select name="voice">${voices.map(voice => `<option>${voice}</option>`).join('')}</select></label>` : ''}
+        ${chooseVoice ? `<label>Озвучка<select name="voice">${voices.map(voice => `<option>${voice}</option>`).join('')}</select></label>` : ''}
       </div>
       ${choices('dialog-pack')}
-      <button class="plate primary" type="submit">${installing ? 'Установить сборку' : 'Применить'}</button>
+      <button class="plate primary" type="submit">${onPlan ? 'Рассчитать план' : installing ? 'Установить сборку' : 'Применить'}</button>
     </form>`;
   const form = dialogBody.querySelector('form');
   form.elements['dialog-pack'].value = state.pack;
@@ -243,12 +244,13 @@ function showSetup(launcher, installing = false) {
     const updated = {
       pack: values.get('dialog-pack'),
       language: values.get('language'),
-      voice: values.get('voice') ?? state.voice,
+      voice: values.get('voice') ?? (values.get('language') === 'ru' ? voices[1] : voices[0]),
     };
     preference.set(launcher, updated);
     updateSetup(launcher);
     dialog.close();
-    if (installing) showSummary(updated, false);
+    if (onPlan) onPlan(updated);
+    else if (installing) showSummary(updated, false);
   });
   const title = installing ? 'Установка сборки' : launcher.matches('.stronghold')
     ? 'Настройка сборки' : 'Сборка, язык текста и озвучка';

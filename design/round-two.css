@@ -404,3 +404,17 @@ dialog[data-surface="about"] h2 { color: #f6e8cd; }
 .about-links dd { min-width: 0; margin: 0; }
 .about-links a { color: #f1d6a2; font-size: 14px; overflow-wrap: anywhere; text-underline-offset: 3px; }
 .about-links a:focus-visible { outline: 2px solid #fff0bc; outline-offset: 3px; }
+
+.native-preview .install-status { max-width: 380px; flex-wrap: wrap; }
+.native-preview .native-version { flex-basis: 100%; color: #decba8; font-size: 11px; }
+.native-preview button.window-control { padding: 0; border: 0; }
+.native-preview button.window-control:hover { filter: brightness(1.17); }
+.native-preview .primary:disabled { opacity: .53; cursor: default; }
+.native-preview [hidden] { display: none; }
+.native-label { display: grid; gap: 7px; }
+.native-label select { min-height: 36px; }
+.native-copies { display: grid; gap: 7px; margin-top: 15px; }
+.native-copies button { text-align: left; padding: 9px; overflow-wrap: anywhere; }
+.native-operations { max-height: 200px; overflow: auto; margin: 12px 0; padding: 0; list-style: none; }
+.native-operations li { padding: 6px 0; border-bottom: 1px solid #a48b6a80; overflow-wrap: anywhere; }
+.native-operations small { display: block; color: #634b36; }

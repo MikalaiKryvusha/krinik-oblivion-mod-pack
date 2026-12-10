@@ -17,20 +17,6 @@
   "details": false,
   "out": "design/flow-map/screens-stronghold"
  },
- "layers": [
-  {
-   "title": "Имперская застава",
-   "path": "design/flow-map-stronghold.html"
-  },
-  {
-   "title": "Второй раунд",
-   "path": "design/flow-map.html"
-  },
-  {
-   "title": "Отклонённый первый раунд",
-   "path": "design/flow-map-rejected.html"
-  }
- ],
  "screens": [
   {
    "id": "stronghold-home",
