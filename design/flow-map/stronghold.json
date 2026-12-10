@@ -2,8 +2,8 @@
  "kuips": "1.0",
  "project": "KOMP",
  "description": "Лаунчер Krinik Oblivion Mod Pack для Oblivion Remastered.",
- "title": "Имперская застава",
- "subtitle": "Минималистичная компоновка по примеру лаунчера Conan. Версия сборки 0.1.0 под названием приведена для примера. Версия лаунчера 1.0.0 указана справа вверху.",
+ "title": "Имперская застава · Слоновая кость",
+ "subtitle": "Вариант «Слоновая кость». На экране первой установки видна кнопка «Установить сборку». Под названием расположена область уведомлений. Номера сборки на кадрах даны для примера.",
  "cover": "design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp",
  "lang": "ru",
  "screen": {
@@ -34,12 +34,28 @@
  "screens": [
   {
    "id": "stronghold-home",
-   "name": "Главная",
+   "name": "Первая установка",
    "address": "?screen=stronghold",
    "wait": "[data-screen=stronghold]",
-   "note": "Кнопка «О сборке» расположена внизу слева. Действия со сборкой собраны в правой колонке.",
+   "note": "Кнопка «Установить сборку» внизу справа. Плашки слева появятся, когда будут доступны обновления.",
    "file": "design/flow-map/screens-stronghold/stronghold-home.webp",
    "x": 380,
+   "y": 260
+  },
+  {
+   "id": "stronghold-install",
+   "name": "Язык текста и вариант сборки",
+   "address": "?screen=stronghold",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=install]",
+     "wait": "#details[open]"
+    }
+   ],
+   "note": "В окне установки можно выбрать русский или английский язык текста и вариант сборки «Исправленная ваниль» или «Полная сборка».",
+   "file": "design/flow-map/screens-stronghold/stronghold-install.webp",
+   "x": 1890,
    "y": 260
   },
   {
@@ -53,13 +69,38 @@
      "wait": "#details[open]"
     }
    ],
-   "note": "Почта Николая, публичный репозиторий сборки и профиль автора на GitHub.",
+   "note": "Почта автора и два полных адреса GitHub.",
    "file": "design/flow-map/screens-stronghold/stronghold-about.webp",
    "x": 1890,
-   "y": 260
+   "y": 1468
+  },
+  {
+   "id": "stronghold-launcher-update",
+   "name": "Новая версия лаунчера",
+   "address": "?screen=stronghold&state=launcher-update",
+   "wait": "[data-screen=stronghold]",
+   "note": "Лаунчер можно обновить до установки сборки. Уведомление появляется под названием слева.",
+   "file": "design/flow-map/screens-stronghold/stronghold-launcher-update.webp",
+   "x": 380,
+   "y": 3056
+  },
+  {
+   "id": "stronghold-installed-updates",
+   "name": "Обновления после установки",
+   "address": "?screen=stronghold&state=installed-updates",
+   "wait": "[data-screen=stronghold]",
+   "note": "Сборка установлена. Плашки обновления сборки и лаунчера находятся слева, «Настройка сборки» расположена над кнопкой «Играть».",
+   "file": "design/flow-map/screens-stronghold/stronghold-installed-updates.webp",
+   "x": 1890,
+   "y": 3056
   }
  ],
  "links": [
+  {
+   "from": "stronghold-home",
+   "to": "stronghold-install",
+   "label": "Установить сборку"
+  },
   {
    "from": "stronghold-home",
    "to": "stronghold-about",
@@ -68,7 +109,7 @@
  ],
  "layout": [
   {
-   "name": "Главный экран и контакты",
+   "name": "Первая установка",
    "places": [
     [
      "stronghold-home",
@@ -76,7 +117,27 @@
      0
     ],
     [
+     "stronghold-install",
+     1,
+     0
+    ],
+    [
      "stronghold-about",
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "Доступные обновления",
+   "places": [
+    [
+     "stronghold-launcher-update",
+     0,
+     0
+    ],
+    [
+     "stronghold-installed-updates",
      1,
      0
     ]
@@ -85,13 +146,18 @@
  ],
  "rows": [
   {
-   "name": "Главный экран и контакты",
+   "name": "Первая установка",
    "y": 260,
+   "height": 2416
+  },
+  {
+   "name": "Доступные обновления",
+   "y": 3056,
    "height": 1208
   }
  ],
  "sheet": {
   "width": 3520,
-  "height": 1968
+  "height": 4764
  }
 }

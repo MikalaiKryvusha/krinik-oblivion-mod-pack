@@ -20,6 +20,8 @@ const status = `
   </div>`;
 
 const install = '<button class="plate primary" type="button" data-action="install">Установить сборку</button>';
+const route = new URLSearchParams(location.search);
+const previewState = route.get('state');
 const modes = [
   ['mods', 'Моды'],
   ['updates', 'Обновления'],
@@ -50,22 +52,55 @@ function choices(group) {
   ).join('')}</fieldset>`;
 }
 
-// Each variant shares the same game and installation state. Only the arrangement changes.
+function updateNotices({ packVersion, launcherVersion }) {
+  const notices = [];
+  if (packVersion) notices.push(`
+    <div><p>Новая версия сборки <strong>${packVersion}</strong></p>
+    <button class="plate" type="button" data-action="pack-update">Обновить сборку</button></div>`);
+  if (launcherVersion) notices.push(`
+    <div><p>Новая версия лаунчера <strong>${launcherVersion}</strong></p>
+    <button class="plate" type="button" data-action="launcher-update">Обновить лаунчер</button></div>`);
+  return notices.length
+    ? `<section class="update-notices" aria-label="Уведомления об обновлениях">${notices.join('')}</section>`
+    : '';
+}
+
+function stronghold() {
+  const installed = previewState === 'installed' || previewState === 'installed-updates';
+  const matchPackUpdate = previewState === 'installed-updates';
+  const hasLauncherUpdate = matchPackUpdate || previewState === 'launcher-update';
+  return `
+    <div class="stronghold-heading">
+      ${brand('0.1.0')}
+      ${updateNotices({ packVersion: installed && matchPackUpdate ? '0.2.0' : null,
+        launcherVersion: hasLauncherUpdate ? '1.1.0' : null })}
+    </div>
+    <div class="stronghold-status">
+      <div class="window-controls" aria-hidden="true">
+        <span class="plate window-control">RU <b>⌄</b></span>
+        <span class="plate window-control">−</span>
+        <span class="plate window-control">×</span>
+      </div>
+      <p class="launcher-version">Лаунчер <span>1.0.0</span></p>
+    </div>
+    <div class="rail" aria-label="Установка и действия со сборкой">
+      <div class="install-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <strong>${installed ? 'Сборка установлена' : 'Игра найдена'}</strong>
+        <button class="text-action" type="button" data-action="folder">Сменить папку</button>
+      </div>
+      ${installed ? '<button class="plate build-settings" type="button" data-action="setup">Настройка сборки</button>' : ''}
+      ${installed ? '<button class="plate primary" type="button" data-action="play">Играть</button>' : install}
+    </div>
+    <button class="plate about-button" type="button" data-action="about">О сборке</button>`;
+}
+
+// The comparison opens with the game found, before the first installation.
 const previews = [
   {
     id: 'stronghold',
     name: 'Имперская застава',
-    content: `
-      ${brand('0.1.0')}
-      <div class="stronghold-status">
-        ${status}
-        <p class="launcher-version">Лаунчер <span>1.0.0</span></p>
-      </div>
-      <div class="rail" aria-label="Установка и разделы лаунчера">
-        ${actions()}
-        <div class="install-group">${setup()}${install}</div>
-      </div>
-      <button class="plate about-button" type="button" data-action="about">О сборке</button>`,
+    content: stronghold(),
   },
   {
     id: 'title-screen',
@@ -114,7 +149,7 @@ const preference = new WeakMap();
 const languageNames = { ru: 'Русский текст', en: 'Английский текст' };
 const voices = ['Оригинальная', 'Русская (вариант 1)', 'Русская (вариант 2)'];
 
-const requestedScreen = new URLSearchParams(location.search).get('screen');
+const requestedScreen = route.get('screen');
 const focused = previews.find(({ id }) => id === requestedScreen);
 document.body.classList.toggle('single-preview', Boolean(focused));
 
@@ -134,12 +169,17 @@ const messages = {
   mods: ['Моды', 'В списке можно будет прочитать, что меняет каждый мод, и выбрать, какие необязательные моды включить.'],
   updates: ['Обновления', 'В этом разделе лаунчер будет проверять обновления сборки и самого лаунчера.'],
   report: ['Отчёт', 'Игрок сможет просмотреть отчёт о работе сборки перед отправкой автору.'],
+  play: ['Запуск игры', 'Эта кнопка запускает Oblivion Remastered с установленной сборкой.'],
+  'pack-update': ['Обновление сборки', 'Доступна версия сборки 0.2.0.'],
+  'launcher-update': ['Обновление лаунчера', 'Доступна версия лаунчера 1.1.0.'],
 };
 
 function updateSetup(launcher) {
   const { pack, language } = preference.get(launcher);
-  launcher.querySelector('[data-pack-name]').textContent = profiles[pack].name;
-  launcher.querySelector('[data-text-language]').textContent = languageNames[language];
+  const packText = launcher.querySelector('[data-pack-name]');
+  const languageText = launcher.querySelector('[data-text-language]');
+  if (packText) packText.textContent = profiles[pack].name;
+  if (languageText) languageText.textContent = languageNames[language];
   const inlineChoice = launcher.querySelector(`.profile input[value="${pack}"]`);
   if (inlineChoice) inlineChoice.checked = true;
 }
@@ -161,14 +201,15 @@ function showAbout() {
   openDialog('О сборке', 'about');
 }
 
-function showSummary(state) {
+function showSummary(state, includeVoice = true) {
   const list = document.createElement('dl');
   list.className = 'summary';
-  for (const [label, value] of [
+  const selections = [
     ['Сборка', profiles[state.pack].name],
     ['Язык текста', languageNames[state.language]],
-    ['Озвучка', state.voice],
-  ]) {
+  ];
+  if (includeVoice) selections.push(['Озвучка', state.voice]);
+  for (const [label, value] of selections) {
     const term = document.createElement('dt');
     term.textContent = label;
     const detail = document.createElement('dd');
@@ -181,33 +222,37 @@ function showSummary(state) {
   openDialog('Параметры установки');
 }
 
-function showSetup(launcher) {
+function showSetup(launcher, installing = false) {
   const state = preference.get(launcher);
   dialogBody.innerHTML = `
     <form class="dialog-form">
-      ${choices('dialog-pack')}
-      <div class="preferences">
+      <div class="preferences${installing ? ' first-install-language' : ''}">
         <label>Язык текста<select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></label>
-        <label>Озвучка<select name="voice">${voices.map(voice => `<option>${voice}</option>`).join('')}</select></label>
+        ${!installing ? `<label>Озвучка<select name="voice">${voices.map(voice => `<option>${voice}</option>`).join('')}</select></label>` : ''}
       </div>
-      <button class="plate primary" type="submit">Применить</button>
+      ${choices('dialog-pack')}
+      <button class="plate primary" type="submit">${installing ? 'Установить сборку' : 'Применить'}</button>
     </form>`;
   const form = dialogBody.querySelector('form');
   form.elements['dialog-pack'].value = state.pack;
   form.elements.language.value = state.language;
-  form.elements.voice.value = state.voice;
+  if (form.elements.voice) form.elements.voice.value = state.voice;
   form.addEventListener('submit', event => {
     event.preventDefault();
     const values = new FormData(form);
-    preference.set(launcher, {
+    const updated = {
       pack: values.get('dialog-pack'),
       language: values.get('language'),
-      voice: values.get('voice'),
-    });
+      voice: values.get('voice') ?? state.voice,
+    };
+    preference.set(launcher, updated);
     updateSetup(launcher);
     dialog.close();
+    if (installing) showSummary(updated, false);
   });
-  openDialog('Сборка, язык текста и озвучка');
+  const title = installing ? 'Установка сборки' : launcher.matches('.stronghold')
+    ? 'Настройка сборки' : 'Сборка, язык текста и озвучка';
+  openDialog(title, installing ? 'install' : 'default');
 }
 
 previewRoot.addEventListener('change', event => {
@@ -224,6 +269,8 @@ previewRoot.addEventListener('click', event => {
   const { action } = button.dataset;
   if (action === 'setup') {
     showSetup(launcher);
+  } else if (action === 'install' && launcher.matches('.stronghold')) {
+    showSetup(launcher, true);
   } else if (action === 'install') {
     showSummary(preference.get(launcher));
   } else if (action === 'about') {

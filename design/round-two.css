@@ -11,6 +11,8 @@
   --divider: url("assets/engraved-divider.webp");
   --about-plate: url("assets/stronghold-about-plate.webp");
   --about-panel: url("assets/stronghold-about-panel.webp");
+  --install-ivory: url("assets/stronghold-ivory-install.webp");
+  --chrome-bronze: url("assets/stronghold-bronze-chrome.webp");
 }
 
 * { box-sizing: border-box; }
@@ -126,10 +128,10 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .setup-arrow { color: #e8c793; font-size: 16px; }
 
 .stronghold {
-  --veil: linear-gradient(180deg, #17110ef5, #17110e3d 25%, transparent 42%, #1b120d5c 78%, #170f0bd9),
-    linear-gradient(270deg, #150e0de8, #1d130d55 23%, transparent 45%);
+  --veil: linear-gradient(180deg, #17110e48, transparent 26%, transparent 73%, #18110d50);
 }
-.stronghold .brand { top: 31px; left: 40px; }
+.stronghold-heading { position: absolute; top: 31px; left: 40px; display: grid; justify-items: start; gap: 10px; }
+.stronghold .brand { position: relative; }
 .pack-version {
   margin-top: 9px;
   color: #f3ead4;
@@ -137,22 +139,72 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   font-variant-numeric: lining-nums tabular-nums;
 }
 .stronghold-status { position: absolute; top: 30px; right: 35px; display: grid; gap: 8px; }
-.stronghold .game-status { position: static; }
+.window-controls { display: flex; gap: 5px; }
+.window-control {
+  --plate-image: var(--chrome-bronze);
+  display: grid;
+  place-content: center;
+  min-width: 46px;
+  min-height: 36px;
+  padding: 2px 6px;
+  font-size: 22px;
+  border-image-slice: 30% 11% fill;
+  border-image-width: 7px 8px;
+}
+.window-control:first-child { display: flex; align-items: center; gap: 6px; min-width: 72px; font-size: 16px; }
+.window-control b { color: #dec38a; }
 .launcher-version {
   justify-self: end;
   margin: 0;
   padding: 5px 10px;
   border: 1px solid #a68c647d;
-  background: #211a17d6;
+  background: #211a17de;
   color: #ebdcc1;
   font-size: 13px;
 }
 .launcher-version span { margin-left: 4px; font-variant-numeric: tabular-nums; }
-.rail { position: absolute; bottom: 45px; right: 35px; width: 324px; display: grid; gap: 22px; }
-.rail .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.rail .actions .plate { font-size: 15px; padding: 9px 5px; }
-.install-group { display: grid; gap: 7px; }
-.stronghold .primary { min-height: 75px; font-size: 27px; }
+.rail { position: absolute; bottom: 40px; right: 35px; width: 382px; display: grid; gap: 8px; }
+.stronghold .primary, dialog[data-surface="install"] .primary {
+  --plate-image: var(--install-ivory);
+  border-image-slice: 29% 14% fill;
+  border-image-width: 16px 27px;
+}
+.stronghold .primary { min-height: 76px; font-size: 28px; }
+.stronghold .build-settings { --plate-image: var(--chrome-bronze); justify-self: end; }
+.install-status {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-self: end;
+  padding: 5px 9px;
+  border: 1px solid #a68c647d;
+  background: #1d1714e0;
+  color: #f0dfc0;
+}
+.install-status strong { font: 600 15px var(--serif); }
+.install-status .text-action { padding-left: 9px; border-left: 1px solid #b196626b; }
+.update-notices {
+  width: 281px;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #c0a47298;
+  background: #211812db;
+  box-shadow: 0 5px 14px #110c0870;
+  text-align: center;
+}
+.update-notices > div + div { border-top: 1px solid #a2845a5c; padding-top: 8px; }
+.update-notices p { color: #eee0be; font: 500 17px var(--serif); margin: 0 0 6px; }
+.update-notices strong { color: #f4d18e; }
+.update-notices .plate {
+  --plate-image: var(--install-ivory);
+  color: #302013;
+  text-shadow: none;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-image-slice: 29% 11% fill;
+}
 .about-button {
   --plate-image: var(--about-plate);
   position: absolute;
@@ -269,6 +321,14 @@ dialog p { margin: 16px 0 0; line-height: 1.5; }
 .preferences label { display: grid; gap: 5px; font-size: 13px; }
 .preferences select { height: 39px; padding: 3px 7px; border: 1px solid #896741; background: #f2e3bf; color: #322315; }
 .dialog-form .primary { min-height: 45px; justify-self: end; font-size: 18px; }
+.first-install-language { grid-template-columns: minmax(0, 1fr); }
+dialog[data-surface="install"] {
+  padding: 18px 22px 22px;
+  border: 12px solid transparent;
+  border-image: var(--install-ivory) 22% 10% fill / 12px 19px stretch;
+  background: none;
+}
+dialog[data-surface="install"] .primary { min-height: 51px; padding-inline: 25px; }
 .summary { display: grid; grid-template-columns: 1fr auto; gap: 9px 18px; margin: 17px 0 0; font-size: 15px; }
 .summary dd { margin: 0; font-weight: 650; }
 
