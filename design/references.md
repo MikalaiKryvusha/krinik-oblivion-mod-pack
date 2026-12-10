@@ -38,10 +38,26 @@ The [landscape](assets/hill-city.webp) was created with the built-in ImageGen to
 
 ### Wallpaper prompt
 
-> Создай оригинальную кинематографическую панораму северного Сиродила для Krinik Oblivion Mod Pack. Она будет обоями рабочего стола и полноэкранной заставкой лаунчера. Формат 16:9, 3840 × 2160. Возьми взаимное расположение городов из приложенной карты, а силуэт столицы из остальных референсов.
->
-> Камера высоко над Сиродилом к югу от озера Румар и смотрит строго на север, под наклоном вниз. Запад находится слева, восток справа. Покажи весь северный Сиродил от берегов озера до снежной гряды Джерол. В кадре должны быть видны сами города, дороги между ними и рельеф, который их разделяет.
->
-> В центре композиции возвышается Имперский город. Покажи его на острове посреди озера Румар, с круглым поясом светлых крепостных стен, радиальными кварталами и каменными мостами. Высокая стройная Башня Белого Золота поднимается над городом и остаётся главным силуэтом кадра. Слева в глубине виден Коррол (Chorrol) среди лесистых западных холмов. Справа в глубине виден Чейдинхол (Cheydinhal) у восточных предгорий. В верхней части кадра, за Имперским городом, различима Брума (Bruma) у подножия снежных гор.
->
-> Мягкий свет позднего дня подчёркивает светлый камень столицы. Лес и луга остаются глубокими зелёными, вода холодной синей, дальние горы уходят в лёгкую дымку. Все четыре города различимы по очертаниям. Оставь над башней запас неба, а по внешним краям кадра сохрани спокойные участки пейзажа для элементов лаунчера. Чистая иллюстрация без надписей, логотипов, меток карты, рамок и интерфейса.
+```text
+Create a single 4K cinematic environment illustration for Krinik Oblivion Mod Pack. It will be used as both a desktop wallpaper and the fullscreen launcher splash. Render a 16:9 landscape at 3840 × 2160.
+
+REFERENCE IMAGES
+Use Image 1, the map of Cyrodiil, for the relative positions of the cities, Lake Rumare, and the northern mountains. Use Images 2 and 3 to understand the Imperial City's round footprint, concentric walls, and central tower. Use Image 4 for the landscape scale, blue-green atmospheric depth, and weathered stone. Compose a new aerial view from those references.
+
+CAMERA AND GEOGRAPHY
+Place the camera high in the air due south of Lake Rumare, facing due north with a downward tilt of about 35 degrees. Use a wide, natural perspective and keep the horizon level. West is on the left and east is on the right. The frame should encompass northern Cyrodiil in a single view, from the near lake shore in the foreground to the snow-covered Jerall Mountains across the far horizon. Keep the sky to roughly the upper fifth of the frame so there is room to see the terrain and settlements.
+
+COMPOSITION
+- Center: the Imperial City sits on a broad island in Lake Rumare. Its complete circular outline, the surrounding water, and the stone bridges are visible from above. Center the city on the horizontal axis and place its footprint just below the middle of the image.
+- Left, northwest of the capital: Chorrol appears as a compact fortified town on a wooded rise in the Colovian Highlands. Give it a distinct stone keep and a cluster of warm, muted rooftops.
+- Right, northeast of the capital: Cheydinhal stands in the greener foothills. Show it as a separate walled town with dark, steep roofs, among trees and rolling slopes.
+- Far north: Bruma sits at the foot of the snowy Jerall Mountains. Keep its silhouette visible just to one side of the tower's line so the capital does not hide it. Its dark timber roofs and stone walls should read against the pale slopes.
+
+The Imperial City dominates the panorama. The three outlying towns are smaller with distance, yet still identifiable as real settlements. Trace a few pale roads through the forests and fields to connect them visually.
+
+THE IMPERIAL CITY
+Build the silhouette around pale, weathered limestone, layered circular defenses, and radial wards converging on the palace precinct. Above the inner ring, raise the White-Gold Tower as one tall, slender shaft rising from a broad stone base and ending in a restrained crenellated crown. Keep shorter buildings and towers subordinate to it. Leave enough distance above the tower and around the island that the city feels monumental and the full composition remains intact.
+
+LIGHTING AND FINISH
+Give northern Cyrodiil the grounded, richly textured atmosphere of Oblivion Remastered. Use cool blue water, deep green woodland, patches of grassland, and snow along the northern ridges. Let soft late-afternoon light catch the pale stone and upper roofs of the capital while cloud shadows add depth across the valley. Keep haze strongest beyond Bruma so the three outer towns remain readable. Preserve low-contrast stretches of water, forest, or sky near the outer corners for launcher controls. Deliver the artwork edge to edge, without lettering, logos, map labels, borders, a watermark, or any interface drawn into the image.
+```
