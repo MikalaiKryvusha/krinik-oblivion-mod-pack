@@ -1,0 +1,117 @@
+{
+    "kuips":  "1.0",
+    "project":  "KOMP",
+    "description":  "Лаунчер Krinik Oblivion Mod Pack для Oblivion Remastered.",
+    "title":  "Первый раунд макетов",
+    "subtitle":  "Николай отклонил все четыре варианта 10 декабря. Следующий раунд опирается на панораму Сиродила и графику интерфейса Oblivion Remastered.",
+    "lang":  "ru",
+    "screen":  {
+                   "width":  1120,
+                   "height":  700
+               },
+    "shoot":  {
+                  "base":  "design/mockups.html",
+                  "format":  "webp",
+                  "scale":  4,
+                  "details":  false
+              },
+    "screens":  [
+                    {
+                        "id":  "archive",
+                        "name":  "Архив",
+                        "selector":  "[data-screen=\"archive\"]",
+                        "note":  "Светлая панель установки и иллюстрация в рамке справа.",
+                        "file":  "design/flow-map/screens/archive.webp",
+                        "x":  380,
+                        "y":  260
+                    },
+                    {
+                        "id":  "watch",
+                        "name":  "Дозор",
+                        "selector":  "[data-screen=\"watch\"]",
+                        "note":  "Пейзаж заполняет окно. Настройки установки расположены на затемнённой левой половине.",
+                        "file":  "design/flow-map/screens/watch.webp",
+                        "x":  1730,
+                        "y":  260
+                    },
+                    {
+                        "id":  "atlas",
+                        "name":  "Атлас",
+                        "selector":  "[data-screen=\"atlas\"]",
+                        "note":  "Иллюстрация занимает левую треть. Сборку, язык текста и озвучку выбирают на светлой панели справа.",
+                        "file":  "design/flow-map/screens/atlas.webp",
+                        "x":  380,
+                        "y":  1828
+                    },
+                    {
+                        "id":  "seal",
+                        "name":  "Багряная печать",
+                        "selector":  "[data-screen=\"seal\"]",
+                        "note":  "Широкая иллюстрация сверху. Настройки и кнопка установки расположены под ней.",
+                        "file":  "design/flow-map/screens/seal.webp",
+                        "x":  1730,
+                        "y":  1828
+                    }
+                ],
+    "links":  [
+
+              ],
+    "layout":  [
+                   {
+                       "name":  "Архив и Дозор",
+                       "places":  [
+                                      [
+                                          "archive",
+                                          0,
+                                          0
+                                      ],
+                                      [
+                                          "watch",
+                                          1,
+                                          0
+                                      ]
+                                  ]
+                   },
+                   {
+                       "name":  "Атлас и Багряная печать",
+                       "places":  [
+                                      [
+                                          "atlas",
+                                          0,
+                                          0
+                                      ],
+                                      [
+                                          "seal",
+                                          1,
+                                          0
+                                      ]
+                                  ]
+                   }
+               ],
+    "rows":  [
+                 {
+                     "name":  "Архив и Дозор",
+                     "y":  260,
+                     "height":  1188
+                 },
+                 {
+                     "name":  "Атлас и Багряная печать",
+                     "y":  1828,
+                     "height":  1188
+                 }
+             ],
+    "sheet":  {
+                  "width":  3200,
+                  "height":  3516
+              },
+    "layers":  [
+                   {
+                       "title":  "Второй раунд",
+                       "path":  "design/flow-map.html"
+                   },
+                   {
+                       "title":  "Отклонённый первый раунд",
+                       "path":  "design/flow-map-rejected.html"
+                   }
+               ]
+}

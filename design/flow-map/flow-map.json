@@ -2,84 +2,96 @@
  "kuips": "1.0",
  "project": "KOMP",
  "description": "Лаунчер Krinik Oblivion Mod Pack для Oblivion Remastered.",
- "title": "Первый раунд макетов",
- "subtitle": "Николай отклонил все четыре варианта 10 декабря. Следующий раунд опирается на панораму Сиродила и графику интерфейса Oblivion Remastered.",
+ "title": "Второй раунд макетов",
+ "subtitle": "Четыре варианта на фоне KOMP Wallpaper 1 Digital Art, который Николай выбрал для лаунчера 1.0.0. На кадрах показан выбор сборки после того, как лаунчер нашёл игру.",
+ "cover": "design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp",
  "lang": "ru",
  "screen": {
-  "width": 1120,
-  "height": 700
+  "width": 1280,
+  "height": 720
  },
  "shoot": {
-  "base": "design/mockups.html",
+  "base": "design/round-two.html",
   "format": "webp",
   "scale": 4,
-  "details": false
+  "details": false,
+  "out": "design/flow-map/screens-round-two"
  },
+ "layers": [
+  {
+   "title": "Второй раунд",
+   "path": "design/flow-map.html"
+  },
+  {
+   "title": "Отклонённый первый раунд",
+   "path": "design/flow-map-rejected.html"
+  }
+ ],
  "screens": [
   {
-   "id": "archive",
-   "name": "Архив",
-   "selector": "[data-screen=\"archive\"]",
-   "note": "Светлая панель установки и иллюстрация в рамке справа.",
-   "file": "design/flow-map/screens/archive.webp",
+   "id": "stronghold",
+   "name": "Имперская застава",
+   "selector": "[data-screen=\"stronghold\"]",
+   "note": "Главное действие и настройки установки собраны в правой колонке, как в лаунчере Conan.",
+   "file": "design/flow-map/screens-round-two/stronghold.webp",
    "x": 380,
    "y": 260
   },
   {
-   "id": "watch",
-   "name": "Дозор",
-   "selector": "[data-screen=\"watch\"]",
-   "note": "Пейзаж заполняет окно. Настройки установки расположены на затемнённой левой половине.",
-   "file": "design/flow-map/screens/watch.webp",
-   "x": 1730,
+   "id": "title-screen",
+   "name": "Титульный экран",
+   "selector": "[data-screen=\"title-screen\"]",
+   "note": "Название над панорамой, действия в нижней части окна.",
+   "file": "design/flow-map/screens-round-two/title-screen.webp",
+   "x": 1890,
    "y": 260
   },
   {
-   "id": "atlas",
-   "name": "Атлас",
-   "selector": "[data-screen=\"atlas\"]",
-   "note": "Иллюстрация занимает левую треть. Сборку, язык текста и озвучку выбирают на светлой панели справа.",
-   "file": "design/flow-map/screens/atlas.webp",
+   "id": "chronicle",
+   "name": "Дневник",
+   "selector": "[data-screen=\"chronicle\"]",
+   "note": "Две сборки показаны на пергаментной панели по мотивам журнала оригинального Oblivion.",
+   "file": "design/flow-map/screens-round-two/chronicle.webp",
    "x": 380,
-   "y": 1828
+   "y": 1848
   },
   {
-   "id": "seal",
-   "name": "Багряная печать",
-   "selector": "[data-screen=\"seal\"]",
-   "note": "Широкая иллюстрация сверху. Настройки и кнопка установки расположены под ней.",
-   "file": "design/flow-map/screens/seal.webp",
-   "x": 1730,
-   "y": 1828
+   "id": "imperial-seal",
+   "name": "Имперская печать",
+   "selector": "[data-screen=\"imperial-seal\"]",
+   "note": "Обе сборки видны рядом на бронзовых плашках. Кнопка установки под ними.",
+   "file": "design/flow-map/screens-round-two/imperial-seal.webp",
+   "x": 1890,
+   "y": 1848
   }
  ],
  "links": [],
  "layout": [
   {
-   "name": "Архив и Дозор",
+   "name": "Действия поверх панорамы",
    "places": [
     [
-     "archive",
+     "stronghold",
      0,
      0
     ],
     [
-     "watch",
+     "title-screen",
      1,
      0
     ]
    ]
   },
   {
-   "name": "Атлас и Багряная печать",
+   "name": "Выбор сборки на главном экране",
    "places": [
     [
-     "atlas",
+     "chronicle",
      0,
      0
     ],
     [
-     "seal",
+     "imperial-seal",
      1,
      0
     ]
@@ -88,18 +100,18 @@
  ],
  "rows": [
   {
-   "name": "Архив и Дозор",
+   "name": "Действия поверх панорамы",
    "y": 260,
-   "height": 1188
+   "height": 1208
   },
   {
-   "name": "Атлас и Багряная печать",
-   "y": 1828,
-   "height": 1188
+   "name": "Выбор сборки на главном экране",
+   "y": 1848,
+   "height": 1208
   }
  ],
  "sheet": {
-  "width": 3200,
-  "height": 3516
+  "width": 3520,
+  "height": 3556
  }
 }
