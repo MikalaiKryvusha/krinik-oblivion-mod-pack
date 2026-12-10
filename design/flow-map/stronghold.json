@@ -1,0 +1,97 @@
+{
+ "kuips": "1.0",
+ "project": "KOMP",
+ "description": "Лаунчер Krinik Oblivion Mod Pack для Oblivion Remastered.",
+ "title": "Имперская застава",
+ "subtitle": "Минималистичная компоновка по примеру лаунчера Conan. Версия сборки 0.1.0 под названием приведена для примера. Версия лаунчера 1.0.0 указана справа вверху.",
+ "cover": "design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp",
+ "lang": "ru",
+ "screen": {
+  "width": 1280,
+  "height": 720
+ },
+ "shoot": {
+  "base": "design/round-two.html",
+  "format": "webp",
+  "scale": 4,
+  "details": false,
+  "out": "design/flow-map/screens-stronghold"
+ },
+ "layers": [
+  {
+   "title": "Имперская застава",
+   "path": "design/flow-map-stronghold.html"
+  },
+  {
+   "title": "Второй раунд",
+   "path": "design/flow-map.html"
+  },
+  {
+   "title": "Отклонённый первый раунд",
+   "path": "design/flow-map-rejected.html"
+  }
+ ],
+ "screens": [
+  {
+   "id": "stronghold-home",
+   "name": "Главная",
+   "address": "?screen=stronghold",
+   "wait": "[data-screen=stronghold]",
+   "note": "Кнопка «О сборке» расположена внизу слева. Действия со сборкой собраны в правой колонке.",
+   "file": "design/flow-map/screens-stronghold/stronghold-home.webp",
+   "x": 380,
+   "y": 260
+  },
+  {
+   "id": "stronghold-about",
+   "name": "О сборке",
+   "address": "?screen=stronghold",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=about]",
+     "wait": "#details[open]"
+    }
+   ],
+   "note": "Почта Николая, публичный репозиторий сборки и профиль автора на GitHub.",
+   "file": "design/flow-map/screens-stronghold/stronghold-about.webp",
+   "x": 1890,
+   "y": 260
+  }
+ ],
+ "links": [
+  {
+   "from": "stronghold-home",
+   "to": "stronghold-about",
+   "label": "О сборке"
+  }
+ ],
+ "layout": [
+  {
+   "name": "Главный экран и контакты",
+   "places": [
+    [
+     "stronghold-home",
+     0,
+     0
+    ],
+    [
+     "stronghold-about",
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "name": "Главный экран и контакты",
+   "y": 260,
+   "height": 1208
+  }
+ ],
+ "sheet": {
+  "width": 3520,
+  "height": 1968
+ }
+}

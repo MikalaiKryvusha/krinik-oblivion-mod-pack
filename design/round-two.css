@@ -9,6 +9,8 @@
   --ivory-plate: url("assets/ivory-plate.webp");
   --bronze-plate: url("assets/bronze-plate.webp");
   --divider: url("assets/engraved-divider.webp");
+  --about-plate: url("assets/stronghold-about-plate.webp");
+  --about-panel: url("assets/stronghold-about-panel.webp");
 }
 
 * { box-sizing: border-box; }
@@ -24,6 +26,9 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .page-note { color: #cbbc99; margin: 0 0 27px; }
 .preview + .preview { margin-top: 52px; }
 .preview-label { color: #d3b88f; font: 400 21px var(--serif); margin: 0 0 13px; }
+.single-preview { min-width: 1280px; }
+.single-preview #previews { margin: 0 auto; }
+.single-preview .page-note, .single-preview .preview-label { display: none; }
 
 .launcher {
   position: relative;
@@ -125,12 +130,40 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
     linear-gradient(270deg, #150e0de8, #1d130d55 23%, transparent 45%);
 }
 .stronghold .brand { top: 31px; left: 40px; }
-.stronghold .game-status { right: 35px; top: 30px; }
+.pack-version {
+  margin-top: 9px;
+  color: #f3ead4;
+  font: 600 21px/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.stronghold-status { position: absolute; top: 30px; right: 35px; display: grid; gap: 8px; }
+.stronghold .game-status { position: static; }
+.launcher-version {
+  justify-self: end;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid #a68c647d;
+  background: #211a17d6;
+  color: #ebdcc1;
+  font-size: 13px;
+}
+.launcher-version span { margin-left: 4px; font-variant-numeric: tabular-nums; }
 .rail { position: absolute; bottom: 45px; right: 35px; width: 324px; display: grid; gap: 22px; }
 .rail .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .rail .actions .plate { font-size: 15px; padding: 9px 5px; }
 .install-group { display: grid; gap: 7px; }
 .stronghold .primary { min-height: 75px; font-size: 27px; }
+.about-button {
+  --plate-image: var(--about-plate);
+  position: absolute;
+  left: 35px;
+  bottom: 45px;
+  border-image-slice: 10% 12% fill;
+  min-width: 174px;
+  min-height: 48px;
+  padding: 7px 17px;
+  font-size: 18px;
+}
 
 .title-screen {
   --veil: linear-gradient(180deg, #161314eb, #17131255 19%, transparent 38%, transparent 63%, #100b0b80 83%, #0e0908f7);
@@ -238,3 +271,29 @@ dialog p { margin: 16px 0 0; line-height: 1.5; }
 .dialog-form .primary { min-height: 45px; justify-self: end; font-size: 18px; }
 .summary { display: grid; grid-template-columns: 1fr auto; gap: 9px 18px; margin: 17px 0 0; font-size: 15px; }
 .summary dd { margin: 0; font-weight: 650; }
+
+dialog[data-surface="about"] {
+  width: 528px;
+  padding: 27px 28px 30px;
+  color: #f3e7d0;
+  color-scheme: dark;
+  border: 13px solid transparent;
+  border-image: var(--about-panel) 10% 8% fill / 13px stretch;
+  background: none;
+}
+dialog[data-surface="about"] header { border-color: #a38a65a0; }
+dialog[data-surface="about"] h2 { color: #f6e8cd; }
+.about-author { display: grid; gap: 3px; }
+.about-author strong { font: 600 20px var(--serif); }
+.about-author span { color: #d9c9ad; font-size: 13px; }
+.about-links { margin: 17px 0 0; }
+.about-links > div {
+  display: grid;
+  gap: 4px;
+  padding: 9px 0;
+  border-top: 1px solid #a38a6555;
+}
+.about-links dt { color: #dbcdb5; font-size: 13px; }
+.about-links dd { min-width: 0; margin: 0; }
+.about-links a { color: #f1d6a2; font-size: 14px; overflow-wrap: anywhere; text-underline-offset: 3px; }
+.about-links a:focus-visible { outline: 2px solid #fff0bc; outline-offset: 3px; }

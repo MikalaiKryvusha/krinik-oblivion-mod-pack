@@ -19,6 +19,10 @@
  },
  "layers": [
   {
+   "title": "Имперская застава",
+   "path": "design/flow-map-stronghold.html"
+  },
+  {
    "title": "Второй раунд",
    "path": "design/flow-map.html"
   },
@@ -32,7 +36,7 @@
    "id": "stronghold",
    "name": "Имперская застава",
    "selector": "[data-screen=\"stronghold\"]",
-   "note": "Главное действие и настройки установки собраны в правой колонке, как в лаунчере Conan.",
+   "note": "Николай выбрал это направление. Кнопка «О сборке» слева внизу, действие установки справа.",
    "file": "design/flow-map/screens-round-two/stronghold.webp",
    "x": 380,
    "y": 260

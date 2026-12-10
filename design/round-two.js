@@ -3,11 +3,14 @@ const profiles = {
   full: { name: 'Полная сборка', note: 'Исправленная ваниль и дополнительные моды' },
 };
 
-const brand = `
-  <div class="brand">
-    <span class="brand-name">Krinik Oblivion</span>
-    <span class="brand-sub">Mod Pack</span>
-  </div>`;
+function brand(packVersion = '') {
+  return `
+    <div class="brand">
+      <span class="brand-name">Krinik Oblivion</span>
+      <span class="brand-sub">Mod Pack</span>
+      ${packVersion ? `<span class="pack-version" aria-label="Пример версии сборки ${packVersion}">${packVersion}</span>` : ''}
+    </div>`;
+}
 
 const status = `
   <div class="game-status">
@@ -53,18 +56,22 @@ const previews = [
     id: 'stronghold',
     name: 'Имперская застава',
     content: `
-      ${brand}
-      ${status}
+      ${brand('0.1.0')}
+      <div class="stronghold-status">
+        ${status}
+        <p class="launcher-version">Лаунчер <span>1.0.0</span></p>
+      </div>
       <div class="rail" aria-label="Установка и разделы лаунчера">
         ${actions()}
         <div class="install-group">${setup()}${install}</div>
-      </div>`,
+      </div>
+      <button class="plate about-button" type="button" data-action="about">О сборке</button>`,
   },
   {
     id: 'title-screen',
     name: 'Титульный экран',
     content: `
-      ${brand}
+      ${brand()}
       ${status}
       <div class="title-controls">
         ${setup()}
@@ -75,7 +82,7 @@ const previews = [
     id: 'chronicle',
     name: 'Дневник',
     content: `
-      ${brand}
+      ${brand()}
       ${status}
       <div class="journal">
         <h2>Подготовка к установке</h2>
@@ -89,7 +96,7 @@ const previews = [
     id: 'imperial-seal',
     name: 'Имперская печать',
     content: `
-      ${brand}
+      ${brand()}
       ${status}
       ${actions('side-actions')}
       <div class="seal-controls">
@@ -107,7 +114,11 @@ const preference = new WeakMap();
 const languageNames = { ru: 'Русский текст', en: 'Английский текст' };
 const voices = ['Оригинальная', 'Русская (вариант 1)', 'Русская (вариант 2)'];
 
-for (const { id, name, content } of previews) {
+const requestedScreen = new URLSearchParams(location.search).get('screen');
+const focused = previews.find(({ id }) => id === requestedScreen);
+document.body.classList.toggle('single-preview', Boolean(focused));
+
+for (const { id, name, content } of focused ? [focused] : previews) {
   const section = document.createElement('section');
   section.className = 'preview';
   section.innerHTML = `
@@ -133,9 +144,21 @@ function updateSetup(launcher) {
   if (inlineChoice) inlineChoice.checked = true;
 }
 
-function openDialog(title) {
+function openDialog(title, surface = 'default') {
   dialogTitle.textContent = title;
+  dialog.dataset.surface = surface;
   dialog.showModal();
+}
+
+function showAbout() {
+  dialogBody.innerHTML = `
+    <p class="about-author"><strong>Николай Кривуша</strong><span>Автор Krinik Oblivion Mod Pack</span></p>
+    <dl class="about-links">
+      <div><dt>Почта</dt><dd><a href="mailto:kotkrinik@yandex.ru">kotkrinik@yandex.ru</a></dd></div>
+      <div><dt>Репозиторий проекта</dt><dd><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack" target="_blank" rel="noopener noreferrer">https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack</a></dd></div>
+      <div><dt>GitHub автора</dt><dd><a href="https://github.com/MikalaiKryvusha" target="_blank" rel="noopener noreferrer">https://github.com/MikalaiKryvusha</a></dd></div>
+    </dl>`;
+  openDialog('О сборке', 'about');
 }
 
 function showSummary(state) {
@@ -203,6 +226,8 @@ previewRoot.addEventListener('click', event => {
     showSetup(launcher);
   } else if (action === 'install') {
     showSummary(preference.get(launcher));
+  } else if (action === 'about') {
+    showAbout();
   } else {
     const [title, text] = messages[action];
     const paragraph = document.createElement('p');
