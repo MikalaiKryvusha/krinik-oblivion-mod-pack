@@ -34,6 +34,9 @@
   let canPlay = false;
   let available = [];
   let catalogRelease = null;
+  // Page errors and main-button presses go to the launcher log (epic 78, bug 01 part 2 diagnosis; useful in reports).
+  window.addEventListener('error', event => send('trace', { message: 'page error: ' + String(event.message).slice(0, 300) }));
+  window.addEventListener('unhandledrejection', event => send('trace', { message: 'page rejection: ' + String(event.reason).slice(0, 300) }));
   let reopenSetup = false;
   const notices = document.createElement('ul');
   notices.className = 'update-notices update-list';
@@ -334,6 +337,7 @@
     if (action === 'native-remove') showRemoval();
     if (action === 'native-play') send('play');
     if (action === 'install') {
+      send('trace', { message: `main button: status ${game.status}, disabled ${primary.disabled}, canApply ${canApply}` });
       if (game.status === 'interrupted') { send('recover'); return; }
       openSetup();
     }
@@ -345,6 +349,9 @@
       available = data.profiles;
       catalogRelease = data.release ?? null;
       screen.querySelector('.pack-version').textContent = data.release ?? '';
+      // The catalog can arrive after the game state: re-render so the main button and the label use the new
+      // canApply and release (bug 01 part 2: the button stayed disabled, the label had no number). [NOT-TESTED]
+      showGame(game);
     }
     if (data.kind === 'archive-imported') {
       const pick = [...dialogBody.querySelectorAll('[data-archive]')].find(button => button.dataset.archive === data.name);

@@ -214,6 +214,12 @@ internal sealed class LauncherWindow : Form
             Post(new { kind = "captured", frame, jpeg = Convert.ToBase64String(stream.ToArray()) });
             return;
         }
+        if (command == "trace")
+        {
+            if (payload.TryGetProperty("message", out var note) && note.ValueKind == JsonValueKind.String)
+                TraceOperation(note.GetString()!);
+            return;
+        }
         // One log line per player action (epic 78): a report shows what the player pressed and whether the window was busy.
         if (command is not ("feedback" or "ready")) TraceOperation("action " + command + (busy ? " (busy)" : ""));
         if (busy)
