@@ -228,7 +228,8 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .stronghold .build-settings { justify-self: end; width: 204px; min-height: 51px; padding: 8px 14px; font-size: 16px; }
 .stronghold .build-settings { justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 224px; }
 .stronghold .build-settings::before { content: "⚙"; font: 20px/1 "Segoe UI Symbol", sans-serif; color: #ead7ac; transform: translateY(-2px); }
-.stronghold .menu-conan { top: 125px; width: 285px; display: flex; flex-direction: column; justify-content: space-between; }
+/* Николай 2026-12-11 20:51–20:52: «Играть» стоит внизу справа, как у Conan; над ней — «Настройки сборки» */
+.stronghold .menu-conan { width: 285px; display: flex; flex-direction: column-reverse; gap: 10px; }
 .stronghold .menu-conan .build-settings { align-self: center; }
 .stronghold .menu-paired { width: 470px; grid-template-columns: 215px 1fr; align-items: center; }
 .menu-paired .build-settings { grid-area: 1 / 1; }

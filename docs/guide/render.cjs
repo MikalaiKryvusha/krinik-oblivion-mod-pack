@@ -1,5 +1,12 @@
 'use strict'
 
+// Builds ONE bilingual player guide: a cover with links «Русский» / «English»,
+// then the Russian part, then the English part, each with its own contents,
+// chapters and the mod catalog as tables (claims §10.4 and §11, 2026-12-11).
+// Text lives in chapters.json and mods.json; this file only lays it out.
+// Run: node docs/guide/render.cjs  →  docs/guide/Krinik_Oblivion_Mod_Pack_<version>_guide.pdf
+// [NOT-TESTED] until the rendered pages are looked at and the link check passes.
+
 const fs = require('node:fs')
 const path = require('node:path')
 const { createRequire } = require('node:module')
@@ -7,25 +14,25 @@ const { createRequire } = require('node:module')
 const root = path.resolve(__dirname, '../..')
 const workspace = path.dirname(root)
 const assetCache = new Map()
-const translations = {
-  ru: {
-    contents: 'Содержание', catalog: 'Моды полной сборки', russianOnly: 'Только в русской версии',
-    catalogIntro: 'В русском варианте 80 исходных проектов, в английском — 73. Названия ведут на страницы авторов. Варианты файлов одного проекта описаны вместе.',
-    categories: ['Карты и путешествия', 'Свет и погода', 'Бой и снаряжение', 'Навыки и сбор ресурсов', 'Интерфейс и камера', 'Персонажи и доспехи', 'Русская локализация', 'Исправления и поддержка модов'],
-  },
-  en: {
-    contents: 'Contents', catalog: 'Full mod catalog', russianOnly: 'Russian edition only',
-    catalogIntro: 'The Russian edition includes 80 source projects and the English edition includes 73. Select a mod name to visit its author’s page. Each entry covers all the included files from that project.',
-    categories: ['Maps and travel', 'Light and weather', 'Combat and equipment', 'Skills and gathering', 'Interface and camera', 'Characters and armor', 'Russian language', 'Fixes and mod support'],
-  },
-}
+const LANGS = ['ru', 'en']
+
+// mods.json names its categories in English; this order is the catalog order of both parts — the README's section order,
+// so the numbers match the README table (KrinikOblivionManager is No. 1; owner's coordinator 2026-12-11 21:05).
+const CATEGORY_KEYS = ['Interface and camera', 'Maps and travel', 'Light and weather', 'World visuals', 'Combat and equipment',
+  'Skills and gathering', 'Characters and armor', 'Russian language', 'Fixes and mod support']
+
+// The QWERTY rows of the key map and what each key does in the full pack (More Quick Keys slots, E, M, Delete).
+const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
+const SLOT_KEYS = { Z: 1, X: 2, V: 3, G: 4, H: 5, Y: 6, B: 7, N: 8 }
+const ACCENT_KEYS = new Set(['E', 'M', 'Delete'])
 
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 }
 
+// Inline markdown links only: [text](https://…), [text](mailto:…) and [text](#anchor).
 function inline(text) {
-  const pattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g
+  const pattern = /\[([^\]]+)\]\(((?:https?:\/\/|mailto:|#)[^\s)]+)\)/g
   let html = ''
   let end = 0
   for (const match of text.matchAll(pattern)) {
@@ -36,28 +43,53 @@ function inline(text) {
   return html + escapeHtml(text.slice(end))
 }
 
+function paragraphs(text, cls) {
+  const attr = cls ? ' class="' + cls + '"' : ''
+  return text.split(/\n+/).map(s => '<p' + attr + '>' + inline(s) + '</p>').join('')
+}
+
 function imageData(relativePath) {
   if (!assetCache.has(relativePath)) {
     const file = path.resolve(root, relativePath)
     if (path.relative(root, file).startsWith('..')) throw new Error('Image outside the repository: ' + relativePath)
-    const mime = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' }[path.extname(file).toLowerCase()]
+    const mime = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }[path.extname(file).toLowerCase()]
     if (!mime) throw new Error('Unsupported image type: ' + relativePath)
     assetCache.set(relativePath, 'data:' + mime + ';base64,' + fs.readFileSync(file).toString('base64'))
   }
   return assetCache.get(relativePath)
 }
 
+function keyboardHtml() {
+  const key = k => {
+    const slot = SLOT_KEYS[k]
+    const cls = slot ? 'key slot' : ACCENT_KEYS.has(k) ? 'key accent' : 'key'
+    return '<span class="' + cls + '">' + k + (slot ? '<sup>' + slot + '</sup>' : '') + '</span>'
+  }
+  const rows = KEY_ROWS.map((row, i) => {
+    let keys = [...row].map(key).join('')
+    if (i === 0) keys += '<span class="gap"></span>' + key('Delete').replace('class="key accent"', 'class="key accent wide"')
+    return '<div class="krow r' + i + '">' + keys + '</div>'
+  }).join('')
+  return '<div class="keyboard">' + rows + '</div>'
+}
+
 function sectionHtml(section) {
   let html = section.title ? '<h3>' + inline(section.title) + '</h3>' : ''
-  if (section.body) html += section.body.split(/\n+/).map(s => '<p>' + inline(s) + '</p>').join('')
+  if (section.body) html += paragraphs(section.body)
   if (section.steps?.length) html += '<ol>' + section.steps.map(s => '<li>' + inline(s) + '</li>').join('') + '</ol>'
+  if (section.items?.length) html += '<ul class="links">' + section.items.map(s => '<li>' + inline(s) + '</li>').join('') + '</ul>'
+  if (section.after) html += paragraphs(section.after)
   if (section.rows?.length) {
     const [head, ...rows] = section.rows
     html += '<table><thead><tr>' + head.map(s => '<th>' + inline(s) + '</th>').join('') + '</tr></thead><tbody>'
     html += rows.map(row => '<tr>' + row.map(s => '<td>' + inline(s) + '</td>').join('') + '</tr>').join('') + '</tbody></table>'
   }
-  if (section.image) {
-    const figureClass = section.image.endsWith('feedback-dialog.webp') ? ' class="feedback-window"' : ''
+  if (section.keyboard) {
+    html += '<figure class="keys">' + keyboardHtml()
+    if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
+    html += '</figure>'
+  } else if (section.image) {
+    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : ''
     html += '<figure' + figureClass + '><img src="' + imageData(section.image) + '" alt="' + escapeHtml(section.caption || section.title || '') + '">'
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
@@ -71,103 +103,175 @@ const css = `
   margin: 15mm 17mm 17mm;
   background: #fffcf5;
   @top-left {content: "Krinik Oblivion Mod Pack"; color: #665748; font: 8pt Georgia,serif;}
-  @top-right {content: "0.1.0"; color: #665748; font: 8pt "Segoe UI",sans-serif;}
+  @top-right {content: var(--version); color: #665748; font: 8pt "Segoe UI",sans-serif;}
   @bottom-right {content: counter(page) " / " counter(pages); color: #665748; font: 8pt "Segoe UI",sans-serif;}
 }
-@page:first { @top-left {content: none;} @top-right {content: none;} }
+@page cover { margin: 12mm 14mm 12mm; @top-left {content: none;} @top-right {content: none;} @bottom-right {content: none;} }
 * {box-sizing: border-box;}
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body {margin: 0; color: #32271f; font: 10.4pt/1.44 "Segoe UI", Arial, sans-serif;}
-h1,h2,h3,p,figure,ol {margin: 0;}
-h1,h2,h3 {font-family: Georgia, "Times New Roman", serif; font-weight: normal; break-after: avoid;}
-h1 {font-size: 30pt; line-height: 1.07; color: #36261a; margin: 5mm 0 2mm;}
+body {margin: 0; color: #32271f; font: 10.4pt/1.44 "Segoe UI", Arial, sans-serif; hyphens: auto;}
+h1,h2,h3,p,figure,ol,ul {margin: 0;}
+h1,h2,h3 {font-family: Georgia, "Times New Roman", serif; font-weight: normal; break-after: avoid; hyphens: none;}
+h1 {font-size: 30pt; line-height: 1.07; color: #36261a; margin: 2mm 0 2mm;}
 h2 {font-size: 20pt; line-height: 1.12; color: #472e20; border-top: 1pt solid #a68b60; margin: 8mm 0 3mm; padding-top: 3mm;}
-h3 {font-size: 14.5pt; line-height: 1.2; color: #654621; margin: 5mm 0 1.7mm;}
+h3 {font-size: 14pt; line-height: 1.2; color: #654621; margin: 5mm 0 1.7mm;}
 p {margin: 0 0 2.1mm; orphans: 2; widows: 2;}
 a {color: #574119; text-decoration-color: #b7a079; text-underline-offset: 2px; overflow-wrap: anywhere;}
-.hero {position: relative; height: 67mm; overflow: hidden; background: #41392e;}
-.panorama {width: 100%; height: 100%; object-fit: cover; display: block;}
-.shade {position: absolute; inset: 0; background: linear-gradient(90deg,rgba(18,16,14,.60),rgba(18,16,14,.13) 70%);}
-.brand {position: absolute; width: 96mm; max-height: 55mm; object-fit: contain; left: 7mm; bottom: 8mm;}
-.subtitle {font: 13pt/1.4 Georgia,serif; color: #655241; margin-bottom: 3mm;}
-.front {margin-bottom: 4mm;}
-.front h2 {margin-top: 5mm;}
-.toc {columns: 2; column-gap: 9mm; padding: 0; margin: 0; list-style: none;}
+
+/* Cover: the README picture with its own logo, the gold emblem, the title, two language links, the reasons to play. */
+.cover {page: cover; break-after: page;}
+.cover-image {display: block; width: 100%; height: auto; border: .6pt solid #a89780;}
+.cover-head {display: flex; align-items: center; gap: 6mm; margin: 6mm 0 4mm;}
+.cover-head img {width: 26mm; height: 26mm; flex: none;}
+.cover-head h1 {font-size: 28pt; margin: 0;}
+.cover-head .kicker {font: 13pt/1.3 Georgia,serif; color: #6b5131; margin-top: 1mm;}
+.cover-head .version {font: 9.5pt "Segoe UI",sans-serif; color: #6b5d4c; margin-top: 1mm;}
+.langs {display: flex; gap: 5mm; margin: 0 0 5mm;}
+.langs a {flex: 1; display: block; text-align: center; text-decoration: none; padding: 3mm 0; font: 15pt Georgia,serif;
+  color: #fff8e8; background: #6b4a22; border: 1pt solid #3e2a12; border-radius: 1.5mm;}
+.features {display: flex; gap: 8mm;}
+.features section {flex: 1;}
+.features .ftitle {font: italic 13pt/1.3 Georgia,serif; margin: 0 0 1mm; color: #654621;}
+/* The guard's greeting (cover.<lang>.featuresTitle) also opens each language part, before its title (owner 2026-12-11 20:41). */
+.epigraph {font: italic 15pt/1.3 Georgia,serif; color: #6b5131; margin: 0 0 3mm;}
+.feature {break-inside: avoid; margin: 0 0 2.3mm;}
+.feature .fname {font: 600 10pt/1.3 "Segoe UI",sans-serif; color: #472e20; margin: 0;}
+.feature p {font-size: 8.9pt; line-height: 1.34; margin: 0;}
+.subtitle-small {font: 8.6pt/1.35 "Segoe UI",sans-serif; color: #6b5d4c; margin: 0 0 2mm;}
+
+/* Each language part opens on a new page with its title and contents. */
+.part {break-before: page;}
+.part-head .subtitle {font: 13pt/1.4 Georgia,serif; color: #655241; margin-bottom: 3mm;}
+.toc {columns: 2; column-gap: 9mm; padding: 0; margin: 0 0 4mm; list-style: none;}
 .toc li {break-inside: avoid; margin: 0 0 2mm; line-height: 1.35;}
 .toc a {text-decoration: none; border-bottom: .45pt solid #c0aa8a;}
+.part-head h2 {margin-top: 5mm;}
 .intro {font-family: Georgia,serif; font-size: 12pt; color: #5f4a38;}
-article:first-of-type > h2 {margin-top: 0;}
 ol {padding-left: 7mm; margin-bottom: 2.2mm;} li {margin: 0 0 1.3mm; orphans: 2; widows: 2;}
 li::marker {color: #75572e; font-weight: 600;}
+ul.links {padding-left: 6mm; margin-bottom: 2.2mm;}
 table {width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; font-size: 9.5pt;}
-th,td {padding: 1.8mm 2mm; text-align: left; vertical-align: top; border-bottom: .45pt solid #c7bba9; overflow-wrap: anywhere;}
-th {background: #ece3d1; font-weight: 600; color: #463726; overflow-wrap: normal;}
-th:first-child {min-width: 24mm;}
+th,td {padding: 1.8mm 2mm; text-align: left; vertical-align: top; border-bottom: .45pt solid #c7bba9; overflow-wrap: break-word; hyphens: auto;}
+th {background: #ece3d1; font-weight: 600; color: #463726;}
 thead {display: table-header-group;} tr {break-inside: avoid;}
 figure {break-inside: avoid; margin: 3mm 0;}
-figure img {display: block; max-width: 100%; width: auto; height: auto; max-height: 81mm; margin: 0 auto; border: .6pt solid #a89780;}
+figure img {display: block; max-width: 100%; width: auto; height: auto; max-height: 92mm; margin: 0 auto; border: .6pt solid #a89780;}
 .feedback-window img {max-height: 105mm;}
 figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: center;}
+
+/* Key map drawn in HTML: dark keys are the quick slots, light bronze keys are E, M and Delete. */
+.keyboard {display: flex; flex-direction: column; gap: 1.4mm; align-items: flex-start; margin: 0 auto; width: max-content;}
+.krow {display: flex; gap: 1.4mm;} .krow.r1 {margin-left: 4mm;} .krow.r2 {margin-left: 9mm;}
+.key {position: relative; width: 9.5mm; height: 8.5mm; border: .6pt solid #b9ad9a; border-radius: 1.2mm; background: #ece5d6;
+  color: #8a7d6b; font: 600 9pt/8.5mm "Segoe UI",sans-serif; text-align: center;}
+.key.slot {background: #4a3f30; border-color: #2e261b; color: #fff8e8;}
+.key.accent {background: #a77b35; border-color: #7a5520; color: #fff8e8;}
+.key.wide {width: 17mm;} .gap {width: 4mm;}
+.key sup {position: absolute; top: .3mm; right: .9mm; font-size: 6pt; line-height: 1; color: #f0d9a8;}
+
+/* Catalog: one table per theme, one row per mod. */
 .categories {margin: 2.5mm 0 3mm; line-height: 1.65; font-size: 9.6pt;}
-.catlink {display: inline; margin-right: 3.2mm; white-space: normal;}
-.mod {break-inside: avoid; border-bottom: .45pt solid #d5c9b8; padding: 1.1mm 0;}
-.mod h4 {display: inline; margin: 0; font: 600 10.2pt/1.35 "Segoe UI",sans-serif;}
-.mod p {font-size: 9.6pt; line-height: 1.36; margin: .65mm 0 0;}
-.locale {font-size: 8pt; color: #655238; margin-left: 2.8mm; white-space: nowrap;}
+.catlink {display: inline;}
+table.mods {font-size: 8.9pt; table-layout: fixed;}
+/* The number column holds three digits on one line (owner 2026-12-11 21:04: two-digit numbers broke into two lines). */
+table.mods col.n {width: 11mm;} table.mods col.name {width: 43mm;} table.mods col.author {width: 33mm;}
+table.mods td.n, table.mods th.n {white-space: nowrap; text-align: right; padding-left: 1mm; padding-right: 2mm;}
+table.mods td.n {color: #75572e; font-weight: 600;}
+.categories .sep {color: #a68b60; margin: 0 1.2mm;}
+table.mods td.name a {font-weight: 600;}
+.locale {display: block; font-size: 7.6pt; color: #8a5a1c; margin-top: .6mm;}
 `
 
-function renderHtml(doc, mods, lang) {
-  const t = translations[lang]
-  const categories = translations.en.categories
-  const toc = doc.chapters.map((chapter, i) => '<li><a href="#chapter-' + i + '">' + escapeHtml(chapter.title) + '</a></li>')
-  toc.push('<li><a href="#catalog">' + t.catalog + '</a></li>')
-  const front = `
-    <div class="front">
-      <div class="hero">
-        <img class="panorama" alt="" src="${imageData('art/storefront/cyrodiil.webp')}">
-        <div class="shade"></div>
-        <img class="brand" alt="" src="${imageData('design/assets/komp-logo-white.webp')}">
-      </div>
-      <h1>${escapeHtml(doc.title)}</h1>
-      <p class="subtitle">${inline(doc.subtitle)}</p>
-      <h2>${t.contents}</h2>
-      <ul class="toc">${toc.join('')}</ul>
-    </div>`
-  const chapters = doc.chapters.map((c, i) => `
-    <article>
-      <h2 id="chapter-${i}">${escapeHtml(c.title)}</h2>
-      ${c.intro ? '<p class="intro">' + inline(c.intro) + '</p>' : ''}
-      ${c.sections.map(sectionHtml).join('')}
-    </article>`).join('')
-  const groups = categories.map((cat, i) => {
-    const members = mods.filter(m => m.category === cat)
-    const records = members.map(m => `
-      <div class="mod">
-        <h4>${m.url ? `<a href="${escapeHtml(m.url)}">${escapeHtml(m.name)}</a>` : escapeHtml(m.name)}</h4>
-        ${m.ruOnly ? '<span class="locale">' + t.russianOnly + '</span>' : ''}
-        ${m.author ? `<p><strong>${lang === 'ru' ? 'Автор' : 'Author'}</strong> · ${escapeHtml(m.author)}</p>` : ''}
-        <p>${inline(m[lang])}</p>
-      </div>`).join('')
-    return '<section><h3 id="category-' + i + '">' + t.categories[i] + '</h3>' + records + '</section>'
+function coverHtml(doc) {
+  const cover = doc.cover
+  const head = LANGS.map(l => cover[l].kicker).join(' · ')
+  const version = LANGS.map(l => cover[l].versionWord + ' ' + doc.version).join(' · ')
+  const links = LANGS.map(l => '<a href="#' + l + '" hreflang="' + l + '">' + escapeHtml(cover[l].link) + '</a>').join('')
+  const columns = LANGS.map(l => {
+    const c = cover[l]
+    const features = c.features.map(f => '<div class="feature"><div class="fname">' + escapeHtml(f.title) + '</div><p>' + inline(f.text) + '</p></div>').join('')
+    return '<section lang="' + l + '"><div class="ftitle">' + escapeHtml(c.featuresTitle) + '</div><p class="subtitle-small">' + escapeHtml(c.subtitle) + '</p>' + features + '</section>'
   }).join('')
-  const links = t.categories.map((cat, i) => '<a class="catlink" href="#category-' + i + '">' + cat + '</a>').join(' ')
-  const catalog = `
+  return `
+    <div class="cover">
+      <img class="cover-image" alt="Krinik Oblivion Mod Pack" src="${imageData(cover.image)}">
+      <div class="cover-head">
+        <img alt="" src="${imageData(cover.emblem)}">
+        <div><h1>${escapeHtml(cover.title)}</h1><div class="kicker">${escapeHtml(head)}</div><div class="version">${escapeHtml(version)}</div></div>
+      </div>
+      <nav class="langs">${links}</nav>
+      <div class="features">${columns}</div>
+    </div>`
+}
+
+function catalogHtml(part, mods, lang) {
+  const c = part.catalog
+  let number = 0
+  const groups = CATEGORY_KEYS.map((key, i) => {
+    const rows = mods.filter(m => m.category === key).map(m => {
+      number += 1
+      const name = m.url ? '<a href="' + escapeHtml(m.url) + '">' + escapeHtml(m.name) + '</a>' : escapeHtml(m.name)
+      const mark = m.ruOnly ? '<span class="locale">' + escapeHtml(c.russianOnly) + '</span>' : ''
+      return '<tr><td class="n">' + number + '</td><td class="name">' + name + mark + '</td><td>' + escapeHtml(m.author || '') +
+        '</td><td>' + inline(m[lang]) + '</td></tr>'
+    }).join('')
+    const head = '<colgroup><col class="n"><col class="name"><col class="author"><col></colgroup><thead><tr>' +
+      c.columns.map((s, k) => '<th' + (k === 0 ? ' class="n"' : '') + '>' + escapeHtml(s) + '</th>').join('') + '</tr></thead>'
+    return '<section><h3 id="' + lang + '-cat-' + i + '">' + escapeHtml(c.categories[i]) + '</h3><table class="mods">' + head + '<tbody>' + rows + '</tbody></table></section>'
+  }).join('')
+  // The theme links are separated by « · » (owner 2026-12-11 21:04: the row read as one run of words).
+  const links = c.categories.map((cat, i) => '<a class="catlink" href="#' + lang + '-cat-' + i + '">' + escapeHtml(cat) + '</a>').join('<span class="sep">·</span>')
+  return `
     <article>
-      <h2 id="catalog">${t.catalog}</h2>
-      <p>${t.catalogIntro}</p>
+      <h2 id="${lang}-catalog">${escapeHtml(c.title)}</h2>
+      ${paragraphs(c.intro)}
       <nav class="categories">${links}</nav>
       ${groups}
     </article>`
-  return `<!doctype html><html lang="${lang}">
-    <head><meta charset="utf-8"><title>${escapeHtml(doc.title)}</title><style>${css}</style></head>
-    <body>${front}${chapters}${catalog}</body></html>`
+}
+
+function partHtml(part, mods, lang, greeting) {
+  const toc = part.chapters.map((chapter, i) => '<li><a href="#' + lang + '-ch-' + i + '">' + escapeHtml(chapter.title) + '</a></li>')
+  toc.push('<li><a href="#' + lang + '-catalog">' + escapeHtml(part.catalog.title) + '</a></li>')
+  const chapters = part.chapters.map((c, i) => `
+    <article>
+      <h2 id="${lang}-ch-${i}">${escapeHtml(c.title)}</h2>
+      ${c.intro ? paragraphs(c.intro, 'intro') : ''}
+      ${c.sections.map(sectionHtml).join('')}
+    </article>`).join('')
+  return `
+    <div class="part" lang="${lang}" id="${lang}">
+      <div class="part-head">
+        <p class="epigraph">${escapeHtml(greeting)}</p>
+        <h1>${escapeHtml(part.title)}</h1>
+        <p class="subtitle">${escapeHtml(part.subtitle)}</p>
+        <h2>${escapeHtml(part.contents)}</h2>
+        <ul class="toc">${toc.join('')}</ul>
+      </div>
+      ${chapters}
+      ${catalogHtml(part, mods, lang)}
+    </div>`
+}
+
+function renderHtml(doc, mods) {
+  const parts = LANGS.map(lang => partHtml(doc[lang], mods, lang, doc.cover[lang].featuresTitle)).join('')
+  const pageCss = css.replace('var(--version)', JSON.stringify(doc.version))
+  return `<!doctype html><html lang="ru">
+    <head><meta charset="utf-8"><title>Krinik Oblivion Mod Pack ${escapeHtml(doc.version)}</title><style>${pageCss}</style></head>
+    <body>${coverHtml(doc)}${parts}</body></html>`
 }
 
 async function main() {
-  const chapters = JSON.parse(fs.readFileSync(path.join(__dirname, 'chapters.json'), 'utf8'))
+  const doc = JSON.parse(fs.readFileSync(path.join(__dirname, 'chapters.json'), 'utf8'))
   const mods = JSON.parse(fs.readFileSync(path.join(__dirname, 'mods.json'), 'utf8'))
-  if (mods.some(m => !translations.en.categories.includes(m.category))) throw new Error('Unknown catalog category')
-  const lookup = process.env.KUIPS_ROOT || path.join(workspace, 'KUIPS')
+  if (mods.some(m => !CATEGORY_KEYS.includes(m.category))) throw new Error('Unknown catalog category')
+  for (const lang of LANGS) {
+    if (doc[lang].catalog.categories.length !== CATEGORY_KEYS.length) throw new Error('Catalog categories of ' + lang + ' do not match')
+    if (mods.some(m => !m[lang])) throw new Error('A mod has no ' + lang + ' description')
+  }
+  const html = renderHtml(doc, mods)
+  if (process.env.GUIDE_HTML) fs.writeFileSync(process.env.GUIDE_HTML, html, 'utf8')
+  const lookup = process.env.KUIPS_ROOT || path.join(workspace, '..', 'KUIPS')
   const { chromium } = createRequire(path.join(lookup, 'package.json'))('playwright')
   const candidates = [
     process.env.CHROME_PATH,
@@ -176,24 +280,18 @@ async function main() {
   ]
   const browser = await chromium.launch({ executablePath: candidates.find(p => p && fs.existsSync(p)) })
   try {
-    for (const lang of ['ru', 'en']) {
-      const page = await browser.newPage()
-      try {
-        await page.setContent(renderHtml(chapters[lang], mods, lang), { waitUntil: 'load' })
-        await page.evaluate(async () => {
-          await document.fonts.ready
-          await Promise.all([...document.images].map(img => img.decode()))
-          for (const link of document.querySelectorAll('a[href^="#"]')) {
-            if (!document.getElementById(link.hash.slice(1))) throw new Error('Missing link target ' + link.hash)
-          }
-        })
-        const out = path.join(__dirname, 'KOMP-0.1.0-' + lang.toUpperCase() + '.pdf')
-        await page.pdf({ path: out, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true })
-        console.log(out)
-      } finally {
-        await page.close()
+    const page = await browser.newPage()
+    await page.setContent(html, { waitUntil: 'load' })
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all([...document.images].map(img => img.decode()))
+      for (const link of document.querySelectorAll('a[href^="#"]')) {
+        if (!document.getElementById(link.hash.slice(1))) throw new Error('Missing link target ' + link.hash)
       }
-    }
+    })
+    const out = path.join(__dirname, 'Krinik_Oblivion_Mod_Pack_' + doc.version + '_guide.pdf')
+    await page.pdf({ path: out, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true })
+    console.log(out)
   } finally {
     await browser.close()
   }

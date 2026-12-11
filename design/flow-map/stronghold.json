@@ -85,7 +85,7 @@
    "name": "Как в Conan",
    "address": "?screen=stronghold&state=installed&menu=conan",
    "wait": "[data-screen=stronghold]",
-   "note": "Играть вверху справа, настройки внизу.",
+   "note": "Играть внизу справа, как в Conan; над ней настройки.",
    "file": "design/flow-map/screens-stronghold/stronghold-menu-conan.webp",
    "x": 380,
    "y": 4644
