@@ -82,6 +82,9 @@ def assemble(out, game, archives, map_archive, launcher):
     for language in ("RU", "EN"):
         filename = f"KOMP-{snap['release']}-{language}.pdf"
         shutil.copyfile(ROOT.parent / "docs/guide" / filename, guides / filename)
+    release_notes = ROOT.parent / "docs/releases" / (snap["release"] + ".md")
+    (out / "docs/releases").mkdir()
+    shutil.copyfile(release_notes, out / "docs/releases" / release_notes.name)
     shutil.copytree(FIXED / "licenses", out / "licenses")
     payload = out / "payload"
     for item in catalog["artifacts"].values():

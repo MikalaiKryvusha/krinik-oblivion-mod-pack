@@ -67,6 +67,10 @@
         "intro": "Полный локальный комплект уже содержит каталоги и архивы для обоих языков. При обычной установке выбирать каждый архив отдельно не требуется.",
         "sections": [
           {
+            "title": "Скачать лаунчер",
+            "body": "Откройте [загрузку лаунчера](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher.zip), распакуйте ZIP в отдельную папку и запустите файл KrinikOblivion с номером версии в имени. На GitHub доступен лаунчер. Для установки Full нужен отдельный полный офлайн-комплект. Если он у вас есть, следуйте шагам ниже."
+          },
+          {
             "title": "От ZIP до игры",
             "steps": [
               "Распакуйте KOMP-Full-0.1.0-Offline-win-x64.zip целиком. Оставьте catalog.json и папку payload рядом с KrinikOblivion_0.1.0.exe.",
@@ -305,7 +309,11 @@
         "sections": [
           {
             "title": "Что проверено",
-            "body": "Fixed RU и EN прошли запуск, диалог в Имперской тюрьме, сохранение, загрузку и восстановление исходников. Full EN установила 479 управляемых файлов с 41 записью порядка плагинов, Full RU — 495 файлов с 44 записями. Оба варианта дошли до главного меню через OBSE. После удаления прежняя ручная установка совпала с исходным состоянием по всем 495 проверяемым путям."
+            "body": "В Full EN лаунчер установил 480 файлов, в списке загрузки появилась 41 запись. Из главного меню открылась новая игра, прошёл вступительный ролик, появился экран выбора персонажа. В Full RU проверена установка 496 файлов с 44 записями. В Fixed ранее проверены диалог в Имперской тюрьме, сохранение и загрузка."
+          },
+          {
+            "title": "Предупреждения при запуске Full",
+            "body": "MSPR сообщает об отсутствующих ресурсах Bow Undraw, имени пакета DisplayDateTimeLocation и перекрытии записей между UORP, Lumière, RealLightsImperialCity и RobesUnlocker. Эти предупреждения сохранились при успешном старте новой игры."
           },
           {
             "title": "Где следить за проектом",
@@ -386,6 +394,10 @@
         "title": "First launch and installation",
         "intro": "The complete local bundle includes the catalogs and author archives for both languages. Normal installation uses those files automatically.",
         "sections": [
+          {
+            "title": "Download the launcher",
+            "body": "[Download the launcher](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher.zip), extract the ZIP into its own folder and run the KrinikOblivion executable inside. GitHub provides the standalone launcher. Installing Full requires a separate complete offline kit. If you have it, follow the steps below."
+          },
           {
             "title": "From the ZIP to the game",
             "steps": [
@@ -625,7 +637,11 @@
         "sections": [
           {
             "title": "Verification",
-            "body": "Fixed RU and EN passed launch, the Imperial Prison dialogue, saving, reloading and restoration. Full EN installed 479 managed files and 41 load-order entries; Full RU installed 495 files and 44 entries. Both reached the main menu through OBSE. After removal the earlier manual installation matched its starting state across all 495 checked paths."
+            "body": "Full EN installed 480 files with 41 load-order entries. Selecting New in the main menu played the opening cinematic and opened character creation. Full RU installed 496 files with 44 load-order entries. Earlier Fixed tests covered Imperial Prison dialogue and saving and loading."
+          },
+          {
+            "title": "Full startup warnings",
+            "body": "MSPR reports missing Bow Undraw assets, the DisplayDateTimeLocation package name, and overlapping records involving UORP, Lumière, RealLightsImperialCity and RobesUnlocker. New Game reached character creation with these warnings present."
           },
           {
             "title": "Project links",

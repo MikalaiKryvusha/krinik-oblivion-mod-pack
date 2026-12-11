@@ -153,8 +153,8 @@
     "id": "2303",
     "name": "Rabbit's Real Lights and Landscapes",
     "category": "Light and weather",
-    "ru": "Меняет освещение и тени в пейзажах Сиродила. При запуске скрипта возникла ошибка, и его работу в отдельных сценах ещё предстоит проверить.",
-    "en": "Adjusts outdoor light and shadows. A script error appeared at startup, and its effect in individual scenes still needs checking.",
+    "ru": "Меняет освещение и тени в пейзажах Сиродила. В 0.1.0 исправлен вызов движка при запуске. Эффект в отдельных сценах ещё предстоит проверить.",
+    "en": "Adjusts outdoor light and shadows. Version 0.1.0 fixes the script’s startup call. Its lighting effects in individual scenes still need checking.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2303",
     "ruOnly": false,
     "author": "RabbitDoesStuff"

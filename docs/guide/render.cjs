@@ -145,6 +145,7 @@ function renderHtml(doc, mods, lang) {
       <div class="mod">
         <h4><a href="${escapeHtml(m.url)}">${escapeHtml(m.name)}</a></h4>
         ${m.ruOnly ? '<span class="locale">' + t.russianOnly + '</span>' : ''}
+        <p><strong>${lang === 'ru' ? 'Автор' : 'Author'}</strong> · ${escapeHtml(m.author)}</p>
         <p>${inline(m[lang])}</p>
       </div>`).join('')
     return '<section><h3 id="category-' + i + '">' + t.categories[i] + '</h3>' + records + '</section>'
