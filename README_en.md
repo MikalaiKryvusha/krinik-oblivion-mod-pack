@@ -21,8 +21,6 @@
 
 **Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
 
-On the road at dusk, lanterns glow at the signposts and inns, and you catch the light of a traveler's torch long before you see the traveler. Campfires and Ayleid wells shine from a long way off. The map points you to the nearest shrine, a whistle brings your horse, and your skills keep climbing past 100. This is a Cyrodiil you will want to come back to night after night.
-
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher.exe"><img src="art/storefront/download-en.webp" width="275" alt="Download the Windows launcher"></a></p>
 
 ## Two editions

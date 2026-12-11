@@ -21,8 +21,6 @@
 
 **Krinik Oblivion Mod Pack расширяет и дополняет Oblivion Remastered. Живой и насыщенный мир Сиродила становится удобнее и захватывает надолго.**
 
-Вечером на тракте горят фонари у указателей и трактиров, а огонёк факела вы замечаете раньше, чем самого путника. Костры и айлейдские колодцы светятся издалека. Карта подскажет, где ближайшее святилище, конь прибежит на свист, а навыки героя растут и выше 100. В такой Сиродил хочется возвращаться вечер за вечером.
-
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher.exe"><img src="art/storefront/download-ru.webp" width="275" alt="Скачать лаунчер для Windows"></a></p>
 
 ## Два варианта сборки
