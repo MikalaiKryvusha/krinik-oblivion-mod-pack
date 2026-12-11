@@ -565,6 +565,7 @@ sealed class KompInstall
                 if (planner.Inspect(root, verifyPendingResult: true).Status != (next == null ? "ready" : "installed"))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
                 File.Move(Komp.At(root, Komp.Pending), Path.Combine(work, "done.json"));
+                RemoveEmptyFolders(root, changes);
                 progress?.Invoke(total, total);
             }
             catch
@@ -680,6 +681,46 @@ sealed class KompInstall
             output.Flush(true);
         }
         RequireHash(destination, digest);
+    }
+
+    // Папки чистой игры, которые остаются всегда: их не убирает ни удаление, ни смена варианта.
+    static readonly HashSet<string> KeepFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "OblivionRemastered", "OblivionRemastered/Binaries", "OblivionRemastered/Binaries/Win64", "OblivionRemastered/Content",
+        "OblivionRemastered/Content/Paks", "OblivionRemastered/Content/Dev", "OblivionRemastered/Content/Dev/ObvData",
+        "OblivionRemastered/Content/Dev/ObvData/Data", Komp.Journal.Contains("/") ? Komp.Journal.Substring(0, Komp.Journal.IndexOf('/')) : ".komp",
+    };
+
+    // Папки, опустевшие после переноса: у каждого убранного файла — его папка и родительские вверх, пока папка пуста и не из списка чистой игры.
+    // Удаление и смена варианта оставляли пустые папки сборки (14 папок модов UE4SS после перехода на исправленную ваниль, стенд 2026-12-12 01:48;
+    // Николай 02:23: «убрать пустые папки, которые остаются после удаления сборки»). Работа — по убранным файлам, не обход папки игры. [NOT-TESTED]
+    static void RemoveEmptyFolders(string root, List<Change> changes)
+    {
+        string top = Path.GetFullPath(root).TrimEnd('\\');
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        int removedFiles = 0, removedFolders = 0;
+        try { RemoveEmpty(); }
+        finally { MetalWindow.Log("уборка папок: убранных файлов " + removedFiles + ", пустых папок убрано " + removedFolders); }
+        // Сначала все папки-кандидаты (папки убранных файлов и их родители до папок чистой игры), потом — от самых глубоких к верхним: папка мода
+        // с файлом и подпапкой пустеет только после подпапки (стенд 2026-12-12 02:29: при обходе по файлам папки модов UE4SS оставались).
+        void RemoveEmpty()
+        {
+            foreach (var change in changes)
+            {
+                if (change.After != null) continue;
+                removedFiles++;
+                string dir = Path.GetDirectoryName(Komp.At(root, change.Path).Replace('/', '\\'));
+                while (dir != null && dir.Length > top.Length && dir.StartsWith(top + "\\", StringComparison.OrdinalIgnoreCase)
+                       && !KeepFolders.Contains(dir.Substring(top.Length + 1).Replace('\\', '/')) && seen.Add(dir))
+                    dir = Path.GetDirectoryName(dir);
+            }
+            foreach (var dir in seen.OrderByDescending(d => d.Length))
+                try
+                {
+                    if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) { Directory.Delete(dir); removedFolders++; }
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+        }
     }
 
     static void RequireHash(string path, string expected)
