@@ -35,7 +35,7 @@ static class Ui
         // Имя языка в выпадающем списке — на нём самом, одно в обеих таблицах (`[OWNER]` 2026-11-18 15:55, макет «language»).
         S("lang.name.ru", "Русский", "Русский");
         S("lang.name.en", "English", "English");
-        S("launcher.version", "Лаунчер: {0}", "Launcher: {0}");
+        S("launcher.version", "Лаунчер {0}", "Launcher {0}");   // без двоеточия, как плашка макета KUIPS (TC L4)
         S("notes", "Что нового", "What's new");
         S("link.Почта", "Почта", "Email");
         // --- кнопки столбика

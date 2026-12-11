@@ -350,15 +350,17 @@ sealed class UpdatePlate : Control
     // Строка по центру: часть до {0}, номер золотом, часть после; перенос не нужен — самая длинная строка короче плашки (проверено кадрами).
     void Line(List<(GraphicsPath, Color)> runs, string format, string number, float baseline)
     {
+        // Бумажная панель — Georgia, как .update-notices p макета (TC L11); у металла Conan — прежний Look.Value.
+        var family = Paper != null ? Look.Serif : Look.Value;
         float px = TEXT_PX * scale;
         int at = format.IndexOf("{0}", StringComparison.Ordinal);
         string head = at >= 0 ? format.Substring(0, at) : format, tail = at >= 0 ? format.Substring(at + 3) : "";
         string num = at >= 0 ? number : "";
-        Func<string, FontStyle, float> w = (t, st) => Lettering.Advance(t, Look.Value, st, px);
+        Func<string, FontStyle, float> w = (t, st) => Lettering.Advance(t, family, st, px);
         float total = w(head, FontStyle.Regular) + w(num, FontStyle.Bold) + w(tail, FontStyle.Regular), x = (Width - total) / 2;
-        runs.Add((Look.Text(head, Look.Value, FontStyle.Regular, px, x, baseline), TextInk)); x += w(head, FontStyle.Regular);
-        runs.Add((Look.Text(num, Look.Value, FontStyle.Bold, px, x, baseline), NumberInk)); x += w(num, FontStyle.Bold);
-        runs.Add((Look.Text(tail, Look.Value, FontStyle.Regular, px, x, baseline), TextInk));
+        runs.Add((Look.Text(head, family, FontStyle.Regular, px, x, baseline), TextInk)); x += w(head, FontStyle.Regular);
+        runs.Add((Look.Text(num, family, FontStyle.Bold, px, x, baseline), NumberInk)); x += w(num, FontStyle.Bold);
+        runs.Add((Look.Text(tail, family, FontStyle.Regular, px, x, baseline), TextInk));
     }
 }
 

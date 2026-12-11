@@ -1317,6 +1317,38 @@ static class Skin
     // Плашка версии лаунчера — та же картинка, что у «RU» (Николай 2026-12-11 22:21 «стиль обводок разный, баг»).
     public static readonly Bitmap Language = KrinikOblivionLauncher.LoadBitmap("res.plate-language.png");
 
+    // Кнопки — картинка целиком по размеру кнопки, как в макете (background: … center / 100% 100%): нарезка на девять частей сдвигала внутреннюю
+    // гравировку картинки поперёк надписи (снимок 2026-12-11 22:36). [NOT-TESTED]
+    public static RectangleF Stretch(Graphics g, Bitmap img, RectangleF d, float brightness)
+    {
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        using (var ia = new ImageAttributes())
+        {
+            ia.SetWrapMode(WrapMode.TileFlipXY);
+            if (brightness != 1f) ia.SetColorMatrix(new ColorMatrix { Matrix00 = brightness, Matrix11 = brightness, Matrix22 = brightness });
+            g.DrawImage(img, Rectangle.Round(d), 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia);
+        }
+        return RectangleF.Inflate(d, -d.Height * .12f, -d.Height * .1f);
+    }
+
+    static readonly Dictionary<string, Bitmap[]> pieces = new Dictionary<string, Bitmap[]>();
+
+    static Bitmap[] Pieces(Bitmap img, float[] sx, float[] sy)
+    {
+        string key = img.GetHashCode() + "|" + (int)sx[1] + "|" + (int)sy[1];
+        if (pieces.TryGetValue(key, out var cut)) return cut;
+        cut = new Bitmap[9];
+        for (int r = 0; r < 3; r++)
+            for (int c = 0; c < 3; c++)
+            {
+                var rect = Rectangle.Round(RectangleF.FromLTRB(sx[c], sy[r], sx[c + 1], sy[r + 1]));
+                if (rect.Width > 0 && rect.Height > 0) cut[r * 3 + c] = img.Clone(rect, PixelFormat.Format32bppPArgb);
+            }
+        pieces[key] = cut;
+        return cut;
+    }
+
     public static Bitmap For(ColorBlend face) =>
         face == Metal.GoldFace || face == Metal.GoldHover || face == Metal.GoldDown ? Primary : Secondary;
 
@@ -1331,6 +1363,9 @@ static class Skin
         dc = Math.Min(dc, Math.Min(d.Width, d.Height) / 2f);
         float[] sx = { 0, sc, img.Width - sc, img.Width }, sy = { 0, sc, img.Height - sc, img.Height };
         float[] dx = { d.Left, d.Left + dc, d.Right - dc, d.Right }, dy = { d.Top, d.Top + dc, d.Bottom - dc, d.Bottom };
+        // Каждая из девяти частей — своя картинка (вырезана один раз): при сжатии бикубика не тянет в часть пиксели соседней — без этого по лицу
+        // кнопки шла светлая линия от края картинки (снимок 2026-12-11 22:35). [NOT-TESTED]
+        var parts = Pieces(img, sx, sy);
         using (var ia = new ImageAttributes())
         {
             ia.SetWrapMode(WrapMode.TileFlipXY);
@@ -1339,8 +1374,9 @@ static class Skin
                 for (int c = 0; c < 3; c++)
                 {
                     var dest = Rectangle.Round(RectangleF.FromLTRB(dx[c], dy[r], dx[c + 1], dy[r + 1]));
-                    if (dest.Width > 0 && dest.Height > 0)
-                        g.DrawImage(img, dest, sx[c], sy[r], sx[c + 1] - sx[c], sy[r + 1] - sy[r], GraphicsUnit.Pixel, ia);
+                    var part = parts[r * 3 + c];
+                    if (dest.Width > 0 && dest.Height > 0 && part != null)
+                        g.DrawImage(part, dest, 0, 0, part.Width, part.Height, GraphicsUnit.Pixel, ia);
                 }
         }
         return RectangleF.Inflate(d, -dc / 2f, -d.Height * .1f);
@@ -1439,7 +1475,7 @@ static class Metal
             // Наведение — ярче на 15 %, как filter: brightness() макета; погасшая кнопка — темнее.
             bool hover = faceBlend == GoldHover || faceBlend.Colors[0].ToArgb() == Html("#56412b").ToArgb();
             float bright = rimBlend == RimOff ? .62f : hover ? 1.15f : 1f;
-            return Skin.Nine(g, skin, new RectangleF(bounds.X, bounds.Y, bounds.Width, bounds.Height), bright);
+            return Skin.Stretch(g, skin, new RectangleF(bounds.X, bounds.Y, bounds.Width, bounds.Height), bright);
         }
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
@@ -1714,7 +1750,8 @@ sealed class MetalButton : Button
             }
             TextRenderer.DrawText(g, Text, Font, text, Enabled ? Metal.Html("#f6e4bc") : Metal.Html("#8a847b"), flags);
         }
-        if (Focused && ShowFocusCues)
+        // Пунктир фокуса Conan ложится на бумажную плашку поперёк надписи (снимок 22:35) — в виде Обливиона его нет. [NOT-TESTED]
+        if (Focused && ShowFocusCues && !Skin.On)
             using (var pen = new Pen(Color.FromArgb(150, Gold && Enabled ? Metal.Html("#2a1606") : Metal.Html("#f6e4bc")), 1f) { DashStyle = DashStyle.Dot })
                 g.DrawRectangle(pen, Rectangle.Inflate(Rectangle.Round(face), -(int)(3 * scale), -(int)(3 * scale)));
     }
