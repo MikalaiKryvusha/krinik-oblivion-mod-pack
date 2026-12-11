@@ -66,16 +66,11 @@ function updateNotices({ packVersion, launcherVersion }) {
 
 function stronghold() {
   const installed = previewState === 'installed' || previewState === 'installed-updates';
-  const menu = installed ? route.get('menu') : null;
+  // Николай 2026-12-11 22:58 (кадр окна 0.2.0) и 22:59 «другие убирай»: у установленной сборки один расклад — «⚙ Настройки сборки» узкой
+  // плашкой по центру над «Играть»; варианты «Две кнопки рядом» и «Играть и шестерёнка» сняты с листа.
   const playButton = '<button class="plate primary menu-play" type="button" data-action="play">Играть</button>';
   const settingsButton = '<button class="plate build-settings" type="button" data-action="setup">Настройки сборки</button>';
-  let actionMenu = '';
-  if (menu === 'conan' || menu === 'paired') {
-    actionMenu = `<div class="rail menu-${menu}">${playButton}${settingsButton}</div>`;
-  } else if (menu === 'compact') {
-    actionMenu = `<div class="rail menu-compact">${playButton}
-      <button class="menu-gear" type="button" data-action="setup" aria-label="Настройки сборки" title="Настройки сборки">⚙</button></div>`;
-  }
+  const actionMenu = installed ? `<div class="rail menu-conan">${playButton}${settingsButton}</div>` : '';
   const matchPackUpdate = previewState === 'installed-updates';
   const hasLauncherUpdate = matchPackUpdate || previewState === 'launcher-update';
   return `
@@ -245,6 +240,37 @@ function showAbout() {
   openDialog('О сборке', 'about');
 }
 
+// Как у Conan и в окне 0.2.0 (showRemoval → showPlan): «Удалить сборку» задаёт один вопрос, «Нет» по умолчанию; лаунчер остаётся открытым.
+function showRemoval() {
+  dialogBody.innerHTML = `
+    <p class="remove-question">Удалить сборку Krinik Oblivion Mod Pack и вернуть игру в тот вид, в каком она была до установки сборки? Сохранения останутся на месте. Закройте игру перед удалением.</p>
+    <div class="native-answers">
+      <button class="plate answer" type="button" data-answer="yes">Да</button>
+      <button class="plate answer" type="button" data-answer="no">Нет</button>
+    </div>`;
+  dialogBody.querySelectorAll('[data-answer]').forEach(button => { button.onclick = () => dialog.close(); });
+  openDialog('Удаление сборки', 'install');
+}
+
+// Окно отзыва (Николай 2026-12-11 23:00 «можешь в макет добавить вид подпрограммы отзыва» · «только починить его нужно»; 23:07 «кнопки
+// вразнабой, непонятно, как ими пользоваться» · «нужно сильно упростить» · «чтобы отзыв написать - 5 кнопок - НОНСЕНС!!!»): поле и одна кнопка.
+// «Отправить отзыв» сохраняет отзыв и журналы игры архивом на рабочий стол, показывает архив в Проводнике и открывает письмо автору; строка под
+// кнопкой говорит, куда приложить архив.
+function showFeedback() {
+  dialogBody.innerHTML = `
+    <form class="feedback-form">
+      <label class="feedback-note">Напишите отзыв, поделитесь идеями или сообщите об ошибке.
+        <textarea rows="5"></textarea></label>
+      <button class="plate primary send-feedback" type="button">Отправить отзыв</button>
+      <p class="feedback-sent" hidden>Архив с отзывом и журналами игры сохранён на рабочем столе: KOMP-feedback-20261211-230700.zip.
+        Приложите его к письму на адрес kotkrinik@yandex.ru или к сообщению в разделе
+        <a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues" target="_blank" rel="noopener noreferrer">Issues на GitHub</a>.</p>
+    </form>`;
+  const form = dialogBody.querySelector('form');
+  form.querySelector('.send-feedback').onclick = () => { form.querySelector('.feedback-sent').hidden = false; };
+  openDialog('Отзыв о сборке', 'feedback');
+}
+
 function showSummary(state, includeVoice = true) {
   const list = document.createElement('dl');
   list.className = 'summary';
@@ -268,18 +294,25 @@ function showSummary(state, includeVoice = true) {
 
 function showSetup(launcher, installing = false, onPlan = null, available = null, folderPicker = null) {
   const state = preference.get(launcher);
-  const chooseVoice = !installing && !onPlan;
+  // Николай 2026-12-11 22:30: в «Настройках сборки» — вариант, язык и «Удалить сборку». Озвучку задаёт вариант (полная русская — SynthVoiceRu),
+  // выбора озвучки нет нигде, как в окне 0.2.0 (native-preview.js передаёт onPlan, и chooseVoice там всегда ложно).
+  const chooseVoice = false;
   dialogBody.innerHTML = `
     <form class="dialog-form">
       <label class="game-folder-label">Папка игры<span class="game-folder-field"><input name="gameFolder" type="text" spellcheck="false"><button type="button" class="folder-browse">Обзор…</button></span></label>
       <div class="preferences${chooseVoice ? '' : ' first-install-language'}">
-        <label>Язык сборки<span class="pack-language-select"><select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></span></label>
+        <label>Язык сборки<span class="select-field"><select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></span></label>
         ${chooseVoice ? `<label>Озвучка<select name="voice">${voices.map(voice => `<option>${voice}</option>`).join('')}</select></label>` : ''}
       </div>
       ${choices('dialog-pack')}
-      <button class="plate primary" type="submit">${installing ? 'Установить сборку' : 'Применить'}</button>
+      <div class="dialog-buttons">
+        ${installing ? '' : '<button class="plate remove-pack" type="button">Удалить сборку</button>'}
+        <button class="plate primary" type="submit">${installing ? 'Установить сборку' : 'Применить'}</button>
+      </div>
     </form>`;
   const form = dialogBody.querySelector('form');
+  const removeButton = form.querySelector('.remove-pack');
+  if (removeButton) removeButton.onclick = () => { dialog.close(); showRemoval(); };
   if (form.elements.gameFolder) {
     const field = form.elements.gameFolder;
     field.value = folderPicker ? folderPicker.root ?? '' : state.gameFolder || 'D:\\Games\\Oblivion Remastered';
@@ -357,6 +390,8 @@ previewRoot.addEventListener('click', event => {
     showSummary(preference.get(launcher));
   } else if (action === 'about') {
     showAbout();
+  } else if (action === 'report') {
+    showFeedback();
   } else {
     const [title, text] = messages[action];
     const paragraph = document.createElement('p');

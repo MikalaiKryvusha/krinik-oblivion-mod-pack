@@ -40,6 +40,7 @@ static class Ui
         S("link.Почта", "Почта", "Email");
         // --- кнопки столбика
         S("btn.play", "Играть", "Play");
+        S("box.play.running", "Oblivion Remastered уже запущена. Закройте игру перед новым запуском.", "Oblivion Remastered is already running. Close the game before starting it again.");
         S("btn.install", "Установить сборку", "Install mod pack");
         S("btn.pick", "Указать папку игры", "Choose game folder");
         S("btn.resume", "Продолжить скачивание", "Resume download");

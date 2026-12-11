@@ -142,7 +142,10 @@ static class Komp
     {
         CheckRelative(path);
         if (path.Contains('\\') || path.Split('/').Any(p => p.Contains('~') && p != "~mods") ||
-            !(path.StartsWith("OblivionRemastered/", StringComparison.Ordinal) || path.StartsWith("KrinikOblivionModPack/", StringComparison.Ordinal)) ||
+            // MagicLoader/ — в корне игры, как в лаунчере 0.2.0 (Planning.cs:373): при переносе на .NET Framework папка выпала, и обновление до 0.3.0
+            // (199 файлов MagicLoader в карте) кончалось отказом «путь за пределами файлов сборки» (2026-12-11 23:26). [NOT-TESTED]
+            !(path.StartsWith("OblivionRemastered/", StringComparison.Ordinal) || path.StartsWith("MagicLoader/", StringComparison.Ordinal) ||
+              path.StartsWith("KrinikOblivionModPack/", StringComparison.Ordinal)) ||
             Matches(path, Shipping))
             throw new InvalidDataException("Каталог содержит путь за пределами файлов сборки: " + path);
     }

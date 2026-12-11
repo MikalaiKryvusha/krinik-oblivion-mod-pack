@@ -23,7 +23,7 @@
    "name": "Первая установка",
    "address": "?screen=stronghold",
    "wait": "[data-screen=stronghold]",
-   "note": "Кнопка «Установить сборку» внизу справа. Плашки слева появятся, когда будут доступны обновления.",
+   "note": "Кнопка «Установить сборку» внизу справа. Слева внизу «О сборке», «Руководство» и «Отзыв».",
    "file": "design/flow-map/screens-stronghold/stronghold-home.webp",
    "x": 380,
    "y": 260
@@ -39,10 +39,86 @@
      "wait": "#details[open]"
     }
    ],
-   "note": "В окне установки можно выбрать русский или английский язык сборки и вариант сборки «Исправленная ваниль» или «Полная сборка Krinik Oblivion Mod Pack».",
+   "note": "В окне установки выбирают папку игры, язык сборки и вариант: «Исправленная ваниль» или «Полная сборка Krinik Oblivion Mod Pack». Озвучку задаёт вариант.",
    "file": "design/flow-map/screens-stronghold/stronghold-install.webp",
    "x": 1890,
    "y": 260
+  },
+  {
+   "id": "stronghold-download-progress",
+   "name": "Скачивание файлов",
+   "address": "?screen=stronghold&state=download-progress",
+   "wait": ".has-task .task-progress",
+   "note": "Пример показаний при загрузке. Игрок видит объём, скорость и время.",
+   "file": "design/flow-map/screens-stronghold/stronghold-download-progress.webp",
+   "x": 3400,
+   "y": 260
+  },
+  {
+   "id": "stronghold-install-progress",
+   "name": "Установка на главном экране",
+   "address": "?screen=stronghold&state=install-progress",
+   "wait": ".has-task .task-progress",
+   "note": "После выбора варианта и языка окно выбора закрывается. На главном экране видны операция и ход установки.",
+   "file": "design/flow-map/screens-stronghold/stronghold-install-progress.webp",
+   "x": 4910,
+   "y": 260
+  },
+  {
+   "id": "stronghold-installed",
+   "name": "Сборка установлена",
+   "address": "?screen=stronghold&state=installed",
+   "wait": "[data-screen=stronghold]",
+   "note": "«Играть» внизу справа, над ней по центру узкая плашка «Настройки сборки», как в окне 0.2.0.",
+   "file": "design/flow-map/screens-stronghold/stronghold-installed.webp",
+   "x": 380,
+   "y": 3436
+  },
+  {
+   "id": "stronghold-settings",
+   "name": "Настройки сборки",
+   "address": "?screen=stronghold&state=installed",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=setup]",
+     "wait": "#details[open]"
+    }
+   ],
+   "note": "Папка игры, язык и вариант сборки. «Удалить сборку» стоит слева, «Применить» справа.",
+   "file": "design/flow-map/screens-stronghold/stronghold-settings.webp",
+   "x": 1890,
+   "y": 3436
+  },
+  {
+   "id": "stronghold-remove",
+   "name": "Удаление сборки",
+   "address": "?screen=stronghold&state=installed",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=setup]",
+     "wait": "#details[open]"
+    },
+    {
+     "click": ".remove-pack",
+     "wait": ".remove-question"
+    }
+   ],
+   "note": "Один вопрос, по умолчанию «Нет». После удаления лаунчер остаётся открытым и предлагает «Установить сборку».",
+   "file": "design/flow-map/screens-stronghold/stronghold-remove.webp",
+   "x": 3400,
+   "y": 3436
+  },
+  {
+   "id": "stronghold-installed-updates",
+   "name": "Обновления после установки",
+   "address": "?screen=stronghold&state=installed-updates",
+   "wait": "[data-screen=stronghold]",
+   "note": "Плашки обновления сборки и лаунчера находятся слева, «Настройки сборки» стоит над кнопкой «Играть».",
+   "file": "design/flow-map/screens-stronghold/stronghold-installed-updates.webp",
+   "x": 380,
+   "y": 4644
   },
   {
    "id": "stronghold-about",
@@ -57,8 +133,60 @@
    ],
    "note": "Почта автора и два полных адреса GitHub.",
    "file": "design/flow-map/screens-stronghold/stronghold-about.webp",
+   "x": 380,
+   "y": 1848
+  },
+  {
+   "id": "stronghold-language",
+   "name": "Язык окна",
+   "address": "?screen=stronghold",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": ".language-picker > button",
+     "wait": ".language-options:not([hidden])"
+    }
+   ],
+   "note": "Список языков, как в окне 0.2.0: тёмная плашка с золотой каймой, текущий язык отмечен золотой полосой слева.",
+   "file": "design/flow-map/screens-stronghold/stronghold-language.webp",
    "x": 1890,
-   "y": 1468
+   "y": 1848
+  },
+  {
+   "id": "stronghold-feedback",
+   "name": "Окно отзыва",
+   "address": "?screen=stronghold",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=report]",
+     "wait": "#details[open]"
+    }
+   ],
+   "note": "Поле отзыва и одна кнопка «Отправить отзыв».",
+   "file": "design/flow-map/screens-stronghold/stronghold-feedback.webp",
+   "x": 3400,
+   "y": 1848
+  },
+  {
+   "id": "stronghold-feedback-sent",
+   "name": "Архив отзыва сохранён",
+   "address": "?screen=stronghold",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=report]",
+     "wait": "#details[open]"
+    },
+    {
+     "click": ".send-feedback",
+     "wait": ".feedback-sent:not([hidden])"
+    }
+   ],
+   "note": "Кнопка сохранила отзыв и журналы игры архивом на рабочий стол, показала архив и открыла письмо автору. Строка говорит, куда приложить архив.",
+   "file": "design/flow-map/screens-stronghold/stronghold-feedback-sent.webp",
+   "x": 4910,
+   "y": 1848
   },
   {
    "id": "stronghold-launcher-update",
@@ -68,83 +196,7 @@
    "note": "Лаунчер можно обновить до установки сборки. Уведомление появляется под названием слева.",
    "file": "design/flow-map/screens-stronghold/stronghold-launcher-update.webp",
    "x": 380,
-   "y": 3056
-  },
-  {
-   "id": "stronghold-installed-updates",
-   "name": "Обновления после установки",
-   "address": "?screen=stronghold&state=installed-updates",
-   "wait": "[data-screen=stronghold]",
-   "note": "Сборка установлена. Плашки обновления сборки и лаунчера находятся слева, «Настройка сборки» расположена над кнопкой «Играть».",
-   "file": "design/flow-map/screens-stronghold/stronghold-installed-updates.webp",
-   "x": 1890,
-   "y": 3056
-  },
-  {
-   "id": "stronghold-menu-conan",
-   "name": "Как в Conan",
-   "address": "?screen=stronghold&state=installed&menu=conan",
-   "wait": "[data-screen=stronghold]",
-   "note": "Играть внизу справа, как в Conan; над ней настройки.",
-   "file": "design/flow-map/screens-stronghold/stronghold-menu-conan.webp",
-   "x": 380,
-   "y": 4644
-  },
-  {
-   "id": "stronghold-menu-paired",
-   "name": "Две кнопки рядом",
-   "address": "?screen=stronghold&state=installed&menu=paired",
-   "wait": "[data-screen=stronghold]",
-   "note": "Настройки слева, большая кнопка запуска справа.",
-   "file": "design/flow-map/screens-stronghold/stronghold-menu-paired.webp",
-   "x": 1890,
-   "y": 4644
-  },
-  {
-   "id": "stronghold-menu-compact",
-   "name": "Играть и шестерёнка",
-   "address": "?screen=stronghold&state=installed&menu=compact",
-   "wait": "[data-screen=stronghold]",
-   "note": "Шестерёнка справа от кнопки запуска открывает настройки.",
-   "file": "design/flow-map/screens-stronghold/stronghold-menu-compact.webp",
-   "x": 3400,
-   "y": 4644
-  },
-  {
-   "id": "stronghold-settings",
-   "name": "Настройки сборки",
-   "address": "?screen=stronghold&state=installed&menu=compact",
-   "wait": "[data-screen=stronghold]",
-   "steps": [
-    {
-     "click": "button[data-action=setup]",
-     "wait": "#details[open]"
-    }
-   ],
-   "note": "Путь к папке игры можно изменить здесь и при установке.",
-   "file": "design/flow-map/screens-stronghold/stronghold-settings.webp",
-   "x": 3400,
-   "y": 5852
-  },
-  {
-   "id": "stronghold-download-progress",
-   "name": "Скачивание файлов",
-   "address": "?screen=stronghold&state=download-progress",
-   "wait": ".has-task .task-progress",
-   "note": "Пример показаний при загрузке. Игрок видит объём, скорость и время.",
-   "file": "design/flow-map/screens-stronghold/stronghold-download-progress.webp",
-   "x": 380,
-   "y": 7440
-  },
-  {
-   "id": "stronghold-install-progress",
-   "name": "Установка на главном экране",
-   "address": "?screen=stronghold&state=install-progress",
-   "wait": ".has-task .task-progress",
-   "note": "После выбора исправленной ванили и языка окно выбора закрывается. На главном экране видны операция и ход установки.",
-   "file": "design/flow-map/screens-stronghold/stronghold-install-progress.webp",
-   "x": 1890,
-   "y": 7440
+   "y": 6232
   }
  ],
  "links": [
@@ -154,19 +206,44 @@
    "label": "Установить сборку"
   },
   {
+   "from": "stronghold-install",
+   "to": "stronghold-download-progress",
+   "label": "Установить сборку"
+  },
+  {
+   "from": "stronghold-download-progress",
+   "to": "stronghold-install-progress",
+   "label": "Файлы скачаны"
+  },
+  {
+   "from": "stronghold-installed",
+   "to": "stronghold-settings",
+   "label": "Настройки сборки"
+  },
+  {
+   "from": "stronghold-settings",
+   "to": "stronghold-remove",
+   "label": "Удалить сборку"
+  },
+  {
    "from": "stronghold-home",
    "to": "stronghold-about",
    "label": "О сборке"
   },
   {
-   "from": "stronghold-menu-compact",
-   "to": "stronghold-settings",
-   "label": "Настройки сборки"
+   "from": "stronghold-home",
+   "to": "stronghold-language",
+   "label": "RU"
   },
   {
-   "from": "stronghold-install",
-   "to": "stronghold-install-progress",
-   "label": "Установить сборку"
+   "from": "stronghold-home",
+   "to": "stronghold-feedback",
+   "label": "Отзыв"
+  },
+  {
+   "from": "stronghold-feedback",
+   "to": "stronghold-feedback-sent",
+   "label": "Отправить отзыв"
   }
  ],
  "layout": [
@@ -184,63 +261,73 @@
      0
     ],
     [
-     "stronghold-about",
-     1,
-     1
-    ]
-   ]
-  },
-  {
-   "name": "Доступные обновления",
-   "places": [
-    [
-     "stronghold-launcher-update",
-     0,
-     0
-    ],
-    [
-     "stronghold-installed-updates",
-     1,
-     0
-    ]
-   ]
-  },
-  {
-   "name": "Правое меню после установки",
-   "places": [
-    [
-     "stronghold-menu-conan",
-     0,
-     0
-    ],
-    [
-     "stronghold-menu-paired",
-     1,
-     0
-    ],
-    [
-     "stronghold-menu-compact",
-     2,
-     0
-    ],
-    [
-     "stronghold-settings",
-     2,
-     1
-    ]
-   ]
-  },
-  {
-   "name": "Ход установки",
-   "places": [
-    [
      "stronghold-download-progress",
-     0,
+     2,
      0
     ],
     [
      "stronghold-install-progress",
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Окна главного экрана",
+   "places": [
+    [
+     "stronghold-about",
+     0,
+     0
+    ],
+    [
+     "stronghold-language",
      1,
+     0
+    ],
+    [
+     "stronghold-feedback",
+     2,
+     0
+    ],
+    [
+     "stronghold-feedback-sent",
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Сборка установлена",
+   "places": [
+    [
+     "stronghold-installed",
+     0,
+     0
+    ],
+    [
+     "stronghold-settings",
+     1,
+     0
+    ],
+    [
+     "stronghold-remove",
+     2,
+     0
+    ],
+    [
+     "stronghold-installed-updates",
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "Обновление лаунчера",
+   "places": [
+    [
+     "stronghold-launcher-update",
+     0,
      0
     ]
    ]
@@ -250,26 +337,26 @@
   {
    "name": "Первая установка",
    "y": 260,
-   "height": 2416
-  },
-  {
-   "name": "Доступные обновления",
-   "y": 3056,
    "height": 1208
   },
   {
-   "name": "Правое меню после установки",
-   "y": 4644,
+   "name": "Окна главного экрана",
+   "y": 1848,
+   "height": 1208
+  },
+  {
+   "name": "Сборка установлена",
+   "y": 3436,
    "height": 2416
   },
   {
-   "name": "Ход установки",
-   "y": 7440,
+   "name": "Обновление лаунчера",
+   "y": 6232,
    "height": 1208
   }
  ],
  "sheet": {
-  "width": 5030,
-  "height": 9148
+  "width": 6540,
+  "height": 7940
  }
 }

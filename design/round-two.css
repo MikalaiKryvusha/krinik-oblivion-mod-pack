@@ -216,7 +216,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .task-progress progress { display: block; appearance: none; width: 100%; height: 10px; }
 .task-progress progress::-webkit-progress-bar { background: #d3bea0; border: 1px solid #816141; box-shadow: inset 0 1px 2px #50391f44; }
 .task-progress progress::-webkit-progress-value { background: linear-gradient(#b28b4d, #805328); }
-.stronghold .primary, dialog[data-surface="install"] .primary {
+.stronghold .primary, dialog[data-surface="install"] .primary, dialog[data-surface="feedback"] .primary {
   border-image: none;
   border-color: transparent;
   background: var(--install-ivory) center / 100% 100% no-repeat;
@@ -227,16 +227,13 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   border-color: transparent;
   background: var(--secondary-action) center / 100% 100% no-repeat;
 }
-.stronghold .build-settings { justify-self: end; width: 204px; min-height: 51px; padding: 8px 14px; font-size: 16px; }
-.stronghold .build-settings { justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 224px; }
+/* Николай 2026-12-11 22:58, кадр окна 0.2.0: «⚙ Настройки сборки» — узкая тёмная плашка по центру над «Играть», ниже неё почти вдвое,
+   с промежутком около половины её высоты (кадр KUMM/.work/launcher030/komp020_rail.webp: плашка 0,58 ширины и 0,57 высоты «Играть», промежуток 0,45). */
+.stronghold .build-settings { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 224px; min-height: 48px; padding: 6px 14px; font-size: 16px; }
 .stronghold .build-settings::before { content: "⚙"; font: 20px/1 "Segoe UI Symbol", sans-serif; color: #ead7ac; transform: translateY(-2px); }
 /* Николай 2026-12-11 20:51–20:52: «Играть» стоит внизу справа, как у Conan; над ней — «Настройки сборки» */
 .stronghold .menu-conan { width: 285px; display: flex; flex-direction: column-reverse; gap: 10px; }
 .stronghold .menu-conan .build-settings { align-self: center; }
-.stronghold .menu-paired { width: 470px; grid-template-columns: 215px 1fr; align-items: center; }
-.menu-paired .build-settings { grid-area: 1 / 1; }
-.menu-compact { grid-template-columns: 1fr 54px; align-items: center; }
-.menu-gear { display: grid; place-items: center; height: 50px; border: 0; color: #f0dfc0; font: 24px "Segoe UI Symbol", sans-serif; background: var(--window-square) center / 100% 100% no-repeat; cursor: pointer; }
 .game-folder-label { display: grid; gap: 5px; font-size: 13px; }
 .game-folder-field { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .game-folder-field input, .folder-browse { min-width: 0; min-height: 36px; border: 1px solid #896741; background: #f2e3bf; color: #322315; padding-inline: 8px; font: inherit; }
@@ -422,16 +419,32 @@ dialog p { margin: 16px 0 0; line-height: 1.5; }
 .dialog-form { display: grid; gap: 16px; margin-top: 16px; }
 .preferences { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .preferences label { display: grid; gap: 5px; font-size: 13px; }
-.preferences select { height: 39px; padding: 3px 7px; border: 1px solid #896741; background: #f2e3bf; color: #322315; }
 .dialog-form .primary { min-height: 45px; justify-self: end; font-size: 18px; }
-.pack-language-select { position: relative; display: block; }
-.pack-language-select select { width: 100%; appearance: none; padding-right: 40px; }
-.pack-language-select::after {
+/* Николай 2026-12-11 22:59 «что с шевронами»: у каждого выпадающего списка одна и та же нарисованная стрелка; стрелка браузера не показывается нигде. */
+dialog select { height: 39px; padding: 3px 7px; border: 1px solid #896741; background: #f2e3bf; color: #322315; font: 14px "Segoe UI", sans-serif; }
+.select-field { position: relative; display: block; }
+.select-field select { width: 100%; appearance: none; padding-right: 40px; }
+.select-field::after {
   content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px;
   border: solid #493620; border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none;
 }
 .first-install-language { grid-template-columns: minmax(0, 1fr); }
-dialog[data-surface="install"], dialog[data-surface="about"] {
+/* Тёмные плашки бумажных окон — та же картинка, что у тёмных кнопок главного окна («О сборке», «Настройки сборки»). */
+dialog .plate:not(.primary) { border: 0; border-image: none; background: var(--secondary-action) center / 100% 100% no-repeat; color: #f0dfc0; font-size: 16px; min-height: 44px; padding: 8px 20px; }
+dialog .plate:disabled { filter: saturate(.4) brightness(.75); cursor: default; }
+/* Николай 2026-12-11 22:30: в «Настройках сборки» — «Удалить сборку» слева, «Применить» справа. */
+.dialog-buttons { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dialog-buttons > :only-child { margin-left: auto; }
+/* Окно отзыва (Николай 2026-12-11 23:00, 23:07 «нужно сильно упростить»): поле, одна кнопка «Отправить отзыв», строка о том, куда приложить архив. */
+dialog[data-surface="feedback"] { width: 600px; }
+.feedback-form { display: grid; gap: 14px; margin-top: 14px; }
+.feedback-note { display: grid; gap: 6px; font-size: 13px; }
+.feedback-note textarea { height: 132px; resize: none; padding: 8px; border: 1px solid #896741; background: #f2e3bf; color: #322315; font: 14px "Segoe UI", sans-serif; }
+dialog .send-feedback { justify-self: end; min-width: 247px; min-height: 49px; padding-inline: 24px; font-size: 18px; }
+dialog p.feedback-sent { margin: 0; color: #412e1e; font-size: 13px; line-height: 1.45; }
+dialog p.feedback-sent[hidden] { display: none; }
+.feedback-sent a { color: #573616; text-underline-offset: 3px; }
+dialog[data-surface="install"], dialog[data-surface="about"], dialog[data-surface="feedback"] {
   padding: 6px 10px 8px;
   border: 22px solid transparent;
   border-image: var(--ivory-modal) 160 fill / 22px stretch;
@@ -483,17 +496,24 @@ dialog progress { width: 100%; accent-color: #825d2b; margin: 14px 0; }
 .language-picker button { cursor: pointer; }
 .language-picker [aria-expanded="true"] { filter: brightness(1.25); }
 .language-picker [aria-expanded="true"] .icon-chevron { transform: rotate(180deg); }
+/* Николай 2026-12-11 23:11–23:12 «плохо!» · «перекрыло плашку версии!» · «НЕ ПРЯТАТЬ ПЛАШКУ ВЕРСИИ»: список языков — из той же картинки, что «RU»
+   и кнопки окна, раскрывается под «RU» влево; его правый край кончается левее плашки «Лаунчер x.y.z» (она начинается в 53 px от левого края «RU»),
+   плашка версии видна целиком. */
 .language-options {
-  position: absolute; z-index: 5; top: calc(100% + 3px); right: 0;
-  min-width: 134px; padding: 3px; border: 1px solid #c69b57;
-  background: #30271f; box-shadow: 0 3px 8px #0008;
+  position: absolute; z-index: 5; top: calc(100% + 4px); right: calc(100% - 47px);
+  min-width: 140px; padding: 3px 2px;
+  border: 8px solid transparent; border-image: var(--window-language) 64 fill / 8px stretch;
+  background: none; filter: drop-shadow(0 3px 5px #000a);
 }
 .language-options button {
-  width: 100%; padding: 7px 12px; color: #ffedc5; text-align: left;
-  border: 0; border-left: 3px solid transparent; background: transparent; font: 16px var(--serif);
+  position: relative; width: 100%; padding: 6px 12px 6px 14px; color: #ffedc5; text-align: left;
+  border: 0; background: transparent; font: 600 16px var(--serif);
 }
-.language-options button[aria-checked="true"] { border-left-color: #e4b466; }
-.language-options button:hover, .language-options button:focus-visible { background: #594637; }
+.language-options button[aria-checked="true"] { color: #ffd27e; }
+.language-options button[aria-checked="true"]::before {
+  content: ""; position: absolute; left: 3px; top: 22%; bottom: 22%; width: 3px; border-radius: 2px; background: #e4b466;
+}
+.language-options button:hover, .language-options button:focus-visible { background: #ffffff16; }
 /* WebView fits the controls at their requested scale; the panorama fills the client. */
 body.native-shell { min-width: 0; overflow: hidden; }
 .native-shell #previews, .native-shell .stronghold { width: 100vw; }
@@ -508,3 +528,5 @@ body.native-shell { min-width: 0; overflow: hidden; }
 
 /* Yes / No answers of the one-question dialog that replaced the plan window (epic 78). */
 .native-answers { display: flex; gap: 16px; justify-content: flex-end; margin-top: 18px; }
+/* Николай 2026-12-11 23:11 «разный стиль кнопок. одна искажена»: «Да» и «Нет» — одинаковые тёмные плашки одной ширины, по пропорции картинки (176 × 44, как «О сборке»). */
+.native-answers .plate.answer { width: 176px; height: 44px; min-height: 44px; padding: 0; }

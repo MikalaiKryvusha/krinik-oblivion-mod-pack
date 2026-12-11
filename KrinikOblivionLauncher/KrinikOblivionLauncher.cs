@@ -883,9 +883,26 @@ sealed class Launcher
 
     // --- дела
 
+    // «Играть» запускает программу запуска поставленного варианта из журнала раскладки (.komp\installation.json, поле launch.entry): у полной
+    // сборки — загрузчик OBSE, у исправленной ванили — OblivionRemastered.exe; так делал лаунчер 0.2.0 (InstallTransaction.Play). Прежде здесь
+    // стоял запуск Conan — всегда исполняемый файл игры, и полная сборка шла без OBSE (KUMM TC L20). Шесть ответов EFFICIENT_CODE: событие —
+    // нажатие; входы — журнал в папке игры; N — один файл; постоянного нет; бюджет — нажатие в один кадр; замер — строка журнала лаунчера. [NOT-TESTED]
     void Play()
     {
-        var started = Process.Start(new ProcessStartInfo(game.Exe) { WorkingDirectory = game.Dir });
+        if (BuildUpdate.GameRunning())
+        {
+            MessageBox.Show(Form, Ui.T("box.play.running"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        string entry = null;
+        try { entry = KompPlanner.ReadJournal(game.Dir)?.Launch?.Entry; }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
+        { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
+        string exe = game.Exe;
+        try { if (entry != null && File.Exists(Komp.At(game.Dir, entry))) exe = Komp.At(game.Dir, entry); }
+        catch (Exception ex) when (ex is IOException || ex is ArgumentException || ex is InvalidOperationException) { MetalWindow.Log("программа запуска из журнала негодна: " + ex.Message); }
+        MetalWindow.Log("запуск игры: " + exe + (entry == null ? " (в журнале программы запуска нет)" : ""));
+        var started = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true });
         if (started != null) Form.Close();
     }
 
