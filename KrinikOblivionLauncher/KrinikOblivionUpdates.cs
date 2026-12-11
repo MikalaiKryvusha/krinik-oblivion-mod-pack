@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -317,7 +318,8 @@ static class Bundle
     {
         lock (cache) if (cache.TryGetValue(here, out var known)) return known;
         Dictionary<string, object> d = null;
-        var file = Path.Combine(here, "pack", "modpack.json");
+        // У KOMP сведения о сборке — карта раскладки catalog.json в корне папки сборки: release — номер сборки, gameVersion — версия игры.
+        var file = Path.Combine(here, "catalog.json");
         try
         {
             if (File.Exists(file))
@@ -337,12 +339,12 @@ static class Bundle
     static string Str(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) && v is string s && s.Length > 0 ? s : null;
     static Dictionary<string, object> Obj(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) ? v as Dictionary<string, object> : null;
 
-    public static string PackVersion(string here) => Str(Manifest(here), "packVersion") ?? BuildInfo.PackVersion;
+    public static string PackVersion(string here) => Str(Manifest(here), "release") ?? BuildInfo.PackVersion;
     // Версия ИМЕННО из папки, без вшитой запасной: распакованный архив проверяется по себе, а не по exe. null — в папке нет манифеста с версией.
-    public static string PackVersionIn(string dir) => Str(Manifest(dir), "packVersion");
-    public static string GameVersion(string here) => Str(Obj(Manifest(here), "launcher"), "gameVersion") ?? BuildInfo.GameVersion;
+    public static string PackVersionIn(string dir) => Str(Manifest(dir), "release");
+    public static string GameVersion(string here) => Str(Manifest(here), "gameVersion") ?? BuildInfo.GameVersion;
     // Так же без вшитой запасной: игра, для которой собрана сборка в этой папке (папка Krinik_* в игре, Games.InstalledVersion). null — манифест её не называет.
-    public static string GameVersionIn(string dir) => Str(Obj(Manifest(dir), "launcher"), "gameVersion");
+    public static string GameVersionIn(string dir) => Str(Manifest(dir), "gameVersion");
     public static string GameNotes(string here) => Str(Obj(Manifest(here), "launcher"), "gameNotes") ?? BuildInfo.GameNotes;
     // Руководство экспорт кладёт в корень архива под его собственным именем — берём имя файла из пути манифеста.
     public static string GuidePdf(string here) => Str(Manifest(here), "guide") is string g ? Path.GetFileName(g.Replace('/', '\\')) : BuildInfo.GuidePdf;
@@ -662,7 +664,7 @@ sealed class BuildUpdate
     // Только наши архивы: имя с «Krinik_» и без точек — «.» или «..» вместо имени увели бы распаковку в саму папку игры или выше (судья 2026-11-17).
     static readonly Regex PART = new Regex(@"^(?<stem>Krinik_[A-Za-z0-9_]+)\.zip\.(?<n>\d{3})$", RegexOptions.CultureInvariant);
     static readonly Regex MOD_LINE = new Regex(@"^\s+\[(ok|warn|FAIL)\]\s+(?<rest>.+)$", RegexOptions.CultureInvariant);
-    static readonly string[] GAME_PROCESSES = { "ConanSandbox", "ConanSandbox-Win64-Shipping" };
+    static readonly string[] GAME_PROCESSES = Komp.GameProcesses;
     const long FREE_UNKNOWN = -1;
 
     public Feed.Release Release;            // null — ставится распакованная рядом сборка (Local)
@@ -673,7 +675,10 @@ sealed class BuildUpdate
     public string Version => Release != null ? Release.Number.ToString() : Bundle.PackVersionIn(Local) ?? "";
     // Тот же признак, что у Games.Describe: деинсталлятор И журнал раскатки (KUMM bugs/115). Один деинсталлятор — остаток законченного удаления, и
     // обновление по нему считало сборку стоящей: путь по списку без старой сборки, место без модов (судья 2026-11-21, круг 4, находка 1). [NOT-TESTED]
-    public bool Installed => File.Exists(Uninstaller) && File.Exists(Games.JournalOf(GameDir));
+    // Сборка стоит, пока в игре журнал раскладки KOMP (.komp\installation.json). Вариант и язык, которые выбрал игрок (окно установки); при обновлении
+    // null — берутся из журнала поставленной сборки. [NOT-TESTED]
+    public bool Installed => File.Exists(Games.JournalOf(GameDir));
+    public string Target, Language;
     // Чем кончилась остановка: «net» — оборвалась связь (окно предлагает «Продолжить скачивание»), «user» — игрок нажал «Отменить».
     public string Stop;
     // Дело прошло отказы до начала (игра запущена, окно установки открыто, запретная папка): только тогда ошибка пишет метку «error» в папку частей.
@@ -703,7 +708,8 @@ sealed class BuildUpdate
                       : ByManifest && !Ready ? RESERVE
                                       : (Ready ? 0 : (Beside ? 0 : Total - Have) + Total) + (Installed ? 0 : Total) + RESERVE;
     public bool FreeKnown => Free != FREE_UNKNOWN;
-    string Manifest => Path.Combine(BundleDir, "pack", "modpack.json");
+    // Карта раскладки сборки KOMP лежит в корне папки сборки (план 84, «Как устроено», п. 4).
+    string Manifest => Path.Combine(BundleDir, "catalog.json");
     string Marker => Path.Combine(BundleDir, "pack", ".krinik_unpacked");
     string MarkerText => Release.Tag + "|" + Total;
     bool Unpacked
@@ -712,7 +718,7 @@ sealed class BuildUpdate
         {
             try
             {
-                return File.Exists(Path.Combine(BundleDir, "install.ps1")) && File.Exists(Manifest) && File.Exists(Marker)
+                return File.Exists(Manifest) && File.Exists(Marker)
                     && File.ReadAllText(Marker).Trim() == MarkerText && Feed.ParseVersion(Bundle.PackVersionIn(BundleDir)) == Release.Number;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return false; }
@@ -900,10 +906,11 @@ sealed class BuildUpdate
                 // Сборка встала частями после негодного списка: папки .staging этой версии и прежних попыток больше не нужны (судья 2026-11-21, круг 2). [NOT-TESTED]
                 if (viaList == FALLBACK) Delta.ForgetOtherStaging(GameDir, null);
             }
-            string install = Path.Combine(BundleDir, "install.ps1");
-            if (!File.Exists(install)) return Ui.F("u.no.installer", BundleDir);
-            // Архив обязан быть той версией, что в метке выпуска: иначе новый лаунчер снова увидит «новую» сборку и обновление пойдёт по кругу (судья, круг 2).
-            string inside = Bundle.PackVersionIn(BundleDir) ?? "";
+            // Вместо установщика PowerShell Conan — карта раскладки KOMP в корне папки сборки (catalog.json, план 84 «Как устроено» п. 4).
+            if (!File.Exists(Manifest)) return Ui.F("u.no.installer", BundleDir);
+            var planner = KompPlanner.Load(BundleDir);
+            // Сборка обязана быть той версией, что в метке выпуска: иначе лаунчер снова увидит «новую» сборку и обновление пойдёт по кругу.
+            string inside = planner.Release ?? "";
             if (Release != null && Feed.ParseVersion(inside) != Release.Number) return Ui.F("u.wrong.version", Release.Number, inside);
             // Последние отказы — ДО удаления частей: отказ «игра запущена» или «Отменить» после стёртых частей лгал бы «скачанное сохранено» (судья
             // 2026-11-17, epic 55 B7 п. 2). Синхронно и с последней проверкой: нажатое в этот миг «Отменить» не пропадает перед снятием сборки (судья, круг 2).
@@ -913,22 +920,26 @@ sealed class BuildUpdate
             // Распакованная и узнанная сборка — скачанные части больше не нужны: удаляем до установки (пик места меньше на весь архив; план 54
             // «smaller» п. 2, epic 55 B5). Части рядом с лаунчером — файлы игрока, их лаунчер не трогает.
             if (Local == null && !Beside) DeleteParts();
-            // Установщик архива с «-Upgrade» (движок KUMM с 2026-11-17, epic 55 B1) сам снимает прежнюю сборку и возвращает изменённые игроком настройки.
-            // Архив старого вида — прежний путь: деинсталлятор, потом установщик.
-            bool upgradeAware = File.ReadAllText(install).IndexOf("-Upgrade", StringComparison.Ordinal) >= 0;
-            if (Installed && !upgradeAware)
+            // Раскладка по карте одной транзакцией (KrinikOblivionInstall.cs): прерванная прошлая раскладка сначала откатывается; вариант и язык — выбор
+            // игрока, при обновлении — из журнала поставленной сборки; заменённые файлы чистой игры уходят в .komp\originals, журнал — .komp\installation.json.
+            var install = new KompInstall(planner);
+            var state = planner.Inspect(GameDir);
+            if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
+            if (state.Status == "unsupported") return Ui.T("u.unsupported");
+            if (state.Status == "incomplete") return Ui.T("u.incomplete");
+            string target = Target ?? state.Installed?.Profile ?? "full", lang = Language ?? state.Installed?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
+            var plan = planner.Plan(state, "install", target, lang);
+            if (!plan.Applicable)
             {
-                job.Enter(Job.Stage.Remove);
-                RunUninstaller();
-                if (Installed) return Ui.F("u.not.removed", Path.GetFileName(Uninstaller), BundleDir);
+                var c = plan.Operations.First(o => o.Kind == "conflict");
+                MetalWindow.Log("раскладка невозможна: " + c.Path + " — " + c.Reason);
+                return Ui.F("u.conflict", c.Path, c.Reason);
             }
             job.Enter(Job.Stage.Install);
-            // Код выхода — от install.ps1 напрямую: у install.cmd после «echo.» и «pause» он теряется (проба 2026-11-17 15:29).
-            int code = RunInstaller(install, job);
-            // Деинсталлятор — под именем НОВОЙ сборки (её манифест): у новой оно может быть другим (судья 2026-11-17).
-            bool placed = File.Exists(Path.Combine(GameDir, Bundle.UninstallCmd(BundleDir)));
-            if (code != 0 || !placed) return Ui.F("u.partial", Version, code, BundleDir);
-            MetalWindow.Log($"сборка {Version} поставлена из {BundleDir}");
+            job.ModsDone = 0; job.ModsTotal = plan.Operations.Length;
+            var clock = Stopwatch.StartNew();
+            install.Apply(state, "install", plan, (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
+            MetalWindow.Log($"сборка {Version} ({target} {lang}) разложена из {BundleDir} за {clock.ElapsedMilliseconds} мс: операций {plan.Operations.Length}");
             return null;
         }
         catch (OperationCanceledException) { Stop = "user"; MetalWindow.Log("обновление остановлено игроком"); return Ui.T(Installed ? "u.stopped" : "u.stopped.install"); }

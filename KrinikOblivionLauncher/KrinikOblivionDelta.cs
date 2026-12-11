@@ -77,7 +77,8 @@ static class Delta
     }
 
     // Имя корня сборки по номеру выпуска — как его режет make_release.sh: точки и дефисы → «_» (0.9.1-RC3 → Krinik_Mod_Pack_0_9_1_RC3).
-    public static string Stem(ReleaseNumber number) => "Krinik_Mod_Pack_" + number.ToString().Replace('.', '_').Replace('-', '_');
+    // Папка сборки KOMP в игре: Krinik_Oblivion_Mod_Pack_0_3_0 (тот же образец Krinik_[A-Za-z0-9_]+, что у Conan).
+    public static string Stem(ReleaseNumber number) => "Krinik_Oblivion_Mod_Pack_" + number.ToString().Replace('.', '_').Replace('-', '_');
 
     static string Str(Dictionary<string, object> d, string k) => d != null && d.TryGetValue(k, out var v) && v is string s ? s : null;
     static long Num(Dictionary<string, object> d, string k) => d != null && d.TryGetValue(k, out var v) && v != null ? Convert.ToInt64(v, CultureInfo.InvariantCulture) : -1;

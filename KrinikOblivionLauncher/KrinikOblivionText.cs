@@ -211,6 +211,29 @@ static class Ui
         S("u.stopped", "Обновление остановлено. Скачанное сохранено: следующее нажатие продолжит с того же места.",
                        "The update is paused. What was downloaded is kept: the next press continues from the same place.");
         S("u.failed", "Сборка не обновилась: {0}", "The mod pack was not updated: {0}");
+        // Раскладка по карте KOMP (KrinikOblivionInstall.cs, план 84 шаг 2). [NOT-TESTED]
+        S("u.unsupported", "Эта копия Oblivion Remastered другой версии, чем та, для которой собрана сборка. Обновите игру или выберите другую копию.",
+                           "This copy of Oblivion Remastered is a different version from the one the mod pack is made for. Update the game or choose another copy.");
+        S("u.incomplete", "Сборка в этой копии игры повреждена: часть её файлов изменена или удалена. Нажмите «Удалить сборку», а затем установите её заново.",
+                          "The mod pack in this copy of the game is damaged: some of its files were changed or removed. Press «Remove mod pack» and install it again.");
+        S("u.conflict", "Файл {0} нельзя заменить: {1} Сборка не установлена, игра осталась прежней.",
+                        "The file {0} cannot be replaced: {1} The mod pack was not installed; the game is unchanged.");
+        S("i.pick.supported", "Сначала выберите поддерживаемую копию игры.", "Choose a supported copy of the game first.");
+        S("i.changed", "Файлы игры изменились, пока работал лаунчер. Нажмите кнопку ещё раз.", "The game files changed while the launcher was working. Press the button again.");
+        S("i.no.remove", "Для этой установки такое удаление недоступно.", "This kind of removal is not available for this installation.");
+        S("i.no.profile", "В этой сборке нет выбранного варианта.", "This mod pack has no such variant.");
+        S("i.c.folder", "на его месте лежит папка.", "a folder is in its place.");
+        S("i.c.backup", "сохранённая копия исходного файла игры пропала или повреждена.", "the saved copy of the original game file is missing or damaged.");
+        S("i.c.originals", "варианты сборки требуют разных исходных файлов игры.", "the variants need different original game files.");
+        S("i.c.changed", "установленный файл сборки изменила другая программа.", "another program changed the installed file.");
+        S("i.c.foreign", "файл принадлежит другой программе или был изменён.", "the file belongs to another program or was changed.");
+        S("i.c.missing", "установленный файл сборки пропал или изменён.", "the installed file is missing or changed.");
+        S("i.close.game", "Закройте Oblivion Remastered и нажмите кнопку ещё раз.", "Close Oblivion Remastered and press the button again.");
+        S("i.recover.first", "Прошлая установка прервалась. Лаунчер сначала вернёт игру в прежнее состояние.", "The previous installation was interrupted. The launcher first returns the game to its previous state.");
+        S("i.moved.under", "Файл {0} изменился во время установки. Игра возвращена в прежнее состояние.", "The file {0} changed during the installation. The game is back in its previous state.");
+        S("i.verify.failed", "Проверка после установки не прошла. Игра возвращена в прежнее состояние.", "The check after the installation failed. The game is back in its previous state.");
+        S("i.undo.bad", "Запись о прерванной установке повреждена.", "The record of the interrupted installation is damaged.");
+        S("i.bad.hash", "Файл {0} не совпал с образцом сборки.", "The file {0} does not match the mod pack.");
         // Причины для u.failed — продолжение фразы после двоеточия, со строчной буквы.
         S("u.bad.path", "в архиве сборки путь файла {0} ведёт за пределы папки сборки", "in the build archive the path of the file {0} leads outside the build folder");
         S("u.bad.archive", "лаунчер не смог прочитать архив сборки", "the launcher could not read the build archive");
