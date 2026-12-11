@@ -150,6 +150,13 @@
     if (['checking', 'searching'].includes(next.status)) notices.hidden = true;
     screen.dataset.nativeStatus = game.status;
     status.hidden = game.status === 'installed';
+    // Like Conan: the number under the logo is the INSTALLED pack's version; nothing installed — nothing shown
+    // (owner 2026-12-11 19:30: «а нахуя вверху слева писать 0.2.0, если НИ СБОРКА НИ УСТАНОВЛЕНА»).
+    const packVersion = screen.querySelector('.pack-version');
+    if (packVersion) {
+      packVersion.textContent = game.installed?.version ?? '';
+      packVersion.setAttribute('aria-label', game.installed?.version ? `Установленная сборка ${game.installed.version}` : '');
+    }
     statusText.textContent = ['ready', 'catalog-missing'].includes(game.status) ? 'Oblivion Remastered'
       : game.status === 'outdated' && game.installed?.version
         ? `Установлена сборка ${game.installed.version}, доступна ${catalogRelease ?? 'новая версия'}.`
@@ -348,7 +355,6 @@
       canApply = data.canApply;
       available = data.profiles;
       catalogRelease = data.release ?? null;
-      screen.querySelector('.pack-version').textContent = data.release ?? '';
       // The catalog can arrive after the game state: re-render so the main button and the label use the new
       // canApply and release (bug 01 part 2: the button stayed disabled, the label had no number). [NOT-TESTED]
       showGame(game);
@@ -389,9 +395,6 @@
       inspectPlans = data.inspectPlans;
       available = data.profiles;
       screen.querySelector('.launcher-version span').textContent = data.launcherVersion;
-      const packVersion = screen.querySelector('.pack-version');
-      packVersion.textContent = data.release ?? '';
-      packVersion.setAttribute('aria-label', data.release ? `Версия каталога ${data.release}` : '');
       screen.dataset.runtime = data.runtime;
       screen.dataset.dpi = data.dpi;
       screen.dataset.startup = data.elapsedMs;
