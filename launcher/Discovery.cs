@@ -35,7 +35,7 @@ internal static class Discovery
         if (searchRoots is null)
         {
             // Conan tries the launcher's own folder and the folders above it first.
-            for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null &&
+            for (var directory = new DirectoryInfo(Program.PortableDirectory); directory is not null &&
                 directory.FullName.Length > 3; directory = directory.Parent)
                 candidates.Add(directory.FullName);
             searchRoots = DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady)

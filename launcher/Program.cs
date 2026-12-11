@@ -7,6 +7,7 @@ internal sealed record Stand(string? Catalog, int Port, string?[] Folders, strin
 
 internal static class Program
 {
+    internal static string PortableDirectory => Path.GetDirectoryName(Environment.ProcessPath!)!;
     [STAThread]
     private static int Main(string[] args)
     {
@@ -14,7 +15,7 @@ internal static class Program
         {
             Stand? stand = null;
             string? catalogPath = null;
-            var bundled = Path.Combine(AppContext.BaseDirectory, "catalog.json");
+            var bundled = Path.Combine(Program.PortableDirectory, "catalog.json");
             if (args is ["--stand", var config])
             {
                 stand = Planner.Read<Stand>(config);

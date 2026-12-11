@@ -5,7 +5,8 @@ using System.Text.RegularExpressions;
 namespace Komp.Launcher;
 
 internal sealed record ReleaseAsset(string Version, string Url, string Sha256, long Bytes);
-internal sealed record GameRelease(ReleaseAsset Asset, string GameVersion, string Build, string Fingerprint);
+internal sealed record GameRelease(ReleaseAsset Asset, string GameVersion, string Build, string Fingerprint,
+    Dictionary<string, ReleaseAsset>? Files = null, ReleaseAsset? Archive = null);
 internal sealed record ReleaseList(List<GameRelease> Packs, ReleaseAsset? Launcher, bool InvalidEntries)
 {
     internal GameRelease? ForGame(Game game) => Packs.FirstOrDefault(pack =>
@@ -58,8 +59,10 @@ internal static class ReleaseFeed
         var version = tag[(isLauncher ? "launcher-v".Length : 1)..];
         if (!Version.TryParse(version, out var number)) throw new InvalidDataException("Invalid release version");
         var file = isLauncher ? $"KOMP-Launcher-{version}-win-x64.zip" : $"KOMP-Pack-{version}.zip";
-        var assets = release.GetProperty("assets").EnumerateArray()
-            .Where(a => a.GetProperty("name").GetString() == file).ToArray();
+        var all = release.GetProperty("assets").EnumerateArray().ToArray();
+        var byManifest = !isLauncher && all.Any(a => a.GetProperty("name").GetString() == "manifest.json");
+        if (byManifest) file = "manifest.json";
+        var assets = all.Where(a => a.GetProperty("name").GetString() == file).ToArray();
         if (assets.Length != 1) throw new InvalidDataException("Missing release asset");
         var asset = assets[0];
         var digest = asset.GetProperty("digest").GetString() ?? "";
@@ -77,6 +80,27 @@ internal static class ReleaseFeed
         var markers = Compatibility.Matches(release.GetProperty("body").GetString() ?? "");
         if (markers.Count != 1) throw new InvalidDataException("Invalid game compatibility metadata");
         var data = markers[0].Groups;
-        packs.Add(new(selected, data["version"].Value, data["build"].Value, data["hash"].Value));
+        Dictionary<string, ReleaseAsset>? files = null;
+        ReleaseAsset? archive = null;
+        if (byManifest)
+        {
+            files = new(StringComparer.Ordinal);
+            foreach (var item in all)
+            {
+                var name = item.GetProperty("name").GetString() ?? "";
+                var legacyZip = name == $"KOMP-Pack-{version}.zip";
+                if (!legacyZip && !Regex.IsMatch(name, @"\A(?:small-)?[0-9a-f]{16}[-.][A-Za-z0-9._-]+\z")) continue;
+                var hash = item.GetProperty("digest").GetString() ?? "";
+                var bytes = item.GetProperty("size").GetInt64();
+                var address = $"https://github.com/{Repository}/releases/download/{tag}/{name}";
+                if (item.GetProperty("browser_download_url").GetString() != address || bytes <= 0 ||
+                    !hash.StartsWith("sha256:") || !Planner.IsDigest(hash[7..]))
+                    throw new InvalidDataException("Invalid file asset");
+                var unit = new ReleaseAsset(version, address, hash[7..], bytes);
+                if (legacyZip && archive is null) archive = unit;
+                else if (legacyZip || !files.TryAdd(name, unit)) throw new InvalidDataException("Duplicate file asset");
+            }
+        }
+        packs.Add(new(selected, data["version"].Value, data["build"].Value, data["hash"].Value, files, archive));
     }
 }

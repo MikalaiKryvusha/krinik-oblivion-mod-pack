@@ -28,7 +28,6 @@ internal sealed class LauncherWindow : Form
     private ReleaseList? releases;
     private GameRelease? offer;
     private string? feedStatus;
-    private bool openInstallAfterDownload;
     private int feedView;
     private sealed record Choice(string Intent, FilePlan Plan, Planner Planner, string Catalog, InstallTransaction Installer,
         Planner? Previous = null);
@@ -47,6 +46,7 @@ internal sealed class LauncherWindow : Form
         installer = InstallerFor(planner, catalogFile);
         picks = new Queue<string?>(stand?.Folders ?? []);
         Text = "Krinik Oblivion Mod Pack";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         FormBorderStyle = FormBorderStyle.None;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = Color.FromArgb(21, 17, 15);
@@ -161,10 +161,11 @@ internal sealed class LauncherWindow : Form
                     Post(new { kind = "ready", game, dpi = DeviceDpi, runtime = web.CoreWebView2.Environment.BrowserVersionString,
                         elapsedMs = startup.ElapsedMilliseconds, clientWidth = ClientSize.Width,
                         clientHeight = ClientSize.Height, zoom = web.ZoomFactor,
-                        launcherVersion = Application.ProductVersion.Split('+')[0], release = planner.Release,
+                        launcherVersion = SelfUpdate.Version, release = planner.Release,
                         canApply = installer is not null, canAcquire = stand is null || stand.ApplyRoot is not null,
                         inspectPlans = stand?.InspectPlans == true, canPlay = stand is null || stand.GameUserDirectory is not null,
                         profiles = planner.Profiles.Select(p => new { p.Id, p.Language }) });
+                    SelfUpdate.ConfirmWindow();
                     if (!searched)
                     {
                         searched = true;
@@ -200,20 +201,32 @@ internal sealed class LauncherWindow : Form
                     (feedStatus == "loaded" && releases?.InvalidEntries == true):
                     _ = RefreshFeed();
                     break;
+                case "update-launcher" when releases?.Launcher is { } launcher:
+                    busy = true;
+                    var updateMeter = new Progress<Transfer>(value => Post(new { kind = "launcher-transfer", value }));
+                    using (var stop = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
+                    {
+                        activeDownload = stop;
+                        try { await Task.Run(() => SelfUpdate.Apply(launcher, stand?.Feed is { } address ? new Uri(address) : null, updateMeter, stop.Token)); }
+                        finally { activeDownload = null; }
+                    }
+                    busy = false;
+                    Close();
+                    break;
                 case "get-pack":
                     if (releases?.ForGame(game) is not { } release || game.Root is null ||
                         !File.Exists(Planner.At(game.Root, Planner.Data + "/AltarDeluxe.esp"))) return;
                     busy = true;
                     confirmed = null;
-                    openInstallAfterDownload = payload.TryGetProperty("setup", out var setup) && setup.ValueKind == JsonValueKind.True;
-                    Post(new { kind = "working", message = "Готовим файлы сборки…" });
+                    var openInstallAfterDownload = payload.TryGetProperty("setup", out var setup) && setup.ValueKind == JsonValueKind.True;
+                    Post(new { kind = "working", pausable = true, message = "Готовим файлы сборки…" });
                     using (var transfer = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
                     {
                         activeDownload = transfer;
                         var meter = new Progress<Transfer>(value => Post(new { kind = "transfer", value }));
                         try
                         {
-                            var recipe = await Task.Run(() => downloads.Fetch(release, meter, transfer.Token));
+                            var recipe = await Task.Run(() => downloads.Fetch(release, catalogFile, meter, transfer.Token));
                             if (game.Installed is null)
                             {
                                 ActivateCatalog(recipe);
@@ -224,10 +237,10 @@ internal sealed class LauncherWindow : Form
                             if (game.Installed is not null) await UpdatePlan(recipe);
                             else Post(new { kind = "pack-received", version = release.Asset.Version, setup = openInstallAfterDownload });
                         }
-                        catch (OperationCanceledException) { Post(new { kind = "transfer-stopped" }); }
+                        catch (OperationCanceledException) { Post(new { kind = "transfer-stopped", setup = openInstallAfterDownload }); }
                         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException)
                         {
-                            Post(new { kind = "transfer-error", message = ex is HttpRequestException ?
+                            Post(new { kind = "transfer-error", setup = openInstallAfterDownload, message = ex is HttpRequestException ?
                                 "Соединение прервалось. Проверьте сеть и продолжите загрузку." : ex.Message });
                         }
                         finally { activeDownload = null; }
@@ -496,10 +509,10 @@ internal sealed class LauncherWindow : Form
         }
         var latest = releases?.Launcher;
         offer = match;
-        Post(new { kind = "feed", status, root = game.Root, pack = status == "available" ? match : null,
+        Post(new { kind = "feed", status, root = game.Root, availableVersion = status == "available" ? match?.Asset.Version : null,
             downloadedVersion = status == "downloaded" ? match?.Asset.Version : null,
             partial = status != "invalid" && feedStatus == "loaded" && releases!.InvalidEntries,
-            launcher = latest is not null && Version.Parse(latest.Version) > Version.Parse(Application.ProductVersion.Split('+')[0])
+            launcher = latest is not null && Version.Parse(latest.Version) > Version.Parse(SelfUpdate.Version)
                 ? latest.Version : null });
     }
 

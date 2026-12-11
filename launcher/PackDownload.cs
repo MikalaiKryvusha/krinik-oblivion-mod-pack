@@ -11,7 +11,7 @@ namespace Komp.Launcher;
 
 internal sealed record Transfer(long Done, long Total, double Elapsed, double BytesPerSecond);
 
-internal sealed class PackDownload(string root, Uri? standFeed)
+internal sealed partial class PackDownload(string root, Uri? standFeed)
 {
     private static readonly HttpClient Client = new();
     private const int Chunk = 128 * 1024;
@@ -20,7 +20,7 @@ internal sealed class PackDownload(string root, Uri? standFeed)
     internal async Task Acquire(FilePlan plan, string catalogFile, IProgress<Transfer> progress, CancellationToken token)
     {
         var local = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogFile))!, "payload");
-        var portable = Path.Combine(AppContext.BaseDirectory, "payload");
+        var portable = Path.Combine(Program.PortableDirectory, "payload");
         CheckRoot(local);
         CheckRoot(portable);
         CheckRoot(ArchiveCache);
@@ -71,18 +71,44 @@ internal sealed class PackDownload(string root, Uri? standFeed)
 
     internal string RecipePath(GameRelease release) => At(root, release.Asset.Sha256 + "/catalog.json");
 
+    private FileStream? OpenVerifiedZip(ReleaseAsset asset)
+    {
+        var local = At(Program.PortableDirectory, $"KOMP-Pack-{asset.Version}.zip");
+        var cache = At(root, asset.Sha256 + "/pack.zip");
+        foreach (var path in new[] { local, cache })
+        {
+            if (!File.Exists(path) || new FileInfo(path).Length != asset.Bytes) continue;
+            var input = File.OpenRead(path);
+            try
+            {
+                if (Matches(Convert.ToHexString(SHA256.HashData(input)), asset.Sha256))
+                {
+                    input.Position = 0;
+                    return input;
+                }
+            }
+            catch { input.Dispose(); throw; }
+            input.Dispose();
+        }
+        return null;
+    }
+
     internal bool Received(GameRelease release)
     {
         CheckRoot(root);
         var file = RecipePath(release);
         if (!File.Exists(file)) return false;
-        var archive = At(root, release.Asset.Sha256 + "/pack.zip");
-        if (!File.Exists(archive)) archive = Path.Combine(AppContext.BaseDirectory, $"KOMP-Pack-{release.Asset.Version}.zip");
-        if (!File.Exists(archive)) return false;
-        using var input = File.OpenRead(archive);
-        if (input.Length != release.Asset.Bytes ||
-            !Matches(Convert.ToHexString(SHA256.HashData(input)), release.Asset.Sha256)) return false;
-        input.Position = 0;
+        var manifest = At(root, release.Asset.Sha256 + "/manifest.json");
+        if (release.Files is not null && File.Exists(manifest))
+        {
+            if (!Matches(TryHash(manifest), release.Asset.Sha256)) return false;
+            var entries = ReadManifest(manifest, release);
+            return entries.All(e => Matches(TryHash(At(Path.GetDirectoryName(file)!, e.Path)), e.Sha256))
+                && CatalogMatchesManifest(file, release, entries);
+        }
+        var asset = release.Files is null ? release.Asset : release.Archive;
+        using var input = asset is null ? null : OpenVerifiedZip(asset);
+        if (input is null) return false;
         using var zip = new ZipArchive(input, ZipArchiveMode.Read);
         var entry = zip.GetEntry("catalog.json");
         if (entry is null || entry.Length is <= 0 or > 16 * 1024 * 1024) return false;
@@ -143,25 +169,29 @@ internal sealed class PackDownload(string root, Uri? standFeed)
         return File.Exists(recipe) ? recipe : null;
     }
 
-    internal async Task<string> Fetch(GameRelease release, IProgress<Transfer> progress, CancellationToken token)
+    internal async Task<string> Fetch(GameRelease release, string? currentCatalog, IProgress<Transfer> progress, CancellationToken token)
     {
         var asset = release.Asset;
         CheckRoot(root);
         var folder = At(root, asset.Sha256);
         Directory.CreateDirectory(folder);
         using var guard = new FileStream(At(folder, "download.lock"), FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+        var zipAsset = release.Files is null ? asset : release.Archive;
+        using var verifiedZip = zipAsset is null ? null : OpenVerifiedZip(zipAsset);
+        if (release.Files is not null && verifiedZip is null)
+        {
+            await FetchByManifest(release, folder, currentCatalog, progress, token);
+            return await SaveOffer(release, folder, token);
+        }
         var zip = At(folder, "pack.zip");
-        var source = Path.Combine(AppContext.BaseDirectory, $"KOMP-Pack-{asset.Version}.zip");
-        if (File.Exists(source) && new FileInfo(source).Length == asset.Bytes && Matches(Hash(source), asset.Sha256))
-            zip = source;
-        else if (!File.Exists(zip) || new FileInfo(zip).Length != asset.Bytes || !Matches(Hash(zip), asset.Sha256))
+        if (verifiedZip is null)
         {
             var part = At(folder, "pack.part");
             var uri = standFeed is null ? new Uri(asset.Url) : new Uri(standFeed, new Uri(asset.Url).AbsolutePath);
             await TransferFile(uri, part, asset, progress, token);
             File.Move(part, zip, true);
         }
-        using var archive = ZipFile.OpenRead(zip);
+        using var archive = verifiedZip is null ? ZipFile.OpenRead(zip) : new ZipArchive(verifiedZip, ZipArchiveMode.Read);
         var cat = archive.GetEntry("catalog.json");
         if (cat is null || cat.Length is <= 0 or > 16 * 1024 * 1024)
             throw new InvalidDataException("В архиве отсутствует корректный каталог сборки.");
@@ -171,8 +201,7 @@ internal sealed class PackDownload(string root, Uri? standFeed)
         var json = buffer.ToArray();
         var catalog = JsonSerializer.Deserialize<Catalog>(json, Json) ?? throw new InvalidDataException("Каталог пуст.");
         var verified = new Planner(catalog);
-        if (catalog.Release != asset.Version || !Matches(catalog.ExecutableSha256, release.Fingerprint) ||
-            catalog.GameBuild != release.Build || catalog.GameVersion != release.GameVersion)
+        if (!Compatible(catalog, release))
             throw new InvalidDataException("Каталог предназначен для другого выпуска или версии игры.");
         var payloadRoot = At(folder, "payload");
         Directory.CreateDirectory(payloadRoot);
@@ -188,10 +217,21 @@ internal sealed class PackDownload(string root, Uri? standFeed)
         }
         var recipe = At(folder, "catalog.json");
         await AtomicWrite(recipe, json, token);
+        if (release.Files is not null) File.Delete(At(folder, "manifest.json"));
+        return await SaveOffer(release, folder, token);
+    }
+
+    private static bool Compatible(Catalog catalog, GameRelease release) =>
+        catalog.Release == release.Asset.Version && Matches(catalog.ExecutableSha256, release.Fingerprint) &&
+        catalog.GameBuild == release.Build && catalog.GameVersion == release.GameVersion;
+
+    private async Task<string> SaveOffer(GameRelease release, string folder, CancellationToken token)
+    {
+        var asset = release.Asset;
         await AtomicWrite(At(folder, "release.json"), JsonSerializer.SerializeToUtf8Bytes(release, Json), token);
         await AtomicWrite(At(root, release.Fingerprint + "-" + asset.Version + ".txt"), System.Text.Encoding.ASCII.GetBytes(asset.Sha256), token);
         await AtomicWrite(At(root, release.Fingerprint + ".txt"), System.Text.Encoding.ASCII.GetBytes(asset.Sha256), token);
-        return recipe;
+        return At(folder, "catalog.json");
     }
 
     internal static async Task StoreVerified(Stream input, string file, long size, string digest, CancellationToken token)
@@ -225,7 +265,7 @@ internal sealed class PackDownload(string root, Uri? standFeed)
         finally { File.Delete(tmp); }
     }
 
-    private static async Task TransferFile(Uri url, string part, ReleaseAsset asset, IProgress<Transfer> progress, CancellationToken token)
+    internal static async Task TransferFile(Uri url, string part, ReleaseAsset asset, IProgress<Transfer> progress, CancellationToken token)
     {
         var timer = Stopwatch.StartNew();
         for (var attempt = 0; attempt < 2; attempt++)

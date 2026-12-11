@@ -2,10 +2,10 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -47,24 +47,13 @@ def build(output, archives, offline):
                 raise ValueError(f"Invalid packaged file {relative}")
             files.add(relative)
     output.mkdir(parents=True, exist_ok=True)
-    nuget = Path(os.environ.get("NUGET_PACKAGES", Path.home() / ".nuget/packages"))
     with tempfile.TemporaryDirectory(prefix="komp-publish-", dir=output) as temp:
         publish = Path(temp)
         subprocess.run(["dotnet", "publish", str(PROJECT), "-c", "Release", "-r", "win-x64",
-                        "--self-contained", "true", "-p:RestoreLockedMode=true", "-o", str(publish)], check=True)
-        deps = json.loads((publish / "Komp.Launcher.deps.json").read_text(encoding="utf-8"))
-        versions = {key.split("/")[0].lower(): key.split("/")[1] for key in deps["libraries"]}
-        licenses = publish / "licenses"
-        licenses.mkdir(exist_ok=True)
-        for package, names in [
-                ("microsoft.netcore.app.runtime.win-x64", {"LICENSE.TXT":"dotnet-license.txt",
-                 "THIRD-PARTY-NOTICES.TXT":"dotnet-third-party.txt"}),
-                ("microsoft.windowsdesktop.app.runtime.win-x64", {"LICENSE":"windows-desktop-license.txt"}),
-                ("microsoft.web.webview2", {"LICENSE.txt":"webview2-license.txt", "NOTICE.txt":"webview2-notice.txt"})]:
-            package_version = versions.get(package) or versions["runtimepack." + package]
-            for name, dest in names.items():
-                shutil.copyfile(nuget / package / package_version / name, licenses / dest)
-        launcher_version = versions["komp.launcher"]
+                        "--self-contained", "true", "-p:PublishSingleFile=true", "-p:RestoreLockedMode=true", "-o", str(publish)], check=True)
+        if {p.name for p in publish.iterdir()} != {'Komp.Launcher.exe'}:
+            raise ValueError('Expected a standalone launcher executable')
+        launcher_version = subprocess.check_output(['dotnet', 'msbuild', str(PROJECT), '-getProperty:Version'], text=True).strip()
         launcher = output / f"KOMP-Launcher-{launcher_version}-win-x64.zip"
         bundle(publish, launcher, {p.relative_to(publish).as_posix() for p in publish.rglob("*") if p.is_file()})
         if offline:
@@ -91,7 +80,8 @@ def build(output, archives, offline):
                 temporary.unlink(missing_ok=True)
     pack = output / f"KOMP-Pack-{version}.zip"
     with tempfile.TemporaryDirectory(prefix="komp-pack-", dir=output) as temp:
-        source = Path(temp)
+        source = Path(temp) / ("Krinik_Oblivion_" + version.replace(".", "_"))
+        source.mkdir()
         for name in files:
             dest = source / name
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -105,6 +95,9 @@ def build(output, archives, offline):
                 shutil.copyfile(original, source / relative)
                 files.add(relative)
         bundle(source, pack, files)
+        subprocess.run([sys.executable, "-I", str(ROOT / "pack/make_manifest.py"), str(source),
+                        "--tag", "v" + version, "--version", version,
+                        "--out", str(output / ("files-" + version))], check=True)
     products = [launcher, pack]
     if offline:
         products.append(complete)

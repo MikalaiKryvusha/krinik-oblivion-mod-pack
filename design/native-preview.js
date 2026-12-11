@@ -70,8 +70,8 @@
       }
       notices.append(card);
     }
-    if (data.pack) {
-      notice(`Доступна новая версия сборки ${data.pack.asset.version}`, game.installed ? 'Обновить сборку' :
+    if (data.availableVersion) {
+      notice(`Доступна новая версия сборки ${data.availableVersion}`, game.installed ? 'Обновить сборку' :
         inspectPlans && 'Скачать сборку', () => send('get-pack'));
     } else if (data.downloadedVersion) {
       notice(`Доступна новая версия сборки ${data.downloadedVersion}`, 'Обновить сборку', () => send('update-pack'));
@@ -79,7 +79,7 @@
       const retry = ['offline', 'invalid'].includes(data.status);
       notice(feedLabels[data.status], retry && 'Проверить ещё раз', () => send('retry-feed'));
     }
-    if (data.launcher) notice(`Доступна новая версия лаунчера ${data.launcher}`);
+    if (data.launcher) notice(`Доступна новая версия лаунчера ${data.launcher}`, 'Обновить лаунчер', () => send('update-launcher'));
     notices.hidden = !notices.childElementCount;
   }
 
@@ -94,7 +94,7 @@
   window.addEventListener('keydown', event => {
     if (transferring && event.key === 'Escape') send('cancel-download');
   });
-  function showTransfer(value, pausable = true) {
+  function showTransfer(value, pausable = true, title = 'Скачиваем файлы сборки') {
     transferring = pausable;
     transferPause.hidden = !pausable;
     if (dialog.open) dialog.close();
@@ -103,7 +103,7 @@
     const detail = formatBytes(value.done) + ' из ' + formatBytes(value.total) +
       (remaining === null ? '' : ' · ' + formatBytes(value.bytesPerSecond) + '/с') +
       ' · прошло ' + time(value.elapsed) + (remaining === null ? '' : ' · осталось ' + time(remaining));
-    showTaskProgress(screen, 'Скачиваем файлы сборки', value.done * 100 / value.total, detail);
+    showTaskProgress(screen, title, value.done * 100 / value.total, detail);
   }
   function stopProgress() {
     transferring = false;
@@ -360,6 +360,7 @@
       if (pick) { pick.disabled = true; pick.textContent = 'Архив проверен'; }
     }
     if (data.kind === 'transfer') showTransfer(data.value);
+    if (data.kind === 'launcher-transfer') showTransfer(data.value, false, 'Обновляем лаунчер');
     if (data.kind === 'dependency-progress') showTransfer(data.value, false);
     if (data.kind === 'install-progress') {
       const title = data.target === 'fixed' ? 'Устанавливаем исправленную ваниль' :
@@ -376,7 +377,7 @@
         const resume = document.createElement('button');
         resume.textContent = 'Продолжить загрузку';
         resume.className = 'plate primary';
-        resume.onclick = () => { dialog.close(); send('get-pack'); };
+        resume.onclick = () => { dialog.close(); send('get-pack', {setup:data.setup}); };
         dialogBody.append(resume);
       }
       if (dialog.open) dialog.close();
@@ -416,7 +417,8 @@
     }
     if (data.kind === 'working') {
       if (dialog.open) dialog.close();
-      transferPause.hidden = true;
+      transferring = data.pausable === true;
+      transferPause.hidden = !transferring;
       showTaskProgress(screen, 'Подготовка', null, data.message ?? 'Проверяем файлы…');
     }
     if (data.kind === 'applied') {

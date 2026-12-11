@@ -28,7 +28,7 @@ The Windows launcher searches Steam libraries and accepts a game folder selected
 
 ![Fixed Vanilla installation progress in the Windows launcher](art/storefront/launcher_progress.webp)
 
-Launcher self-update and the full Krinik pack are still in development.
+The launcher ships as a single EXE. Windows tests cover file-based pack updates and launcher self-update with rollback. The full Krinik pack is in development.
 
 ## Links
 
