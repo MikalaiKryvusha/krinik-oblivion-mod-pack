@@ -1349,8 +1349,18 @@ static class Skin
         return cut;
     }
 
-    public static Bitmap For(ColorBlend face) =>
-        face == Metal.GoldFace || face == Metal.GoldHover || face == Metal.GoldDown ? Primary : Secondary;
+    static readonly Bitmap Square = KrinikOblivionLauncher.LoadBitmap("res.plate-square.png");
+
+    // Картинка по пропорции кнопки, как в макете: «—» и «×» — квадратная плашка (.window-control), «RU» — плашка языка (.window-language), шире —
+    // обычная кнопка; растянутая широкая картинка искажала кнопки окна (Николай 2026-12-11 22:39 «кнопки растянуло и исказило»). [NOT-TESTED]
+    public static Bitmap For(ColorBlend face, Rectangle bounds)
+    {
+        if (face == Metal.GoldFace || face == Metal.GoldHover || face == Metal.GoldDown) return Primary;
+        float ratio = bounds.Height > 0 ? (float)bounds.Width / bounds.Height : 4f;
+        if (ratio < 1.9f && Square != null) return Square;
+        if (ratio < 3.2f && Language != null) return Language;
+        return Secondary;
+    }
 
     public static RectangleF Nine(Graphics g, Bitmap img, RectangleF d, float brightness) =>
         Nine(g, img, d, brightness, img.Height * CORNER, Math.Min(d.Height * CORNER, d.Width / 2f));
@@ -1469,7 +1479,7 @@ static class Metal
     {
         // Вид Обливиона (план 84, шаг 5а; Николай 2026-12-11 22:16 «вот это красиво» про окно 0.2.0): плашка — картинка «Слоновой кости» 0.2.0,
         // светлое лицо (золото Conan) — бумажная «Играть», тёмное — обычная кнопка. Металл ниже остаётся запасным, если картинок нет. [NOT-TESTED]
-        var skin = Skin.For(faceBlend);
+        var skin = Skin.For(faceBlend, bounds);
         if (skin != null)
         {
             // Наведение — ярче на 15 %, как filter: brightness() макета; погасшая кнопка — темнее.
@@ -2721,6 +2731,7 @@ sealed class MetalWindow : Form
             DrawWallpaper(g, w, h);
             DrawShade(g, w, h);
             DrawImage(g, logoGame, logoGameRect);
+            if (Skin.On) LogoShadow(g, logoPack, logoPackRect);
             DrawImage(g, logoPack, logoPackRect);
             DrawImage(g, divider, dividerRect);
             try { DrawFrame(g, w, h); }
@@ -2787,6 +2798,34 @@ sealed class MetalWindow : Form
         float k = Math.Max((float)w / wallpaper.Width, (float)h / wallpaper.Height);
         float dw = wallpaper.Width * k, dh = wallpaper.Height * k;
         DrawImage(g, wallpaper, Rectangle.Round(new RectangleF((w - dw) / 2, (h - dh) / 2, dw, dh)));
+    }
+
+    // Тень логотипа, как в макете (.brand-logo: drop-shadow(0 1px 1px #140b0670) drop-shadow(0 2px 4px #140b06)): силуэт логотипа цветом #140b06,
+    // размытие — тот же силуэт в кольце сдвигов; рисуется один раз в нижний слой картины (Николай 2026-12-11 22:39 «тени нет»). [NOT-TESTED]
+    void LogoShadow(Graphics g, Bitmap image, Rectangle dest)
+    {
+        if (image == null || dest.Width <= 0) return;
+        float s = Zoom;
+        using (var ia = new ImageAttributes())
+        {
+            ia.SetWrapMode(WrapMode.TileFlipXY);
+            void Stamp(float dx, float dy, float alpha)
+            {
+                ia.SetColorMatrix(new ColorMatrix(new[]
+                {
+                    new float[] { 0, 0, 0, 0, 0 }, new float[] { 0, 0, 0, 0, 0 }, new float[] { 0, 0, 0, 0, 0 },
+                    new float[] { 0, 0, 0, alpha, 0 }, new float[] { 20f / 255, 11f / 255, 6f / 255, 0, 1 }
+                }));
+                var r = new Rectangle(dest.X + (int)Math.Round(dx), dest.Y + (int)Math.Round(dy), dest.Width, dest.Height);
+                g.DrawImage(image, r, 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, ia);
+            }
+            Stamp(0, 1 * s, .44f);
+            for (int i = 0; i < 8; i++)
+            {
+                double a = i * Math.PI / 4;
+                Stamp((float)(Math.Cos(a) * 2 * s), 2 * s + (float)(Math.Sin(a) * 2 * s), .16f);
+            }
+        }
     }
 
     static void DrawImage(Graphics g, Bitmap image, Rectangle dest)
