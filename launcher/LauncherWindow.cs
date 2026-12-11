@@ -451,8 +451,13 @@ internal sealed class LauncherWindow : Form
                 : downloads.Cached(initial.Fingerprint, receipt?.Version);
             if (cached is null && initialPlanner.Succeeds(receipt))
             {
-                var previous = Path.Combine(AppContext.BaseDirectory, "compat", "dec10-010", "catalog.json");
-                if (Planner.Matches(Planner.TryHash(previous), receipt!.RecipeId)) cached = previous;
+                foreach (var edition in new[] { "dec10-010", "manager-010" })
+                {
+                    var previous = Path.Combine(AppContext.BaseDirectory, "compat", edition, "catalog.json");
+                    if (!Planner.Matches(Planner.TryHash(previous), receipt!.RecipeId)) continue;
+                    cached = previous;
+                    break;
+                }
             }
             if (receipt is { RecipeId: null } && initial.Status != "interrupted" && cached is null)
             {

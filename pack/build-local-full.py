@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import runpy
 from pathlib import Path
 import shutil
@@ -33,12 +34,34 @@ def copy_checked(source, dest, size, digest):
         raise ValueError(f"Unexpected content: {source.name}")
 
 
+def snapshot_payload(game, payload, item):
+    src = game / item["path"]
+    digest, size = item["sha256"], item["bytes"]
+    if item["path"].endswith("/RabbitsRealLightsAndLandscapes/scripts/main.lua"):
+        # The remaster's ExecuteConsoleCommand requires a fourth (write-to-log) argument.
+        patched_digest = "2f28d0e697c63854f1b77bfe28cf098dfb32b8c24f74c453c0bf1975a6f423e0"
+        data = src.read_bytes()
+        actual = hashlib.sha256(data).hexdigest()
+        if actual == digest:
+            data = re.sub(rb'(?m)^(\s*ksl:ExecuteConsoleCommand\(engine, "[^"\r\n]+", nil)\)', rb'\1, true)', data)
+        if hashlib.sha256(data).hexdigest() != patched_digest:
+            raise ValueError(f"Unexpected lighting script: {src}")
+        dest = payload / "full" / patched_digest
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        return dest.relative_to(payload).as_posix(), len(data), patched_digest
+    source = "full/" + digest
+    copy_checked(src, payload / source, size, digest)
+    return source, size, digest
+
+
 def assemble(out, game, archives, map_archive, launcher):
     snap = json.loads(LOCK.read_text(encoding="utf-8"))
     base_recipe = (FIXED / "catalog.json").read_bytes()
     catalog = json.loads(base_recipe)
     catalog["fixedBaseRecipe"] = hashlib.sha256(base_recipe).hexdigest()
     catalog["previousRecipe"] = hashlib.sha256((ROOT / "compat/dec10-010/catalog.json").read_bytes()).hexdigest()
+    catalog["previousRecipes"] = [hashlib.sha256((ROOT / "compat/manager-010/catalog.json").read_bytes()).hexdigest()]
     if snap["release"] != catalog["release"]:
         raise ValueError("Base and overlay releases differ")
     expected_exe = "KrinikOblivion_" + subprocess.check_output(
@@ -84,11 +107,10 @@ def assemble(out, game, archives, map_archive, launcher):
             ids.append(key)
     for item in snap["files"]:
         rel = item["path"]
-        source = "full/" + item["sha256"]
-        copy_checked(game / rel, payload / source, item["bytes"], item["sha256"])
+        source, size, digest = snapshot_payload(game, payload, item)
         key = "full/" + rel
-        catalog["artifacts"][key] = dict(path=rel, source=source, size=item["bytes"],
-                                         sha256=item["sha256"], original=item.get("original"))
+        catalog["artifacts"][key] = dict(path=rel, source=source, size=size,
+                                         sha256=digest, original=item.get("original"))
         for language in ([item["language"]] if "language" in item else extras):
             extras[language].append(key)
 
