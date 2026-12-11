@@ -80,9 +80,9 @@ function stronghold() {
   const hasLauncherUpdate = matchPackUpdate || previewState === 'launcher-update';
   return `
     <div class="stronghold-heading">
-      ${brand('0.1.0')}
-      ${updateNotices({ packVersion: installed && matchPackUpdate ? '0.2.0' : null,
-        launcherVersion: hasLauncherUpdate ? '1.1.0' : null })}
+      ${brand('0.3.0')}
+      ${updateNotices({ packVersion: installed && matchPackUpdate ? '0.4.0' : null,
+        launcherVersion: hasLauncherUpdate ? '0.4.0' : null })}
     </div>
     <div class="stronghold-status">
       <div class="window-controls" aria-hidden="true">
@@ -90,7 +90,7 @@ function stronghold() {
         <span class="window-control"><span class="window-icon icon-minimize"></span></span>
         <span class="window-control"><span class="window-icon icon-close"></span></span>
       </div>
-      <p class="launcher-version">Лаунчер <span>1.0.0</span></p>
+      <p class="launcher-version">Лаунчер <span>0.3.0</span></p>
     </div>
     ${actionMenu || `<div class="rail" aria-label="Установка и действия со сборкой">
       <div class="install-status${installed ? ' installed-status' : ''}">
