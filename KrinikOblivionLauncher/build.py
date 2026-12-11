@@ -1,7 +1,7 @@
 # Сборка лаунчера Krinik Oblivion Mod Pack компилятором C# из Visual Studio против .NET Framework 4.x — как лаунчер Conan
 # (ConanExiles/_config/release/build-docs.py, build_launcher). .NET Framework 4.8 встроен в Windows 10/11: игроку ставить нечего, EXE весит
 # мегабайты, а не 124 МБ самодостаточного .NET 10 с WebView2 (слово Николая 2026-12-11 19:46, эпик 78 §3).
-# Запуск: python -I -X utf8 build.py  → bin/KrinikOblivion_<версия>.exe
+# Запуск: python -I -X utf8 build.py  → bin/KrinikOblivionLauncher_<версия>.exe (имя задал Николай 2026-12-11 20:34)
 # Эффективность: сборка запускается вручную, один проход по списку исходников; число файлов — десяток.
 # [NOT-TESTED]
 import re
@@ -47,7 +47,7 @@ def version():
 
 def main():
     v = version()
-    out = HERE / "bin" / f"KrinikOblivion_{v}.exe"
+    out = HERE / "bin" / f"KrinikOblivionLauncher_{v}.exe"
     out.parent.mkdir(parents=True, exist_ok=True)
     refs = [f"-r:{FRAMEWORK_DIR / d}" for d in REFERENCES]
     # Картинки и шрифты окна встраиваются в exe под именем «res.<файл>»: игроку — один файл.

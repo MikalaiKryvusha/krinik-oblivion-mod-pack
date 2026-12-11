@@ -21,7 +21,7 @@
 
 **Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivion_0.3.0.exe"><img src="art/storefront/download-en.webp" width="275" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.3.0.exe"><img src="art/storefront/download-en.webp" width="275" alt="Download the Windows launcher"></a></p>
 
 ## Two editions
 
