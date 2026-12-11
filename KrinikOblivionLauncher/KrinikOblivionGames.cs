@@ -71,7 +71,7 @@ static class Games
     const string ROOTS_VARIABLE = "KRINIK_LAUNCHER_SEARCH_ROOTS", STEAM_VARIABLE = "KRINIK_LAUNCHER_STEAM";
 
     // Отпечаток исполняемого файла игры → версия игры. Источник — каталог KOMP 0.1.0 (executableSha256, gameVersion 1.512.105.0, build 237883) и
-    // журнал стенда D:\Games\Oblivion (launch.fingerprint, 2026-12-11 19:58). Новые версии лаунчер узнаёт из выпусков на GitHub (метка krinik-game в тексте
+    // журнал стенда разработчика (launch.fingerprint, 2026-12-11 19:58). Новые версии лаунчер узнаёт из выпусков на GitHub (метка krinik-game в тексте
     // выпуска, Feed.Parse) — Learn.
     static readonly Dictionary<string, string> known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
