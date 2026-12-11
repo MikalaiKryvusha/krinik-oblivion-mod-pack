@@ -132,8 +132,8 @@ a {color: #574119; text-decoration-color: #b7a079; text-underline-offset: 2px; o
 .features {display: flex; gap: 8mm;}
 .features section {flex: 1;}
 .features .ftitle {font: italic 13pt/1.3 Georgia,serif; margin: 0 0 1mm; color: #654621;}
-/* The guard's greeting (cover.<lang>.featuresTitle) also opens each language part, before its title (owner 2026-12-11 20:41). */
-.epigraph {font: italic 15pt/1.3 Georgia,serif; color: #6b5131; margin: 0 0 3mm;}
+/* The guard's greeting (cover.<lang>.featuresTitle) stands on the cover only; the language parts open with their title
+   (owner 2026-12-11 21:48: the greeting must not repeat on page 2). */
 .feature {break-inside: avoid; margin: 0 0 2.3mm;}
 .feature .fname {font: 600 10pt/1.3 "Segoe UI",sans-serif; color: #472e20; margin: 0;}
 .feature p {font-size: 8.9pt; line-height: 1.34; margin: 0;}
@@ -230,7 +230,7 @@ function catalogHtml(part, mods, lang) {
     </article>`
 }
 
-function partHtml(part, mods, lang, greeting) {
+function partHtml(part, mods, lang) {
   const toc = part.chapters.map((chapter, i) => '<li><a href="#' + lang + '-ch-' + i + '">' + escapeHtml(chapter.title) + '</a></li>')
   toc.push('<li><a href="#' + lang + '-catalog">' + escapeHtml(part.catalog.title) + '</a></li>')
   const chapters = part.chapters.map((c, i) => `
@@ -242,7 +242,6 @@ function partHtml(part, mods, lang, greeting) {
   return `
     <div class="part" lang="${lang}" id="${lang}">
       <div class="part-head">
-        <p class="epigraph">${escapeHtml(greeting)}</p>
         <h1>${escapeHtml(part.title)}</h1>
         <p class="subtitle">${escapeHtml(part.subtitle)}</p>
         <h2>${escapeHtml(part.contents)}</h2>
@@ -254,7 +253,7 @@ function partHtml(part, mods, lang, greeting) {
 }
 
 function renderHtml(doc, mods) {
-  const parts = LANGS.map(lang => partHtml(doc[lang], mods, lang, doc.cover[lang].featuresTitle)).join('')
+  const parts = LANGS.map(lang => partHtml(doc[lang], mods, lang)).join('')
   const pageCss = css.replace('var(--version)', JSON.stringify(doc.version))
   return `<!doctype html><html lang="ru">
     <head><meta charset="utf-8"><title>Krinik Oblivion Mod Pack ${escapeHtml(doc.version)}</title><style>${pageCss}</style></head>

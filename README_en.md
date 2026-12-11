@@ -2,7 +2,7 @@
 
 # Krinik Oblivion Mod Pack
 
-<h3 align="center"><em>A mod pack for The Elder Scrolls IV: Oblivion Remastered Deluxe</em></h3>
+<h3 align="center"><em>A mod pack for The Elder Scrolls IV: Oblivion Remastered</em></h3>
 
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
@@ -57,7 +57,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 ## Install and play
 
-You need Oblivion Remastered Deluxe version 1.512.105.0 (build 237883) on 64-bit Windows. If the game is running, close it first.
+You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. If the game is running, close it first.
 
 1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_0.3.0.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
 2. Click “Install mod pack” and choose the edition and the language.

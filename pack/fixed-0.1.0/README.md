@@ -1,6 +1,6 @@
 # KOMP 0.1.0 · Исправленная ваниль
 
-Для Oblivion Remastered Deluxe, версия 1.512.105.0, билд 237883. Оба варианта включают Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.
+Для Oblivion Remastered, версия 1.512.105.0, билд 237883. Оба варианта включают Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.
 
 Распакуйте полный локальный комплект в одну папку и откройте лаунчер. Выберите язык и нажмите «Установить сборку». Лаунчер проверит архивы и подготовит выбранный вариант. После установки нажмите «Играть».
 

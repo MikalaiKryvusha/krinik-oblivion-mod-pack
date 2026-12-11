@@ -2,7 +2,7 @@
 
 # Krinik Oblivion Mod Pack
 
-<h3 align="center"><em>Сборка модов для The Elder Scrolls IV: Oblivion Remastered Deluxe</em></h3>
+<h3 align="center"><em>Сборка модов для The Elder Scrolls IV: Oblivion Remastered</em></h3>
 
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
@@ -57,7 +57,7 @@
 
 ## Как установить
 
-Для сборки нужна игра Oblivion Remastered Deluxe версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Если игра запущена, закройте её.
+Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Если игра запущена, закройте её.
 
 1. Скачайте лаунчер кнопкой «Скачать» в начале страницы. Файл `KrinikOblivionLauncher_0.3.0.exe` лучше положить в папку с игрой, но он запустится и из любой другой папки. Запустите его, и лаунчер сам найдёт Oblivion Remastered на компьютере.
 2. Нажмите «Установить сборку» и выберите вариант сборки и язык.

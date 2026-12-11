@@ -7,7 +7,7 @@
     "ru": {
       "kicker": "Руководство игрока",
       "versionWord": "Версия",
-      "subtitle": "Сборка модов для The Elder Scrolls IV: Oblivion Remastered Deluxe",
+      "subtitle": "Сборка модов для The Elder Scrolls IV: Oblivion Remastered",
       "link": "Русский",
       "featuresTitle": "Ах, рад видеть тебя, гражданин!",
       "features": [
@@ -40,7 +40,7 @@
     "en": {
       "kicker": "Player's Guide",
       "versionWord": "Version",
-      "subtitle": "A mod pack for The Elder Scrolls IV: Oblivion Remastered Deluxe",
+      "subtitle": "A mod pack for The Elder Scrolls IV: Oblivion Remastered",
       "link": "English",
       "featuresTitle": "Ah, it's good to see you, citizen!",
       "features": [
@@ -110,7 +110,7 @@
         "sections": [
           {
             "title": "Что нужно для игры",
-            "body": "Для сборки нужна игра Oblivion Remastered Deluxe версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Чтобы установить и обновить сборку, нужен интернет: лаунчер скачивает её файлы с GitHub. Если игра запущена, закройте её."
+            "body": "Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Чтобы установить и обновить сборку, нужен интернет: лаунчер скачивает её файлы с GitHub. Если игра запущена, закройте её."
           },
           {
             "title": "Как установить сборку",
@@ -204,7 +204,7 @@
             "rows": [
               ["Что случилось", "Что сделать"],
               ["Лаунчер не нашёл игру", "Нажмите «Указать папку игры» и выберите папку, в которой установлен Oblivion Remastered."],
-              ["Лаунчер не предлагает сборку для вашей копии игры", "Проверьте версию игры: сборка рассчитана на Oblivion Remastered Deluxe версии 1.512.105.0 (билд 237883)."],
+              ["Лаунчер не предлагает сборку для вашей копии игры", "Проверьте версию игры: сборка рассчитана на Oblivion Remastered версии 1.512.105.0 (билд 237883)."],
               ["Игра запущена, и лаунчер не начинает установку", "Закройте игру и нажмите кнопку в лаунчере ещё раз."],
               ["Скачивание прервалось", "Повторите установку: лаунчер докачает только недостающие файлы."],
               ["На диске не хватает места", "Освободите место на диске, где установлена игра, и повторите установку."],
@@ -327,7 +327,7 @@
         "sections": [
           {
             "title": "What you need",
-            "body": "You need Oblivion Remastered Deluxe version 1.512.105.0 (build 237883) on 64-bit Windows. To install and update the pack you need an internet connection, because the launcher downloads the pack's files from GitHub. If the game is running, close it first."
+            "body": "You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. To install and update the pack you need an internet connection, because the launcher downloads the pack's files from GitHub. If the game is running, close it first."
           },
           {
             "title": "How to install the pack",
@@ -421,7 +421,7 @@
             "rows": [
               ["What happened", "What to do"],
               ["The launcher cannot find the game", "Click “Choose game folder” and select the folder where Oblivion Remastered is installed."],
-              ["The launcher offers no pack for your copy of the game", "Check your game version: the pack is made for Oblivion Remastered Deluxe version 1.512.105.0 (build 237883)."],
+              ["The launcher offers no pack for your copy of the game", "Check your game version: the pack is made for Oblivion Remastered version 1.512.105.0 (build 237883)."],
               ["The game is running and the launcher does not start the installation", "Close the game and click the launcher button again."],
               ["The download stopped", "Start the installation again: the launcher downloads only the missing files."],
               ["There is not enough disk space", "Free up space on the drive where the game is installed and start the installation again."],
