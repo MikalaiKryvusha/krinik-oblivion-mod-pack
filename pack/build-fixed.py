@@ -51,9 +51,9 @@ def build(output, archives, offline):
         publish = Path(temp)
         subprocess.run(["dotnet", "publish", str(PROJECT), "-c", "Release", "-r", "win-x64",
                         "--self-contained", "true", "-p:PublishSingleFile=true", "-p:RestoreLockedMode=true", "-o", str(publish)], check=True)
-        if {p.name for p in publish.iterdir()} != {'Komp.Launcher.exe'}:
-            raise ValueError('Expected a standalone launcher executable')
         launcher_version = subprocess.check_output(['dotnet', 'msbuild', str(PROJECT), '-getProperty:Version'], text=True).strip()
+        if {p.name for p in publish.iterdir()} != {f'KrinikOblivion_{launcher_version}.exe'}:
+            raise ValueError('Expected the versioned standalone launcher executable')
         launcher = output / f"KOMP-Launcher-{launcher_version}-win-x64.zip"
         bundle(publish, launcher, {p.relative_to(publish).as_posix() for p in publish.rglob("*") if p.is_file()})
         if offline:

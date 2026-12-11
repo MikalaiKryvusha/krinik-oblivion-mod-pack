@@ -4,19 +4,28 @@ using static Komp.Launcher.Planner;
 
 namespace Komp.Launcher;
 
-// UORP-RU 1.0.3 supplies an ESP and JSON; MagicLoader cooks its tables once at install time.
+// Cook from the selected profile's actual language inputs on installation.
 internal static class RussianPatchPreparation
 {
     internal const string Id = "uorp-ru-1.0.3";
+    internal const string FullId = "full-dec10-maps";
     internal const string Tool = "MagicLoader-2.9b.zip";
     internal const string ToolHash = "f4fc3b55c1ed905b962ca22ef1e9a7d3138533ca9788682aa34866e293c4b4e5";
     private const string Paks = "OblivionRemastered/Content/Paks/";
-    internal static readonly string[] Inputs =
+    private static readonly string[] RussianInputs =
     [
         Data + "/Plugins.txt", Data + "/MagicLoader/ru.lang",
         Data + "/MagicLoader/Unofficial Oblivion Remastered Patch - RU.json",
         Paks + "~mods/SFRusTranslation_P.pak"
     ];
+    private const string MapInput = Data + "/MagicLoader/AdditionalMapMarkers.json";
+    internal static string[] Inputs(Profile profile) => profile.Preparation == FullId
+        ? profile.Language == "ru" ? [.. RussianInputs, MapInput] : [Data + "/Plugins.txt", MapInput]
+        : RussianInputs;
+
+    internal static bool Supports(Profile profile) =>
+        profile.Preparation == Id && profile.Language == "ru" ||
+        profile.Preparation == FullId && profile.Id == "full";
     internal static readonly string[] Outputs =
     [
         Paks + "~mods/!!!!_MagicLoader/MagicLoader_P.pak", Paks + "~mods/!!!!_MagicLoader/MagicLoader_P.ucas",

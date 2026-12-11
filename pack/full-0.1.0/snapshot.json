@@ -1,0 +1,2461 @@
+{
+  "release": "0.1.0",
+  "baseline": "2026-12-10",
+  "files": [
+    {
+      "path": "MagicLoader/hostfxr.dll",
+      "bytes": 340992,
+      "sha256": "5e0dffb4e71e8dcac5d5bdeb50152c905314576c1c5b493bf0f6410a0fef3d53"
+    },
+    {
+      "path": "MagicLoader/hostpolicy.dll",
+      "bytes": 391464,
+      "sha256": "d6adf630ace5d90d84a584e5567916e0261677a9d801fb7724c5c6a383c83b30"
+    },
+    {
+      "path": "MagicLoader/libraries/clretwrc.dll",
+      "bytes": 311096,
+      "sha256": "21242c1b9b411e0da95435ea284cc9e34db7a05a4835ae1c0a1f72b6c1f52156"
+    },
+    {
+      "path": "MagicLoader/libraries/clrgc.dll",
+      "bytes": 669480,
+      "sha256": "cb0a6987630e134866706dbf78a4d92ff3f4256bd40b1690102cff638dca7eb4"
+    },
+    {
+      "path": "MagicLoader/libraries/clrjit.dll",
+      "bytes": 1785648,
+      "sha256": "c2f16a4acdd794831df91c41fb9657581893cafbf8157f050efbb914e709f99c"
+    },
+    {
+      "path": "MagicLoader/libraries/coreclr.dll",
+      "bytes": 4999472,
+      "sha256": "428de05bbc2ccce160798246a8432c7676cf87d50f27d8ab3496724ee600addb"
+    },
+    {
+      "path": "MagicLoader/libraries/createdump.exe",
+      "bytes": 61784,
+      "sha256": "b9f519a9b6b129464e7a9b349e40aadb5de40dc8c6a4ebee43997293b07c14b0"
+    },
+    {
+      "path": "MagicLoader/libraries/FluentCommandLineParser.dll",
+      "bytes": 42496,
+      "sha256": "a1b3499f7ba5434fa341dd95001cb2dd964e5c6b27e60ddc7975b0aa75dd5a5d"
+    },
+    {
+      "path": "MagicLoader/libraries/licenses.txt",
+      "bytes": 2543,
+      "sha256": "134addbdeee658bfd57ac76ed049758246e50200374bb0f7d825bdeaf0bb1882"
+    },
+    {
+      "path": "MagicLoader/libraries/Microsoft.CSharp.dll",
+      "bytes": 1005880,
+      "sha256": "560536bf816d3e2d7ba18a0a63e98a249e7a70aa3094b2b31d01c01727832ba9"
+    },
+    {
+      "path": "MagicLoader/libraries/Microsoft.DiaSymReader.Native.amd64.dll",
+      "bytes": 2195504,
+      "sha256": "315a61c47c41b8d4c815f4274bb6584c1d24b4640c7eedc354ed5b03a9a1361e"
+    },
+    {
+      "path": "MagicLoader/libraries/Microsoft.VisualBasic.Core.dll",
+      "bytes": 1247544,
+      "sha256": "7d0200e448318b16eba17ebd88b700892dcb08a1f22ab1aa4755d5786ec2a7b3"
+    },
+    {
+      "path": "MagicLoader/libraries/Microsoft.VisualBasic.dll",
+      "bytes": 17704,
+      "sha256": "61fe8d0ec5f8bfa6853bec2a230213e9c9c67d4eb5e31f15704e837736c78608"
+    },
+    {
+      "path": "MagicLoader/libraries/Microsoft.Win32.Primitives.dll",
+      "bytes": 15672,
+      "sha256": "95f18ee65d4c61b67bdb87172f6dfae8928996445865e2c8b76817a226ab9f83"
+    },
+    {
+      "path": "MagicLoader/libraries/Microsoft.Win32.Registry.dll",
+      "bytes": 121136,
+      "sha256": "57b65d2214b72564881a9bc9df7470b4fbe9eb6b1bea8b4379e8f13a5206759a"
+    },
+    {
+      "path": "MagicLoader/libraries/mscordaccore.dll",
+      "bytes": 1343528,
+      "sha256": "6c905c01aa38c38e02a142892df55e12f37244ab3c172a8718b10037794607a0"
+    },
+    {
+      "path": "MagicLoader/libraries/mscordaccore_amd64_amd64_8.0.1525.16413.dll",
+      "bytes": 1343528,
+      "sha256": "6c905c01aa38c38e02a142892df55e12f37244ab3c172a8718b10037794607a0"
+    },
+    {
+      "path": "MagicLoader/libraries/mscordbi.dll",
+      "bytes": 1235496,
+      "sha256": "1f65f792308fbdaa1ce612c7407d2439e58cdcf6e2062ce168b708eda01c81b9"
+    },
+    {
+      "path": "MagicLoader/libraries/mscorlib.dll",
+      "bytes": 59688,
+      "sha256": "06c55015e5e64fe6d8c7323934667bcdc53d2cae7a76d5bc904c16fd0fe0c256"
+    },
+    {
+      "path": "MagicLoader/libraries/mscorrc.dll",
+      "bytes": 137000,
+      "sha256": "f90a1e853f7f9939a4d6c1f3d7ac5a1e414f38e7a2f1d5dfabc92e02d75d104c"
+    },
+    {
+      "path": "MagicLoader/libraries/msquic.dll",
+      "bytes": 529480,
+      "sha256": "b2b7fd2dc05b0009acd3f0de7ba443c660c87b1308774a5811fdb8873a76de78"
+    },
+    {
+      "path": "MagicLoader/libraries/netstandard.dll",
+      "bytes": 101168,
+      "sha256": "a13eab74dd4192adecf4c5e97c0c15c4bba5496ef6d103d2029c30336223437c"
+    },
+    {
+      "path": "MagicLoader/libraries/Newtonsoft.Json.dll",
+      "bytes": 712464,
+      "sha256": "22c649f75fce5be7c7ccda8880473b634ef69ecf33f5d1ab8ad892caf47d5a07"
+    },
+    {
+      "path": "MagicLoader/libraries/retoc.exe",
+      "bytes": 6145024,
+      "sha256": "f09f39b0701c8c07ecbc899da6996f174b02d9625eb578b617e1d74fd9f697ce"
+    },
+    {
+      "path": "MagicLoader/libraries/System.AppContext.dll",
+      "bytes": 15664,
+      "sha256": "85606fd1d012cb871ec80075677f8fe0f3f2e27adc3243f973283b5105876400"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Buffers.dll",
+      "bytes": 15656,
+      "sha256": "274205512ebb3326056b7c0939ff0619af91c7d28fe290c685c68fae8624e204"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Collections.Concurrent.dll",
+      "bytes": 276792,
+      "sha256": "574c840955006d0aef821223eebdce4bf2b520b79f8218450d0e97127df4a3d2"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Collections.dll",
+      "bytes": 260392,
+      "sha256": "61f0c4d171fe083dc2b11f5cf9303fde3d6fac31fc61c0df25265fa6fef4fd87"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Collections.Immutable.dll",
+      "bytes": 837936,
+      "sha256": "e8c2ef0353bf3f682517d20f903e9ebaaa36e6bc2476ca30bdc72c47ef0efd9b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Collections.NonGeneric.dll",
+      "bytes": 104752,
+      "sha256": "7a14981ee550c564e6b4f4cfdc9f0bc231ab540877a66bec9fc42bbb1f23b984"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Collections.Specialized.dll",
+      "bytes": 104760,
+      "sha256": "9cfd68d36bebc0478a1df466f8b892434dbfb771ea266a566c43373610484e06"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ComponentModel.Annotations.dll",
+      "bytes": 203064,
+      "sha256": "30d27b9ceb0b464cb2b711612255c423f8128303576a6d62f02d68e3ae8334d8"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ComponentModel.DataAnnotations.dll",
+      "bytes": 17184,
+      "sha256": "a74f66ab96e5a5eb2e5e21719f58a65636bd9ec1320d85eafd7710744dd8e94d"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ComponentModel.dll",
+      "bytes": 31032,
+      "sha256": "7c9880a3530585f34e6040243557b04057922cc50729bb52ad620cbf5a220fc6"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ComponentModel.EventBasedAsync.dll",
+      "bytes": 47400,
+      "sha256": "6d733574d5fdea6f1e6e562c14a7b75c4fd7e2f60194e66594ba1fabb1dcd07b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ComponentModel.Primitives.dll",
+      "bytes": 80184,
+      "sha256": "fcfa419d7703c920cd1e2a6bb1eaadc918a0dafc93c1db56cd156feec53d5386"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ComponentModel.TypeConverter.dll",
+      "bytes": 747816,
+      "sha256": "c1e05b5a9aff746c72d141e6c16513ebd0c720cb60a3a1fe8d4748dea5e3fdba"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Configuration.dll",
+      "bytes": 19752,
+      "sha256": "6e6ef15ad846056043b861f1d77e635c0463aa713dd927e2195f739dcd198818"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Console.dll",
+      "bytes": 174376,
+      "sha256": "856b8c509ed5b84bdfe4259f9fb3206bdb318826264aeb098f224da43fc5a1aa"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Core.dll",
+      "bytes": 23848,
+      "sha256": "74f1ebccef7e692353d6441254c27f04015c5674523abdcf4f55e0f8aa10599c"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Data.Common.dll",
+      "bytes": 2861368,
+      "sha256": "ece8c94a8ed19cb4b2c80e5221facc47974f06d15c0473fd43c85605e8aa1501"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Data.DataSetExtensions.dll",
+      "bytes": 16168,
+      "sha256": "100d2e881d067c695cba74db71ee08fbacb7863263f5d7fe193282d46f6f0b91"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Data.dll",
+      "bytes": 25400,
+      "sha256": "f9d6dbfe8715cbbbf10e3cbf53440218af59e81ad2ac6576063c4a6918dbb7e1"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.Contracts.dll",
+      "bytes": 16696,
+      "sha256": "002e413a920ecfd2fe5a5f8ff928eecfeaf3a49565e4993bb7c4eee3140af031"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.Debug.dll",
+      "bytes": 16168,
+      "sha256": "a6c4d74726771cf2494f842f64bcbe4ad89571c75ba11bd8b10e2892012b379e"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.DiagnosticSource.dll",
+      "bytes": 416040,
+      "sha256": "18216fc471894e67b82e575f3679b4c2b94fe950a7ac4c00ef6758734d09ea6a"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.FileVersionInfo.dll",
+      "bytes": 47400,
+      "sha256": "47580d74138868d47c24af31414c8e9f767de32e6bb6e05689a86ed5ca79303c"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.Process.dll",
+      "bytes": 338216,
+      "sha256": "356c6b2f8b7a4a279381138d327c5cbee6990c84606dbbc6bb68ffbbc49e453f"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.StackTrace.dll",
+      "bytes": 47416,
+      "sha256": "e86e64beec8ad21cdcf00faa2de31f293c17266a0efc0005c1a4f6eed1618543"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.TextWriterTraceListener.dll",
+      "bytes": 67880,
+      "sha256": "1e0ece692842bc9dc9688d7906764e925c048e9ec4682c49bcc29143513ed801"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.Tools.dll",
+      "bytes": 15656,
+      "sha256": "14e8c1023c8a38ec80f005555a6b1a169e7d824aa9d6f6121a5e7a2f999eaa1d"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.TraceSource.dll",
+      "bytes": 145712,
+      "sha256": "5f663eec5f0f19a4b6f4d968d6703d56f4391ce9b97140ca6d9cbc3f10ce7872"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Diagnostics.Tracing.dll",
+      "bytes": 16680,
+      "sha256": "6e5218146843f62f1b8f0f5af8447e8ef787ec5a3a41648d6006f67999862fec"
+    },
+    {
+      "path": "MagicLoader/libraries/System.dll",
+      "bytes": 50472,
+      "sha256": "da4e95b22a799ab7d79bdaac8eb81fa6b8837bbc7af8fb496b07d25b5ea6bf89"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Drawing.dll",
+      "bytes": 20776,
+      "sha256": "de491b2e3fbd654e44248a813014118b82088660fe53904e7e332ad8d4465f3b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Drawing.Primitives.dll",
+      "bytes": 133416,
+      "sha256": "3229c8d6794ae6d2db0b2770e90a21cc2f850f29f7698edd470386ced6ef74b9"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Dynamic.Runtime.dll",
+      "bytes": 16680,
+      "sha256": "2fb820706fe6ba1422050f772d0818fbbbce45141082368eb77213ef07ce9c6b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Formats.Asn1.dll",
+      "bytes": 244008,
+      "sha256": "d1a5dc850bfdb530fc2ccb535edd637664385c18b8e3c4e2bbe22a510fc4d064"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Formats.Tar.dll",
+      "bytes": 272680,
+      "sha256": "75bdcf72368853511ab493a97eacad8b716949293dd2508b70b77d0b5cac22ba"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Globalization.Calendars.dll",
+      "bytes": 16176,
+      "sha256": "e81f6db580101eb6bf5f27a047b1965f0076d4017b29f640230e6ad852055d62"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Globalization.dll",
+      "bytes": 16184,
+      "sha256": "02cd854dccc15a5cc816321bcf409a85c6a3242b1f5cecdb9007631a95e61277"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Globalization.Extensions.dll",
+      "bytes": 15656,
+      "sha256": "c0312d946bd793b4c53dd7c7cfe00d58a14df9f0d544ea974b76b8b496f0004a"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.Compression.Brotli.dll",
+      "bytes": 84272,
+      "sha256": "05975dd3d4a2ebcd892406b03c9661c2717a62147420ff2a416bc8f54d16a7ae"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.Compression.dll",
+      "bytes": 264496,
+      "sha256": "caed489e9d9b284a66b8a113eda3a6a8dd656a001796b979b077fa3c93be895a"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.Compression.FileSystem.dll",
+      "bytes": 15656,
+      "sha256": "003802572f4f962ec80f71595a63561d51ff80b56e02ef00e00ef765d5b12681"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.Compression.Native.dll",
+      "bytes": 832304,
+      "sha256": "88074a414dfa4b7e3a57dcb9a0f04b05322373f3d742c11deffdf54729c75db4"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.Compression.ZipFile.dll",
+      "bytes": 55592,
+      "sha256": "d3f2349984c98c4abc1f30b2b48bf1878e685c3ede89a41c65162fd23b7b383b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.dll",
+      "bytes": 16184,
+      "sha256": "bdc9b9fb7b3cb8443d9b60343f21193a04ca6d18d6e1d54f50fd94880b413e9b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.FileSystem.AccessControl.dll",
+      "bytes": 104752,
+      "sha256": "39c429dd2d12601c03e03de4a941a219852b180e1349d2f1645c54c46bc78245"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.FileSystem.dll",
+      "bytes": 16184,
+      "sha256": "bf799b1e170a4d6aec7372836e44082be1387992602575eabcc1512b7987bf1b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.FileSystem.DriveInfo.dll",
+      "bytes": 55592,
+      "sha256": "64a6ba93a28c7362449b7e65bbd0e0e9b8d53358f12d6afe2b0f27e280d0540a"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.FileSystem.Primitives.dll",
+      "bytes": 15656,
+      "sha256": "2622a63c8cc3e99eece943e962f0724470cd3519b3f36001379c88f7bf25fcd4"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.FileSystem.Watcher.dll",
+      "bytes": 88344,
+      "sha256": "6d70e07e373de92edeecc156b8dc4ce8bf95960060357906aef92dd09e4b8e92"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.IsolatedStorage.dll",
+      "bytes": 92472,
+      "sha256": "5ba7d7604b0175c1bce48ba88000999e140039b27772ad07b487d1395986d81e"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.MemoryMappedFiles.dll",
+      "bytes": 84272,
+      "sha256": "8f764b87d8185aa267b0a49307cde34ddbdb3295a128170c42fa7533557c8242"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.Pipes.AccessControl.dll",
+      "bytes": 16680,
+      "sha256": "ef6a616eccb4278291e1aab723a19169793d9afcfda39df41b1ef39b567c70ee"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.Pipes.dll",
+      "bytes": 166184,
+      "sha256": "8e1285a55eb5d1091947b60856bdf3a29b4f65e6e3d043f7b0e96b08b2d2ca29"
+    },
+    {
+      "path": "MagicLoader/libraries/System.IO.UnmanagedMemoryStream.dll",
+      "bytes": 15664,
+      "sha256": "b60bc90f5874132825f229ed7a9992bc9208774048619e44e6f852d5fd4feec9"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Linq.dll",
+      "bytes": 543016,
+      "sha256": "577a1f209c3c970c6dbabe7adc182a03eadff032db63786c1832d71e019d6b67"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Linq.Expressions.dll",
+      "bytes": 3676456,
+      "sha256": "d91159bdf759417a750a91d6c8a9c63423b93c246a69583f9fe5b468de33256f"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Linq.Parallel.dll",
+      "bytes": 805176,
+      "sha256": "e5d4db9d4fcc34043421efed9f1f7a2eb9199997f3011b4c683314ef0209e825"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Linq.Queryable.dll",
+      "bytes": 174360,
+      "sha256": "ef875bb5eb4ab1027c7b4e747801e92270e0165b718bb685d9cc28d5793361e6"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Memory.dll",
+      "bytes": 157992,
+      "sha256": "bf1541b273ba2f20ac5e5548077aa3434c7b987b0b785b50f3e9dcea63b43c57"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.dll",
+      "bytes": 17696,
+      "sha256": "173b44869200fe39365a365b43c0fb9e10ea3965c411cfea957dedefe8c98fbb"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Http.dll",
+      "bytes": 1730872,
+      "sha256": "63887bcceb89dd314c0df9161c71637292bcb8d0cb16a4dcc7c91774f222ffc9"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Http.Json.dll",
+      "bytes": 129320,
+      "sha256": "f395bd34f43e4742c7d548a4a8a91b4dd820248bfb8033dc973b7109ab40195e"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.HttpListener.dll",
+      "bytes": 551176,
+      "sha256": "ab6c32de3ddf0df555395fe4a7160010aa2a887b1501b318042aa1394617a511"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Mail.dll",
+      "bytes": 432432,
+      "sha256": "aa55109946f2c573d958af28e341159011858c9e2dfa11588724c9f534b8619c"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.NameResolution.dll",
+      "bytes": 112936,
+      "sha256": "89d4da8d6f4438051eb99c0139380a0b3cf4ba0d245ba7e551dcddc688f4deb3"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.NetworkInformation.dll",
+      "bytes": 157984,
+      "sha256": "684e499d41dee63d9a799c5c0f6c2bdca2ab7a981e7bb47859b5dac2ef99dca4"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Ping.dll",
+      "bytes": 96544,
+      "sha256": "bdb23404b2a536a555b27913a953c9840734216e9cbb038ccbeeec032267b3bc"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Primitives.dll",
+      "bytes": 231736,
+      "sha256": "ee7af323ad3b5e38c28d8e00aafc29eca42695aca7b43d761183a8d3eddaf2be"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Quic.dll",
+      "bytes": 284968,
+      "sha256": "7514517eee4112ed41338bb0183a85ab1c16852ad1b193c0f8ecc3f0b83101c7"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Requests.dll",
+      "bytes": 346424,
+      "sha256": "89b3924a42cba5d4114d882914dc5dc9d72496c37a3f13c36d2061715a642330"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Security.dll",
+      "bytes": 669992,
+      "sha256": "c6f1eb33b2c1640a1bc8e5e64577ca2e23f394bcf903a7c6f7d4e898562d8236"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.ServicePoint.dll",
+      "bytes": 47408,
+      "sha256": "1c1e05b71a814054c4cd44c44a14cd801ac24a6f0dd2e8ee73287910179dfac3"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.Sockets.dll",
+      "bytes": 547112,
+      "sha256": "2124c44184913a1f7f9578bae2b5458a3c75db27b794cd267bc4cebe2993833e"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.WebClient.dll",
+      "bytes": 170296,
+      "sha256": "63aee74311d9e895b756325ddf4615c4a307b12b5507dd0eaf86a03f920df00e"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.WebHeaderCollection.dll",
+      "bytes": 67880,
+      "sha256": "9f94f79f24b1788c1a704bb59d67298d9f1716b6dfda5264f294a0b1b63cf6b3"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.WebProxy.dll",
+      "bytes": 43304,
+      "sha256": "4abbe96b7f500b2bd187412e5696366db77407d49cc90fe68cbce3fa6e8be1cd"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.WebSockets.Client.dll",
+      "bytes": 100648,
+      "sha256": "367711786d167956a486908c123e42135508e8733db217a586d0588a4f250caf"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Net.WebSockets.dll",
+      "bytes": 190760,
+      "sha256": "5d4bc1fc5499162ff875d0537f8f0cb3d4ced26a04b2d322911f77f0654b513a"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Numerics.dll",
+      "bytes": 15656,
+      "sha256": "d0d1c5fbffaa6fe0d869d819d49f2de2ce932235245a58963d20523c1d2c3b9a"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Numerics.Vectors.dll",
+      "bytes": 16176,
+      "sha256": "a6537ee7220e6a91731b8bb7ab51264b2bb4a6b9c66e5894a8db8a0f7de26518"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ObjectModel.dll",
+      "bytes": 80184,
+      "sha256": "f00f6b24d457ba87dc0c81d891b32f97d38b80f4f24ef47b390e89c07c54921f"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Private.CoreLib.dll",
+      "bytes": 13175096,
+      "sha256": "478b226fa87336b212537c9487077669327f20e812528e9f5209bf468b1455ff"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Private.DataContractSerialization.dll",
+      "bytes": 2083120,
+      "sha256": "5f26c2fa2f3f0c63ec80a4cd6848e7fdf741abb3038811736ed0e5e44750cfbb"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Private.Uri.dll",
+      "bytes": 260392,
+      "sha256": "2041b34f167817a4591f7d6d21d4f43ff873e0ce7639079da4b94e5124fb7da4"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Private.Xml.dll",
+      "bytes": 7997736,
+      "sha256": "4845d968cdd86332ce3c7d9bdbe8bfc09fac2613b04a569a0ec22ec4ea8e9863"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Private.Xml.Linq.dll",
+      "bytes": 403752,
+      "sha256": "d8e9bc242e73fc7d5002888b655142946929ec3a64d77cb11c7b3c50ff3f2a20"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.DispatchProxy.dll",
+      "bytes": 76072,
+      "sha256": "c7297967c3753e55e0d5d3467094aad6cc428ee62e524964ea6515abcfa91415"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.dll",
+      "bytes": 16680,
+      "sha256": "12032839d45d8c3523bb34eb61c5baae2ce8d332f0ba12e8f58be439c9620b46"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.Emit.dll",
+      "bytes": 129336,
+      "sha256": "af5601761007d24a1c264e5b3fb7ddb0e069fde84d5d0576657a26d4d910a916"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.Emit.ILGeneration.dll",
+      "bytes": 16160,
+      "sha256": "eaac80bc2f12c08330cc81c907a19600e11af4f4936a6e33b30cf202af929eb8"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.Emit.Lightweight.dll",
+      "bytes": 16168,
+      "sha256": "5d2ceb2213319e75a85bdcd16da7cbe2664e88c6d85744b2788b47c321994384"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.Extensions.dll",
+      "bytes": 15656,
+      "sha256": "0a440c60943388cbdb32735449df4a4398e78f5e1f42378a1bdb635006fb95a0"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.Metadata.dll",
+      "bytes": 1116464,
+      "sha256": "b51c818e361a1b75d1bd3afc020041b69663c2578b2c788fb62c264f51562451"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.Primitives.dll",
+      "bytes": 16168,
+      "sha256": "6a58615a4e3c5685e45c9f8247772bd4b5e157bcdd9c16eb6e802445bd695438"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Reflection.TypeExtensions.dll",
+      "bytes": 43320,
+      "sha256": "f527642ae185e5f843362779aa76e7f2c7e6627f4053d64cd971b1ffb1193b75"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Resources.Reader.dll",
+      "bytes": 15640,
+      "sha256": "e00c7e36b0e937e42c33a6922c47b78e96a9400f956c92edcb3794c12f3ddf7a"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Resources.ResourceManager.dll",
+      "bytes": 16168,
+      "sha256": "69e478597527f95481e2ecce2d4c47a6c8b39a77d90b060f1101db5d94236118"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Resources.Writer.dll",
+      "bytes": 51504,
+      "sha256": "9f7364a04a507c11d70dbc84f771508b255afb65fce9174afc45af05a6be2dc2"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.CompilerServices.Unsafe.dll",
+      "bytes": 15664,
+      "sha256": "3f485a31a09d52f199dc5b33844bc2e828e73af943d4323cf4bb6966c791eee8"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.CompilerServices.VisualC.dll",
+      "bytes": 31032,
+      "sha256": "ea7e57972f61cfdb9dcab99a6b3fdc2b908ba20e129f8051b2f060743a06acb0"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.dll",
+      "bytes": 43816,
+      "sha256": "6ec607c001a60807affd7551d266c1635a3f54d88b09b850323097e610846af4"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Extensions.dll",
+      "bytes": 18216,
+      "sha256": "bacc79f1e4111e64dfc06348410dbaf919a21e8ddc2cc171ac81042c41e00571"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Handles.dll",
+      "bytes": 15656,
+      "sha256": "e6555a8e3eece7454043b433f4ac3ecef0b96765bd4e1a2e7846f3664f15c202"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.InteropServices.dll",
+      "bytes": 96552,
+      "sha256": "ccd8707aef3397d9474de910165ca8e709b0677113400b5111abd5c5cc0c9827"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.InteropServices.JavaScript.dll",
+      "bytes": 51504,
+      "sha256": "a2930ea0edd04f15bc15058394ad15c42c52353c1e113bb793cd17ade4b9a3ae"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.InteropServices.RuntimeInformation.dll",
+      "bytes": 15656,
+      "sha256": "50f937460565eef58f90bd93306860161e81066331d7e9d078fa12e85e556446"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Intrinsics.dll",
+      "bytes": 17208,
+      "sha256": "ef6ca0fc3d246572e7d8fadecd9362bbb0453319c0710f4c54dbbab91b2d28fe"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Loader.dll",
+      "bytes": 16168,
+      "sha256": "d9ced4c78e7a9897b974c854cbb9353a00c1d4f8797b8c4672cf1b1afdf48f7b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Numerics.dll",
+      "bytes": 330032,
+      "sha256": "23a1d6a37e9a08e42769e51e05286e8b300be7829588e40914674fc6e201a720"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Serialization.dll",
+      "bytes": 17192,
+      "sha256": "50057a8f3d843cad04b00bbeabeb0d8a414a83ab3c544174a5e86b7533863221"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Serialization.Formatters.dll",
+      "bytes": 309544,
+      "sha256": "346c5dd42d2ac0eca41ac57944e6d55d0d633fde6baad0cbfe3c7cb0cb16665c"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Serialization.Json.dll",
+      "bytes": 16168,
+      "sha256": "6e8902bc3dea348b03698945533cc5686bcfec3b7b5348768b04a9f19ae69530"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Serialization.Primitives.dll",
+      "bytes": 39224,
+      "sha256": "8b06ada9201edb28dee98c074470cfb10450f6552149d0516277476b37cecf36"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Runtime.Serialization.Xml.dll",
+      "bytes": 17208,
+      "sha256": "e9cbed40e12a6c0d7c9c667c8dbb2b1238b2aff509e928235fb1cb26c6cae4ef"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.AccessControl.dll",
+      "bytes": 231736,
+      "sha256": "86aee5804942a37836221e8b145cc5f79f48c47edb21004c2fe5c12ac25412ae"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Claims.dll",
+      "bytes": 100664,
+      "sha256": "9cf0e10ae30ae02d64f483d7fc2c16622e351014e47f1389d1b398fc52c2a0ba"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.Algorithms.dll",
+      "bytes": 17696,
+      "sha256": "5d7e60fdc1a70a58b8640f0779deb28338baa07ff1a1c4a62ad63342080126e6"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.Cng.dll",
+      "bytes": 16680,
+      "sha256": "42051af76afb5567cb24f8f828a243cc646553087f526a25f6299c5f84080406"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.Csp.dll",
+      "bytes": 16176,
+      "sha256": "d23f39d466a4258b17b22092fd41996197ab16d0fd4226bccf765b751d72f639"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.dll",
+      "bytes": 2050352,
+      "sha256": "99065fd7e4783503d09b60eeacf5d589d233adecd6ffee554b6abd6d4ebc265b"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.Encoding.dll",
+      "bytes": 16168,
+      "sha256": "49d4c146a340f5ed37994cf14795ba57a1a5015f39e3aab15b8a97e5928c0f91"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.OpenSsl.dll",
+      "bytes": 15656,
+      "sha256": "3a368abcc6ac7ea4ffea50a84aca7145fbe8c19df7556c0c08795c63e895c6fc"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.Primitives.dll",
+      "bytes": 16168,
+      "sha256": "97575e0a811c269603222f41ab12b5da3bce70a609d9f71178f8e6127a5bc616"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Cryptography.X509Certificates.dll",
+      "bytes": 17208,
+      "sha256": "6fb4551da91c7e168186fabbe766466b4b66beabcb3f697ec894b6b69501a2fe"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.dll",
+      "bytes": 18728,
+      "sha256": "afa778a017b9999c4453818e9bb424f5a29e13df605a93ed77898e20690f0988"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Principal.dll",
+      "bytes": 15656,
+      "sha256": "67158faf500a021b96c98eb0270b8749ce187fe81aae983243fd107b4ead16fe"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.Principal.Windows.dll",
+      "bytes": 186664,
+      "sha256": "1166c89e4f1a435978a699df75bf037ca8184f37498ba4a8d333a290e602a6c8"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Security.SecureString.dll",
+      "bytes": 15656,
+      "sha256": "b1bbb322bf54f7f943891fa1bb5fac5fa5ec248f3a813a4a97211a045867d2fa"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ServiceModel.Web.dll",
+      "bytes": 17192,
+      "sha256": "3f59ed34759004d11da1e34a1ec2229a58b52bae77cf2593ad9ed87c3cfb1fdd"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ServiceProcess.dll",
+      "bytes": 16168,
+      "sha256": "66d4766511aff734def48a3e59ffd5b0056c273eeda4e7b178c70d1756d220c8"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Text.Encoding.CodePages.dll",
+      "bytes": 862512,
+      "sha256": "52206078868e53db446303935f5cec6717b2f3ec245d3d01a560319d6b8e8acb"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Text.Encoding.dll",
+      "bytes": 16168,
+      "sha256": "4e076fc0d05400153ad85b85f3ae2da2c74b5400bba0e581512b7340b9e21c79"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Text.Encoding.Extensions.dll",
+      "bytes": 16184,
+      "sha256": "407de6196c1ed972d69e954b73cb827f0cb7dbe59f5f9e70fae08bc95116f096"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Text.Encodings.Web.dll",
+      "bytes": 133416,
+      "sha256": "507ffad761e870bcc437e77fae21c36e17f3609083936b82a90bf0f41705e40c"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Text.Json.dll",
+      "bytes": 1501496,
+      "sha256": "668dd06bbb134e444b53b77017e3f08c5220ccd8536924873ddda20076051d59"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Text.RegularExpressions.dll",
+      "bytes": 1022264,
+      "sha256": "cf8104f3b53891a2cbce38502913f517773628b36b279864cdb23751220b7812"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Channels.dll",
+      "bytes": 133416,
+      "sha256": "c393c8b1631eb0060a9c5132c7a12ee21b0c21047ed53869861839e4262e2fe1"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.dll",
+      "bytes": 84264,
+      "sha256": "9122910c98c35d2d6539e0b54cc751f741deed095744f132a844abfec42900ac"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Overlapped.dll",
+      "bytes": 16184,
+      "sha256": "6fe5da6486099dabaea923dfadcc1f9fc646deac1960700a70cdc2192ee5a7b5"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Tasks.Dataflow.dll",
+      "bytes": 489784,
+      "sha256": "23b0d6bbf5c2a149167342ca5e88edb2f67bc2dce2499e4dfafce50139b076d4"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Tasks.dll",
+      "bytes": 17176,
+      "sha256": "5ce56ab2b4a3c42ccd86e1b5b0a3bddf37913d5890e2a114729c24d170f71650"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Tasks.Extensions.dll",
+      "bytes": 16168,
+      "sha256": "ab8188c166f8851d08e49e64e6ca50e5dd724f6c1eb8fd6fcaefab4986e79068"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Tasks.Parallel.dll",
+      "bytes": 133408,
+      "sha256": "0c42975ce2fe965d821a7d3cf44cb8ae9349e81bcde1f7880dae7eae97f944bf"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Thread.dll",
+      "bytes": 16168,
+      "sha256": "50de3e96a5627219c0e543b2d58c9c531a5298b92a96cfe370f7dce608ce2a00"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.ThreadPool.dll",
+      "bytes": 16184,
+      "sha256": "05e5384183b123893a30b067a9bf8ec8b967c5c2c6476d711427c8c8d4f4a9a8"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Threading.Timer.dll",
+      "bytes": 15656,
+      "sha256": "2b8a19a5bc275d858b2988f285680b1b82eba71c733887d565840cd0e8ddb31e"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Transactions.dll",
+      "bytes": 16696,
+      "sha256": "f933aa1a46254b20e1d746ef51aeb9e0f1be0fcf98d6eae82b1ba90d426307aa"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Transactions.Local.dll",
+      "bytes": 661800,
+      "sha256": "15c4b89b2cd13a9720eb062c02f26185f4c81f73439cd2da1c788a18f101ea33"
+    },
+    {
+      "path": "MagicLoader/libraries/System.ValueTuple.dll",
+      "bytes": 15656,
+      "sha256": "787a8ea24e6e16c9255f3783ef9306f31832528bf4d572b7c80f8a6339b8fa4c"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Web.dll",
+      "bytes": 15640,
+      "sha256": "9f78aad23196f3bf9ebea04f83601638c6cd556ec333cd8ff1084b687157fdb7"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Web.HttpUtility.dll",
+      "bytes": 59696,
+      "sha256": "cf964621828d18fcb5d66e9fe76a593a848160919aba5291d8f622178e2e3d02"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Windows.dll",
+      "bytes": 16144,
+      "sha256": "8df471855dc12e95bc388f56865c06fd2ab7d06622190f94190d52ec3e2a2285"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.dll",
+      "bytes": 23848,
+      "sha256": "7bddb3c041fef4eaaae614d9a111b7d832aca7ec1600e81989e863f88ade2198"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.Linq.dll",
+      "bytes": 16168,
+      "sha256": "de89076f2baacc9329a442df29c7b044597827bfd5e690c1acf0521457d59305"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.ReaderWriter.dll",
+      "bytes": 22320,
+      "sha256": "1aa80560d9e1d5fb23f8a7dda5b11e866d1fd8a20b7088cd034cb9bada30ba26"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.Serialization.dll",
+      "bytes": 16680,
+      "sha256": "8f8da5d01403e707f55fd8ddf6d9ee8df439253757ea8617e635470a03a1b42f"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.XDocument.dll",
+      "bytes": 16152,
+      "sha256": "ef6a6e81fcd5f581be3407154430101345dad61fdba523f03f88a50237273bf0"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.XmlDocument.dll",
+      "bytes": 16168,
+      "sha256": "93de7592142961f7fa7a3ba8b678e1a54a56056cd600b813f22d9bd363fe53be"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.XmlSerializer.dll",
+      "bytes": 18232,
+      "sha256": "a04682417050ed549a2ac0905b5d4c1750d24b8dde6348b7477ae5ada393774d"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.XPath.dll",
+      "bytes": 16168,
+      "sha256": "ef86c2eaa55756324c5562b4792c96f0f1c172032112c4cd4b50559c3b6db136"
+    },
+    {
+      "path": "MagicLoader/libraries/System.Xml.XPath.XDocument.dll",
+      "bytes": 31016,
+      "sha256": "7112aa8c80fda3d91005be89f67981fd8dad59b85e99fd22681f8b1bded7061a"
+    },
+    {
+      "path": "MagicLoader/libraries/templates.zip",
+      "bytes": 2158006,
+      "sha256": "470b5084a2021b16c9efcc69cdb5f25c23b060d3f0969607aee079616f3e8268"
+    },
+    {
+      "path": "MagicLoader/libraries/UAssetAPI.dll",
+      "bytes": 3650560,
+      "sha256": "fe8f8f284a7631bbbd781f8210bccaf11fd32c880931bdd443735435ce47c455"
+    },
+    {
+      "path": "MagicLoader/libraries/UAssetAPI.pdb",
+      "bytes": 1920512,
+      "sha256": "e514527f7acac733faf5c0a88ff471c0e8924aa00948431cce07fbb82dc648f8"
+    },
+    {
+      "path": "MagicLoader/libraries/UAssetAPI.xml",
+      "bytes": 554361,
+      "sha256": "a305b8ceffd4944b2ef38ad824dce2c844f7a94002cbfe48643c07075d77405e"
+    },
+    {
+      "path": "MagicLoader/libraries/WindowsBase.dll",
+      "bytes": 16672,
+      "sha256": "8d418cbc46eeb52b342aba5f8828b13a19cac84da7a1c1caca6d10a387ced9e5"
+    },
+    {
+      "path": "MagicLoader/MagicLoader.deps.json",
+      "bytes": 11795,
+      "sha256": "4643475b1e95461d17b3ad4e4ef557441e7cf9f72e946b833bc929db50675dc4"
+    },
+    {
+      "path": "MagicLoader/MagicLoader.dll",
+      "bytes": 291328,
+      "sha256": "bd986230b9fa3938944568355bb5d3c6c097c1136a9c474e4c948c0f4f415ec3"
+    },
+    {
+      "path": "MagicLoader/MagicLoader.exe",
+      "bytes": 346624,
+      "sha256": "2758e08a500c37c21d8aa1cdc3c239b3835a9e72ba571f44b29fc5b74cc4d458"
+    },
+    {
+      "path": "MagicLoader/MagicLoader.runtimeconfig.json",
+      "bytes": 415,
+      "sha256": "65eb98cd44fb1ee73a81dc5d633c7b9c195ee768639a77899758c82579982471"
+    },
+    {
+      "path": "MagicLoader/mlcli.deps.json",
+      "bytes": 10128,
+      "sha256": "3f5461950f131f57056c8a956f5723a74cc0b22daae1f72f760f87608402f434"
+    },
+    {
+      "path": "MagicLoader/mlcli.dll",
+      "bytes": 4608,
+      "sha256": "75f88e449df9455aadb81d52fa5f1b9aa84ef4b83fe12811c5723d7c7676be31"
+    },
+    {
+      "path": "MagicLoader/mlcli.exe",
+      "bytes": 139264,
+      "sha256": "8f20b1a5482d7606a3e14c3f2380e50060434592048e7d206a6c68329e66c3dc"
+    },
+    {
+      "path": "MagicLoader/mlcli.runtimeconfig.json",
+      "bytes": 415,
+      "sha256": "65eb98cd44fb1ee73a81dc5d633c7b9c195ee768639a77899758c82579982471"
+    },
+    {
+      "path": "MagicLoader/oo2core_9_win64.dll",
+      "bytes": 582656,
+      "sha256": "19452ae1abae65e1305d3818354d4fae7b1200294322f0d9c6d5ddeb7bd9f978"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/dwmapi.dll",
+      "bytes": 123392,
+      "sha256": "5122c84e6d2f39521a62d841de71ac5fd17c23bd983fcfde2b8b141e9abd5364"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/hid.dll",
+      "bytes": 2420736,
+      "sha256": "b0fc1c781fbd5336ed7a7060dce02ec9dc997271b71bfe98140ae534ebc08b13"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "ead5b5ffe6b1597490f2aec1be342b5cb91a693ed63960c2dc9bdae2bf29c14c"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRBowUndraw.dll",
+      "bytes": 190464,
+      "sha256": "6677d588b9fc24131373a926c51f3f3c860c40741a3588199962c869facccf8c"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRBowUndraw/README.txt",
+      "bytes": 4260,
+      "sha256": "aa13bdba226863a1bb634cb726962bdb26b0ff6ad320116c552eb627d6b8eb8e"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat.dll",
+      "bytes": 565248,
+      "sha256": "82bc353fbde71a40d214966cb634bd51062f33b6229dc1df476b125e9b7fc578"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Bars/actor-frame.png",
+      "bytes": 382374,
+      "sha256": "ae9fa10913d570d2d3071743f61e3ef958ffc7c90fe3543e8ca8211976dfc2c2"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Bars/boss-frame.png",
+      "bytes": 441263,
+      "sha256": "a0442bf4556b402f31c0e3f112aa79057c4d81f60261bcc2308ff4eff5d3f3c3"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Bars/level-diamond.png",
+      "bytes": 1459971,
+      "sha256": "d68dde7de1bb72bfe149a8dded965ce0b694888594babf844170d102ddd2aa0e"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Bars/thin-bronze-boss.png",
+      "bytes": 188894,
+      "sha256": "fc169ea5d3ed730712d677dfae4d9642669ebd591a0c482b34baf35fb7afb2d7"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Bars/thin-bronze-health.png",
+      "bytes": 221644,
+      "sha256": "dd1f2a3ad7f289830a337e56ee384f9c7d2ef04cd15e45f37eb1e6d552188cb2"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Bars/thin-bronze-loss.png",
+      "bytes": 263991,
+      "sha256": "2f09620674c7f4721121d2a9d1b085b63fda4ac717c0681acff61866cf119ad9"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Bars/thin-bronze-npc.png",
+      "bytes": 231000,
+      "sha256": "8575cfea234a9b26b119250ec6ba1f3ff4ffd86c2e1a5693241d5c12d8247b74"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/README.txt",
+      "bytes": 10284,
+      "sha256": "1dc17bc5d40a071c2cbe69e9c045c7e6aa3827b5d6f6c25c3b579baa62730ee5"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/aim_bar_off.png",
+      "bytes": 77179,
+      "sha256": "9442477a75cf815ed9e459f5b75201d68ea2b8fd55f9b9c87d86faee7e9fd436"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/aim_bar_off_ru.png",
+      "bytes": 80676,
+      "sha256": "7a0cd0eff597f48cf86ef259108f4741dd0d6d67b2385bfa769c550b6f46d274"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/aim_bar_on.png",
+      "bytes": 73142,
+      "sha256": "10430ecb5bb78d10d8db543f3c25707741a927af97a97a776d0d37fd331381c2"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/aim_bar_on_ru.png",
+      "bytes": 76603,
+      "sha256": "82582a9169faa79163d6a766877466a3205b561e13c5b644647ef201499201c7"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/amber.png",
+      "bytes": 142792,
+      "sha256": "cf39d62d7c769fa112743fdd42577b5f73e57806a49cafebf91f668707e2d7cf"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/amber_from.png",
+      "bytes": 75608,
+      "sha256": "2256dcf902375f58d5d0a624744f7bea8bfbec531884b5f13f739cf65244ef9a"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/amber_from_ru.png",
+      "bytes": 72776,
+      "sha256": "c7922ec40bd566142dfadf0c21d77fa30d603f16d633c795aee06b3fba5c31c7"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/amber_ru.png",
+      "bytes": 143570,
+      "sha256": "a323d63e8a89d1b246bcb08c0b229c92c02505e7464bdc77e82c6906523fc03d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/bar_style_bronze.png",
+      "bytes": 37867,
+      "sha256": "aea8f97cbad4a3a9171874aa1f83d3d5b21d81a47ac3d9fae0473365bbe6ba89"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/bar_style_classic.png",
+      "bytes": 36258,
+      "sha256": "11cf9fe4840590787326318325b0d95fafd0574e023bb2d68d58d098cf0a00ac"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/boss_bars_off.png",
+      "bytes": 59770,
+      "sha256": "4b20b18e11637348394fae8f6c404ab02bffa8375c31102a98d8b3a9a6fefcd8"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/boss_bars_off_ru.png",
+      "bytes": 61238,
+      "sha256": "4a9c29c4a68760b22db48510c0a1958bb1173184c94ee92db339f5d039323e02"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/boss_bars_on.png",
+      "bytes": 59185,
+      "sha256": "5a535d34c3d577064602c8303501b4d652482116f5f03b96bd43bc9fa2bf02fc"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/boss_bars_on_ru.png",
+      "bytes": 61355,
+      "sha256": "73e8d3ce9c4edbd665ec376d290b222702ec7fc4ba8d1a14acaad98ed657150e"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/changes_off.png",
+      "bytes": 76238,
+      "sha256": "39236d038e7f10265d850fbe0cebf847269e2deabda5c42fe5ddc62702466da6"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/changes_off_ru.png",
+      "bytes": 68274,
+      "sha256": "344b197d767775b324258c246a2b643b809735622230e2dedfce65a5c28c553d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/changes_on.png",
+      "bytes": 75662,
+      "sha256": "7c63a6abbd753142e67eb870f693e99243a8064bc4cbe925cd986e67efed5d2c"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/changes_on_ru.png",
+      "bytes": 66476,
+      "sha256": "9c075286d04fc694de19e4aec701d1969afeda4cde6d517b11b7dc7ebd575e79"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/distance_scale_off.png",
+      "bytes": 162454,
+      "sha256": "fa003148fa5ef3300e2922842f0de3c36b4f3f99cdfc977db935b1d99b5759f7"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/distance_scale_off_ru.png",
+      "bytes": 161892,
+      "sha256": "58e7ae7773294c5a0d3b9f56dda419796fb28c10206de40b4a217bee303de84b"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/distance_scale_on.png",
+      "bytes": 162697,
+      "sha256": "1fe1f76f9e1a8b39424017a919abb06eed99a12553e102cbeac7fccd2766a519"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/distance_scale_on_ru.png",
+      "bytes": 162015,
+      "sha256": "19314cb5dacfaf2a013d4e5ea04cbed37d98339991cd4179d1b96061a98a55a3"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/fight.png",
+      "bytes": 162559,
+      "sha256": "0f8fe35876e13d462ebc9d4c0785c99f430037af3c722ddb7881d316cb7e2a76"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/fight_ru.png",
+      "bytes": 161325,
+      "sha256": "bf296ec6639fb1e1b23f4c04bc1f9a33a6f36a04e2edba1698c0a841820a969b"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/game_bar_off.png",
+      "bytes": 61052,
+      "sha256": "b107c17e25a5a154306fbd1183b55f10cbea7f723d26425b64df12840ee762b9"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/game_bar_off_ru.png",
+      "bytes": 61940,
+      "sha256": "3c3be4bcbd085b07ce251c2a15b276b81abab66ea834ab3a2d67d9d6ca78fccf"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/game_bar_on.png",
+      "bytes": 58479,
+      "sha256": "782d21e692b4922e0ba84af024b65a74aae33d37d380834730e62fb6c5ca6f54"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/game_bar_on_ru.png",
+      "bytes": 60643,
+      "sha256": "e1ff44e48990cf2dc311801c012ac4893bc0d344797ef3fba253fbaf7969a17f"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/health_off.png",
+      "bytes": 72763,
+      "sha256": "e28bddf55b22fc52b2ad816c88da0c48f06c2da76356f18da2b150fa4cd20e59"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/health_off_ru.png",
+      "bytes": 77200,
+      "sha256": "348a84e31760e2fcb95429bab0f48b5854aae52e74c5b2ce8d573f232ff1131d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/health_on.png",
+      "bytes": 72904,
+      "sha256": "b1e3369a44e54623810b871770c18e6d44a8fb5b40cdf5c1267b04ae699dc76d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/health_on_ru.png",
+      "bytes": 77523,
+      "sha256": "fab852ab58161ee0acfecd7141bfdb566b524d1cc029fca542cd795a67bdd120"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/level_off.png",
+      "bytes": 73122,
+      "sha256": "8869b2194568f16f85750377f6952d3efe616d27baa1f5e46b3b35106c7dd609"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/level_off_ru.png",
+      "bytes": 70436,
+      "sha256": "d49c8e22cac1c0682e15338626d20c629935980869ba8e6b50ef255f045b3270"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/level_on.png",
+      "bytes": 72676,
+      "sha256": "98b287bb6d1c0aea1212fe53219002cb1f40213598a51af18bccca3f0aac28bc"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/level_on_ru.png",
+      "bytes": 70236,
+      "sha256": "10b6a452197d6ef496facfb7a148ffdf8cdfa1ebe8df7c0e71e12d83ba11e4f0"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/level_place.png",
+      "bytes": 230886,
+      "sha256": "055c0658d13dc3bc49aec237cad9a9522e78268f09cfbff7a9618cb12489bbfe"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/level_place_ru.png",
+      "bytes": 227497,
+      "sha256": "1aa6ed278db106766764c0895793dc05ef46b3bbead394f46ebfca7740670b20"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/lock.png",
+      "bytes": 371352,
+      "sha256": "bf274f03b3477708e1c214e8ed8c266203518f9a5185458003ababeba2b909c2"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/lock_ru.png",
+      "bytes": 368088,
+      "sha256": "e5aa4cd2954b2f965b715e60c0b11227e991c8ffae445b95e6a9c406f53ffeac"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/phantom_off.png",
+      "bytes": 145865,
+      "sha256": "db0596595fc8a2b019cef0a1d624b8cb4f4ef3331084d936764dcc06c3de572d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/phantom_off_ru.png",
+      "bytes": 146180,
+      "sha256": "c822834b9c074439d94a9a5edd668f845f8926b714d4b8761593a86a4c61c082"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/phantom_on.png",
+      "bytes": 145372,
+      "sha256": "ebf8a69071c100acf3368b8ea4ee461f063b8a1d1f1d91c72a70f016743c5c60"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/phantom_on_ru.png",
+      "bytes": 144862,
+      "sha256": "42d18651a3b463308804f56008656268561f53dfccc6a48ffada72b850e04acb"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/red.png",
+      "bytes": 142703,
+      "sha256": "0733d90cf8084efe653f32ddf698e60b0014af134ae02260b06af96c26d5492d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/red_from.png",
+      "bytes": 69786,
+      "sha256": "e4cb97e8577a5209192de2b32d4d4b466c18accaa491e477fe04967da0c9f24f"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/red_from_ru.png",
+      "bytes": 73281,
+      "sha256": "1d0b8837b028d5cb146b90d4f1350bacea5c7f65221d9d0178d8bb2d0d5e8977"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/red_ru.png",
+      "bytes": 143372,
+      "sha256": "7aa6626e3ae66cba26a07a28babcfcf13b59d5506ea83e984641990ffa5e25fa"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/resources.png",
+      "bytes": 374865,
+      "sha256": "83c674ea4cec9363b86804318677b8e802b38616f0f3bf0c878eabcacf98b391"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/resources_ru.png",
+      "bytes": 364801,
+      "sha256": "e3c61b0eb1b2f96964fd496cf8e9e227b1d748aa6741396e6892ee0fe3d68527"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/world_bars_off.png",
+      "bytes": 163747,
+      "sha256": "755f5b04ab79be8bbe98f76ba8c0b87dde56b0ef8c02ef8ab75bce95b8c0fe20"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/world_bars_off_ru.png",
+      "bytes": 162874,
+      "sha256": "4dc1dbc5587bf0edfdd71b17996da2f14a46eccfa1ffb7c0be4ecf8d4b37c5ab"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/world_bars_on.png",
+      "bytes": 161936,
+      "sha256": "e6be306f6ea941955423ee82f6a19738d337131c13e7494d8d28436220fc6c79"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPREnemyThreat/Settings/world_bars_on_ru.png",
+      "bytes": 161848,
+      "sha256": "b65fcd97159f99e5225ca09c1a33834593a1c6dab6e4f40b15588ffcdef1a405"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRModMenu.dll",
+      "bytes": 990720,
+      "sha256": "29a9d086ba6b95ad67ec56d16b588859717c8df8daf1724606ac4c0ff22f6a2b"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar.dll",
+      "bytes": 325120,
+      "sha256": "9f6fb85ff38b6d4dfdea974a35a563ab2d75e87d3cc10dc559d3ef885d5c0f31"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar/README.txt",
+      "bytes": 5230,
+      "sha256": "baf3c3c9e9421333a59068646e88d747109676801ba4869b9f36d30cafe915cd"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar/Settings/bar_off.png",
+      "bytes": 51435,
+      "sha256": "1c97ce8fdfb394f286b3d47d010d5615997ce25a92ee9ba8d09b77b27b6d7ef8"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar/Settings/bar_on.png",
+      "bytes": 50605,
+      "sha256": "53397d8bc06d58ceb95b19f014f4af54c83311f6960e958e39c38ea11d39c01d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar/Settings/numbers_off.png",
+      "bytes": 50709,
+      "sha256": "64806ceae7bb3d30ef44836efad82e58cda2ecb0e99e571fe7dac9e12029dea4"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar/Settings/numbers_on.png",
+      "bytes": 50825,
+      "sha256": "449ed78347dff75bdafdc838bbcaef619dba6f5f8b816e87671fff74d38bcf17"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar/Settings/potion_bottles_off.png",
+      "bytes": 50831,
+      "sha256": "d4362c469b5b4aff025d23110ab295e036f3d9c7c7c32a0a8645150493e2aeee"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar/Settings/potion_bottles_on.png",
+      "bytes": 50253,
+      "sha256": "69385f35361768dda4525d47cb0d5b764d815a8338f5dddc7a23773c545ab316"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD.dll",
+      "bytes": 314368,
+      "sha256": "176106b16ddeb2be5fa900a5d960679f5f2c59b7a03aae0c71e96d4913b54acb"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/README.txt",
+      "bytes": 5495,
+      "sha256": "5dabe9814211d780e69cd02f05a1f3c3bf512df07458c9805e26e2b7e0d58db6"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/changes_off.png",
+      "bytes": 30363,
+      "sha256": "ad60701208ba957cc149d68700da48097db41c8b73b3df315145a9c5e63acc91"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/changes_on.png",
+      "bytes": 31481,
+      "sha256": "b6e6013c8e0eb8a7322d00d277cdc6e320dcf267fab19f4cb6587b2b8a1e92fb"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/clock_off.png",
+      "bytes": 31150,
+      "sha256": "bae82d8fd89b00a3cf6325fee26c5e409dd888a78b03ff769c534884357f9f72"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/clock_off_ru.png",
+      "bytes": 32392,
+      "sha256": "47a4eadb673a98a41093d754549bcb59c418923d7464cce06fa1405b76a4b443"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/clock_on.png",
+      "bytes": 30892,
+      "sha256": "7c4e3b42479e448a77156f334d7cf75415ea25577fb51d504492a5ca4d8e2d58"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/clock_on_ru.png",
+      "bytes": 31710,
+      "sha256": "e46351f9e989eb2201888a9eb617b83bbbeeea4b2131eecaaef4fe15d81cfa79"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/experience_off.png",
+      "bytes": 52447,
+      "sha256": "ea090db3282ba9cbf3c9e6518305406e5544bac623e3aa967fdb6a13a9a97b0b"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/experience_off_ru.png",
+      "bytes": 49437,
+      "sha256": "163d33b835267080471b752e1d0c470ee3e2430e13d033f7d3e960329f36e44f"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/experience_on.png",
+      "bytes": 50178,
+      "sha256": "89a41e8bf4999f6389f913999cd6cfd0fe4b6f3627eae51cae29149a990c348a"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/experience_on_ru.png",
+      "bytes": 46467,
+      "sha256": "f2999ed21b737d8910970454e2b227fc7f564d1bd89523c0cbdcc3cd35be1976"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/numbers_off.png",
+      "bytes": 41759,
+      "sha256": "8ccb4e8b21ea713fda65d9093ca475ebb84e01051861747594d24444eba78c12"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRResourceHUD/Settings/numbers_on.png",
+      "bytes": 36505,
+      "sha256": "9a3a8bb520c41c544d8d89574654a28acd7747d1d1c19a9a6cf79e33e4824149"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/MSPR/README.txt",
+      "bytes": 28229,
+      "sha256": "672b90b52d34861fd482605a01e10e54f7828cf793c19ef099a8cc34c79a1626"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/AttributesScalerUncapper.dll",
+      "bytes": 43520,
+      "sha256": "b2496dda1fa634cecd8cf5a632c8a52a2533b960134558875a1472cfd794e669"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/FasterSleepWait.dll",
+      "bytes": 602624,
+      "sha256": "f3294b6392413afe01c8adadb768a72a7e1d8028e76672b42bab2027687720b6"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/FasterSleepWait.ini",
+      "bytes": 28,
+      "sha256": "394afc320e5c4d7e7399396beda1efd5129d4114791612388d1a36ad911283a0"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/FasterSleepWait.pdb",
+      "bytes": 3289088,
+      "sha256": "7e2b5cc65a7081db3e8d7ffb63dfc8044b22bfb2b2fcf9c31380e347f7513ba7"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/NLTagRemover.dll",
+      "bytes": 493056,
+      "sha256": "636671040d4f848faf7d015140a18d163ec3f6a339471b6ed80a0b3e9dd4dab5"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/NLTagRemover.pdb",
+      "bytes": 7483392,
+      "sha256": "c6921c3e90d895eb81c6ba649454282e7571995767cfd564526046cfbb12b492"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/SkillScalarUncapper.dll",
+      "bytes": 53248,
+      "sha256": "9c965c62e979ac332893bd89e93acb75e232ca0c5c32c5af323b671cd8aeed37"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/versionlib-0-411-140-0.bin",
+      "bytes": 6733248,
+      "sha256": "65a328e8530741ff244314fc4a2bbaec0d7701f1b55d7a14a1b19278c2dda05c"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/versionlib-1-511-102-0.bin",
+      "bytes": 6733248,
+      "sha256": "042578f80a137a06133712ccc19d2f526980f4f83df4ebbeef6f5cc182abe2dc"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/versionlib-1-512-105-0.bin",
+      "bytes": 6929296,
+      "sha256": "15ed36e9c64310c8dd4b82c38c38332924e96c718206f1e4760a03b47a1320f4"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/obse64_1_512_105.dll",
+      "bytes": 104952,
+      "sha256": "0463aa37eaedab4c5d1df1b92fe6bdfe0cd32d8c179a0b7b46385512fa624907"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/obse64_loader.exe",
+      "bytes": 58864,
+      "sha256": "22ef259680e48ef4a22519f1bf5e1b27b1e8a23987e667bff5a11f4cb9b38f96"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/obse64_readme.txt",
+      "bytes": 3334,
+      "sha256": "a651a2724262658b31a21ba1a34d213c9eb3e0af6e70b681da36d24f364ca814"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/obse64_whatsnew.txt",
+      "bytes": 812,
+      "sha256": "75390b1de7b63c359dd598429b02a89c5e532dc3702c3e58165df4bd5ab9751e"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/Readme_UE4SS.txt",
+      "bytes": 4564,
+      "sha256": "4651dd7d3f48a5db5620d67226d7e45a3dc3e2647aebdcbb1a3dee285589b1fc"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/src/obse64-0.2.2.tar.gz",
+      "bytes": 180698,
+      "sha256": "c786822532cb4040888bc5b06794dd86fe4aed52d6cb739546e6945a1e7d2be5"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AAA_EOBHookPad/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AAA_EOBHookPad/README.txt",
+      "bytes": 3382,
+      "sha256": "a343d220038596a83e3b8521ff61eca6c9e006af0b2c4052e76dda7ddb9ccfd1"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AAA_EOBHookPad/Scripts/main.lua",
+      "bytes": 3302,
+      "sha256": "6b4e113d38e39b53aedd34ad8ef39a049aac2d4e1d64896a7dc05587d24c62bc"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AutoConfirmPoison/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AutoConfirmPoison/scripts/main.lua",
+      "bytes": 2548,
+      "sha256": "6a253359373478f40ff6f1083a68936b11e8e9ffd83575f01905d28755cebf3c"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AutoLocalMap/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AutoLocalMap/scripts/config.lua",
+      "bytes": 1052,
+      "sha256": "f87e404832638275049cd17774ead22cbfae01d2f064c21e21581cdfdfd96e70"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AutoLocalMap/scripts/defines.lua",
+      "bytes": 423,
+      "sha256": "85c34409d93994baf008b8723d7fc55da2c6e4956ed6ed4f7ac9e12af3bafa33"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AutoLocalMap/scripts/enums.lua",
+      "bytes": 472,
+      "sha256": "0cb0e84d744aaa612b5a9ad5d7b263755f6b8472e0ad7829f8781837eeed28cf"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/AutoLocalMap/scripts/main.lua",
+      "bytes": 7883,
+      "sha256": "fe935dc7a92a853041c972d53ac39d88da405b7b58b6f6b17a093438f6ec05b5"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/BPML_GenericFunctions/Scripts/main.lua",
+      "bytes": 2950,
+      "sha256": "df87c361cdfc231ac8017ff9b930c323fac09f436ca4c41d48e952ff4b38d38f"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/load_order.txt",
+      "bytes": 265,
+      "sha256": "e260b9b0d8d472ee3ebab77204c838f3d2aad8a9d5f08b9b8cb6b42b7b5418b9"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+      "bytes": 11260,
+      "sha256": "943d3ea59345ab804ac46c38573ce20b1bb1e53f851800db2a0fead3edb03ee3"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/EnhancedLightRadius/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/EnhancedLightRadius/scripts/main.lua",
+      "bytes": 1433,
+      "sha256": "a6e18ceada4385ae559dece7264cd9192fe804fe968286922630f8c32fd632ef"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/HideUI/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/HideUI/scripts/main.lua",
+      "bytes": 529,
+      "sha256": "63ce5dafe9143a5863cf6ab04696afb6b206153fb5eca43732ca9d3fd5162330"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MagicSkillLevelingFixed/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MagicSkillLevelingFixed/scripts/config.lua",
+      "bytes": 611,
+      "sha256": "2e5d4493994613348d174a2cfbad357c60b6f7fee6a1c2e0b5cba19b0af63b31"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MagicSkillLevelingFixed/scripts/helpers.lua",
+      "bytes": 457,
+      "sha256": "2f9e85f94a7ba5bcba77cd98bb020c293a0fffd859e3b26191fff156573cb389"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MagicSkillLevelingFixed/scripts/main.lua",
+      "bytes": 7474,
+      "sha256": "d121e47e1fd793192e68b087cfaa74259ecf46d846b775e13fe8aba98051406b"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/mods.txt",
+      "bytes": 266,
+      "sha256": "661c7defba1f4269a75ece7dec1a032ead9bbd220005238b0c6fddb20f1028a6"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MoreQuickKeys/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MoreQuickKeys/scripts/main.lua",
+      "bytes": 2545,
+      "sha256": "b09e7c39af6ac256e3d6382d308f54b320f9a15fa9356ae16f447b7ae20a5233"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MToCloseMap/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/MToCloseMap/scripts/main.lua",
+      "bytes": 1024,
+      "sha256": "48b499da1deb6c3914f423e570f6abba3a5bcd306c616bda50f6748cc162b119"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/PlayerCamera/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/PlayerCamera/scripts/main.lua",
+      "bytes": 3371,
+      "sha256": "3d838f60dcd7bc6e0725d896306de17a6220c06d482e15e5724234bbf97d2518"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/RabbitsRealLightsAndLandscapes/enabled.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/RabbitsRealLightsAndLandscapes/scripts/main.lua",
+      "bytes": 3335,
+      "sha256": "70217eea85142c4e3dfe64403ca33734ff2eb268f0183c2a2951d01a14e2e234"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/shared/jsbProfiler/jsbProfi.lua",
+      "bytes": 14548,
+      "sha256": "a6c51686e582a819a2376ee7e452d7f847d997c32bc3dd9f9814b24d74dff968"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/shared/Types.lua",
+      "bytes": 40856,
+      "sha256": "76f1a0e34ecf2f5308a6cf02b090158b496816c67721e36ec7d6c78e28b9a0fc"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/Mods/shared/UEHelpers/UEHelpers.lua",
+      "bytes": 10642,
+      "sha256": "c24f01c676536149a2cb49d5a050ff49c43afaaad6e8e0979bee560e703e35d3"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+      "bytes": 5221,
+      "sha256": "c8f9cc6c796d0a95a4e0fd353cf92f052489f1cdd50a144d330daa7b07fc33f8"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.dll",
+      "bytes": 24232960,
+      "sha256": "20c447afaeea2ec8185fe842a138ac6787dfa1721cb1a98de015c66dd52c504d"
+    },
+    {
+      "path": "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.pdb",
+      "bytes": 80244736,
+      "sha256": "c5e1ff599cdaad566ab24e39cf66e527d26f90959a91907e200521f1d3658639"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Actor limit and corpse fix.esp",
+      "bytes": 626,
+      "sha256": "03d9ef8e8c7bae7ca383e03a94548bd3003c6a187a2c604e80aca447c13c1a0c"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/AdditionalMapMarkers.esp",
+      "bytes": 137192,
+      "sha256": "26c762d2736cd9034a7ea3e7bdf6181a9d08055148b8d4dfa768316544b0b39e"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/AdditionalMapMarkersOverhaul.esp",
+      "bytes": 144422,
+      "sha256": "f71dce78d3b9817ec8e48369e5e23d93da44e3365aba29be85d6b5d550590de8"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/AdjustedTimescale_10.esp",
+      "bytes": 151,
+      "sha256": "7f58d9bb4fbaa89564c075a1813fde7076d79fdec08469ff3bf40dfdc3c5a6b0"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/AutoUpgradeRewardsOnLevel.esp",
+      "bytes": 283556,
+      "sha256": "61862848debe342491f347f895edee9dd0c1d3a96a308eb5d108a2e37077bc50"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Bashed Patch, 0.esp",
+      "bytes": 1984460,
+      "sha256": "db12beb92263ecbe2f8a8fb87dcf6f765f69b9280cb808b5faedd801c7f59ce9"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/EnemysWeaponStaysOnCorpse.esp",
+      "bytes": 18783,
+      "sha256": "221858fa41a5fb96e20ebbfa23887761e71de6287d502f8158b8c07747de63d8"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Horse Whistle - RU.esp",
+      "bytes": 14192,
+      "sha256": "b735e9df7d2df18e745edafc58d95181f74c8aed8c337071862a676e0d692da2",
+      "language": "ru"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Horse Whistle.esp",
+      "bytes": 16113,
+      "sha256": "1fec854d1937f342aa003566fe340caac484364786263c1c0b2445baf5aeaa7f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/KOMP_ChargeX2.esp",
+      "bytes": 235091,
+      "sha256": "a6a9ad458470906b7948df3495f4ea76ac22da735482d4064e36725c10eee3e0"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Lumiere.esp",
+      "bytes": 104427,
+      "sha256": "84127a8859fd830b5433bc069528447be54107d501639db00936bb4d0a48d511"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader/AdditionalMapMarkers.json",
+      "bytes": 18693,
+      "sha256": "87e5d68c58940be2c10140ca0aed6619dd8e12ff1f7725eec14cefa5a14b6a58",
+      "language": "ru"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/MagicSkillLevelingFixed.esp",
+      "bytes": 1934,
+      "sha256": "2317f820c48573dcdb1f5434b1d9293d62d0922bd8f5f697577e0045f9e0796f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/No Annoying Messages.esp",
+      "bytes": 278063,
+      "sha256": "4f1d7c44d18ac8b499972e2b82a80cd3540b2a66be86b43210b91ceab5c2b0c7"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Patch_UORP_SimpleUncappedSkills.esp",
+      "bytes": 6114,
+      "sha256": "45b6b6546ead22f3943b4e2652f8fd1cfe424e9a5d94f72d6dec94b3f243ee24"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Quest NPCs Run.esp",
+      "bytes": 14767,
+      "sha256": "e07eaec6049ef57d0d5fbbee3b64eb6032af6498d67659d4c03bdbf01f834b17"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/RealLightsImperialCity.esp",
+      "bytes": 84769,
+      "sha256": "80ed17864bfd4d59e0aa6e64cebc8be915cf13ee8b0813d2c6fbd6271eec48ed"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/RespawningNirnroot.esp",
+      "bytes": 406,
+      "sha256": "f5c1b7f5ead4400964935ce9e3d802567ac03c5f1b40502c21c964de7f248069"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/RespawningOreAmberAndClamDeposits.esp",
+      "bytes": 4498,
+      "sha256": "6a9e981ed6f0d28c543443caf22dc4a5ca8792119c6d5067fe2a534c9f0341de"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/RespawningVarlaAndWelkyndStones.esp",
+      "bytes": 113642,
+      "sha256": "256c788e0df03bcb6dfdc01019e5beb0e3005e7d6fc478e36417f9959bcbfd78"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/RobesUnlocker.esp",
+      "bytes": 28739,
+      "sha256": "8de405b5ed2f01aa569b7c8e77372258637a9f40f69c5e41113bf556b167f5e7"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/RRL - Bruma.esp",
+      "bytes": 40812,
+      "sha256": "ffa3457f02f19d69e088ee7d646ca15447f0886587c8fd542bbc46b8e38088d6"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/RRL - Cheydinhal.esp",
+      "bytes": 26144,
+      "sha256": "cb86c4bc0541d61b55c02f7e4cab60dd733d04395cda80cbb45ca6cbc9708b1a"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/SimpleUncappedAttributes.esp",
+      "bytes": 17737,
+      "sha256": "65064cac7e8e95944de8a16a6a0eb6403ef2b340de108ec25ba6112e83a46b9b"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/SimpleUncappedSkills.esp",
+      "bytes": 67526,
+      "sha256": "f862ed90141cd3f31bf195e90f83744e32a7089019586a2c65c4af166253352d"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Skill Leveling Curvature Increased.esp",
+      "bytes": 199,
+      "sha256": "caec1bd1c9e9c18232d3b83d83a3a052dc4f08f505b1a996927ad8f1f70e9c4d"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/SSTClimatesRevised.esp",
+      "bytes": 201202,
+      "sha256": "3f2e8af2ef516bb207a46c1ce17122d5d4ab2926925e2e776bec69b9f156a0c8"
+    },
+    {
+      "path": "OblivionRemastered/Content/Dev/ObvData/Data/Traveling Npcs Carry Torches.esp",
+      "bytes": 68096,
+      "sha256": "6921e387756b757e4c222ab02706fd89f61c8bb894510fd7284857a4824ee505"
+    },
+    {
+      "path": "OblivionRemastered/Content/Movies/Modern/Altar_Menu_BGS_Logo_16x9.bk2",
+      "bytes": 480,
+      "sha256": "f09c18e1b967542da723c8aac9d6b7c504f18ac06de5e918f69314bc5e0d2164",
+      "original": "89ca0122916018eb517b78d3f8f932b0da5f4435594aefded867dc0b5d4f02ed"
+    },
+    {
+      "path": "OblivionRemastered/Content/Movies/Modern/Altar_Menu_Virtuos_Logo_16x9.bk2",
+      "bytes": 480,
+      "sha256": "f09c18e1b967542da723c8aac9d6b7c504f18ac06de5e918f69314bc5e0d2164",
+      "original": "c86ca69f30a322d255222839f778326a3cceb0e767b5764bcac11a1348302daf"
+    },
+    {
+      "path": "OblivionRemastered/Content/Movies/Modern/Ignite_21_9_H264.bk2",
+      "bytes": 480,
+      "sha256": "f09c18e1b967542da723c8aac9d6b7c504f18ac06de5e918f69314bc5e0d2164",
+      "original": "ea2346853695b3d85e3e8e93e713b7eecb1f64a16de09e9368bf4ac2bd0ea927"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/LogicMods/FixCharacterGlow.pak",
+      "bytes": 339,
+      "sha256": "c49a3c8f374870b6686344a095d14d6863fb7bf9a23d7e5581c9477ad9640321"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/LogicMods/FixCharacterGlow.ucas",
+      "bytes": 6256,
+      "sha256": "7bfe297ca30ed535c653821579f6299cae9072a562fd2e96ad82c5ce25034558"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/LogicMods/FixCharacterGlow.utoc",
+      "bytes": 544,
+      "sha256": "21d71e545046dfbfb39f129e03a8f76705aaf233e710c0ca6c2957e165169e9f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterFoV_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterFoV_P.ucas",
+      "bytes": 72242,
+      "sha256": "db6fd068aa465d332eda7af64c5602f6eca7ac62bb1ed5278e833a53a1113bd2"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterFoV_P.utoc",
+      "bytes": 629,
+      "sha256": "6be99dd72a77a72cfa26a1fac86f187f0d32cb8c23f0479ee4369df9a80c4c2e"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterHUD_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterHUD_P.ucas",
+      "bytes": 370721,
+      "sha256": "8ebcebd0e6614110b1e360fa4652fb59b78c5e02b62f491efe57ed02294b6200"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterHUD_P.utoc",
+      "bytes": 3459,
+      "sha256": "ab9dab06748634e1dead610470ec8a3b94b6b2b162604834f7c2ae625b3c9819"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterMap_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterMap_P.ucas",
+      "bytes": 236633,
+      "sha256": "5fee601297f13b58cb6630c0fb3b70357ac0a7a9bdddd5dd6ebde501f6f99fa0"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterMap_P.utoc",
+      "bytes": 1324,
+      "sha256": "3a195664c251e69cd0f31e1cd5a72e3f77a1ee322ec012d44c7dcce73f8f167b"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterReticle_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterReticle_P.ucas",
+      "bytes": 37350,
+      "sha256": "bdd70a003eee19383f7df6da09d162e4ae4120ce3c0556376fd842271d53e09d"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_BetterReticle_P.utoc",
+      "bytes": 487,
+      "sha256": "3b0412880cd6321d4dee0c280d708da0296e8f2a9d7864da672e104d35539570"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_GaugeWorkaround_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_GaugeWorkaround_P.ucas",
+      "bytes": 48153,
+      "sha256": "fa4f2a9a16389cc4435f00413a94b2d5135186eebcd936187e27eb2159090cea"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_GaugeWorkaround_P.utoc",
+      "bytes": 725,
+      "sha256": "bf1c6eb6ed9df4b4a2452d749f05cbe481becc51fe4568d4e393bae9ae1a3788"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_LessBlack_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_LessBlack_P.ucas",
+      "bytes": 39468,
+      "sha256": "4719b3837b5a26633e333abac1523448620313f4a591a479af28a7668d1377f4"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_LessBlack_P.utoc",
+      "bytes": 362,
+      "sha256": "ec7047c959170002b70689e8a789df1096c18d3e427418c4e04b6a0734acb51b"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_NoVignettes_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_NoVignettes_P.ucas",
+      "bytes": 17386,
+      "sha256": "c200aab9a285d65b016dcfc24c1b38328951ac7cbbee6b0f998729a217167c2a"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_NoVignettes_P.utoc",
+      "bytes": 367,
+      "sha256": "094d72f61957fee9fc40134834c79c2ed221dcac6cbf791395ac106ca443b30c"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_Oblivicon-Armor_P.pak",
+      "bytes": 339,
+      "sha256": "7a96dcb99abb987ae4c850a4037d42c3751c77e289b8e62afe7e7a8f97f82f96"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_Oblivicon-Armor_P.ucas",
+      "bytes": 7936480,
+      "sha256": "48995040a37dc73d807b1bf36df59d510dde94d89ad304c6a8780eefd353bd61"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_Oblivicon-Armor_P.utoc",
+      "bytes": 33627,
+      "sha256": "485804a664559e655ddec0a9e899dc8b55d5631c3681cdfea4276d23557de324"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_Oblivicon-Weapons_P.pak",
+      "bytes": 339,
+      "sha256": "7a96dcb99abb987ae4c850a4037d42c3751c77e289b8e62afe7e7a8f97f82f96"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_Oblivicon-Weapons_P.ucas",
+      "bytes": 3053840,
+      "sha256": "9627209cdfa39d5a38e580c8b900a4bdd2ceebc6e4f172668707fb1a92f2375d"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/000_Oblivicon-Weapons_P.utoc",
+      "bytes": 22188,
+      "sha256": "626358db75670a612dd765e5ca4ed7e1329feaca5030a0f53f38d496c9f44d07"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Brighter Torches7_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Brighter Torches7_P.ucas",
+      "bytes": 8044,
+      "sha256": "a56e5f9665c71cbc1f6e34a9c7da8394b8a7ebdd4a17270e467859aefc4904d8"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Brighter Torches7_P.utoc",
+      "bytes": 509,
+      "sha256": "dcb4c4e63ce9e621184a56d0c6b7d07edb81d1f767cf0eafb65df371e5907290"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/CenteredCamera_Aiming_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/CenteredCamera_Aiming_P.ucas",
+      "bytes": 18178,
+      "sha256": "f82ec4e6aec7fa52e9ba315cca4b064201d8ccd467008a0df7645cfc6c307562"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/CenteredCamera_Aiming_P.utoc",
+      "bytes": 1028,
+      "sha256": "8fdf2815bf1cf8ab6ee29330c6ac1f9a43b499bb6e4b6684e6b7bedf4326f0e2"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/CenteredCamera_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/CenteredCamera_P.ucas",
+      "bytes": 65892,
+      "sha256": "10305b6ccb291a8e054da7d84060f278393699e470adcdc01fc7a1833735a2fe"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/CenteredCamera_P.utoc",
+      "bytes": 2420,
+      "sha256": "deb6ab4116d68a3e849c6227b77a21f1278daf59995dfa91955392eb99a3c1ae"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/DisplayDateTimeLocation.pak",
+      "bytes": 17794,
+      "sha256": "3b63fed8d94cee4fbd901920517df955da91451260dded792d4f62ee305d5306"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/DisplayDateTimeLocation.ucas",
+      "bytes": 12480,
+      "sha256": "566f2d675fc7580295fb9b5691536982eedcf5a0d3f285a5baf08a2e28ece65f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/DisplayDateTimeLocation.utoc",
+      "bytes": 812,
+      "sha256": "5470ba12a2f9da9bc93ab0929b0d65457204c0a8e4353fa5e6b39dd371885ed1"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Equipped_Purple_P.pak",
+      "bytes": 339,
+      "sha256": "3923eadd0dc5a6cf08225e6f0e7f0b1fbc0d098a82407c5b6267c83085baba5f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Equipped_Purple_P.ucas",
+      "bytes": 896,
+      "sha256": "7282c282e3a3daf02c473ac173169cbddbc0e64161f9fbb9a21bcd82ebeb036b"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Equipped_Purple_P.utoc",
+      "bytes": 548,
+      "sha256": "6604de90d5dab88ebaa1d110306cd8bb5f10ed1a58a3db9a1b38b9b117bac3fe"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/EnterKeyRebind_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/EnterKeyRebind_P.ucas",
+      "bytes": 2135,
+      "sha256": "318dfdd698def802f321920860b4b18009440cb3fad557e9ceedbe1b694ca299"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/EnterKeyRebind_P.utoc",
+      "bytes": 594,
+      "sha256": "8f092aa25793d01b2cc2d02fff030b644fb4de1828dfc50aa6cdad439dd8f793"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/EVG_HalfLeaning_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/EVG_HalfLeaning_P.ucas",
+      "bytes": 842,
+      "sha256": "0de419a807294ad1affee41da71c7e1a074661807190adb3cd7ddc2b49918291"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/EVG_HalfLeaning_P.utoc",
+      "bytes": 356,
+      "sha256": "cff4c629d1a18412a96579189f79928fd1d752bab6323ffdc0d574f01e1f6a90"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/HD_Underwear_p.pak",
+      "bytes": 339,
+      "sha256": "70146109e121cea63d489b53d555dc21d2753f21652a6c311f9f7a20cf45489f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/HD_Underwear_p.ucas",
+      "bytes": 11770000,
+      "sha256": "f961134e6699924696479891f9ea8e153622b46e10e994107b0ee2f6fde88f7d"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/HD_Underwear_p.utoc",
+      "bytes": 4075,
+      "sha256": "c7ab5075b6b891ea1194152e9bc62a98f9e903926a594735bb8a8615e324e5fb"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/HUE-Vanilla_Replacer-Windows_P.pak",
+      "bytes": 339,
+      "sha256": "2f42555335f9e937d0b52ce5414c28ba11e5ff5705b08a67ef3be23d33e785e5"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/HUE-Vanilla_Replacer-Windows_P.ucas",
+      "bytes": 2654080,
+      "sha256": "1fc18142e267eb6fa6ea712deb3c6da918b76443d4fa49f48b5dca7f338d45c6"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/HUE-Vanilla_Replacer-Windows_P.utoc",
+      "bytes": 3105,
+      "sha256": "57d2ca59b60fc937d7ec65f6e76bc56afc1121f5bfa3e1860be94fe4f7610e05"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/NoHitMarker_P.pak",
+      "bytes": 339,
+      "sha256": "3e25a82b545265db5a49072042768cad5a968c278a0b595e2bf000c614684db5"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/NoHitMarker_P.ucas",
+      "bytes": 560,
+      "sha256": "1d12f49af352f7e4cd3ed45354a48d9b13b4162dd184fea2df27ebe4ae05ee0d"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/NoHitMarker_P.utoc",
+      "bytes": 562,
+      "sha256": "41c4907d3b306dcd4e7a7cbbca1a71e8ab44a10bd449671b47462f3ae34167ca"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/PrisonChainsRedux_v1_electionis_P.pak",
+      "bytes": 339,
+      "sha256": "7616093bc5b946619993697098e0d4b080ae9a9153649db172fa3cf692e0f090"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/PrisonChainsRedux_v1_electionis_P.ucas",
+      "bytes": 2774880,
+      "sha256": "7e9e17c8c087e2b84ad0c4cf11e4ab65a51371dd3b37a38965b81b25f9fffe07"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/PrisonChainsRedux_v1_electionis_P.utoc",
+      "bytes": 2732,
+      "sha256": "8a645b39a152bc43cce48779c6d9216bcac24995b39eab7b920dd7e6ba3d1ad0"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/YoungerDunmerLady_P.pak",
+      "bytes": 339,
+      "sha256": "2fa99c7c05977894646b748674964bb0f355067fefc9fcc1707a4c30819c1af0"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/YoungerDunmerLady_P.ucas",
+      "bytes": 7033312,
+      "sha256": "1b1aae74e169dd9f429861b2ff28ab01f0e30d74cbf34f6a1c7da5d82faf863e"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH07/YoungerDunmerLady_P.utoc",
+      "bytes": 2102,
+      "sha256": "e0da239a0a11ff94790854484dd93ac4f396a2f84325ce15cf49d75457d25f86"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Armor_Ebony_p.pak",
+      "bytes": 339,
+      "sha256": "91c05c3370e3bb29ce6f10d4d4e0e60b6ba69618bb18575d65840cfc4073658f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Armor_Ebony_p.ucas",
+      "bytes": 82779376,
+      "sha256": "1a798dfa099de6f4d0647c9848ef7087c509bec88227b184f2fb5cc4339ddfd4"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Armor_Ebony_p.utoc",
+      "bytes": 19384,
+      "sha256": "b93454c1fae08235709942cfea4edb9111d9f9a949001dd15cb827e59b51479c"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Armor_Iron_p.pak",
+      "bytes": 339,
+      "sha256": "ae4a848ac219b09759fe8ab3667504b5284827a8cdc87a6606b4358ed1f38743"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Armor_Iron_p.ucas",
+      "bytes": 114893632,
+      "sha256": "16838b3bf08c684f8175de3154682e2db40ec26f07489a87554cfc80fbbd620a"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Armor_Iron_p.utoc",
+      "bytes": 26017,
+      "sha256": "a428946441a55f9f75b9bbf4b1dd332fd9956302491db961d1736a68728ffcb6"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Khajiits_p.pak",
+      "bytes": 339,
+      "sha256": "9465ef1ea1ba146743476a4b301be45bd790d006576653b49029c67a2393f8c4"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Khajiits_p.ucas",
+      "bytes": 127971680,
+      "sha256": "998d21ba90073543a2fab58491525bb4a4fcaeb11ab90f950fe9c47f17e3882c"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/HDReworked_Khajiits_p.utoc",
+      "bytes": 30678,
+      "sha256": "56609d4f8ab014b331bfbfc976b560e9146e81ace8eb1efd212d0beca284ab86"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/KOMP_HDLeatherArmor_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/KOMP_HDLeatherArmor_P.ucas",
+      "bytes": 176180512,
+      "sha256": "6697a75620f594159d4e1603d170016042fbfde2a59a1cf2c9ac4fe866e9017d"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/KOMP_HDLeatherArmor_P.utoc",
+      "bytes": 36576,
+      "sha256": "1869e766785fba7529138daaa2a9df7cdfd190eabe214cd3e670c09503fca443"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/KOMP_Imperial8K_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/KOMP_Imperial8K_P.ucas",
+      "bytes": 100667856,
+      "sha256": "a489fcda94ae79927e591af5a51e7029454a5b38ac91e76ab8a809e4897a1c4c"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_BATCH08_HD/KOMP_Imperial8K_P.utoc",
+      "bytes": 19893,
+      "sha256": "2a06110739acd7258f4c6304afc7fed8521d2d9f06d0561b847555f2c744fad3"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_SKIN_PATCH/KOMP_RealisticBody_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_SKIN_PATCH/KOMP_RealisticBody_P.ucas",
+      "bytes": 2798338,
+      "sha256": "38e9f76a704fc7ee679a17cc678cb10c896af952bbeae94dcd076ee3ce2bafd7"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_SKIN_PATCH/KOMP_RealisticBody_P.utoc",
+      "bytes": 1352,
+      "sha256": "a30eae31a99aefd50c784a2811043b3e214ced69db955c5c886f332119413fcb"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_SKIN_PATCH/pakchunk17-Windows_P.pak",
+      "bytes": 339,
+      "sha256": "db596d3375d5c8c601320b5f69d0d54125dce5a5bd449a8dd08926b878a7b892"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_SKIN_PATCH/pakchunk17-Windows_P.ucas",
+      "bytes": 35850016,
+      "sha256": "ea34b283f1baaceacec42299e9ccff8ed976b575ac59a781c8639df6abd775b9"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/KOMP_SKIN_PATCH/pakchunk17-Windows_P.utoc",
+      "bytes": 17050,
+      "sha256": "c3c04d53345014833efd1c74cfa6d5240778b4a8a794d61f48450cf97b207b51"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Lumiere_P.pak",
+      "bytes": 347,
+      "sha256": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Lumiere_P.ucas",
+      "bytes": 13284,
+      "sha256": "6e563d15383369d34d3ac245f3a17cf14c85480845306211459cfa2b91bd1a2f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/Lumiere_P.utoc",
+      "bytes": 486,
+      "sha256": "dba873011077f8c75f713293321af490f9da5ca71b913740715d7f1f56317a3f"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/MoreQuickKeys_P.pak",
+      "bytes": 339,
+      "sha256": "09e62fa95f476c7579977ce73eff2d27dee06e4cb5a78b064e8506a55bea4bf6"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/MoreQuickKeys_P.ucas",
+      "bytes": 67424,
+      "sha256": "86f254569aabc9ba488d2404d5af0f5ede9a4e8ea29c12eb36e102508a271d05"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/MoreQuickKeys_P.utoc",
+      "bytes": 993,
+      "sha256": "0da3a52e802575c7ec3449cadc6b063fed8f56c152e6524fbb8289813043a89e"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/zzz_ru_gold_4kmap_bymadis_P.pak",
+      "bytes": 339,
+      "sha256": "361ecb5c1b3db5e6c81d884cd0038cd7e3d25056d030516d35e31c1646fe27e8",
+      "language": "ru"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/zzz_ru_gold_4kmap_bymadis_P.ucas",
+      "bytes": 12117968,
+      "sha256": "4756aa7d9338e16684b5ea2f98c32f837e78d76b94a8e7704062e98dce086417",
+      "language": "ru"
+    },
+    {
+      "path": "OblivionRemastered/Content/Paks/~mods/zzz_ru_gold_4kmap_bymadis_P.utoc",
+      "bytes": 3646,
+      "sha256": "dd937b992ec20240ebc2542087c1b4ef8b1329947700933d008a30be39bcbc2f",
+      "language": "ru"
+    }
+  ],
+  "plugins": {
+    "ru": [
+      "Oblivion.esm",
+      "DLCBattlehornCastle.esp",
+      "DLCFrostcrag.esp",
+      "DLCHorseArmor.esp",
+      "DLCMehrunesRazor.esp",
+      "DLCOrrery.esp",
+      "DLCShiveringIsles.esp",
+      "DLCSpellTomes.esp",
+      "DLCThievesDen.esp",
+      "DLCVileLair.esp",
+      "Knights.esp",
+      "AltarESPMain.esp",
+      "AltarDeluxe.esp",
+      "Unofficial Oblivion Remastered Patch.esp",
+      "Unofficial Oblivion Remastered Patch - Deluxe.esp",
+      "Unofficial Oblivion Remastered Patch - RU.esp",
+      "AllOriginalVoices.esp",
+      "SimpleUncappedSkills.esp",
+      "Patch_UORP_SimpleUncappedSkills.esp",
+      "SimpleUncappedAttributes.esp",
+      "Lumiere.esp",
+      "RealLightsImperialCity.esp",
+      "RRL - Cheydinhal.esp",
+      "RRL - Bruma.esp",
+      "Traveling Npcs Carry Torches.esp",
+      "AdditionalMapMarkers.esp",
+      "AdditionalMapMarkersOverhaul.esp",
+      "Horse Whistle.esp",
+      "Horse Whistle - RU.esp",
+      "RespawningNirnroot.esp",
+      "RespawningOreAmberAndClamDeposits.esp",
+      "RespawningVarlaAndWelkyndStones.esp",
+      "RobesUnlocker.esp",
+      "EnemysWeaponStaysOnCorpse.esp",
+      "Actor limit and corpse fix.esp",
+      "Quest NPCs Run.esp",
+      "No Annoying Messages.esp",
+      "AdjustedTimescale_10.esp",
+      "AutoUpgradeRewardsOnLevel.esp",
+      "MagicSkillLevelingFixed.esp",
+      "Skill Leveling Curvature Increased.esp",
+      "SSTClimatesRevised.esp",
+      "Bashed Patch, 0.esp",
+      "KOMP_ChargeX2.esp"
+    ],
+    "en": [
+      "Oblivion.esm",
+      "DLCBattlehornCastle.esp",
+      "DLCFrostcrag.esp",
+      "DLCHorseArmor.esp",
+      "DLCMehrunesRazor.esp",
+      "DLCOrrery.esp",
+      "DLCShiveringIsles.esp",
+      "DLCSpellTomes.esp",
+      "DLCThievesDen.esp",
+      "DLCVileLair.esp",
+      "Knights.esp",
+      "AltarESPMain.esp",
+      "AltarDeluxe.esp",
+      "Unofficial Oblivion Remastered Patch.esp",
+      "Unofficial Oblivion Remastered Patch - Deluxe.esp",
+      "SimpleUncappedSkills.esp",
+      "Patch_UORP_SimpleUncappedSkills.esp",
+      "SimpleUncappedAttributes.esp",
+      "Lumiere.esp",
+      "RealLightsImperialCity.esp",
+      "RRL - Cheydinhal.esp",
+      "RRL - Bruma.esp",
+      "Traveling Npcs Carry Torches.esp",
+      "AdditionalMapMarkers.esp",
+      "AdditionalMapMarkersOverhaul.esp",
+      "Horse Whistle.esp",
+      "RespawningNirnroot.esp",
+      "RespawningOreAmberAndClamDeposits.esp",
+      "RespawningVarlaAndWelkyndStones.esp",
+      "RobesUnlocker.esp",
+      "EnemysWeaponStaysOnCorpse.esp",
+      "Actor limit and corpse fix.esp",
+      "Quest NPCs Run.esp",
+      "No Annoying Messages.esp",
+      "AdjustedTimescale_10.esp",
+      "AutoUpgradeRewardsOnLevel.esp",
+      "MagicSkillLevelingFixed.esp",
+      "Skill Leveling Curvature Increased.esp",
+      "SSTClimatesRevised.esp",
+      "Bashed Patch, 0.esp",
+      "KOMP_ChargeX2.esp"
+    ]
+  },
+  "englishMap": {
+    "path": "OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader/AdditionalMapMarkers.json",
+    "archiveSha256": "5616ec0933cab59755a7bc54e88be41f914761fea35670fc6d0a25c4d2551a27",
+    "sha256": "1444ce9c04b50bb2d056d05f76c3823d69726e07aab50c704d39467bd8281811",
+    "bytes": 13406
+  }
+}

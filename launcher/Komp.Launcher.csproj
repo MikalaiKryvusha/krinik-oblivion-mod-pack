@@ -10,6 +10,7 @@
     <AssemblyName>Komp.Launcher</AssemblyName>
     <ApplicationIcon>Komp.Launcher.ico</ApplicationIcon>
     <Version>0.1.0</Version>
+    <AssemblyName Condition="'$(PublishSingleFile)' == 'true'">KrinikOblivion_$(Version)</AssemblyName>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <DebugType>embedded</DebugType>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>

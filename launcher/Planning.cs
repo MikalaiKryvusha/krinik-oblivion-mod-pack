@@ -10,7 +10,7 @@ internal sealed record Profile(string Id, string Language, string[] Artifacts, s
 internal sealed record Catalog(
     string Release, string ExecutableSha256, string GameVersion, string GameBuild,
     string[] StockPlugins, Dictionary<string, Artifact> Artifacts, Profile[] Profiles,
-    Dictionary<string, SourceArchive>? Archives = null, string[]? RequiredFiles = null);
+    Dictionary<string, SourceArchive>? Archives = null, string[]? RequiredFiles = null, string? FixedBaseRecipe = null);
 internal sealed record InstalledFile(string Path, string Sha256, string? Original, long? Bytes = null, long? WriteTime = null);
 internal sealed record LaunchRecord(string Entry, string Fingerprint, long ShippingSize, long ShippingWriteTime);
 internal sealed record InstalledPack(string Profile, string Language, string Version, InstalledFile[] Files, LaunchRecord? Launch = null,
@@ -74,10 +74,10 @@ internal sealed class Planner
                 throw new InvalidDataException("Проверьте варианты сборки в каталоге.");
             var paths = profile.Artifacts.Select(id => catalog.Artifacts[id].Path).ToArray();
             if (profile.Preparation is not null &&
-                (profile.Preparation != RussianPatchPreparation.Id || profile.Language != "ru" ||
+                (!RussianPatchPreparation.Supports(profile) ||
                  catalog.Archives?.TryGetValue(RussianPatchPreparation.Tool, out var tool) != true ||
                  !Matches(tool?.Sha256, RussianPatchPreparation.ToolHash) ||
-                 RussianPatchPreparation.Inputs.Except(paths, StringComparer.OrdinalIgnoreCase).Any() ||
+                 RussianPatchPreparation.Inputs(profile).Except(paths, StringComparer.OrdinalIgnoreCase).Any() ||
                  RussianPatchPreparation.Outputs.Intersect(paths, StringComparer.OrdinalIgnoreCase).Any()))
                 throw new InvalidDataException("Проверьте состав русского перевода и версию MagicLoader.");
             if (profile.Launch is not (null or "game" or "obse") || profile.Launch == "obse" &&
@@ -108,8 +108,9 @@ internal sealed class Planner
     internal IEnumerable<Artifact> PreparationInputs(FilePlan plan)
     {
         var profile = catalog!.Profiles.Single(p => p.Id == plan.Target && p.Language == plan.Language);
+        var inputs = RussianPatchPreparation.Inputs(profile);
         return profile.Artifacts.Select(id => catalog.Artifacts[id]).Where(item =>
-            RussianPatchPreparation.Inputs.Contains(item.Path, StringComparer.OrdinalIgnoreCase));
+            inputs.Contains(item.Path, StringComparer.OrdinalIgnoreCase));
     }
 
     internal Operation PreparationOperation(Artifact item) => new("write", item.Path, item.Source, item.Size,
@@ -166,7 +167,9 @@ internal sealed class Planner
         {
             var installed = saved ?? Read<InstalledPack>(journal);
             var profile = catalog.Profiles.SingleOrDefault(p => p.Id == installed.Profile && p.Language == installed.Language);
-            if (installed.Version != catalog.Release || installed.RecipeId is not null && !Matches(RecipeId, installed.RecipeId) || profile is null ||
+            var knownRecipe = installed.RecipeId is null || Matches(RecipeId, installed.RecipeId) ||
+                installed.Profile == "fixed" && Matches(catalog.FixedBaseRecipe, installed.RecipeId);
+            if (installed.Version != catalog.Release || !knownRecipe || profile is null ||
                 !ValidJournal(root, installed, profile, verifyFiles: !fast) ||
                 installed.Launch is { } launch && (!Matches(launch.Entry, LaunchEntry(profile, installed.Files)) ||
                     !File.Exists(At(root, launch.Entry))))
@@ -215,7 +218,7 @@ internal sealed class Planner
         var wanted = (profile?.Artifacts ?? []).Select(id => catalog.Artifacts[id])
             .ToDictionary(item => item.Path, StringComparer.OrdinalIgnoreCase);
         var installed = (current.Installed?.Files ?? []).ToDictionary(item => item.Path, StringComparer.OrdinalIgnoreCase);
-        var generated = profile?.Preparation == RussianPatchPreparation.Id ? RussianPatchPreparation.Outputs : [];
+        var generated = profile?.Preparation is not null ? RussianPatchPreparation.Outputs : [];
         var paths = wanted.Keys.Concat(installed.Keys).Concat(generated).Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase);
         var work = new List<Operation>();
@@ -258,7 +261,7 @@ internal sealed class Planner
     private bool ValidJournal(string root, InstalledPack installed, Profile profile, bool verifyFiles = true)
     {
         var expected = profile.Artifacts.Select(id => catalog!.Artifacts[id]).ToArray();
-        var generated = profile.Preparation == RussianPatchPreparation.Id ? RussianPatchPreparation.Outputs : [];
+        var generated = profile.Preparation is not null ? RussianPatchPreparation.Outputs : [];
         if (installed.Files is null || installed.Files.Length != expected.Length + generated.Length ||
             installed.Files.Any(file => file is null || string.IsNullOrEmpty(file.Path))) return false;
         var byPath = installed.Files.ToDictionary(file => file.Path, StringComparer.OrdinalIgnoreCase);

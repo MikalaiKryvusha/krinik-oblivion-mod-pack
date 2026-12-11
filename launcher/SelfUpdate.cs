@@ -53,9 +53,13 @@ internal static class SelfUpdate
             throw new InvalidDataException("Проверьте версию и размер обновления лаунчера.");
         var self = Environment.ProcessPath!;
         Planner.CheckRoot(Program.PortableDirectory);
-        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(self.ToUpperInvariant())));
+        var targetName = $"KrinikOblivion_{asset.Version}.exe";
+        var target = Planner.At(Program.PortableDirectory, targetName);
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Program.PortableDirectory.ToUpperInvariant())));
         using var guard = new EventWaitHandle(false, EventResetMode.ManualReset, "Local\\KOMP-update-" + key, out var created);
         if (!created) throw new InvalidOperationException("Обновление лаунчера уже выполняется.");
+        if (File.Exists(target) || Directory.Exists(target))
+            throw new InvalidOperationException("Файл новой версии уже существует: " + targetName);
         var disk = FileVersionInfo.GetVersionInfo(self);
         if (new System.Version(disk.FileMajorPart, disk.FileMinorPart, disk.FileBuildPart).ToString() != Version)
             throw new InvalidOperationException("Другой экземпляр уже обновил лаунчер. Откройте его заново.");
@@ -65,7 +69,7 @@ internal static class SelfUpdate
         var archive = Planner.At(dir, "download.zip");
         var fresh = Planner.At(dir, "candidate.exe");
         var old = Planner.At(dir, "previous.exe");
-        var swapped = false;
+        var placed = false;
         var confirmed = false;
         try
         {
@@ -74,9 +78,9 @@ internal static class SelfUpdate
             await PackDownload.TransferFile(url, archive, asset, progress, token);
             using (var zip = ZipFile.OpenRead(archive))
             {
-                if (zip.Entries.Count != 1 || zip.GetEntry("Komp.Launcher.exe") is not { } entry ||
+                if (zip.Entries.Count != 1 || zip.GetEntry(targetName) is not { } entry ||
                     entry.Length is <= 0 or > MaxLauncherBytes)
-                    throw new InvalidDataException("В выпуске должен находиться один Komp.Launcher.exe.");
+                    throw new InvalidDataException("В выпуске должен находиться один файл " + targetName);
                 using var output = new FileStream(fresh, FileMode.CreateNew);
                 using var input = entry.Open();
                 var buffer = new byte[128 * 1024];
@@ -91,9 +95,9 @@ internal static class SelfUpdate
             }
             token.ThrowIfCancellationRequested();
             using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, "Local\\KOMP-ready-" + id);
-            File.Replace(fresh, self, old);
-            swapped = true;
-            var start = new ProcessStartInfo(self) { UseShellExecute = false, WorkingDirectory = Environment.CurrentDirectory };
+            File.Move(fresh, target);
+            placed = true;
+            var start = new ProcessStartInfo(target) { UseShellExecute = false, WorkingDirectory = Environment.CurrentDirectory };
             foreach (var arg in Environment.GetCommandLineArgs().Skip(1)) start.ArgumentList.Add(arg);
             start.Environment[Ticket] = id;
             start.Environment[Expected] = asset.Version;
@@ -103,24 +107,29 @@ internal static class SelfUpdate
                 using var proc = Process.Start(start) ?? throw new InvalidOperationException();
                 for (var waited = 0; waited < 30000; waited += 100)
                 {
-                    if (ready.WaitOne(100)) { confirmed = true; break; }
+                    if (ready.WaitOne(100)) break;
                     if (proc.HasExited) break;
                 }
                 // Conan's final poll covers a window that signalled and immediately closed.
-                confirmed |= ready.WaitOne(0);
-                if (!confirmed && !proc.HasExited) { proc.Kill(); proc.WaitForExit(5000); }
+                try
+                {
+                    if (!ready.WaitOne(0)) throw new InvalidDataException("Новый лаунчер не подтвердил запуск.");
+                    File.Move(self, old);
+                    confirmed = true;
+                }
+                finally
+                {
+                    if (!confirmed && !proc.HasExited) { proc.Kill(); proc.WaitForExit(5000); }
+                }
             }
             catch (System.ComponentModel.Win32Exception e) { throw new InvalidDataException("Новый лаунчер не подтвердил запуск.", e); }
-            if (!confirmed) throw new InvalidDataException("Новый лаунчер не подтвердил запуск.");
         }
         finally
         {
             if (!confirmed)
             {
-                // If restoration fails, keep the backup for recovery.
-                // The backup still has this running process mapped into it.
-                // Renaming it works on Windows; ReplaceFile needs write access to its source.
-                if (swapped) File.Move(old, self, true);
+                // The original remains at its launch path until the new UI acknowledges readiness.
+                if (placed) File.Delete(target);
                 Clean(dir);
             }
         }

@@ -1,0 +1,137 @@
+"""Assemble the private four-profile December 10 candidate from pinned local inputs."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parent
+FIXED = ROOT / "fixed-0.1.0"
+LOCK = ROOT / "full-0.1.0/snapshot.json"
+ORDER = "OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
+
+
+def copy_checked(source, dest, size, digest):
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        with source.open("rb") as reader:
+            if source.stat().st_size != size or hashlib.file_digest(reader, "sha256").hexdigest() != digest:
+                raise ValueError(f"Unexpected repeated input: {source.name}")
+        return
+    with source.open("rb") as reader, dest.open("xb") as writer:
+        actual = hashlib.sha256()
+        while chunk := reader.read(1024 * 1024):
+            writer.write(chunk)
+            actual.update(chunk)
+    if dest.stat().st_size != size or actual.hexdigest() != digest:
+        raise ValueError(f"Unexpected content: {source.name}")
+
+
+def assemble(out, game, archives, map_archive, launcher):
+    snap = json.loads(LOCK.read_text(encoding="utf-8"))
+    base_recipe = (FIXED / "catalog.json").read_bytes()
+    catalog = json.loads(base_recipe)
+    catalog["fixedBaseRecipe"] = hashlib.sha256(base_recipe).hexdigest()
+    if snap["release"] != catalog["release"]:
+        raise ValueError("Base and overlay releases differ")
+    expected_exe = "KrinikOblivion_" + subprocess.check_output(
+        ["dotnet", "msbuild", str(ROOT.parent / "launcher/Komp.Launcher.csproj"), "-getProperty:Version"],
+        text=True).strip() + ".exe"
+    if launcher.name != expected_exe or not launcher.is_file():
+        raise ValueError(f"Expected {expected_exe}")
+    version = expected_exe.removeprefix("KrinikOblivion_").removesuffix(".exe")
+    resource = subprocess.check_output(["powershell", "-NoProfile", "-Command",
+        "(Get-Item -LiteralPath $env:KOMP_BUILD_LAUNCHER).VersionInfo.ProductVersion"],
+        env=dict(os.environ, KOMP_BUILD_LAUNCHER=str(launcher.resolve())), text=True).strip()
+    if resource.split("+", 1)[0] != version:
+        raise ValueError(f"Launcher version resource does not match {expected_exe}")
+    shutil.copyfile(launcher, out / expected_exe)
+    shutil.copyfile(LOCK.parent / "README.md", out / "README.md")
+    shutil.copytree(FIXED / "licenses", out / "licenses")
+    payload = out / "payload"
+    for item in catalog["artifacts"].values():
+        if "entry" not in item:
+            copy_checked(FIXED / "payload" / item["source"], payload / item["source"], item["size"], item["sha256"])
+    for name, archive in catalog["archives"].items():
+        copy_checked(archives / name, payload / name, archive["size"], archive["sha256"])
+
+    extras = {"ru": [], "en": []}
+    for item in snap["files"]:
+        rel = item["path"]
+        source = "full/" + item["sha256"]
+        copy_checked(game / rel, payload / source, item["bytes"], item["sha256"])
+        key = "full/" + rel
+        catalog["artifacts"][key] = dict(path=rel, source=source, size=item["bytes"],
+                                         sha256=item["sha256"], original=item.get("original"))
+        for language in ([item["language"]] if "language" in item else extras):
+            extras[language].append(key)
+
+    entry = snap["englishMap"]
+    with map_archive.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != entry["archiveSha256"]:
+            raise ValueError("Incorrect English map archive")
+    data = subprocess.check_output([str(Path(os.environ["SystemRoot"]) / "System32/tar.exe"),
+                                    "-xOf", str(map_archive), entry["path"]])
+    if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError("Incorrect English map input")
+    (payload / "full-map-en.json").write_bytes(data)
+    catalog["artifacts"]["full-map-en"] = dict(path=entry["path"], source="full-map-en.json",
+        size=len(data), sha256=entry["sha256"], original=None)
+    extras["en"].append("full-map-en")
+
+    for base in list(catalog["profiles"]):
+        language = base["language"]
+        order_key = "order-full-" + language
+        old_order = next(catalog["artifacts"][k] for k in base["artifacts"] if catalog["artifacts"][k]["path"] == ORDER)
+        names = snap["plugins"][language]
+        content = ("\r\n".join(names) + "\r\n").encode("utf-8")
+        filename = order_key + ".txt"
+        (payload / filename).write_bytes(content)
+        catalog["artifacts"][order_key] = dict(path=ORDER, source=filename, size=len(content),
+            sha256=hashlib.sha256(content).hexdigest(), original=old_order["original"])
+        ids = [k for k in base["artifacts"] if catalog["artifacts"][k]["path"] != ORDER]
+        catalog["profiles"].append(dict(id="full", language=language, plugins=names,
+            artifacts=ids + extras[language] + [order_key], voice=base["voice"], launch="obse", preparation="full-dec10-maps"))
+    (out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def archive_bundle(bundle, destination):
+    with zipfile.ZipFile(destination, "x", allowZip64=True) as archive:
+        for item in sorted(bundle.rglob("*")):
+            if item.is_file():
+                compression = zipfile.ZIP_DEFLATED if item.suffix.lower() in {".exe", ".txt", ".json"} else zipfile.ZIP_STORED
+                archive.write(item, item.relative_to(bundle).as_posix(), compress_type=compression)
+    with zipfile.ZipFile(destination) as archive:
+        if bad := archive.testzip():
+            raise ValueError(f"ZIP verification failed: {bad}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("game", "archives", "map-archive", "launcher", "output"):
+        parser.add_argument("--" + name, required=True, type=Path)
+    args = parser.parse_args()
+    dest = args.output.resolve()
+    if dest.exists():
+        parser.error("Choose a new output directory")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix="komp-full-") as temp:
+        bundle = Path(temp) / "bundle"
+        bundle.mkdir()
+        assemble(bundle, args.game, args.archives, args.map_archive, args.launcher)
+        if dest.suffix.lower() == ".zip":
+            packed = Path(temp) / "offline.zip"
+            archive_bundle(bundle, packed)
+            packed.rename(dest)
+        else:
+            bundle.rename(dest)
+    print(dest)
+
+
+if __name__ == "__main__":
+    main()

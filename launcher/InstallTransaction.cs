@@ -44,7 +44,7 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
             var scratch = At(work, "cook");
             if (plan.Operations.Any(op => op.Kind == "prepare"))
             {
-                progress?.Invoke("Подготавливаем русский перевод", null);
+                progress?.Invoke(plan.Target == "full" ? "Подготавливаем тексты модов" : "Подготавливаем русский перевод", null);
                 RussianPatchPreparation.Cook(root, scratch, payload, planner, plan);
             }
             var cooked = new List<InstalledFile>();
@@ -210,6 +210,8 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
         };
         if (privateUser is not null)
         {
+            if (entry == Obse)
+                throw new InvalidOperationException("OBSE64 0.2.2 не передаёт игре путь к отдельным сохранениям стенда.");
             CheckRoot(privateUser);
             Directory.CreateDirectory(privateUser);
             start.ArgumentList.Add("-SaveToUserDir");

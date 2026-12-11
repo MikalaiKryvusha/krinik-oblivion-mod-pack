@@ -28,7 +28,7 @@ The Windows launcher searches Steam libraries and accepts a game folder selected
 
 ![Fixed Vanilla installation progress in the Windows launcher](art/storefront/launcher_progress.webp)
 
-The launcher ships as a single EXE. Windows tests cover file-based pack updates and launcher self-update with rollback. The full Krinik pack is in development.
+The launcher ships as a single EXE. Windows tests cover file-based pack updates and launcher self-update with rollback. The local Full 0.1.0 candidate contains the December 10 mod selection. Both language profiles installed and were removed on the primary Deluxe installation. OBSE64 launched the game and its native menus displayed English and Russian. The launcher file is `KrinikOblivion_0.1.0.exe`.
 
 ## Links
 
