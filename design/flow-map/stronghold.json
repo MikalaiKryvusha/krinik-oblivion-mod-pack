@@ -72,7 +72,7 @@
    "note": "«Играть» внизу справа, над ней по центру узкая плашка «Настройки сборки», как в окне 0.2.0.",
    "file": "design/flow-map/screens-stronghold/stronghold-installed.webp",
    "x": 380,
-   "y": 3436
+   "y": 4644
   },
   {
    "id": "stronghold-settings",
@@ -88,7 +88,7 @@
    "note": "Папка игры, язык и вариант сборки. «Удалить сборку» стоит слева, «Применить» справа.",
    "file": "design/flow-map/screens-stronghold/stronghold-settings.webp",
    "x": 1890,
-   "y": 3436
+   "y": 4644
   },
   {
    "id": "stronghold-remove",
@@ -108,7 +108,7 @@
    "note": "Один вопрос, по умолчанию «Нет». После удаления лаунчер остаётся открытым и предлагает «Установить сборку».",
    "file": "design/flow-map/screens-stronghold/stronghold-remove.webp",
    "x": 3400,
-   "y": 3436
+   "y": 4644
   },
   {
    "id": "stronghold-installed-updates",
@@ -118,7 +118,7 @@
    "note": "Плашки обновления сборки и лаунчера находятся слева, «Настройки сборки» стоит над кнопкой «Играть».",
    "file": "design/flow-map/screens-stronghold/stronghold-installed-updates.webp",
    "x": 380,
-   "y": 4644
+   "y": 5852
   },
   {
    "id": "stronghold-about",
@@ -163,14 +163,14 @@
      "wait": "#details[open]"
     }
    ],
-   "note": "Поле отзыва и одна кнопка «Отправить отзыв».",
+   "note": "Поле отзыва и одна кнопка «Написать письмо». В программе это своё окно Windows со значком сборки в заголовке; его закрывает «×» заголовка.",
    "file": "design/flow-map/screens-stronghold/stronghold-feedback.webp",
    "x": 3400,
    "y": 1848
   },
   {
    "id": "stronghold-feedback-sent",
-   "name": "Архив отзыва сохранён",
+   "name": "Письмо в почтовой программе",
    "address": "?screen=stronghold",
    "wait": "[data-screen=stronghold]",
    "steps": [
@@ -180,13 +180,33 @@
     },
     {
      "click": ".send-feedback",
-     "wait": ".feedback-sent:not([hidden])"
+     "wait": ".feedback-status[data-sent]"
     }
    ],
-   "note": "Кнопка сохранила отзыв и журналы игры архивом на рабочий стол, показала архив и открыла письмо автору. Строка говорит, куда приложить архив.",
+   "note": "Почтовая программа открыла письмо Кринику: тема, текст игрока и архив журналов игры во вложении (Simple MAPI).",
    "file": "design/flow-map/screens-stronghold/stronghold-feedback-sent.webp",
    "x": 4910,
    "y": 1848
+  },
+  {
+   "id": "stronghold-feedback-mailto",
+   "name": "Письмо без почтовой программы",
+   "address": "?screen=stronghold&mail=none",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=report]",
+     "wait": "#details[open]"
+    },
+    {
+     "click": ".send-feedback",
+     "wait": ".feedback-status[data-sent]"
+    }
+   ],
+   "note": "Почтовой программы с Simple MAPI нет: письмо открывается по ссылке mailto, а Проводник показывает выделенный архив журналов.",
+   "file": "design/flow-map/screens-stronghold/stronghold-feedback-mailto.webp",
+   "x": 4910,
+   "y": 3056
   },
   {
    "id": "stronghold-launcher-update",
@@ -196,7 +216,7 @@
    "note": "Лаунчер можно обновить до установки сборки. Уведомление появляется под названием слева.",
    "file": "design/flow-map/screens-stronghold/stronghold-launcher-update.webp",
    "x": 380,
-   "y": 6232
+   "y": 7440
   }
  ],
  "links": [
@@ -243,7 +263,12 @@
   {
    "from": "stronghold-feedback",
    "to": "stronghold-feedback-sent",
-   "label": "Отправить отзыв"
+   "label": "Написать письмо"
+  },
+  {
+   "from": "stronghold-feedback",
+   "to": "stronghold-feedback-mailto",
+   "label": "Нет почтовой программы с MAPI"
   }
  ],
  "layout": [
@@ -294,6 +319,11 @@
      "stronghold-feedback-sent",
      3,
      0
+    ],
+    [
+     "stronghold-feedback-mailto",
+     3,
+     1
     ]
    ]
   },
@@ -342,21 +372,21 @@
   {
    "name": "Окна главного экрана",
    "y": 1848,
-   "height": 1208
+   "height": 2416
   },
   {
    "name": "Сборка установлена",
-   "y": 3436,
+   "y": 4644,
    "height": 2416
   },
   {
    "name": "Обновление лаунчера",
-   "y": 6232,
+   "y": 7440,
    "height": 1208
   }
  ],
  "sheet": {
   "width": 6540,
-  "height": 7940
+  "height": 9148
  }
 }

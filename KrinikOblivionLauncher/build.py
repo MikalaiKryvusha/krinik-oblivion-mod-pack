@@ -52,6 +52,12 @@ def main():
     refs = [f"-r:{FRAMEWORK_DIR / d}" for d in REFERENCES]
     # Картинки и шрифты окна встраиваются в exe под именем «res.<файл>»: игроку — один файл.
     res = [f"-resource:{p},res.{p.name}" for p in sorted(RES_DIR.glob("*")) if p.is_file()] if RES_DIR.exists() else []
+    # Руководство игрока выпуска (PDF, ~4 МБ) — внутри exe: «Руководство» открывает его с диска до установки и без сети (Николай 2026-12-12 00:50:
+    # «руководство должно не в гитхабе пдф открывать а локально»).
+    guide = HERE.parent / "docs" / "guide" / f"Krinik_Oblivion_Mod_Pack_{v}_guide.pdf"
+    if not guide.is_file():
+        fail(f"guide PDF not found: {guide}")
+    res.append(f"-resource:{guide},res.guide.pdf")
     icon = [f"-win32icon:{ICON}"] if ICON.exists() else []
     args = [str(find_csc()), "-nologo", "-target:winexe", "-langversion:latest", "-optimize+", "-deterministic", "-utf8output",
             f"-out:{out}", *icon, *refs, *res, *map(str, SOURCES)]

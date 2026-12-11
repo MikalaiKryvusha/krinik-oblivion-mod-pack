@@ -44,6 +44,10 @@ def build(destination):
                         "/optimize+", "/out:" + str(mod / "Feedback/KrinikOblivionFeedback.exe"),
                         "/win32icon:" + str(ROOT / "launcher/Komp.Launcher.ico"),
                         "/win32manifest:" + str(ROOT / "feedback/feedback.manifest"),
+                        # Бумага и плашка окна отзыва — те же картинки и имена ресурсов, что в лаунчере (FeedbackWindow.LoadImage).
+                        "/resource:" + str(ROOT / "KrinikOblivionLauncher/res/panel-ivory.png") + ",res.panel-ivory.png",
+                        "/resource:" + str(ROOT / "KrinikOblivionLauncher/res/plate-primary.png") + ",res.plate-primary.png",
+                        "/resource:" + str(ROOT / "KrinikOblivionLauncher/res/plate-square.png") + ",res.plate-square.png",
                         *["/reference:" + str(fx / (name + ".dll")) for name in refs],
                         "FeedbackReport.cs", "FeedbackWindow.cs", "ManagerEntry.cs", str(info)],
                        cwd=ROOT / "feedback", check=True)

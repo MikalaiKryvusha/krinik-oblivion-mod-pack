@@ -16,6 +16,9 @@ namespace Krinik.Feedback
     internal sealed class FeedbackReport
     {
         internal readonly SortedDictionary<string,string> Files = new SortedDictionary<string,string>(StringComparer.Ordinal);
+        // Поставленная сборка из журнала раскладки (.komp\installation.json): вариант full|fixed, язык ru|en, версия; null — журнала нет.
+        // Окно отзыва подставляет их в письмо (Николай 2026-12-12 01:15: «сразу подставляй нужные данные о клиенте и его сборке»).
+        internal string Profile, Language, PackVersion;
         const int TailBytes = 192 * 1024;
         static readonly Encoding Utf8 = new UTF8Encoding(false);
         [StructLayout(LayoutKind.Sequential, Pack=4)] struct FileInfoByHandle {
@@ -119,7 +122,11 @@ namespace Krinik.Feedback
                             var chars=new char[4096];var header=new string(chars,0,r.ReadBlock(chars,0,chars.Length));
                             foreach(var spec in new[]{new[]{"profile","full|fixed"}, new[]{"language","ru|en"},new[]{"version",@"\d+\.\d+\.\d+"}}){
                                 var m=Regex.Match(header,"\""+spec[0]+"\"\\s*:\\s*\"("+spec[1]+")\"");
-                                if(m.Success)summary.AppendLine(spec[0]+": "+m.Groups[1].Value);
+                                if(!m.Success)continue;
+                                summary.AppendLine(spec[0]+": "+m.Groups[1].Value);
+                                if(spec[0]=="profile")report.Profile=m.Groups[1].Value;
+                                else if(spec[0]=="language")report.Language=m.Groups[1].Value;
+                                else report.PackVersion=m.Groups[1].Value;
                             }
                         }
                     } catch(IOException){summary.AppendLine("Installation receipt unavailable");}
@@ -131,8 +138,9 @@ namespace Krinik.Feedback
             {
                 add("game/oblivion.log",Path.Combine(saved,@"Logs\OblivionRemastered.log"));
                 add("game/cef3.log",Path.Combine(saved,@"Logs\cef3.log"));
-                add("game/obse64.log",Path.Combine(saved,@"..\OBSE\obse64.log"));
-                add("game/obse64-loader.log",Path.Combine(saved,@"..\OBSE\obse64_loader.log"));
+                // OBSE 64 пишет журналы в «My Games\Oblivion Remastered\OBSE\Logs\*.txt» (стенд 2026-12-12 01:16: прежние пути «OBSE\obse64.log» пусты).
+                add("game/obse64.log",Path.Combine(saved,@"..\OBSE\Logs\obse64.txt"));
+                add("game/obse64-loader.log",Path.Combine(saved,@"..\OBSE\Logs\obse64_loader.txt"));
                 var crashes=Path.Combine(saved,"Crashes");
                 try {
                     if(Directory.Exists(crashes)){

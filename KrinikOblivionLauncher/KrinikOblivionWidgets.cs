@@ -73,6 +73,22 @@ sealed class StatePanel : Control
     public int Percent { get; private set; }
     public readonly List<Row> Rows = new List<Row>();
 
+    // Вид Обливиона (план 84, доводка 2026-12-12; лист design/round-two.css, числа листа × 0,75 = окно 960×540). Николай 2026-12-12 00:50–00:52 по
+    // кадрам окна: «тутне по макету» (сведения об игре списком с точками) · «это не по макету» (полоса Conan). Дома — тёмная плашка .install-status:
+    // градиент #1d1714 d9 → a6 на 55 % → прозрачный, название игры Georgia 600 15 px #f0dfc0, строки Segoe UI 12 px #f3e7d0 с тенью; во время дела —
+    // бумажная панель .task-progress: рамка ivory 160 / 17 px, заголовок Georgia 600 18 px #412e1e и проценты справа, полоса 10 px (жёлоб #d3bea0,
+    // кайма #816141, заливка #b28b4d → #805328), пояснение Segoe UI 13 px #4a3524. [NOT-TESTED]
+    const float K = .75f;
+    static readonly Bitmap Paper = KrinikOblivionLauncher.LoadBitmap("res.panel-ivory.png");
+    static readonly FontFamily Georgia = Look.Family("Georgia", "Cambria");
+    static readonly Color StatusTitle = Metal.Html("#f0dfc0"), StatusInk = Metal.Html("#f3e7d0"), PaperInk = Metal.Html("#412e1e"), NoteInk = Metal.Html("#4a3524"),
+                          Track = Metal.Html("#d3bea0"), TrackRim = Metal.Html("#816141"), FillTop = Metal.Html("#b28b4d"), FillBottom = Metal.Html("#805328");
+    static bool Sheet => Skin.On;
+    // Название над строками плашки сведений (лист: «Oblivion Remastered»); null — без названия.
+    public string Title;
+    readonly List<(string text, float x, float baseline)> notes = new List<(string, float, float)>();
+    float titleBase, padX;
+
     // Строки раскладки: текст, шрифт, цвет, x, базовая линия — в пикселях экрана, считаются при Measure.
     readonly List<(string text, FontFamily font, Color color, float x, float baseline, float px)> lines = new List<(string, FontFamily, Color, float, float, float)>();
     float barTop, whatBase, scale = 1f;
@@ -114,6 +130,7 @@ sealed class StatePanel : Control
     // Раскладка в ширину столбика; возвращает высоту.
     public int Measure(int width, float s)
     {
+        if (Sheet) return MeasureSheet(width, s);
         scale = s;
         lines.Clear();
         float y = 0;
@@ -165,6 +182,104 @@ sealed class StatePanel : Control
         return res;
     }
 
+    // Раскладка вида Обливиона: плашка сведений (What == null) или бумажная панель дела. Строки с подписью в панели дела идут одной строкой через « · »,
+    // как пояснение листа («2,1 из 5 ГБ · 24 МБ/с · прошло 1:30 · осталось 2:04»), строки без подписи — своими строками.
+    int MeasureSheet(int width, float s)
+    {
+        scale = s;
+        lines.Clear(); notes.Clear();
+        float k = K * s, y;
+        if (What != null)
+        {
+            padX = (17 + 6) * k;
+            float inner = width - 2 * padX, hpx = 18 * k, npx = 13 * k;
+            float line = npx * Look.LineHeight(Look.Value, FontStyle.Regular), asc = npx * Look.Ascent(Look.Value, FontStyle.Regular);
+            y = (17 + 2) * k;
+            whatBase = y + hpx * Look.Ascent(Georgia, FontStyle.Bold);
+            y += hpx * Look.LineHeight(Georgia, FontStyle.Bold) + 8 * k;
+            barTop = y;
+            y += 10 * k;
+            var texts = new List<string>();
+            var labeled = Rows.FindAll(r => r.Label != null).ConvertAll(r => r.Label + ": " + r.Value);
+            if (labeled.Count > 0) texts.Add(string.Join(" · ", labeled));
+            foreach (var r in Rows) if (r.Label == null) texts.Add(r.Value ?? "");
+            if (texts.Count > 0) y += 8 * k;
+            foreach (var t in texts) foreach (var w in Wrap(t, npx, inner, false)) { notes.Add((w, padX, y + asc)); y += line; }
+            // Внутренняя линия рамки бумаги стоит глубже края border-image листа: без запаса строка пояснения ложилась на неё (снимок 2026-12-12 00:58).
+            y += (17 + 2 + 7) * k;
+        }
+        else
+        {
+            padX = 10 * k;
+            float inner = width - 2 * padX, tpx = 15 * k, spx = 12 * k, line = spx * 1.25f, asc = spx * Look.Ascent(Look.Value, FontStyle.Regular);
+            y = 8 * k;
+            if (Title != null) { titleBase = y + tpx * Look.Ascent(Georgia, FontStyle.Bold); y += tpx * Look.LineHeight(Georgia, FontStyle.Bold) + 2 * k; }
+            foreach (var r in Rows)
+            {
+                string text = r.Label == null ? r.Value ?? "" : r.Label + ": " + r.Value;
+                foreach (var w in Wrap(text, spx, inner, r.Path)) { lines.Add((w, Look.Value, r.Warn ? WarnInk : StatusInk, padX, y + (line - spx * 1.2f) / 2 + asc, spx)); y += line; }
+            }
+            y += 8 * k;
+        }
+        Height = (int)Math.Ceiling(y);
+        return Height;
+    }
+
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        base.OnPaintBackground(e);
+        if (!Sheet || Width <= 0 || Height <= 0) return;
+        var g = e.Graphics;
+        if (What != null)
+        {
+            if (Paper != null) Skin.Nine(g, Paper, new RectangleF(0, 0, Width, Height), 1f, 160f, 17f * K * scale);
+            return;
+        }
+        var back = Color.FromArgb(0x1d, 0x17, 0x14);
+        using (var brush = new LinearGradientBrush(new RectangleF(-1, 0, Width + 2, Height), Color.Black, Color.Black, 0f))
+        {
+            brush.InterpolationColors = new ColorBlend
+            {
+                Colors = new[] { Color.FromArgb(0xd9, back), Color.FromArgb(0xa6, back), Color.FromArgb(0, back) },
+                Positions = new[] { 0f, .55f, 1f },
+            };
+            g.FillRectangle(brush, ClientRectangle);
+        }
+    }
+
+    void PaintSheet(Graphics g, float s)
+    {
+        float k = K * s;
+        if (What == null)
+        {
+            DrawLines(g, s);
+            if (Title != null)
+                using (var p = Look.Text(Title, Georgia, FontStyle.Bold, 15 * k, padX, titleBase))
+                    Look.Lettered(g, new List<(GraphicsPath, Color)> { (p, StatusTitle) }, s);
+            return;
+        }
+        float hpx = 18 * k;
+        string pc = Percent + "%";
+        using (var b = new SolidBrush(PaperInk))
+        using (var title = Look.Text(What, Georgia, FontStyle.Bold, hpx, padX, whatBase))
+        using (var number = Look.Text(pc, Georgia, FontStyle.Bold, hpx, Width - padX - Lettering.Advance(pc, Georgia, FontStyle.Bold, hpx), whatBase))
+        {
+            g.FillPath(b, title);
+            g.FillPath(b, number);
+        }
+        var bar = new RectangleF(padX, barTop, Width - 2 * padX, 10 * k);
+        using (var b = new SolidBrush(Track)) g.FillRectangle(b, bar);
+        if (Percent > 0)
+        {
+            var fill = new RectangleF(bar.X, bar.Y, bar.Width * Percent / 100f, bar.Height);
+            using (var b = new LinearGradientBrush(RectangleF.Inflate(fill, 0, 1), FillTop, FillBottom, 90f)) g.FillRectangle(b, fill);
+        }
+        using (var pen = new Pen(TrackRim, Math.Max(1f, k))) g.DrawRectangle(pen, bar.X, bar.Y, bar.Width, bar.Height);
+        using (var b = new SolidBrush(NoteInk))
+            foreach (var n in notes)
+                using (var p = Look.Text(n.text, Look.Value, FontStyle.Regular, 13 * k, n.x, n.baseline)) g.FillPath(b, p);
+    }
+
     // Готовые строки списка: буквы с тенью (программное размытие — три прохода по каждому пикселю) рисуются один раз на строку и дальше копируются.
     // Ключ — всё, от чего строка зависит: текст, шрифт, цвет, место, кегль. При обновлении прогресса меняются две-три строки («Скачано», скорость,
     // время) — перерисовываются только они; строки, которых больше нет, уходят из кэша. До 2026-11-20 каждая перерисовка панели строила контуры и тени
@@ -205,17 +320,8 @@ sealed class StatePanel : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         float s = scale;
-        var used = new HashSet<Glyphs>();
-        foreach (var l in lines)
-        {
-            var gl = Line(l.text, l.font, l.color, l.x, l.baseline, l.px, s);
-            if (gl == null) continue;
-            g.DrawImageUnscaled(gl.Image, gl.At);
-            used.Add(gl);
-        }
-        var stale = new List<string>();
-        foreach (var kv in drawn) if (kv.Value == null || !used.Contains(kv.Value)) stale.Add(kv.Key);
-        foreach (var k in stale) { drawn[k]?.Image.Dispose(); drawn.Remove(k); }
+        if (Sheet) { PaintSheet(g, s); return; }
+        DrawLines(g, s);
         if (What == null) return;
         // «Что делается» — Cambria Bold, тень 1px 1px 0 #000 (.prog .what).
         using (var p = Look.Text(What, Look.Serif, FontStyle.Bold, WHAT_PX * s, 0, whatBase))
@@ -229,6 +335,22 @@ sealed class StatePanel : Control
             using (var b = new SolidBrush(WhatInk)) g.FillPath(b, p);
         }
         DrawBar(g, new RectangleF(0, barTop, Width, BAR_H * s), s);
+    }
+
+    // Строки из кэша букв с тенью; строки, которых больше нет, уходят из кэша.
+    void DrawLines(Graphics g, float s)
+    {
+        var used = new HashSet<Glyphs>();
+        foreach (var l in lines)
+        {
+            var gl = Line(l.text, l.font, l.color, l.x, l.baseline, l.px, s);
+            if (gl == null) continue;
+            g.DrawImageUnscaled(gl.Image, gl.At);
+            used.Add(gl);
+        }
+        var stale = new List<string>();
+        foreach (var kv in drawn) if (kv.Value == null || !used.Contains(kv.Value)) stale.Add(kv.Key);
+        foreach (var k in stale) { drawn[k]?.Image.Dispose(); drawn.Remove(k); }
     }
 
     // Полоса (.bar): металлическая окантовка, тёмный жёлоб, золотая заливка как лицо «Играть», проценты по центру светлым с чёрной обводкой.
@@ -799,4 +921,329 @@ sealed class CopyList : Control
                 g.FillRectangle(b, sx + 2 * s, ty + 2 * s, SB * s - 4 * s, th - 4 * s);
         }
     }
+}
+
+// Бумажное окно листа KUIPS «Имперская застава» поверх лаунчера — одно на все окна листа: «Установка сборки» и «Настройки сборки» (SetupDialog,
+// KrinikOblivionSetup.cs), вопрос «Удаление сборки» (QuestionDialog ниже), «О сборке», вопрос о размере обновления. Облик — round-two.css: dialog::backdrop
+// (вуаль #1e1411bb над картиной окна), dialog[data-surface="install"|"about"|"feedback"] («старая бумага» ivory-dialog-panel нарезкой на девять частей:
+// 160 px картинки → рамка 22 CSS-px), dialog header (заголовок Georgia 26 px #412e1e, тёмная квадратная плашка «×» 42×30, под ними черта 1 px #9a744e
+// через 11 px), .native-answers (ряд равных тёмных плашек 176×44 справа, промежуток 16, отступ сверху 18). Бумага стоит по центру окна (showModal
+// браузера). Числа — CSS-пиксели кадра 1280×720 × K = 0.75 (окно 960×540) × масштаб Windows, как всё окно в виде Обливиона.
+// Наследник задаёт ширину и поля бумаги (PanelWidth, PanelPad), раскладывает содержимое (Content: Place — часть окна, Text и Paragraph — надписи на
+// подложке) и, если ряд не из равных плашек, свой ряд кнопок (Row). Esc и «×» закрывают окно (Cancel → событие Cancelled), щелчок по вуали мимо
+// бумаги таскает лаунчер. Подложка (картина окна, вуаль, бумага, заголовок, надписи) рисуется один раз на раскладку и копируется куском под каждой частью.
+// Шесть ответов (KUMM researches/efficient-code): событие — открытие окна, смена размера или масштаба лаунчера; входы — картина окна, масштаб, тексты;
+// N — одна подложка на раскладку, щелчок перерисовывает только свою часть; постоянное — подложка; меняющееся — части наследника; бюджет — открытие и
+// щелчок в один кадр, 16 мс на 300 %; замер — спаны «PaperDialog.Arrange» и «PaperDialog.Face» (KRINIK_LAUNCHER_PERF). [NOT-TESTED]
+class PaperDialog : Control
+{
+    public const float K = .75f;
+    const float BORDER = 22f, SLICE = 160f, TITLE_PX = 26f, HEADER_H = 30f, HEADER_PAD = 11f, DISMISS_W = 42f, DISMISS_H = 30f;
+    public const float PLATE_W = 176f, PLATE_H = 44f, PLATE_GAP = 16f, PLATE_PX = 16f, ROW_TOP = 18f;
+
+    public static readonly FontFamily Serif = Look.Family("Georgia", "Times New Roman"), Sans = Look.Family("Segoe UI", "Arial"),
+                                      SansSemi = Look.Family("Segoe UI Semibold", "Segoe UI");
+    public static readonly Color Ink = Metal.Html("#33251b"), TitleInk = Metal.Html("#412e1e"), FieldInk = Metal.Html("#322315"),
+                                 FieldFace = Metal.Html("#f2e3bf"), FieldRim = Metal.Html("#896741"), NoteInk = Metal.Html("#533f30"),
+                                 Accent = Metal.Html("#614023"), Chevron = Metal.Html("#493620");
+    static readonly Color Veil = Hex("#1e1411bb"), Rule = Metal.Html("#9a744e");
+    static readonly Bitmap Panel = KrinikOblivionLauncher.LoadBitmap("res.panel-ivory.png");
+
+    // Цвет CSS «#rrggbb» или «#rrggbbaa».
+    public static Color Hex(string h) => h.Length == 9 ? Color.FromArgb(Convert.ToInt32(h.Substring(7, 2), 16), Metal.Html(h.Substring(0, 7))) : Metal.Html(h);
+
+    protected readonly CaptionButton Dismiss = new CaptionButton(true, "") { Glyph = .65f };
+    // Ряд равных тёмных плашек (.native-answers): наследник кладёт сюда кнопки слева направо и сам добавляет их в Controls.
+    protected readonly List<MetalButton> Buttons = new List<MetalButton>();
+    Bitmap under, face;
+    string faceKey;
+    float zoom = 1f;
+    RectangleF box, rule;
+    readonly List<(GraphicsPath path, Color color)> letters = new List<(GraphicsPath, Color)>();
+    readonly List<(string text, FontFamily family, FontStyle style, float px, float x, float baseline, Color color)> texts = new List<(string, FontFamily, FontStyle, float, float, float, Color)>();
+    readonly List<(Control control, RectangleF rect)> places = new List<(Control, RectangleF)>();
+    readonly List<(RectangleF rect, Color color)> rules = new List<(RectangleF, Color)>(), rulesShown = new List<(RectangleF, Color)>();
+
+    public string Title = "";
+    public float U => K * zoom;
+    public bool IsOpen => Visible;
+    public event Action Cancelled;
+
+    protected virtual float PanelWidth => 568f;                                    // dialog[data-surface="install"]; «О сборке» — 552
+    protected virtual (float top, float side, float bottom) PanelPad => (6f, 10f, 8f); // «О сборке» — (12, 18, 16)
+    // Кнопка в фокусе после открытия: Enter нажимает её. По умолчанию — последняя кнопка ряда.
+    protected virtual Control FirstFocus => Buttons.Count > 0 ? Buttons[Buttons.Count - 1] : null;
+
+    public PaperDialog()
+    {
+        // Selectable: окно без кнопок («О сборке») берёт фокус само — Enter и пробел не доходят до кнопок лаунчера под вуалью, Esc закрывает окно.
+        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.Selectable, true);
+        Controls.Add(Dismiss);
+        Dismiss.Click += (s, e) => Cancel();
+        Visible = false;
+    }
+
+    // picture — картина окна лаунчера в эту минуту (подложка под вуалью; окно отдаёт её MetalWindow.Picture(этот диалог)), scale — его масштаб (Zoom).
+    public void Open(Bitmap picture, float scale)
+    {
+        under?.Dispose();
+        under = picture;
+        zoom = scale;
+        Visible = true;
+        BringToFront();
+        Arrange();
+        (FirstFocus ?? this).Focus();
+        MetalWindow.Log($"окно «{Title}» открыто");
+    }
+
+    // Лаунчер сменил размер или масштаб, пока окно открыто: новая подложка и раскладка заново. Закрытое окно картину не берёт.
+    public void Rearrange(Bitmap picture, float scale)
+    {
+        if (!Visible) { picture?.Dispose(); return; }
+        under?.Dispose();
+        under = picture;
+        zoom = scale;
+        Arrange();
+    }
+
+    public virtual void Close()
+    {
+        if (!Visible) return;
+        Visible = false;
+        under?.Dispose(); under = null;
+        face?.Dispose(); face = null; faceKey = null;
+        MetalWindow.Log($"окно «{Title}» закрыто");
+    }
+
+    // «×», Esc, «Нет» вопроса: окно закрывается без действия.
+    public void Cancel()
+    {
+        Close();
+        Cancelled?.Invoke();
+    }
+
+    // Esc: по умолчанию закрывает окно; наследник сначала закрывает своё раскрытое (список).
+    protected virtual void Escape() => Cancel();
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Escape && Visible) { Escape(); return true; }
+        // Tab ходит только по кнопкам открытого окна: фокус не уходит на кнопки лаунчера под вуалью (окно модальное, как showModal листа).
+        if ((keyData & Keys.KeyCode) == Keys.Tab && Visible)
+        {
+            SelectNextControl(FindForm()?.ActiveControl, (keyData & Keys.Shift) == 0, true, true, true);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+    const int WM_NCLBUTTONDOWN = 0xA1, HTCAPTION = 2;
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        var form = FindForm();
+        if (e.Button != MouseButtons.Left || box.Contains(e.Location) || form == null) return;
+        ReleaseCapture();
+        SendMessage(form.Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+    }
+
+    // --- раскладка: наследник зовёт эти три (Place, Caption, Paragraph) из Content и Row; координаты — от левого верхнего угла бумаги
+
+    protected void Place(Control c, RectangleF r) => places.Add((c, r));
+    // Тонкая черта на бумаге (разделитель разделов «О сборке», border-top .about-links): высота — 1 CSS-px, не тоньше пикселя экрана.
+    protected void Separator(float x, float y, float width, Color color) => rules.Add((new RectangleF(x, y, width, Math.Max(1f, (float)Math.Round(U))), color));
+    protected void Caption(string text, FontFamily f, FontStyle st, float px, float x, float baseline, Color color) => texts.Add((text, f, st, px, x, baseline, color));
+
+    // Абзац с переносом по ширине: строки высотой px × line, буквы по центру строки. Возвращает низ абзаца.
+    protected float Paragraph(string text, FontFamily f, float px, float line, float x, float y, float width, Color color)
+    {
+        float lh = px * line;
+        foreach (var l in Lettering.Wrap(text ?? "", t => Lettering.Advance(t, f, FontStyle.Regular, px), width))
+        {
+            Caption(l, f, FontStyle.Regular, px, x, y + (lh - px * Look.LineHeight(f, FontStyle.Regular)) / 2 + px * Look.Ascent(f, FontStyle.Regular), color);
+            y += lh;
+        }
+        return y;
+    }
+
+    // Содержимое между чертой заголовка и рядом кнопок: y — верх, width — ширина строки текста. Возвращает низ содержимого.
+    protected virtual float Content(float x, float y, float width, float u) => y;
+
+    // Ряд кнопок: равные тёмные плашки 176×44 справа налево с промежутком 16, сверху отступ 18; длинная надпись растит все плашки ряда одинаково.
+    protected virtual float Row(float x, float y, float width, float u)
+    {
+        if (Buttons.Count == 0) return y;
+        y += ROW_TOP * u;
+        float px = PLATE_PX * u, w = PLATE_W * u;
+        foreach (var b in Buttons) w = Math.Max(w, Lettering.Advance(b.Text, Serif, FontStyle.Bold, px) + 40f * u);
+        float bx = x + width;
+        for (int i = Buttons.Count - 1; i >= 0; i--)
+        {
+            var b = Buttons[i];
+            b.Gold = false;
+            b.Font = new Font("Georgia", px, FontStyle.Bold, GraphicsUnit.Pixel);
+            bx -= w;
+            Place(b, new RectangleF(bx, y, w, PLATE_H * u));
+            bx -= PLATE_GAP * u;
+        }
+        return y + PLATE_H * u;
+    }
+
+    // Раскладка по листу: ширина бумаги — PanelWidth, высота — по содержимому; бумага по центру окна.
+    protected void Arrange()
+    {
+        if (under == null) return;
+        using (MetalWindow.Perf("PaperDialog.Arrange"))
+        {
+            var size = under.Size;
+            Bounds = new Rectangle(Point.Empty, size);
+            places.Clear();
+            texts.Clear();
+            rules.Clear();
+            var pad = PanelPad;
+            float u = U, w = PanelWidth * u, inner = (PanelWidth - 2 * BORDER - 2 * pad.side) * u, lx = (BORDER + pad.side) * u;
+            float y = (BORDER + pad.top) * u, tpx = TITLE_PX * u;
+            Caption(Title, Serif, FontStyle.Bold, tpx, lx, y + (HEADER_H * u - tpx * Look.LineHeight(Serif, FontStyle.Bold)) / 2 + tpx * Look.Ascent(Serif, FontStyle.Bold), TitleInk);
+            Place(Dismiss, new RectangleF(lx + inner - DISMISS_W * u, y, DISMISS_W * u, DISMISS_H * u));
+            Dismiss.AccessibleName = Ui.T("caps.close");
+            y += (HEADER_H + HEADER_PAD) * u;
+            float ruleY = y, ruleH = Math.Max(1f, (float)Math.Round(u));
+            y += ruleH;
+            y = Content(lx, y, inner, u);
+            y = Row(lx, y, inner, u);
+            y += (pad.bottom + BORDER) * u;
+
+            float bx = (float)Math.Round((size.Width - w) / 2f), by = (float)Math.Round((size.Height - y) / 2f);
+            box = new RectangleF(bx, by, w, y);
+            rule = new RectangleF(bx + lx, by + ruleY, inner, ruleH);
+            foreach (var (c, r) in places) c.Bounds = Rectangle.Round(new RectangleF(r.X + bx, r.Y + by, r.Width, r.Height));
+            foreach (var (p, _) in letters) p.Dispose();
+            letters.Clear();
+            foreach (var t in texts) letters.Add((Look.Text(t.text, t.family, t.style, t.px, t.x + bx, t.baseline + by), t.color));
+            rulesShown.Clear();
+            foreach (var (r, c) in rules) rulesShown.Add((new RectangleF(r.X + bx, r.Y + by, r.Width, r.Height), c));
+            Arranged();
+            faceKey = null;
+            Invalidate(true);
+        }
+    }
+
+    // После раскладки: места частей уже на окне (раскрытый список наследника встаёт под своё поле).
+    protected virtual void Arranged() { }
+
+    void EnsureFace()
+    {
+        string key = Width + "x" + Height + "|" + box + "|" + letters.Count;
+        if (face != null && key == faceKey) return;
+        using (MetalWindow.Perf("PaperDialog.Face"))
+        {
+            face?.Dispose();
+            face = new Bitmap(Math.Max(1, Width), Math.Max(1, Height), PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(face))
+            {
+                g.CompositingMode = CompositingMode.SourceCopy;
+                if (under != null) g.DrawImage(under, new Rectangle(Point.Empty, under.Size), new Rectangle(Point.Empty, under.Size), GraphicsUnit.Pixel);
+                g.CompositingMode = CompositingMode.SourceOver;
+                using (var b = new SolidBrush(Veil)) g.FillRectangle(b, 0, 0, Width, Height);
+                if (Panel != null) Skin.Nine(g, Panel, box, 1f, SLICE, BORDER * U);
+                else using (var b = new SolidBrush(FieldFace)) g.FillRectangle(b, box);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                using (var b = new SolidBrush(Rule)) g.FillRectangle(b, rule);
+                foreach (var (r, c) in rulesShown) using (var b = new SolidBrush(c)) g.FillRectangle(b, r);
+                foreach (var (p, c) in letters) using (var b = new SolidBrush(c)) g.FillPath(b, p);
+            }
+            faceKey = key;
+        }
+    }
+
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        if (Width <= 0 || Height <= 0) return;
+        EnsureFace();
+        // ClipRectangle — в координатах окна и тогда, когда фон рисуется под прозрачной частью (Windows Forms сдвигает Graphics на её место).
+        var part = Rectangle.Intersect(e.ClipRectangle, new Rectangle(Point.Empty, face.Size));
+        if (part.Width > 0 && part.Height > 0) Metal.Blit(e.Graphics, face, part);
+    }
+
+    protected override void OnPaint(PaintEventArgs e) { }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { under?.Dispose(); face?.Dispose(); foreach (var (p, _) in letters) p.Dispose(); }
+        base.Dispose(disposing);
+    }
+
+    // Поле листа: бумага #f2e3bf в рамке 1 CSS-px #896741 (на 300 % — 2 px экрана).
+    public static void Field(Graphics g, RectangleF r, float u)
+    {
+        using (var b = new SolidBrush(FieldFace)) g.FillRectangle(b, r);
+        float t = Math.Max(1f, (float)Math.Round(u));
+        using (var b = new SolidBrush(FieldRim))
+        {
+            g.FillRectangle(b, r.X, r.Y, r.Width, t);
+            g.FillRectangle(b, r.X, r.Bottom - t, r.Width, t);
+            g.FillRectangle(b, r.X, r.Y, t, r.Height);
+            g.FillRectangle(b, r.Right - t, r.Y, t, r.Height);
+        }
+    }
+
+    // Строка буквами-контурами (как все надписи окна, Lettering): x — левый край, буквы по центру высоты h от top.
+    public static void Line(Graphics g, string text, FontFamily f, FontStyle st, float px, float x, float top, float h, Color color)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        float baseline = top + (h - px * Look.LineHeight(f, st)) / 2 + px * Look.Ascent(f, st);
+        using (var p = Look.Text(text, f, st, px, x, baseline))
+        using (var b = new SolidBrush(color)) g.FillPath(b, p);
+    }
+}
+
+// Вопрос с двумя равными тёмными плашками (кадр stronghold-remove листа; round-two.js showRemoval): абзац 16 px с высотой строки 1.5, под ним «Да» и
+// «Нет». По умолчанию в фокусе «Нет»: Enter отвечает «Нет», как у Conan и в окне 0.2.0 (HOUSE_RULES 26, KUMM TC L19); вопрос, где по умолчанию «Да»
+// (размер обновления), просит yesDefault. «Да» закрывает окно и выполняет действие; «Нет», «×» и Esc — только закрывают. [NOT-TESTED]
+sealed class QuestionDialog : PaperDialog
+{
+    const float TEXT_TOP = 16f, TEXT_PX = 16f, TEXT_LINE = 1.5f;
+    readonly MetalButton yes = new MetalButton { Cursor = Metal.Hand }, no = new MetalButton { Cursor = Metal.Hand };
+    string question = "";
+    Action onYes;
+    bool yesDefault;
+
+    public QuestionDialog()
+    {
+        Buttons.Add(yes);
+        Buttons.Add(no);
+        Controls.Add(yes);
+        Controls.Add(no);
+        yes.Click += (s, e) =>
+        {
+            var act = onYes;
+            onYes = null;
+            MetalWindow.Log($"окно «{Title}»: ответ «{yes.Text}»");
+            Close();
+            act?.Invoke();
+        };
+        no.Click += (s, e) => { MetalWindow.Log($"окно «{Title}»: ответ «{no.Text}»"); Cancel(); };
+        Cancelled += () => onYes = null;
+    }
+
+    protected override Control FirstFocus => yesDefault ? yes : no;
+
+    public void Ask(Bitmap picture, float scale, string title, string text, string yesText, string noText, Action whenYes, bool yesIsDefault = false)
+    {
+        Title = title;
+        question = text;
+        yes.Text = yesText;
+        no.Text = noText;
+        onYes = whenYes;
+        yesDefault = yesIsDefault;
+        Open(picture, scale);
+    }
+
+    protected override float Content(float x, float y, float width, float u) =>
+        Paragraph(question, Sans, TEXT_PX * u, TEXT_LINE, x, y + TEXT_TOP * u, width, Ink);
 }

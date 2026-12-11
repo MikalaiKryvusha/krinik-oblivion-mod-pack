@@ -70,6 +70,7 @@ static class Ui
         S("st.drives", "Проверено дисков", "Drives checked");
         S("st.now", "Сейчас проверяется", "Checking now");
         S("st.mods", "Скопировано модов", "Mods copied");
+        S("st.removed", "Удалено файлов", "Files removed");
         S("st.checked", "Проверено", "Checked");
         S("st.unpacked", "Распаковано", "Unpacked");
         S("st.copied", "Скопировано", "Copied");
@@ -96,6 +97,7 @@ static class Ui
         S("v.kept", "Лаунчер сохранил скачанные файлы и докачает только недостающие.", "The launcher kept the downloaded files and will fetch only the missing ones.");
         S("v.noversion", "Сборка для игры {0} ещё не вышла.", "No mod pack for game {0} has come out yet.");
         S("v.keep.open", "Не закрывайте лаунчер, пока идёт установка.", "Keep the launcher open while the installation runs.");
+        S("v.keep.open.remove", "Не закрывайте лаунчер, пока идёт удаление.", "Keep the launcher open while the removal runs.");
         // Состояния, которых нет на 12 макетах (HOUSE_RULES 23: перечислены в отчёте работы): лента ещё читается и лента не ответила. [NOT-TESTED]
         S("v.feed.wait", "лаунчер проверяет выпуски на GitHub", "the launcher is checking the releases on GitHub");
         S("v.feed.none", "Лаунчер не связался с GitHub и пока не знает, какая сборка подходит этой игре.",
@@ -108,7 +110,7 @@ static class Ui
         S("p.download", "Скачивание сборки {0}", "Downloading mod pack {0}");
         S("p.verify", "Проверка файлов сборки {0}", "Checking the files of mod pack {0}");
         S("p.unpack", "Распаковка сборки {0}", "Unpacking mod pack {0}");
-        S("p.remove", "Удаление прежней сборки", "Removing the previous mod pack");
+        S("p.remove", "Удаление сборки", "Removing the mod pack");
         S("p.install", "Установка сборки {0}", "Installing mod pack {0}");
         S("p.update", "Обновление сборки до {0}", "Updating the mod pack to {0}");
         S("p.launcher", "Обновление лаунчера до {0}", "Updating the launcher to {0}");
@@ -289,6 +291,38 @@ static class Ui
                                "The launcher was not updated, and the previous one could not be put back: it lies next to it as {0}. Rename it to {1}.");
         S("s.crashed", "Лаунчер не обновился: {0}", "The launcher was not updated: {0}");
         S("caption", "Krinik Mod Pack", "Krinik Mod Pack");
+        // --- окна «Установка сборки», «Настройки сборки» и вопрос «Удаление сборки» (KrinikOblivionSetup.cs, QuestionDialog; лист KUIPS «Имперская
+        // застава», round-two.js showSetup · profiles · showRemoval — русские строки оттуда; английские написаны по смыслу). План 84, шаг 6.
+        S("btn.settings", "Настройки сборки", "Mod pack settings");
+        S("setup.title.install", "Установка сборки", "Install the mod pack");
+        S("setup.title.settings", "Настройки сборки", "Mod pack settings");
+        S("setup.folder", "Папка игры", "Game folder");
+        S("setup.browse", "Обзор…", "Browse…");
+        S("setup.language", "Язык сборки", "Mod pack language");
+        S("setup.lang.ru", "Русский", "Russian");
+        S("setup.lang.en", "Английский", "English");
+        S("setup.variant", "Вариант сборки", "Mod pack edition");
+        S("setup.fixed", "Исправленная ваниль", "Fixed Vanilla");
+        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.",
+                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.0.");
+        S("setup.full", "Полная сборка Krinik Oblivion Mod Pack", "Full Krinik Oblivion Mod Pack");
+        S("setup.full.note", "Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.",
+                             "Changes the gameplay, makes the game more comfortable and gives more reasons to explore the living world of Cyrodiil.");
+        S("setup.apply", "Применить", "Apply");
+        S("setup.remove.title", "Удаление сборки", "Remove the mod pack");
+        S("setup.remove.ask", "Удалить сборку Krinik Oblivion Mod Pack и вернуть игру в тот вид, в каком она была до установки сборки? Сохранения останутся на месте. Закройте игру перед удалением.",
+                              "Remove Krinik Oblivion Mod Pack and return the game to the state it had before the mod pack was installed? Your saves stay in place. Close the game before removing it.");
+        S("setup.yes", "Да", "Yes");
+        S("setup.no", "Нет", "No");
+        S("setup.no.map", "В папке игры нет файлов сборки, по которым лаунчер меняет её вариант и язык. Напишите автору сборки через «Отзыв».",
+                          "The game folder holds no mod pack files the launcher changes the edition and language by. Write to the author of the mod pack through «Feedback».");
+        // «О сборке» (AboutDialog; кадр stronghold-about, round-two.js showAbout). Подписи ссылок — ключи «link.<подпись author_links>» (Ui.LinkText).
+        S("btn.about", "О сборке", "About");
+        S("about.title", "О сборке", "About");
+        S("about.author", "Николай Кривуша", "Mikalai Kryvusha");
+        S("about.role", "Автор Krinik Oblivion Mod Pack", "Author of Krinik Oblivion Mod Pack");
+        S("link.Репозиторий проекта", "Репозиторий проекта", "Project repository");
+        S("link.GitHub автора", "GitHub автора", "Author's GitHub");
     }
 
     public static string T(string key)

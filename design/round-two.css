@@ -46,7 +46,8 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 
 .launcher::before, .launcher::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .launcher::before { z-index: -1; background: var(--veil); }
-.launcher::after { border: 1px solid #baa47b95; box-shadow: inset 0 0 0 4px #27191085; }
+/* Обводка окна — одна светлая кромка, без тёмной полосы внутри (Николай 2026-12-12 01:26: «светлую кромку и не нужна темная полоса» · «и в макетах убери»). */
+.launcher::after { border: 1px solid #baa47b95; }
 .brand {
   position: absolute;
   z-index: 1;
@@ -435,15 +436,14 @@ dialog .plate:disabled { filter: saturate(.4) brightness(.75); cursor: default; 
 /* Николай 2026-12-11 22:30: в «Настройках сборки» — «Удалить сборку» слева, «Применить» справа. */
 .dialog-buttons { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dialog-buttons > :only-child { margin-left: auto; }
-/* Окно отзыва (Николай 2026-12-11 23:00, 23:07 «нужно сильно упростить»): поле, одна кнопка «Отправить отзыв», строка о том, куда приложить архив. */
+/* Окно отзыва (Николай 2026-12-11 23:00, 23:07 «нужно сильно упростить», 23:21 «Написать письмо»): поле, одна кнопка, строка состояния под ней.
+   Строка держит место трёх строк текста: окно не меняет высоту, когда меняется её текст (так же в FeedbackWindow.cs). */
 dialog[data-surface="feedback"] { width: 600px; }
 .feedback-form { display: grid; gap: 14px; margin-top: 14px; }
 .feedback-note { display: grid; gap: 6px; font-size: 13px; }
 .feedback-note textarea { height: 132px; resize: none; padding: 8px; border: 1px solid #896741; background: #f2e3bf; color: #322315; font: 14px "Segoe UI", sans-serif; }
 dialog .send-feedback { justify-self: end; min-width: 247px; min-height: 49px; padding-inline: 24px; font-size: 18px; }
-dialog p.feedback-sent { margin: 0; color: #412e1e; font-size: 13px; line-height: 1.45; }
-dialog p.feedback-sent[hidden] { display: none; }
-.feedback-sent a { color: #573616; text-underline-offset: 3px; }
+dialog p.feedback-status { margin: 0; min-height: calc(3 * 1.45em); color: #412e1e; font-size: 13px; line-height: 1.45; }
 dialog[data-surface="install"], dialog[data-surface="about"], dialog[data-surface="feedback"] {
   padding: 6px 10px 8px;
   border: 22px solid transparent;

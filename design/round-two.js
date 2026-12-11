@@ -253,21 +253,30 @@ function showRemoval() {
 }
 
 // Окно отзыва (Николай 2026-12-11 23:00 «можешь в макет добавить вид подпрограммы отзыва» · «только починить его нужно»; 23:07 «кнопки
-// вразнабой, непонятно, как ими пользоваться» · «нужно сильно упростить» · «чтобы отзыв написать - 5 кнопок - НОНСЕНС!!!»): поле и одна кнопка.
-// «Отправить отзыв» сохраняет отзыв и журналы игры архивом на рабочий стол, показывает архив в Проводнике и открывает письмо автору; строка под
-// кнопкой говорит, куда приложить архив.
+// вразнабой, непонятно, как ими пользоваться» · «нужно сильно упростить» · «чтобы отзыв написать - 5 кнопок - НОНСЕНС!!!»; 23:21 — одна кнопка
+// «Написать письмо»: почтовая программа через Simple MAPI открывает письмо автору с текстом игрока и архивом журналов во вложении; почтовой
+// программы с MAPI нет — письмо по ссылке mailto и Проводник с выделенным архивом). Поле, одна кнопка и строка состояния под ней.
+// Строки состояния — те же, что в окне (github/feedback/FeedbackWindow.cs, Status). Кадр без почтовой программы — адрес «&mail=none».
+const feedbackStatus = {
+  hint: 'Почтовая программа откроет письмо Кринику с вашим текстом и архивом журналов игры.',
+  mapi: 'Почтовая программа открыла письмо Кринику с журналами игры во вложении. Спасибо за отзыв!',
+  mailto: 'Почтовая программа открыла письмо Кринику. Перетащите в письмо архив с журналами игры из окна Проводника.',
+};
+
 function showFeedback() {
   dialogBody.innerHTML = `
     <form class="feedback-form">
       <label class="feedback-note">Напишите отзыв, поделитесь идеями или сообщите об ошибке.
         <textarea rows="5"></textarea></label>
-      <button class="plate primary send-feedback" type="button">Отправить отзыв</button>
-      <p class="feedback-sent" hidden>Архив с отзывом и журналами игры сохранён на рабочем столе: KOMP-feedback-20261211-230700.zip.
-        Приложите его к письму на адрес kotkrinik@yandex.ru или к сообщению в разделе
-        <a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues" target="_blank" rel="noopener noreferrer">Issues на GitHub</a>.</p>
+      <button class="plate primary send-feedback" type="button">Написать письмо</button>
+      <p class="feedback-status">${feedbackStatus.hint}</p>
     </form>`;
   const form = dialogBody.querySelector('form');
-  form.querySelector('.send-feedback').onclick = () => { form.querySelector('.feedback-sent').hidden = false; };
+  form.querySelector('.send-feedback').onclick = () => {
+    const status = form.querySelector('.feedback-status');
+    status.textContent = route.get('mail') === 'none' ? feedbackStatus.mailto : feedbackStatus.mapi;
+    status.dataset.sent = '';
+  };
   openDialog('Отзыв о сборке', 'feedback');
 }
 
