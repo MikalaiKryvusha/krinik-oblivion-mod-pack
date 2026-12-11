@@ -209,4 +209,8 @@ Krinik Oblivion Mod Pack is made by Krinik.
 - Launcher source: [KrinikOblivionLauncher](KrinikOblivionLauncher/)
 - Pack design: [design](design/)
 
+## Thanks
+
+Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in the [mod list](#mod-list).
+
 Thank you, and enjoy the game!
