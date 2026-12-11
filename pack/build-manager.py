@@ -24,9 +24,12 @@ def build(destination):
         shutil.copyfile(source / "logo.png", mod / "logo.png")
         (mod / "enabled.txt").touch()
         (mod / "Feedback").mkdir()
+        shutil.copyfile(ROOT / "feedback/KrinikOblivionFeedback.exe.config",
+                        mod / "Feedback/KrinikOblivionFeedback.exe.config")
         version = ET.parse(ROOT / "launcher/Komp.Launcher.csproj").findtext(".//Version")
         info = Path(temp) / "Version.cs"
-        info.write_text('using System.Reflection;\n[assembly: AssemblyVersion("' + version + '.0")]\n'
+        info.write_text('using System.Reflection;\n[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]\n'
+                        '[assembly: AssemblyVersion("' + version + '.0")]\n'
                         '[assembly: AssemblyProduct("Krinik Oblivion Mod Pack")]\n'
                         '[assembly: AssemblyTitle("Krinik Oblivion Feedback")]\n', encoding="utf-8")
         fx = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319"
@@ -40,6 +43,7 @@ def build(destination):
                         "/noconfig", "/nostdlib+", "/deterministic+", "/pathmap:" + str(Path(temp)) + "=/generated",
                         "/optimize+", "/out:" + str(mod / "Feedback/KrinikOblivionFeedback.exe"),
                         "/win32icon:" + str(ROOT / "launcher/Komp.Launcher.ico"),
+                        "/win32manifest:" + str(ROOT / "feedback/feedback.manifest"),
                         *["/reference:" + str(fx / (name + ".dll")) for name in refs],
                         "FeedbackReport.cs", "FeedbackWindow.cs", "ManagerEntry.cs", str(info)],
                        cwd=ROOT / "feedback", check=True)

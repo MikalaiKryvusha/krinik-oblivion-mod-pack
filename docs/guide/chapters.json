@@ -265,7 +265,7 @@
         "sections": [
           {
             "title": "Из игры или из лаунчера",
-            "body": "В Full установлен авторский мод KrinikOblivionManager. В главном меню нажмите «Отзыв» под логотипом KOMP в правом верхнем углу. В лаунчере такая же кнопка находится рядом с «О сборке». Она доступна для обоих профилей и пригодится, если игра уже закрылась.",
+            "body": "В Full установлен авторский мод KrinikOblivionManager. В главном меню нажмите «Отзыв» под логотипом KOMP в левом верхнем углу. В лаунчере такая же кнопка находится рядом с «О сборке». Она доступна для обоих профилей и пригодится, если игра уже закрылась.",
             "image": "art/storefront/feedback-menu.webp",
             "caption": "Главное меню Oblivion с установленным KrinikOblivionManager. Кнопка находится прямо под логотипом сборки."
           },
@@ -585,9 +585,9 @@
         "sections": [
           {
             "title": "From the game or launcher",
-            "body": "Full includes KrinikOblivionManager, Krinik’s own main-menu mod. Click Feedback below the pack logo at the upper right. In the launcher, click «Отзыв» beside «О сборке» (About). The launcher entry works with either edition and can be used after the game has closed.",
+            "body": "Full includes KrinikOblivionManager, Krinik’s own main-menu mod. Click Feedback below the pack logo at the upper left. In the launcher, click «Отзыв» beside «О сборке» (About). The launcher entry works with either edition and can be used after the game has closed.",
             "image": "art/storefront/feedback-menu-en.webp",
-            "caption": "The game’s actual main menu in English. The logo and feedback action sit above the menu on the right."
+            "caption": "The game’s actual main menu in English. The logo and feedback action sit above the menu on the left."
           },
           {
             "title": "Review, save and share",

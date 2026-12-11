@@ -63,23 +63,41 @@ local function openFeedback()
     if ok and pipe then ExecuteWithDelay(1500,function() pcall(function() pipe:close() end) end)
     else unavailable("Could not start feedback") end
 end
-local function place(root,widget,w,h,y)
+local function place(root,widget,w,h,x,y)
     local slot=root:AddChildToCanvas(widget)
-    slot:SetAnchors({Minimum={X=1,Y=0},Maximum={X=1,Y=0}})
-    slot:SetAlignment({X=1,Y=0})
-    slot:SetPosition({X=-42,Y=y})
+    slot:SetAnchors({Minimum={X=0,Y=0},Maximum={X=0,Y=0}})
+    slot:SetAlignment({X=0,Y=0})
+    slot:SetPosition({X=x,Y=y})
     slot:SetSize({X=w,Y=h})
     slot:SetZOrder(70)
+end
+local function childNamed(panel,name)
+    for i=0,panel:GetChildrenCount()-1 do
+        local child=panel:GetChildAt(i)
+        if valid(child) and child:GetFName():ToString()==name then return child end
+    end
+end
+local function syncFeedback()
+    local item=active
+    if not item or not valid(item.button) or not valid(item.row) then return end
+    local opacity=item.row:IsVisible() and item.row:GetRenderOpacity() or 0
+    if item.opacity==opacity then return end
+    item.button:SetRenderOpacity(opacity)
+    item.button:SetVisibility(opacity>0 and 4 or 1)
+    item.opacity=opacity
 end
 local function attach(panel)
     local tree=panel:GetOuter()
     local owner=tree:GetOuter()
     local cls=StaticFindObject(wrapper)
     if not valid(cls) then return end
+    local buttonPanel=childNamed(panel,"ButtonPanel")
+    local row=valid(buttonPanel) and childNamed(buttonPanel,"ButtonLayout")
+    if not valid(row) then return end
     if not hooked then
         RegisterHook(clicked,function(context)
             local w=context:get()
-            if valid(w) and active and valid(active.button) and w:GetAddress()==active.button:GetAddress() then openFeedback() end
+            if valid(w) and active and active.opacity and active.opacity>0 and valid(active.button) and w:GetAddress()==active.button:GetAddress() then openFeedback() end
         end)
         hooked=true
     end
@@ -92,11 +110,14 @@ local function attach(panel)
     image:SetVisibility(3)
     local button=ui:Create(owner,cls,owner:GetOwningPlayer())
     if not valid(button) then error("Cannot create feedback button") end
-    place(panel,image,190,84,38)
-    place(panel,button,190,42,128)
+    button:SetVisibility(1)
+    button:SetRenderOpacity(0)
+    place(panel,image,380,168,42,38)
+    place(panel,button,190,42,137,212)
     local lang=english()
     button:SetButtonText(FText(lang and "Feedback" or "Отзыв"))
-    active={root=panel,button=button,image=image,en=lang}
+    active={root=panel,button=button,image=image,en=lang,row=row}
+    syncFeedback()
     log("Main-menu logo and feedback button ready")
 end
 local function enqueue()
@@ -126,6 +147,17 @@ local function enqueue()
 end
 LoopAsync(900,function()
     if pending then enqueue() end
+end)
+-- Follow the native menu animation, including its initial zero and intermediate frames.
+local syncQueued=false
+LoopAsync(20,function()
+    if not active or syncQueued then return end
+    syncQueued=true
+    ExecuteInGameThread(function()
+        local ok=pcall(syncFeedback)
+        if not ok then active=nil;pending=true end
+        syncQueued=false
+    end)
 end)
 -- The game can change its text language without recreating the main menu.
 LoopAsync(2500,function()

@@ -19,11 +19,15 @@ namespace Krinik.Feedback
         public FeedbackWindow(string gameRoot,string savedDir,string log,string build,bool english)
         {
             en=english;game=gameRoot;saved=savedDir;launcherLog=log;version=build;
+            SuspendLayout();
+            AutoScaleDimensions=new SizeF(96,96);
+            AutoScaleMode=AutoScaleMode.Dpi;
             Text=T("Отзыв о сборке","Pack feedback")+" — Krinik Oblivion";
-            Font=new Font("Segoe UI",10);MinimumSize=new Size(660,500);Size=new Size(800,620);
-            AutoScaleMode=AutoScaleMode.Dpi;StartPosition=FormStartPosition.CenterScreen;
+            Font=new Font("Segoe UI",11f);MinimumSize=new Size(660,460);ClientSize=new Size(800,540);
+            StartPosition=FormStartPosition.CenterScreen;
             BackColor=Color.FromArgb(245,239,222);ForeColor=Color.FromArgb(48,38,28);
             var body=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(20),ColumnCount=1,RowCount=7};
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             foreach(var size in new[]{-1f,26f,-1f,-1f,74f,-1f,-1f})
                 body.RowStyles.Add(size<0?new RowStyle(SizeType.AutoSize):new RowStyle(SizeType.Percent,size));
             Controls.Add(body);
@@ -33,7 +37,7 @@ namespace Krinik.Feedback
             body.Controls.Add(collect,0,2);body.Controls.Add(entries,0,3);body.Controls.Add(preview,0,4);
             var status=new Label{AutoSize=true,MaximumSize=new Size(700,0),Text=T("Журналы необязательны. Проверьте содержимое архива перед отправкой.","Logs are optional. Review the archive contents before sharing.")};
             body.Controls.Add(status,0,5);
-            var bar=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true};
+            var bar=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink};
             var save=Button(T("Сохранить ZIP…","Save ZIP…"));var show=Button(T("Показать ZIP","Show ZIP"));show.Enabled=false;
             var mail=Button(T("Написать письмо","Compose email"));var issue=Button("GitHub Issues");
             string savedFile="";
@@ -69,8 +73,10 @@ namespace Krinik.Feedback
                     "&body="+Uri.EscapeDataString(draft),status);
             };
             issue.Click+=(a,b)=>Open("https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues/new",status);
+            ResumeLayout(true);
         }
-        static Button Button(string text){return new Button{Text=text,AutoSize=true,Padding=new Padding(8,3,8,3),UseVisualStyleBackColor=true,Margin=new Padding(2,5,8,5)};}
+        static Button Button(string text){return new Button{Text=text,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+            Padding=new Padding(8,3,8,3),UseVisualStyleBackColor=true,Margin=new Padding(2,5,8,5)};}
         void Open(string address,Label status){
             try{Process.Start(new ProcessStartInfo(address){UseShellExecute=true});}
             catch(System.ComponentModel.Win32Exception){status.Text=T("Откройте GitHub Issues в браузере или напишите на kotkrinik@yandex.ru.","Open GitHub Issues in your browser or email kotkrinik@yandex.ru.");}

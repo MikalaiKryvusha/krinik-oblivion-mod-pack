@@ -1,9 +1,25 @@
 [![Krinik Oblivion Mod Pack — Имперский город на озере Румаре](art/storefront/komp-cover.webp)](design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp)
 
-<h1 align="center">Krinik Oblivion Mod Pack</h1>
-<p align="center"><strong>Версия 0.1.0 для The Elder Scrolls IV: Oblivion Remastered Deluxe</strong></p>
-<p align="center"><b>Русский</b> · <a href="README_en.md">English</a></p>
-<p align="center"><a href="docs/guide/KOMP-0.1.0-RU.pdf"><b>Руководство игрока (PDF)</b></a> · <a href="docs/releases/0.1.0.md">О выпуске 0.1.0</a> · <a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases">Файлы релизов</a> · <a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues">Обратная связь</a></p>
+# Krinik Oblivion Mod Pack
+
+<h3 align="center"><em>Сборка модов Krinik Mod Pack 0.1.0 для The Elder Scrolls IV: Oblivion Remastered Deluxe</em></h3>
+
+<p align="center">
+  <a href="README.md"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
+  &nbsp;
+  <a href="README_en.md"><img src="https://img.shields.io/badge/English-2C7BE5?style=for-the-badge" alt="English"></a>
+</p>
+
+[![Версия сборки 0.1.0](https://img.shields.io/badge/Версия_сборки-0.1.0-FF1A8C.svg?style=flat-square)](docs/releases/0.1.0.md)
+[![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#установка-и-запуск)
+[![Full RU 1 + 80](https://img.shields.io/badge/Full_RU-1_%2B_80-8E44AD.svg?style=flat-square)](#два-варианта-сборки)
+[![Full EN 1 + 73](https://img.shields.io/badge/Full_EN-1_%2B_73-8E44AD.svg?style=flat-square)](#два-варианта-сборки)
+
+<p align="center">
+  <a href="#два-варианта-сборки">Состав</a> · <a href="#установка-и-запуск">Установка</a> · <a href="#обновление-и-удаление">Удаление</a> · <a href="#обратная-связь-из-игры">Отзывы</a> · <a href="docs/guide/KOMP-0.1.0-RU.pdf">Руководство (PDF)</a> · <a href="docs/releases/0.1.0.md">О выпуске</a>
+</p>
+
+**В полной сборке авторский KrinikOblivionManager работает вместе с модами и инструментами 80 исходных проектов в русской версии и 73 в английской. «Исправленная ваниль» сохраняет оригинальный игровой процесс и добавляет неофициальные патчи и исправления движка. Оба варианта устанавливаются через один лаунчер.**
 
 В Имперской тюрьме вас ждёт знакомый голос из соседней камеры. За воротами города начинается другой путь: в Бруме и Чейдинхоле зажигаются новые огни, путники выходят на дорогу с факелами, а на карте появляются ориентиры для следующей вылазки. Как далеко менять игру, решаете вы.
 
@@ -24,7 +40,9 @@
 
 ![Ход установки исправленной ванили в окне лаунчера](art/storefront/launcher_progress.webp)
 
-**Обновление и удаление.** В лаунчере отдельные кнопки обновляют программу и сборку. При выпуске с манифестом совпавшие файлы берутся с диска. Чтобы снять Full, откройте «Настройки сборки» → «Удалить сборку» и выберите возврат к исправленной ванили или чистой игре. Лаунчер восстановит заменённые им оригиналы по журналу установки.
+### Обновление и удаление
+
+В лаунчере отдельные кнопки обновляют программу и сборку. При выпуске с манифестом совпавшие файлы берутся с диска. Чтобы снять Full, откройте «Настройки сборки» → «Удалить сборку» и выберите возврат к исправленной ванили или чистой игре. Лаунчер восстановит заменённые им оригиналы по журналу установки.
 
 ## Выпуск 0.1.0
 
