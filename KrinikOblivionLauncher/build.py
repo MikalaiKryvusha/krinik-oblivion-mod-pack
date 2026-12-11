@@ -1,0 +1,67 @@
+# Сборка лаунчера Krinik Oblivion Mod Pack компилятором C# из Visual Studio против .NET Framework 4.x — как лаунчер Conan
+# (ConanExiles/_config/release/build-docs.py, build_launcher). .NET Framework 4.8 встроен в Windows 10/11: игроку ставить нечего, EXE весит
+# мегабайты, а не 124 МБ самодостаточного .NET 10 с WebView2 (слово Николая 2026-12-11 19:46, эпик 78 §3).
+# Запуск: python -I -X utf8 build.py  → bin/KrinikOblivion_<версия>.exe
+# Эффективность: сборка запускается вручную, один проход по списку исходников; число файлов — десяток.
+# [NOT-TESTED]
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+VSWHERE = Path(r"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe")
+FRAMEWORK_DIR = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319")
+REFERENCES = ("System.dll", "System.Core.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.Web.Extensions.dll",
+              "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll", "System.Net.Http.dll", "System.Numerics.dll")
+FEEDBACK = HERE.parent / "feedback"
+SOURCES = sorted(HERE.glob("*.cs")) + [FEEDBACK / "FeedbackReport.cs", FEEDBACK / "FeedbackWindow.cs"]
+RES_DIR = HERE / "res"
+ICON = RES_DIR / "app.ico"
+CSC_TIMEOUT_S = 300
+
+
+def fail(text):
+    print(text, file=sys.stderr)
+    sys.exit(1)
+
+
+def find_csc():
+    if VSWHERE.exists():
+        out = subprocess.run([str(VSWHERE), "-latest", "-products", "*", "-property", "installationPath"],
+                             capture_output=True, text=True).stdout.strip()
+        for root in out.splitlines():
+            csc = Path(root) / "MSBuild" / "Current" / "Bin" / "Roslyn" / "csc.exe"
+            if csc.exists():
+                return csc
+    fail("C# compiler of Visual Studio (MSBuild\\Current\\Bin\\Roslyn\\csc.exe) not found")
+
+
+def version():
+    # Номер лаунчера — одна строка BuildInfo.g.cs (LauncherVersion): имя EXE и окно берут его оттуда.
+    m = re.search(r'LauncherVersion\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', (HERE / "BuildInfo.g.cs").read_text(encoding="utf-8-sig"))
+    if not m:
+        fail("BuildInfo.g.cs has no LauncherVersion")
+    return m.group(1)
+
+
+def main():
+    v = version()
+    out = HERE / "bin" / f"KrinikOblivion_{v}.exe"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    refs = [f"-r:{FRAMEWORK_DIR / d}" for d in REFERENCES]
+    # Картинки и шрифты окна встраиваются в exe под именем «res.<файл>»: игроку — один файл.
+    res = [f"-resource:{p},res.{p.name}" for p in sorted(RES_DIR.glob("*")) if p.is_file()] if RES_DIR.exists() else []
+    icon = [f"-win32icon:{ICON}"] if ICON.exists() else []
+    args = [str(find_csc()), "-nologo", "-target:winexe", "-langversion:latest", "-optimize+", "-deterministic", "-utf8output",
+            f"-out:{out}", *icon, *refs, *res, *map(str, SOURCES)]
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=CSC_TIMEOUT_S)
+    if r.returncode != 0:
+        fail("csc:\n" + r.stdout + r.stderr)
+    if r.stdout.strip():
+        print(r.stdout.strip())
+    print(f"launcher: {out} ({out.stat().st_size // 1024} KB), version {v}")
+
+
+if __name__ == "__main__":
+    main()
