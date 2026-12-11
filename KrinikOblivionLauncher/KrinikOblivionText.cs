@@ -179,11 +179,10 @@ static class Ui
                            "The new mod pack is installed. The folder of the previous one is no longer needed:\n{0}\n\nDeleting this folder frees {1} on the disk.{2}\n\nDelete the folder?");
         S("box.oldbundle.shared", " Файлы, которые не изменились, останутся: ими пользуется новая сборка.",
                                   " The unchanged files stay: the new mod pack uses them.");
-        S("box.crash.title", "Отчёт о падении игры", "Game crash report");
-        S("box.crash", "Игра в прошлый раз закрылась с ошибкой.\n\nСобрать отчёт для автора сборки? Файл отчёта появится на рабочем столе, а в браузере " +
-                       "откроется новое сообщение в разделе Issues на GitHub. Приложите к нему файл отчёта и напишите, что происходило в игре перед падением.",
-                       "Last time the game closed with an error.\n\nCollect a report for the author of the mod pack? The report file appears on your desktop, and the browser " +
-                       "opens a new message in the Issues section on GitHub. Attach the report file to it and write what was happening in the game before the crash.");
+        S("box.crash.title", "Игра закрылась с ошибкой", "The game closed with an error");
+        S("box.crash", "В прошлый раз игра закрылась с ошибкой. Расскажите об этом Кринику: окно отзыва соберёт журналы игры и откроет письмо.",
+                       "Last time the game closed with an error. Tell Krinik about it: the feedback window collects the game logs and opens an email.");
+        S("crash.write", "Написать отзыв", "Write feedback");
         S("box.crash.issue", "Падение игры: сборка {0}, игра {1}", "Game crash: mod pack {0}, game {1}");
         S("box.report.fail", "Отчёт не собран: программа сбора отчёта не запустилась.\n\nЗапустите файл collect_report.cmd из папки сборки вручную.",
                              "No report was collected: the report program did not start.\n\nRun the file collect_report.cmd from the mod pack folder yourself.");

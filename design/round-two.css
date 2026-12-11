@@ -66,7 +66,9 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   margin-top: 7px;
   background: var(--divider) center / contain no-repeat;
 }
-.brand-logo { display: block; width: 316px; height: auto; filter: drop-shadow(0 1px 1px #140b0670) drop-shadow(0 2px 4px #140b06); }
+/* Тень логотипа — одна мягкая, большим радиусом и почти без сдвига (Николай 2026-12-12 01:35: «тень некрасивая, двоится и сильно смещена вниз» ·
+   «большьше радиус, мягче, выше»); лаунчер рисует такую же (LogoShadow). */
+.brand-logo { display: block; width: 316px; height: auto; filter: drop-shadow(0 1px 4px #140b06d9); }
 
 .game-status {
   position: absolute;
@@ -231,7 +233,9 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 /* Николай 2026-12-11 22:58, кадр окна 0.2.0: «⚙ Настройки сборки» — узкая тёмная плашка по центру над «Играть», ниже неё почти вдвое,
    с промежутком около половины её высоты (кадр KUMM/.work/launcher030/komp020_rail.webp: плашка 0,58 ширины и 0,57 высоты «Играть», промежуток 0,45). */
 .stronghold .build-settings { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 224px; min-height: 48px; padding: 6px 14px; font-size: 16px; }
-.stronghold .build-settings::before { content: "⚙"; font: 20px/1 "Segoe UI Symbol", sans-serif; color: #ead7ac; transform: translateY(-2px); }
+/* Шестерня — вектором той же геометрии, что в лаунчере (MetalButton.DrawGear: 8 зубцов, ступица 0,74, отверстие 0,3), высотой в строку надписи
+   (Николай 2026-12-12 01:32: «вот, теперь красивая шестерня» · «и в макет такую»); символ «⚙» шрифта выходил цветком. */
+.stronghold .build-settings::before { content: ""; flex: none; width: 18px; height: 18px; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23f6e4bc' fill-rule='evenodd' d='M20.20 8.60 L20.70 10.20 L23.89 10.40 L23.89 13.60 L20.70 13.80 L20.20 15.40 L19.42 16.88 L21.54 19.28 L19.28 21.54 L16.88 19.42 L15.40 20.20 L13.80 20.70 L13.60 23.89 L10.40 23.89 L10.20 20.70 L8.60 20.20 L7.12 19.42 L4.72 21.54 L2.46 19.28 L4.58 16.88 L3.80 15.40 L3.30 13.80 L0.11 13.60 L0.11 10.40 L3.30 10.20 L3.80 8.60 L4.58 7.12 L2.46 4.72 L4.72 2.46 L7.12 4.58 L8.60 3.80 L10.20 3.30 L10.40 0.11 L13.60 0.11 L13.80 3.30 L15.40 3.80 L16.88 4.58 L19.28 2.46 L21.54 4.72 L19.42 7.12 Z M8.40 12 a3.60 3.60 0 1 0 7.20 0 a3.60 3.60 0 1 0 -7.20 0 Z'/></svg>") center / contain no-repeat; filter: drop-shadow(1px 1px 0 #000); }
 /* Николай 2026-12-11 20:51–20:52: «Играть» стоит внизу справа, как у Conan; над ней — «Настройки сборки» */
 .stronghold .menu-conan { width: 285px; display: flex; flex-direction: column-reverse; gap: 10px; }
 .stronghold .menu-conan .build-settings { align-self: center; }

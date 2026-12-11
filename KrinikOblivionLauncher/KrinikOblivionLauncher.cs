@@ -222,11 +222,11 @@ static class KrinikOblivionLauncher
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("отметка падений не записана: " + ex.Message); return; }
         long seenTicks = 0;
         if (seen != null && seen.Contains("|")) long.TryParse(seen.Substring(seen.LastIndexOf('|') + 1), out seenTicks);
-        if (seen == null || newest == null || newest.CreationTimeUtc.Ticks <= seenTicks) { MetalWindow.Log("отчёты о падениях: запомнил последний (" + stamp + ")"); return; }
-        MetalWindow.Log("падение " + newest.Name + ": предлагаю отчёт");
-        var ask = MessageBox.Show(form, Ui.T("box.crash"), Ui.T("box.crash.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
-        if (ask != DialogResult.Yes) { MetalWindow.Log("падение " + newest.Name + ": игрок отказался от отчёта"); return; }
-        MetalWindow.Log("падение " + newest.Name + ": открываю окно отзыва");
+        // Отметка без «|» — от прежнего признака (папка Conan, «нет»): это первый взгляд на папки Oblivion, старые падения только запоминаются
+        // (2026-12-12 01:32 лаунчер предложил отчёт о падении 23:53 прошлого дня как о новом).
+        if (seen == null || !seen.Contains("|") || newest == null || newest.CreationTimeUtc.Ticks <= seenTicks)
+        { MetalWindow.Log("отчёты о падениях: запомнил последний (" + stamp + ")"); return; }
+        MetalWindow.Log("падение " + newest.Name + ": предлагаю написать отзыв");
         openFeedback();
     }
 
@@ -883,7 +883,11 @@ sealed class Launcher
         if (offered || game == null) return;
         offered = true;
         // В отчёт о падении — версия той копии игры, что упала, а не игры, для которой собрана сборка из шапки.
-        KrinikOblivionLauncher.OfferCrashReport(Form, game.Dir, () => feedback.PerformClick());
+        // Вопрос о падении — бумажный вопрос листа, как вопрос об удалении (кадр Николая 2026-12-12 01:32: окно Windows с текстом Conan
+        // о файле на рабочем столе и Issues на GitHub); «Написать отзыв» открывает окно отзыва с архивом журналов. [NOT-TESTED]
+        KrinikOblivionLauncher.OfferCrashReport(Form, game.Dir, () =>
+            ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("box.crash.title"), Ui.T("box.crash"), Ui.T("crash.write"), Ui.T("setup.no"),
+                    () => feedback.PerformClick(), yesIsDefault: true));
     }
 
     // --- выбор игры
@@ -2112,9 +2116,9 @@ sealed class MetalButton : Button
             {
                 // Значок и надпись — одна группа по центру лица; значок — шестерня вектором (символ «⚙» шрифта Windows выходил цветком: Николай
                 // 2026-12-12 01:28 «шестерня странная и не выровнена по оптицескому весу»). Его середина — на середине прописных Georgia (для неё она
-                // совпадает с серединой строки), размер — 0,8 высоты строки (на листе знак 20 px при надписи 16 px), промежуток — треть значка. [NOT-TESTED]
+                // совпадает с серединой строки), размер — высота строки (Николай 01:31 «шестернюю можно еще больше наоборот, сейчас мелкая»), промежуток — треть значка. [NOT-TESTED]
                 const TextFormatFlags left = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
-                float d = Font.Height * .8f, gap = d * .32f;
+                float d = Font.Height * 1.0f, gap = d * .3f;
                 int tw = TextRenderer.MeasureText(g, Text, Font, Size.Empty, left).Width;
                 float x0 = text.Left + (text.Width - (d + gap + tw)) / 2f, cy = text.Top + text.Height / 2f;
                 var label = new Rectangle((int)Math.Round(x0 + d + gap), text.Top, tw + 2, text.Height);
@@ -3239,29 +3243,42 @@ sealed class MetalWindow : Form
 
     // Тень логотипа, как в макете (.brand-logo: drop-shadow(0 1px 1px #140b0670) drop-shadow(0 2px 4px #140b06)): силуэт логотипа цветом #140b06,
     // размытие — тот же силуэт в кольце сдвигов; рисуется один раз в нижний слой картины (Николай 2026-12-11 22:39 «тени нет»). [NOT-TESTED]
+    // Николай 2026-12-12 01:35 по кадру логотипа: «тень некрасивая, двоится и сильно смещена вниз, не по макету» · «большьше радиус, мягче, выше».
+    // Восемь резких копий силуэта по кругу давали двойной край, а сдвиги шли в пикселях окна без множителя листа. Теперь тень — размытый силуэт:
+    // силуэт цветом #140b06 рисуется в уменьшенный в f раз слой и растягивается обратно бикубикой (мягкое размытие радиусом ~8 px листа), сдвиг
+    // вниз — 1 px листа; всё × 0,75 × масштаб окна. Рисуется один раз в кэш картины окна. Лист — то же (.brand-logo в round-two.css). [NOT-TESTED]
     void LogoShadow(Graphics g, Bitmap image, Rectangle dest)
     {
-        if (image == null || dest.Width <= 0) return;
-        float s = Zoom;
-        using (var ia = new ImageAttributes())
+        if (image == null || dest.Width <= 0 || dest.Height <= 0) return;
+        float k = .75f * Zoom;
+        int radius = Math.Max(2, (int)Math.Round(8f * k)), dy = (int)Math.Round(1f * k);
+        int f = Math.Max(2, radius / 2);
+        int sw = Math.Max(1, (dest.Width + 2 * radius) / f), sh = Math.Max(1, (dest.Height + 2 * radius) / f), pad = Math.Max(1, radius / f);
+        using (var small = new Bitmap(sw, sh, PixelFormat.Format32bppPArgb))
         {
-            ia.SetWrapMode(WrapMode.TileFlipXY);
-            void Stamp(float dx, float dy, float alpha)
+            using (var sg = Graphics.FromImage(small))
+            using (var ia = new ImageAttributes())
             {
+                sg.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                sg.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                ia.SetWrapMode(WrapMode.TileFlipXY);
                 ia.SetColorMatrix(new ColorMatrix(new[]
                 {
                     new float[] { 0, 0, 0, 0, 0 }, new float[] { 0, 0, 0, 0, 0 }, new float[] { 0, 0, 0, 0, 0 },
-                    new float[] { 0, 0, 0, alpha, 0 }, new float[] { 20f / 255, 11f / 255, 6f / 255, 0, 1 }
+                    new float[] { 0, 0, 0, .85f, 0 }, new float[] { 20f / 255, 11f / 255, 6f / 255, 0, 1 }
                 }));
-                var r = new Rectangle(dest.X + (int)Math.Round(dx), dest.Y + (int)Math.Round(dy), dest.Width, dest.Height);
-                g.DrawImage(image, r, 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, ia);
+                sg.DrawImage(image, new Rectangle(pad, pad, sw - 2 * pad, sh - 2 * pad), 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, ia);
             }
-            Stamp(0, 1 * s, .44f);
-            for (int i = 0; i < 8; i++)
+            var oldI = g.InterpolationMode; var oldP = g.PixelOffsetMode;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            using (var ia = new ImageAttributes())
             {
-                double a = i * Math.PI / 4;
-                Stamp((float)(Math.Cos(a) * 2 * s), 2 * s + (float)(Math.Sin(a) * 2 * s), .16f);
+                ia.SetWrapMode(WrapMode.TileFlipXY);
+                g.DrawImage(small, new Rectangle(dest.X - radius, dest.Y - radius + dy, dest.Width + 2 * radius, dest.Height + 2 * radius),
+                            0, 0, sw, sh, GraphicsUnit.Pixel, ia);
             }
+            g.InterpolationMode = oldI; g.PixelOffsetMode = oldP;
         }
     }
 
