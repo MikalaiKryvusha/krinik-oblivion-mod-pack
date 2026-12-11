@@ -1,0 +1,2 @@
+# Legacy receipts authenticate the original CRLF bytes of this catalog.
+pack/compat/dec10-010/catalog.json -text whitespace=trailing-space,cr-at-eol

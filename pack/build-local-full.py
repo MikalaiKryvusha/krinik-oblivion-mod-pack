@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -37,6 +38,7 @@ def assemble(out, game, archives, map_archive, launcher):
     base_recipe = (FIXED / "catalog.json").read_bytes()
     catalog = json.loads(base_recipe)
     catalog["fixedBaseRecipe"] = hashlib.sha256(base_recipe).hexdigest()
+    catalog["previousRecipe"] = hashlib.sha256((ROOT / "compat/dec10-010/catalog.json").read_bytes()).hexdigest()
     if snap["release"] != catalog["release"]:
         raise ValueError("Base and overlay releases differ")
     expected_exe = "KrinikOblivion_" + subprocess.check_output(
@@ -52,6 +54,11 @@ def assemble(out, game, archives, map_archive, launcher):
         raise ValueError(f"Launcher version resource does not match {expected_exe}")
     shutil.copyfile(launcher, out / expected_exe)
     shutil.copyfile(LOCK.parent / "README.md", out / "README.md")
+    guides = out / "docs/guide"
+    guides.mkdir(parents=True)
+    for language in ("RU", "EN"):
+        filename = f"KOMP-{snap['release']}-{language}.pdf"
+        shutil.copyfile(ROOT.parent / "docs/guide" / filename, guides / filename)
     shutil.copytree(FIXED / "licenses", out / "licenses")
     payload = out / "payload"
     for item in catalog["artifacts"].values():
@@ -61,6 +68,20 @@ def assemble(out, game, archives, map_archive, launcher):
         copy_checked(archives / name, payload / name, archive["size"], archive["sha256"])
 
     extras = {"ru": [], "en": []}
+    manager = out / "payload/manager"
+    runpy.run_path(str(ROOT / "build-manager.py"))["build"](manager)
+    for path in sorted(manager.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(manager).as_posix()
+        key = "manager/" + rel
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        catalog["artifacts"][key] = dict(
+            path="OblivionRemastered/Binaries/Win64/ue4ss/Mods/KrinikOblivionManager/" + rel,
+            source=key, size=path.stat().st_size, sha256=digest, original=None)
+        for ids in extras.values():
+            ids.append(key)
     for item in snap["files"]:
         rel = item["path"]
         source = "full/" + item["sha256"]

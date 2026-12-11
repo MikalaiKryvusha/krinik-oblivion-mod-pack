@@ -17,7 +17,9 @@
     <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../feedback/FeedbackReport.cs;../feedback/FeedbackWindow.cs" />
     <Content Include="../pack/compat/local-010/**/*" Link="compat/local-010/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../pack/compat/dec10-010/catalog.json" Link="compat/dec10-010/catalog.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" GeneratePathProperty="true" />
     <Content Include="../design/round-two.html;../design/round-two.css;../design/round-two.js;../design/native-preview.js"
              Link="ui/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -1,0 +1,722 @@
+[
+  {
+    "id": "479",
+    "name": "Additional Map Markers",
+    "category": "Maps and travel",
+    "ru": "Отмечает на карте дома героя, святилища, камни и айлейдские колодцы.",
+    "en": "Adds map markers for player homes, shrines, standing stones and Ayleid wells.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/479",
+    "ruOnly": false
+  },
+  {
+    "id": "3404",
+    "name": "Additional Map Markers Overhaul",
+    "category": "Maps and travel",
+    "ru": "Даёт отдельные названия местам, добавленным Additional Map Markers. По названию на карте легче выбрать нужное святилище или колодец.",
+    "en": "Gives locations added by Additional Map Markers individual names, so you can tell one shrine or well from another.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3404",
+    "ruOnly": false
+  },
+  {
+    "id": "3915",
+    "name": "Additional Map Markers Overhaul RU",
+    "category": "Maps and travel",
+    "ru": "Переводит на русский названия дополнительных отметок на карте.",
+    "en": "Translates the extra map marker names into Russian.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3915",
+    "ruOnly": true
+  },
+  {
+    "id": "1843",
+    "name": "Russian Map Textures 1C",
+    "category": "Maps and travel",
+    "ru": "Заменяет карту мира золотистой картой в разрешении 4K с русскими географическими названиями из перевода 1С.",
+    "en": "Replaces the world map with a gold-toned 4K map bearing Russian place names from the 1C translation.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1843",
+    "ruOnly": true
+  },
+  {
+    "id": "2159",
+    "name": "Better Map Menu",
+    "category": "Maps and travel",
+    "ru": "Меняет оформление окна карты в журнале.",
+    "en": "Changes the layout of the journal’s map screen.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2159",
+    "ruOnly": false
+  },
+  {
+    "id": "1119",
+    "name": "Auto Local Map",
+    "category": "Maps and travel",
+    "ru": "В городе или помещении сразу открывается местная карта с героем в центре. В открытой местности остаётся карта мира.",
+    "en": "Opening the map in a city or interior brings up the local map centered on your character. Outdoors in the wilderness, you get the world map.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1119",
+    "ruOnly": false
+  },
+  {
+    "id": "1212",
+    "name": "M To Close Map",
+    "category": "Maps and travel",
+    "ru": "Клавиша M закрывает открытую карту и возвращает в игру.",
+    "en": "Press M with the map open to close it and return to the game.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1212",
+    "ruOnly": false
+  },
+  {
+    "id": "153",
+    "name": "Horse Whistle",
+    "category": "Maps and travel",
+    "ru": "Свистом можно подозвать своего коня.",
+    "en": "Whistle to call your horse.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/153",
+    "ruOnly": false
+  },
+  {
+    "id": "3155",
+    "name": "Horse Whistle RU",
+    "category": "Maps and travel",
+    "ru": "Переводит текст мода Horse Whistle на русский.",
+    "en": "Provides Russian text for Horse Whistle.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3155",
+    "ruOnly": true
+  },
+  {
+    "id": "219",
+    "name": "Quest NPCs Run OBR",
+    "category": "Maps and travel",
+    "ru": "В сценах сопровождения квестовые персонажи могут бежать. Герою реже приходится ждать спутника.",
+    "en": "Quest characters can run during escort sequences, cutting down the time you spend waiting for them.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/219",
+    "ruOnly": false
+  },
+  {
+    "id": "258",
+    "name": "Adjusted Timescale",
+    "category": "Maps and travel",
+    "ru": "За минуту реального времени проходит десять игровых минут. День длится дольше.",
+    "en": "Ten minutes pass in Cyrodiil for every minute of real time, giving you longer days.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/258",
+    "ruOnly": false
+  },
+  {
+    "id": "1659",
+    "name": "Faster Sleep and Wait",
+    "category": "Maps and travel",
+    "ru": "Ускоряет отсчёт часов, когда герой спит или ждёт.",
+    "en": "Speeds up the hour counter when you sleep or wait.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1659",
+    "ruOnly": false
+  },
+  {
+    "id": "791",
+    "name": "Climates Revised",
+    "category": "Light and weather",
+    "ru": "Меняет частоту разных типов погоды в Сиродиле.",
+    "en": "Changes how often different weather conditions occur in Cyrodiil.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/791",
+    "ruOnly": false
+  },
+  {
+    "id": "1971",
+    "name": "Enhanced Light Radius",
+    "category": "Light and weather",
+    "ru": "Увеличивает втрое дальность, с которой виден свет неподвижных источников, в том числе костров и айлейдских колодцев.",
+    "en": "Triples the distance at which you can see light from fixed sources such as fires and Ayleid wells.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1971",
+    "ruOnly": false
+  },
+  {
+    "id": "2821",
+    "name": "Brighter Torches",
+    "category": "Light and weather",
+    "ru": "Факел в руке освещает вдвое больший радиус.",
+    "en": "Doubles the radius lit by a handheld torch.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2821",
+    "ruOnly": false
+  },
+  {
+    "id": "2303",
+    "name": "Rabbit's Real Lights and Landscapes",
+    "category": "Light and weather",
+    "ru": "Меняет освещение и тени в пейзажах Сиродила. При запуске скрипта возникла ошибка, и его работу в отдельных сценах ещё предстоит проверить.",
+    "en": "Adjusts outdoor light and shadows. A script error appeared at startup, and its effect in individual scenes still needs checking.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2303",
+    "ruOnly": false
+  },
+  {
+    "id": "2852",
+    "name": "Rabbit's Real Lights Imperial City",
+    "category": "Light and weather",
+    "ru": "Добавляет источники света в Имперском городе.",
+    "en": "Adds light sources in the Imperial City.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2852",
+    "ruOnly": false
+  },
+  {
+    "id": "4197",
+    "name": "Rabbit's Real Lights Cheydinhal",
+    "category": "Light and weather",
+    "ru": "Добавляет источники света в Чейдинхоле.",
+    "en": "Adds light sources in Cheydinhal.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4197",
+    "ruOnly": false
+  },
+  {
+    "id": "4460",
+    "name": "Rabbit's Real Lights Bruma",
+    "category": "Light and weather",
+    "ru": "Добавляет источники света в Бруме.",
+    "en": "Adds light sources in Bruma.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4460",
+    "ruOnly": false
+  },
+  {
+    "id": "3100",
+    "name": "Lumière – Lights of Cyrodiil",
+    "category": "Light and weather",
+    "ru": "Расставляет фонари вдоль дорог, у указателей и трактиров. В сборку входит дополнение Lighting Rebalanced для их освещения.",
+    "en": "Places lanterns along roads and near signposts and inns. The pack includes the Lighting Rebalanced add-on for these lights.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3100",
+    "ruOnly": false
+  },
+  {
+    "id": "3689",
+    "name": "Traveling NPCs Carry Torches",
+    "category": "Light and weather",
+    "ru": "По ночам путники выходят на дорогу с факелами.",
+    "en": "Travelers carry torches on the road at night.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3689",
+    "ruOnly": false
+  },
+  {
+    "id": "164",
+    "name": "Better Reticle",
+    "category": "Combat and equipment",
+    "ru": "Заменяет обычный прицел маленькой точкой.",
+    "en": "Replaces the standard reticle with a small dot.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/164",
+    "ruOnly": false
+  },
+  {
+    "id": "18",
+    "name": "No Hit Marker",
+    "category": "Combat and equipment",
+    "ru": "Убирает отметку попадания с прицела.",
+    "en": "Removes the hit marker from the crosshair.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/18",
+    "ruOnly": false
+  },
+  {
+    "id": "5805",
+    "name": "Enemy Threat MSPR",
+    "category": "Combat and equipment",
+    "ru": "Добавляет полосы здоровья над противниками. При наведении на врага можно увидеть, сколько здоровья у него осталось.",
+    "en": "Adds overhead enemy health bars. Aim at an enemy to see how much health they have left.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5805",
+    "ruOnly": false
+  },
+  {
+    "id": "5801",
+    "name": "Bow Undraw MSPR",
+    "category": "Combat and equipment",
+    "ru": "Мод позволяет отменить натяжение лука клавишей, которой герой убирает оружие. В комплекте 0.1.0 отсутствуют нужные файлы анимации, работа приёма не подтверждена.",
+    "en": "Designed to cancel a drawn bow with the sheathe key. Version 0.1.0 lacks the required animation files, so the action is unverified.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5801",
+    "ruOnly": false
+  },
+  {
+    "id": "321",
+    "name": "Enemy's Weapon Stays on Corpse",
+    "category": "Combat and equipment",
+    "ru": "Оружие поверженного врага можно забрать при обыске тела.",
+    "en": "Loot a fallen enemy’s weapon directly from the body.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/321",
+    "ruOnly": false
+  },
+  {
+    "id": "1536",
+    "name": "Actor Limit and Corpse Fix",
+    "category": "Combat and equipment",
+    "ru": "Меняет ограничения на число персонажей и тел в одной области. После боя на месте может остаться больше тел.",
+    "en": "Adjusts the limits on actors and corpses in an area, allowing more bodies to remain after a fight.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1536",
+    "ruOnly": false
+  },
+  {
+    "id": "836",
+    "name": "Robe Unlocker",
+    "category": "Combat and equipment",
+    "ru": "Позволяет носить с мантией сапоги, перчатки и поножи.",
+    "en": "Lets you wear boots, gloves and greaves with robes.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/836",
+    "ruOnly": false
+  },
+  {
+    "id": "3444",
+    "name": "AutoConfirmPoison",
+    "category": "Combat and equipment",
+    "ru": "При использовании яда с панели быстрого доступа мод сам подтверждает нанесение на оружие.",
+    "en": "Automatically confirms the prompt when you apply poison to a weapon from a quick slot.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3444",
+    "ruOnly": false
+  },
+  {
+    "id": "256",
+    "name": "Double Weapon and Staff Charges",
+    "category": "Combat and equipment",
+    "ru": "Патч сборки удваивает запас заряда зачарованного оружия и посохов с учётом исправлений других модов. Он меняет 998 записей оружия.",
+    "en": "The pack’s compatibility patch doubles enchantment charge capacity on weapons and staves using the values from the installed fixes. It changes 998 weapon records.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/256",
+    "ruOnly": false
+  },
+  {
+    "id": "567",
+    "name": "Auto Upgrade Leveled Items",
+    "category": "Combat and equipment",
+    "ru": "При повышении уровня героя обновляет ранее полученные уровневые награды за задания.",
+    "en": "Upgrades eligible leveled quest rewards you already own when your character gains a level.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/567",
+    "ruOnly": false
+  },
+  {
+    "id": "2445",
+    "name": "Simple Uncapped Skills",
+    "category": "Skills and gathering",
+    "ru": "Позволяет развивать навыки выше 100. В комплекте есть патч совместимости с UORP.",
+    "en": "Allows skills to grow past 100. The UORP compatibility patch is included.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2445",
+    "ruOnly": false
+  },
+  {
+    "id": "2323",
+    "name": "Simple Uncapped Attributes",
+    "category": "Skills and gathering",
+    "ru": "Позволяет повышать характеристики героя выше 100.",
+    "en": "Allows your character’s attributes to rise above 100.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2323",
+    "ruOnly": false
+  },
+  {
+    "id": "1846",
+    "name": "Skill and Magicka Cost Scaling Uncapper",
+    "category": "Skills and gathering",
+    "ru": "Учитывает навык выше 100 при расчёте урона и расхода магии на заклинания.",
+    "en": "Lets skill values above 100 count when calculating damage and spell costs.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1846",
+    "ruOnly": false
+  },
+  {
+    "id": "2068",
+    "name": "Attributes Damage Scaling Uncapper",
+    "category": "Skills and gathering",
+    "ru": "Учитывает значения характеристик выше 100 при расчёте урона.",
+    "en": "Allows attribute values above 100 to count toward damage.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2068",
+    "ruOnly": false
+  },
+  {
+    "id": "3965",
+    "name": "Magic Skill Leveling Fixed",
+    "category": "Skills and gathering",
+    "ru": "Исправляет расчёт опыта за применение заклинаний. Выбран вариант для развития навыков выше 100.",
+    "en": "Corrects how spellcasting awards skill experience. The selected configuration supports skills above 100.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3965",
+    "ruOnly": false
+  },
+  {
+    "id": "1414",
+    "name": "Skill Leveling XP Curvature Increased",
+    "category": "Skills and gathering",
+    "ru": "Меняет количество опыта, необходимое для следующего очка навыка. Требования растут по мере развития навыка.",
+    "en": "Changes the experience needed for each skill increase, with higher requirements as the skill advances.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1414",
+    "ruOnly": false
+  },
+  {
+    "id": "2485",
+    "name": "Respawning Ore and Amber and Clam Deposits",
+    "category": "Skills and gathering",
+    "ru": "Со временем запасы руды и янтаря в месторождениях пополняются, а в раковинах появляется новая добыча.",
+    "en": "Ore veins, amber deposits and clams replenish, so you can harvest them again on a later visit.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2485",
+    "ruOnly": false
+  },
+  {
+    "id": "2488",
+    "name": "Respawning Nirnroot",
+    "category": "Skills and gathering",
+    "ru": "После сбора корень Нирна со временем отрастает.",
+    "en": "Harvested Nirnroot eventually grows back.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2488",
+    "ruOnly": false
+  },
+  {
+    "id": "1895",
+    "name": "Respawning Varla and Welkynd Stones",
+    "category": "Skills and gathering",
+    "ru": "Выбран вариант восстановления камней Варла и Велкинд за один игровой день. Плагин включён, дополнительный файл настроек SyncMap в комплекте отсутствует.",
+    "en": "The selected plugin sets a one-day respawn for Varla and Welkynd stones. It is enabled, but the optional SyncMap configuration is missing.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1895",
+    "ruOnly": false
+  },
+  {
+    "id": "13",
+    "name": "Better HUD Default Size (16:9)",
+    "category": "Interface and camera",
+    "ru": "Переносит шкалы героя в нижнюю левую часть экрана. В сборке выбран вариант для экрана 16:9 со шкалами обычного размера.",
+    "en": "Moves your character’s gauges to the lower left. The pack uses the default-size layout for 16:9 displays.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/13",
+    "ruOnly": false
+  },
+  {
+    "id": "141",
+    "name": "No Annoying Messages",
+    "category": "Interface and camera",
+    "ru": "Часть сообщений появляется в верхнем левом углу. Такие уведомления можно читать на ходу.",
+    "en": "Moves selected pop-up messages to the upper left, so you can read them while you keep playing.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/141",
+    "ruOnly": false
+  },
+  {
+    "id": "177",
+    "name": "No Vignettes",
+    "category": "Interface and camera",
+    "ru": "Убирает затемнение по краям экрана при скрытном передвижении и низком здоровье.",
+    "en": "Removes the darkening around the edges of the screen when sneaking or low on health.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/177",
+    "ruOnly": false
+  },
+  {
+    "id": "222",
+    "name": "Better Infoboxes",
+    "category": "Interface and camera",
+    "ru": "Убирает тёмный фон у информационных плашек. Сквозь них видна игровая сцена.",
+    "en": "Gives notification boxes a transparent background so you can see the scene behind them.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/222",
+    "ruOnly": false
+  },
+  {
+    "id": "257",
+    "name": "Better FoV",
+    "category": "Interface and camera",
+    "ru": "Расширяет диапазон настройки угла обзора в игре.",
+    "en": "Expands the range of the field-of-view setting.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/257",
+    "ruOnly": false
+  },
+  {
+    "id": "1814",
+    "name": "Centered Camera",
+    "category": "Interface and camera",
+    "ru": "Поднимает камеру и ставит её по центру за спиной героя. Для прицеливания установлен вариант с верхней точкой обзора.",
+    "en": "Raises and centers the third-person camera behind your character. The aiming variant places the camera higher when you draw a bead.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1814",
+    "ruOnly": false
+  },
+  {
+    "id": "2998",
+    "name": "Player Camera – Stop Looking at My Back",
+    "category": "Interface and camera",
+    "ru": "Позволяет свободнее поворачивать камеру вокруг героя, когда оружие убрано.",
+    "en": "Lets you rotate the third-person camera freely around your character while your weapon is sheathed.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2998",
+    "ruOnly": false
+  },
+  {
+    "id": "2417",
+    "name": "HideUI",
+    "category": "Interface and camera",
+    "ru": "Нажмите Delete, чтобы скрыть игровой интерфейс для снимка. Нажмите ещё раз, чтобы вернуть его.",
+    "en": "Press Delete to hide the HUD for a screenshot. Press it again to bring the HUD back.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2417",
+    "ruOnly": false
+  },
+  {
+    "id": "3880",
+    "name": "More Quick Keys",
+    "category": "Interface and camera",
+    "ru": "Добавляет восемь клавиш снаряжения. Дополнительным ячейкам по порядку соответствуют Z, X, V, G, H, Y, B и N.",
+    "en": "Adds eight equipment shortcuts. The extra slots use Z, X, V, G, H, Y, B and N in that order.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3880",
+    "ruOnly": false
+  },
+  {
+    "id": "5803",
+    "name": "Quickbar MSPR",
+    "category": "Interface and camera",
+    "ru": "Мод выводит внизу экрана значки восьми обычных ячеек быстрого доступа. Файлы установлены, отображение панели в игре ещё предстоит проверить.",
+    "en": "Designed to show your eight standard quick slots along the bottom of the HUD. The files are installed, but the bar has yet to be verified in play.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5803",
+    "ruOnly": false
+  },
+  {
+    "id": "5804",
+    "name": "Resource HUD MSPR",
+    "category": "Interface and camera",
+    "ru": "Мод добавляет числовые показатели здоровья, магии и запаса сил. В этой версии игры панель выключена из-за ошибки проверки совместимости при запуске.",
+    "en": "Designed to show numerical health, magicka and fatigue. Version 1.0.1 rejects this game executable at startup, so the panel is inactive in this build.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5804",
+    "ruOnly": false
+  },
+  {
+    "id": "1206",
+    "name": "Press to Confirm – E variant",
+    "category": "Interface and camera",
+    "ru": "В большинстве меню выбор можно подтвердить клавишей E.",
+    "en": "Press E to confirm your selection in most menus.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1206",
+    "ruOnly": false
+  },
+  {
+    "id": "1064",
+    "name": "Equipped Item Colors",
+    "category": "Interface and camera",
+    "ru": "Выделяет фиолетовым предметы, которые сейчас надеты или взяты в руки.",
+    "en": "Highlights equipped items in purple in your inventory.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1064",
+    "ruOnly": false
+  },
+  {
+    "id": "4077",
+    "name": "Oblivicon",
+    "category": "Interface and camera",
+    "ru": "Заменяет значки оружия и доспехов в инвентаре.",
+    "en": "Replaces the inventory icons for weapons and armor.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4077",
+    "ruOnly": false
+  },
+  {
+    "id": "4370",
+    "name": "Display Date Time Location",
+    "category": "Interface and camera",
+    "ru": "Показывает в меню игровое время, дату и название места.",
+    "en": "Displays the in-game time, date and current location in the menu.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4370",
+    "ruOnly": false
+  },
+  {
+    "id": "473",
+    "name": "NL-Tag Remover",
+    "category": "Interface and camera",
+    "ru": "Убирает служебную пометку [NL] из названий предметов, добавленных или изменённых модами.",
+    "en": "Removes the [NL] tag from the names of items added or changed by mods.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/473",
+    "ruOnly": false
+  },
+  {
+    "id": "445",
+    "name": "Young Textures Revamped",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры молодых лиц у мужских и женских персонажей. Аргониане и каджиты сохраняют свои текстуры.",
+    "en": "Replaces young male and female face textures. Argonian and Khajiit face textures are unaffected.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/445",
+    "ruOnly": false
+  },
+  {
+    "id": "1284",
+    "name": "Realistic High Quality Skin",
+    "category": "Characters and armor",
+    "ru": "Из этого мода взяты текстуры рельефа кожи тела. Лица в сборке используют отдельный набор Young Textures Revamped.",
+    "en": "Supplies the body skin detail maps. The pack uses Young Textures Revamped for faces.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1284",
+    "ruOnly": false
+  },
+  {
+    "id": "1433",
+    "name": "High Quality Underwear and Color Options",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры нижнего белья персонажей.",
+    "en": "Replaces character underwear textures.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1433",
+    "ruOnly": false
+  },
+  {
+    "id": "5850",
+    "name": "Prison Chains Redux",
+    "category": "Characters and armor",
+    "ru": "Уменьшает размер цепей в камере Имперской тюрьмы, подгоняя их под запястья и лодыжки героя.",
+    "en": "Resizes the chains in the Imperial Prison cell to fit the character’s wrists and ankles.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5850",
+    "ruOnly": false
+  },
+  {
+    "id": "108",
+    "name": "H.U.E. – Handmade Unique Eyes",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры глаз у всех рас.",
+    "en": "Replaces eye textures for every race.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/108",
+    "ruOnly": false
+  },
+  {
+    "id": "673",
+    "name": "Younger Dunmer Lady Head Mesh",
+    "category": "Characters and armor",
+    "ru": "Меняет форму головы данмерок, придавая лицу более молодой вид.",
+    "en": "Changes the head shape of female Dunmer for a younger appearance.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/673",
+    "ruOnly": false
+  },
+  {
+    "id": "2570",
+    "name": "Reduced Procedural Slope Leaning",
+    "category": "Characters and armor",
+    "ru": "На склонах герой меньше наклоняет корпус.",
+    "en": "Reduces how far your character leans on slopes.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2570",
+    "ruOnly": false
+  },
+  {
+    "id": "1614",
+    "name": "Ultra Quality 8K Body Textures – Imperials",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры тела имперцев на вариант в разрешении 8K.",
+    "en": "Provides 8K body textures for Imperial characters.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1614",
+    "ruOnly": false
+  },
+  {
+    "id": "3904",
+    "name": "HD Reworked Khajiits",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры каджитов на более детальные.",
+    "en": "Gives Khajiit more detailed textures.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3904",
+    "ruOnly": false
+  },
+  {
+    "id": "3233",
+    "name": "HD Reworked Iron Armor",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры железных доспехов.",
+    "en": "Replaces the textures on iron armor.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3233",
+    "ruOnly": false
+  },
+  {
+    "id": "4567",
+    "name": "HD Reworked Leather Armor",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры кожаных доспехов.",
+    "en": "Replaces the textures on leather armor.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4567",
+    "ruOnly": false
+  },
+  {
+    "id": "3395",
+    "name": "HD Reworked Ebony Armor",
+    "category": "Characters and armor",
+    "ru": "Заменяет текстуры эбонитовых доспехов.",
+    "en": "Replaces the textures on ebony armor.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3395",
+    "ruOnly": false
+  },
+  {
+    "id": "3987",
+    "name": "Fix Persistent Character Glow",
+    "category": "Characters and armor",
+    "ru": "Исправляет свечение, которое могло остаться на персонаже после использования зачарованного снаряжения.",
+    "en": "Fixes a glow that could linger on a character after using enchanted equipment.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3987",
+    "ruOnly": false
+  },
+  {
+    "id": "segnetofaza_ru",
+    "name": "Segnetofaza Russian text and textures",
+    "category": "Russian language",
+    "ru": "Добавляет русский текст игры и переводит надписи на текстурах.",
+    "en": "Adds Russian game text and translates lettering on textures.",
+    "url": "https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f",
+    "ruOnly": true
+  },
+  {
+    "id": "synth_voice_ru",
+    "name": "SynthVoiceRu – 1C voice port",
+    "category": "Russian language",
+    "ru": "Возвращает русские реплики из озвучки 1С. Переведена только часть реплик, движения губ под русскую речь не подогнаны.",
+    "en": "Restores Russian dialogue recordings from the original 1C dub. Voice coverage is partial, and lip movements do not match the Russian speech.",
+    "url": "https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951",
+    "ruOnly": true
+  },
+  {
+    "id": "1237",
+    "name": "All Original Voices Deluxe",
+    "category": "Russian language",
+    "ru": "Возвращает персонажам исходные голоса Oblivion. Этот плагин нужен порту русской озвучки SynthVoiceRu.",
+    "en": "Restores original Oblivion voice assignments. The SynthVoiceRu Russian voice port requires this plugin.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1237",
+    "ruOnly": true
+  },
+  {
+    "id": "3312",
+    "name": "UORP-RU Deluxe",
+    "category": "Russian language",
+    "ru": "Переводит на русский текст, который меняет неофициальный патч в издании Deluxe.",
+    "en": "Translates text changed by the unofficial patch into Russian for the Deluxe edition.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3312",
+    "ruOnly": true
+  },
+  {
+    "id": "477",
+    "name": "Unofficial Oblivion Remastered Patch",
+    "category": "Fixes and mod support",
+    "ru": "Исправляет ошибки основной игры и дополнений Deluxe. В сборке установлены основной патч и отдельный патч Deluxe.",
+    "en": "Fixes bugs in the base game and its Deluxe content. The pack includes both the main patch and its Deluxe companion.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/477",
+    "ruOnly": false
+  },
+  {
+    "id": "5709",
+    "name": "OblivionPerfFix",
+    "category": "Fixes and mod support",
+    "ru": "Снижает нагрузку на процессор при обработке игровых объектов и физики. Также исправляет ошибки движка.",
+    "en": "Reduces CPU work when processing game objects and physics, and fixes engine bugs.",
+    "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.0",
+    "ruOnly": false
+  },
+  {
+    "id": "282",
+    "name": "OBSE64",
+    "category": "Fixes and mod support",
+    "ru": "Расширяет возможности игровых скриптов. Лаунчер запускает полную сборку через OBSE64 для работы зависимых модов.",
+    "en": "Extends the game’s scripting capabilities. The launcher starts Full through OBSE64 so its plugins can run.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/282",
+    "ruOnly": false
+  },
+  {
+    "id": "4475",
+    "name": "Address Library for OBSE Plugins",
+    "category": "Fixes and mod support",
+    "ru": "Помогает плагинам OBSE найти нужные функции в этой версии игры.",
+    "en": "Helps OBSE plugins locate the game functions they need on this game version.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4475",
+    "ruOnly": false
+  },
+  {
+    "id": "32",
+    "name": "UE4SS",
+    "category": "Fixes and mod support",
+    "ru": "Запускает скрипты Unreal Engine, которыми пользуются моды карты, камеры и интерфейса.",
+    "en": "Runs the Unreal Engine scripts used by map, camera and interface mods.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/32",
+    "ruOnly": false
+  },
+  {
+    "id": "5799",
+    "name": "Mainspring Loader MSPR",
+    "category": "Fixes and mod support",
+    "ru": "Загружает модули Mainspring и добавляет меню их настроек. С ним работают в том числе полосы здоровья противников.",
+    "en": "Loads Mainspring modules and provides their settings menu. Enemy Threat uses it for enemy health bars.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5799",
+    "ruOnly": false
+  },
+  {
+    "id": "1966",
+    "name": "MagicLoader",
+    "category": "Fixes and mod support",
+    "ru": "Собирает изменения из файлов модов в ресурсы, которые читает игра. В русском профиле с его помощью подключается перевод исправлений UORP.",
+    "en": "Builds mod changes into resources the game can read. The Russian profile also uses it to load translated UORP text.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1966",
+    "ruOnly": false
+  }
+]

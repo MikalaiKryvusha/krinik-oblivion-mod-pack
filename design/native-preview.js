@@ -74,7 +74,8 @@
       notice(`Доступна новая версия сборки ${data.availableVersion}`, game.installed ? 'Обновить сборку' :
         inspectPlans && 'Скачать сборку', () => send('get-pack'));
     } else if (data.downloadedVersion) {
-      notice(`Доступна новая версия сборки ${data.downloadedVersion}`, 'Обновить сборку', () => send('update-pack'));
+      notice(data.localRevision ? `Доступно обновление состава ${data.downloadedVersion}` :
+        `Доступна новая версия сборки ${data.downloadedVersion}`, 'Обновить сборку', () => send('update-pack'));
     } else if (feedLabels[data.status]) {
       const retry = ['offline', 'invalid'].includes(data.status);
       notice(feedLabels[data.status], retry && 'Проверить ещё раз', () => send('retry-feed'));
@@ -335,8 +336,9 @@
     const button = event.target.closest('button[data-action]');
     if (!button) return;
     const { action } = button.dataset;
-    if (!['folder', 'install', 'native-remove', 'native-play'].includes(action)) return;
+    if (!['folder', 'install', 'native-remove', 'native-play', 'report'].includes(action)) return;
     event.stopPropagation();
+    if (action === 'report') { send('feedback'); return; }
     if (action === 'folder') {
       showGame({ ...game, status: 'checking' });
       send('choose-folder');

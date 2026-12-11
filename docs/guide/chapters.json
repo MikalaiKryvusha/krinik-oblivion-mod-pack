@@ -1,0 +1,642 @@
+{
+  "ru": {
+    "title": "Руководство игрока",
+    "subtitle": "Исправленная ваниль и полная сборка Криника для Oblivion Remastered Deluxe",
+    "chapters": [
+      {
+        "title": "Какую сборку выбрать",
+        "intro": "В 0.1.0 можно пройти оригинальную историю с исправлениями или отправиться в Сиродил с подборкой Криника на 10 декабря. Один лаунчер обслуживает оба варианта.",
+        "sections": [
+          {
+            "title": "Четыре варианта установки",
+            "rows": [
+              [
+                "Профиль",
+                "Для кого",
+                "Что получает игрок"
+              ],
+              [
+                "Fixed EN",
+                "Хочется сохранить оригинал",
+                "UORP, исправления Deluxe, OblivionPerfFix, исходные текст и голоса."
+              ],
+              [
+                "Fixed RU",
+                "Хочется играть на русском",
+                "Та же основа, текст Сегнетофазы, озвучка SynthVoiceRu и русские ресурсы для исправлений."
+              ],
+              [
+                "Full EN",
+                "Хочется исследовать мир с модами",
+                "73 исходных проекта. Оригинальные голоса, английские маркеры и названия."
+              ],
+              [
+                "Full RU",
+                "Хочется полную подборку на русском",
+                "80 исходных проектов. Русские тексты, голосовой порт, золотая карта и локализации модов."
+              ]
+            ]
+          },
+          {
+            "title": "Что меняет Full",
+            "body": "В Бруме, Чейдинхоле и Имперском городе меняется освещение. Путники носят факелы. В городе и помещении открывается местная карта. Текстуры брони, камера, быстрые клавиши и развитие навыков входят в единый подобранный состав."
+          }
+        ]
+      },
+      {
+        "title": "Перед установкой",
+        "intro": "Проверенный вариант игры — Windows x64, Oblivion Remastered Deluxe 1.512.105.0, билд 237883. У лаунчера, сборки модов и самой игры свои номера версий.",
+        "sections": [
+          {
+            "title": "Что понадобится",
+            "steps": [
+              "Проверьте, что у вас установлена Deluxe и игра открывается самостоятельно.",
+              "Закройте игру перед установкой, сменой профиля или удалением. Сохраните важный прогресс в отдельный слот.",
+              "Выберите папку, где можно записывать файлы. Оставьте место для распакованного комплекта, установки и возврата заменяемых файлов. ZIP занимает около 6,6 ГБ.",
+              "Для окна лаунчера нужен Microsoft Edge WebView2 Runtime. Если Windows сообщает о его отсутствии, установите Runtime из официального источника Microsoft."
+            ]
+          },
+          {
+            "title": "Если моды уже стоят",
+            "body": "Ручная установка остаётся отдельной от установки KOMP. Если уже существующий файл принадлежит другой сборке или отличается от ожидаемого оригинала, лаунчер покажет конфликт. Сверьте путь и происхождение файла. Важные моды и сохранения убирайте только после собственной резервной копии."
+          }
+        ]
+      },
+      {
+        "title": "Первый запуск и установка",
+        "intro": "Полный локальный комплект уже содержит каталоги и архивы для обоих языков. При обычной установке выбирать каждый архив отдельно не требуется.",
+        "sections": [
+          {
+            "title": "От ZIP до игры",
+            "steps": [
+              "Распакуйте KOMP-Full-0.1.0-Offline-win-x64.zip целиком. Оставьте catalog.json и папку payload рядом с KrinikOblivion_0.1.0.exe.",
+              "Откройте EXE. Лаунчер ищет игру в библиотеках Steam и известных каталогах. Если установок несколько, выберите нужную.",
+              "Если поиск не нашёл игру, нажмите «Выбрать папку» или «Обзор…». Укажите корень установки с OblivionRemastered.exe, а не каталог Data или ~mods.",
+              "Нажмите «Установить сборку». Выберите язык и профиль, затем подтвердите установку.",
+              "Следите за текущей операцией на главном экране. После сообщения об установленной сборке нажмите «Играть»."
+            ]
+          },
+          {
+            "title": "Ход работы",
+            "image": "art/storefront/launcher_progress.webp",
+            "caption": "Установка «Исправленной ванили» в работающем окне лаунчера. Подготовка данных и запись игровых файлов отображаются на главном экране."
+          }
+        ]
+      },
+      {
+        "title": "Язык и первый выход в Сиродил",
+        "intro": "Язык профиля определяет игровые файлы: озвучку, перевод и материалы модов. В английском варианте используются оригинальные текст и голоса.",
+        "sections": [
+          {
+            "title": "Проверка языка",
+            "steps": [
+              "Запускайте игру кнопкой «Играть». Fixed использует штатный запуск игры, Full — OBSE64.",
+              "Откройте в игре настройки интерфейса и проверьте язык текста. Для русской установки выберите русский, если игра сохранила прежнюю настройку.",
+              "Включите субтитры и прослушайте реплику в Имперской тюрьме. Порт русской озвучки покрывает не все реплики, поэтому отдельный английский голос возможен.",
+              "Если проблема повторяется, запишите имя персонажа, место, язык профиля и начало фразы. Так можно отличить непереведённую реплику от ошибки установки."
+            ]
+          },
+          {
+            "title": "Реплика в тюрьме",
+            "image": "art/storefront/prison-ru.webp",
+            "caption": "Русские субтитры в проверенном прохождении Fixed Vanilla. Для той же сцены в английской версии руководства приведён английский кадр."
+          }
+        ]
+      },
+      {
+        "title": "Карта, интерфейс и клавиши",
+        "intro": "Эти изменения относятся к Full. Клавиши в таблице соответствуют поставленной конфигурации. Чужие переназначения могут изменить привычное управление.",
+        "sections": [
+          {
+            "title": "Что нажать",
+            "rows": [
+              [
+                "Действие",
+                "Клавиша или условие",
+                "Компонент"
+              ],
+              [
+                "Закрыть открытую карту",
+                "M",
+                "M To Close Map"
+              ],
+              [
+                "Скрыть или вернуть HUD",
+                "Delete",
+                "HideUI"
+              ],
+              [
+                "Использовать дополнительные слоты экипировки 1–8",
+                "Z, X, V, G, H, Y, B, N по порядку",
+                "More Quick Keys"
+              ],
+              [
+                "Подтвердить в поддерживаемом меню",
+                "E",
+                "Выбранный вариант Enter Key Rebind"
+              ],
+              [
+                "Открыть местную карту",
+                "Открыть карту в городе или в помещении",
+                "Auto Local Map"
+              ]
+            ],
+            "image": "art/storefront/keys-ru.webp",
+            "caption": "Раскладка QWERTY из комплекта. Маленькие цифры обозначают дополнительные слоты экипировки."
+          },
+          {
+            "title": "В дороге",
+            "body": "В открытом мире сохраняется обычная карта. Дополнительные маркеры и изменения меню помогают найти ориентиры. Для съёмки пейзажа выключите HUD клавишей Delete, затем нажмите её ещё раз. Новые значки брони и оружия и цвет экипированных предметов помогают разобраться в инвентаре."
+          }
+        ]
+      },
+      {
+        "title": "Смена профиля и обновления",
+        "intro": "Профиль можно сменить в существующей установке. Закройте игру и проверьте выбранную папку, если на компьютере несколько копий.",
+        "sections": [
+          {
+            "title": "Перейти с Fixed на Full или сменить язык",
+            "steps": [
+              "Нажмите «Настройки сборки» у установленной игры.",
+              "Выберите профиль и язык, нажмите «Применить». Для добавленных модов лаунчер пересчитает файлы и порядок плагинов.",
+              "Дождитесь завершения. Запускайте выбранный состав через «Играть», чтобы лаунчер использовал сохранённый способ запуска."
+            ]
+          },
+          {
+            "title": "Два независимых обновления",
+            "rows": [
+              [
+                "Уведомление",
+                "Что происходит"
+              ],
+              [
+                "«Обновить сборку»",
+                "Выпуск с манифестом позволяет повторно использовать совпавшие файлы. Недостающие файлы, их части или общий архив мелких файлов скачиваются с проверкой SHA-256."
+              ],
+              [
+                "«Обновить лаунчер»",
+                "Новый EXE получает имя со своей версией. Прежний лаунчер ждёт появления рабочего окна. При ошибке запуска старая версия остаётся доступной."
+              ],
+              [
+                "«Продолжить загрузку»",
+                "После обрыва нажмите кнопку продолжения. Если сервер поддерживает докачку, лаунчер использует уже полученные данные."
+              ]
+            ]
+          },
+          {
+            "title": "Когда сети нет",
+            "body": "Для распакованного полного офлайн-комплекта интернет не нужен. Самостоятельному EXE для первой установки нужен подходящий опубликованный выпуск или локальный комплект. Недоступность канала обновлений и отсутствие локальных файлов — разные ситуации."
+          }
+        ]
+      },
+      {
+        "title": "Удаление и восстановление",
+        "intro": "Лаунчер ведёт журнал установки и сохраняет заменённые оригиналы. Именно по этому журналу он определяет, какие файлы принадлежат сборке.",
+        "sections": [
+          {
+            "title": "Выберите состояние после удаления",
+            "steps": [
+              "Закройте игру. Откройте «Настройки сборки» и нажмите «Удалить сборку».",
+              "Для Full выберите «Исправленная ваниль», если хотите сохранить базовые исправления, или «Чистая игра», чтобы снять сборку целиком. Из Fixed доступен переход к чистой игре.",
+              "Нажмите «Рассчитать план». Проверьте перечень изменений и подтвердите кнопкой «Применить изменения».",
+              "Дождитесь сообщения о результате. При полном удалении лаунчер возвращает заменённые оригиналы и снимает свои добавленные файлы."
+            ]
+          },
+          {
+            "title": "После сбоя",
+            "body": "Если предыдущая операция прервалась и появилась кнопка «Восстановить сборку», закройте игру и нажмите её. Сохраните папку .komp и резервные оригиналы до завершения восстановления. Если состояние требует проверки или лаунчер обнаружил сторонние изменения, запишите сообщение и путь, указанный в окне. Не удаляйте весь каталог модов вручную."
+          },
+          {
+            "title": "Сохранения персонажей",
+            "body": "Удаление меняет файлы сборки. Сейв персонажа может по-прежнему зависеть от снятых плагинов. До смены состава сохраните отдельную копию важного прохождения."
+          }
+        ]
+      },
+      {
+        "title": "Если что-то пошло не так",
+        "intro": "Начните с того состояния, которое показывает лаунчер. Точный текст сообщения полезнее повторной установки игры.",
+        "sections": [
+          {
+            "title": "Признак → действие",
+            "rows": [
+              [
+                "Что видно",
+                "Что проверить"
+              ],
+              [
+                "Игра не найдена",
+                "Выбран ли корневой каталог с OblivionRemastered.exe. Если нашли несколько установок, выберите ту, которой пользуетесь."
+              ],
+              [
+                "Билд отсутствует в каталоге",
+                "Сверьте издание и версию игры. Для этого выпуска проверена Deluxe 1.512.105.0 (237883)."
+              ],
+              [
+                "Не хватает архива или не совпадает контрольная сумма",
+                "Повторно распакуйте нужный выпуск целиком. Файл другой версии даже с похожим именем будет отклонён."
+              ],
+              [
+                "Недостаточно места",
+                "Освободите место на томе с загрузкой и установкой. Сохраните резервные оригиналы лаунчера."
+              ],
+              [
+                "Конфликт или изменённый файл",
+                "Откройте план изменений. Уточните, какой мод уже владеет этим путём; сохраните свою модификацию до каких-либо действий."
+              ],
+              [
+                "Обновление EXE не запускается",
+                "Вернитесь к предыдущему EXE. Проверьте права записи в папке лаунчера и свободен ли ожидаемый путь нового имени."
+              ],
+              [
+                "После удаления не загружается сейв",
+                "Проверьте, не требуются ли этому сохранению удалённые плагины. Используйте отдельную резервную копию персонажа."
+              ]
+            ]
+          },
+          {
+            "title": "Что известно о 0.1.0",
+            "body": "Resource HUD присутствует в составе Full, но его модуль отвергает проверенный EXE игры. У Bow Undraw отсутствует часть комплекта. Для Respawning Varla and Welkynd Stones установлен ESP без необязательной настройки SyncMap. Сохранение и загрузка в полноценной сессии Full через OBSE с изолированной папкой сейвов остаются открытой проверкой."
+          }
+        ]
+      },
+      {
+        "title": "Отзыв и технический отчёт",
+        "intro": "Хорошее сообщение позволяет воспроизвести проблему: где вы были, что сделали и чего ожидали. Если хотите рассказать, что понравилось, журнал игры прикладывать необязательно.",
+        "sections": [
+          {
+            "title": "Из игры или из лаунчера",
+            "body": "В Full установлен авторский мод KrinikOblivionManager. В главном меню нажмите «Отзыв» под логотипом KOMP в правом верхнем углу. В лаунчере такая же кнопка находится рядом с «О сборке». Она доступна для обоих профилей и пригодится, если игра уже закрылась.",
+            "image": "art/storefront/feedback-menu.webp",
+            "caption": "Главное меню Oblivion с установленным KrinikOblivionManager. Кнопка находится прямо под логотипом сборки."
+          },
+          {
+            "title": "Проверить и отправить",
+            "steps": [
+              "Напишите несколько строк в поле отзыва. Для предложения достаточно текста.",
+              "Нажмите «Собрать журналы» и выберите нужный файл в списке. Ниже появится его содержимое. Сводка показывает, какие источники удалось прочитать.",
+              "Нажмите «Сохранить ZIP…» и выберите папку. Кнопка «Показать ZIP» открывает Проводник с готовым архивом.",
+              "«Написать письмо» открывает почтовую программу, GitHub Issues — форму на сайте. Приложите архив и отправьте сообщение сами."
+            ],
+            "image": "art/storefront/feedback-dialog.webp",
+            "caption": "Окно отзыва после сбора журналов. Выбран файл сводки."
+          },
+          {
+            "title": "Что написать",
+            "steps": [
+              "Укажите выпуск сборки и лаунчера, версию игры, профиль и язык.",
+              "Опишите место или меню и последовательность действий. Для реплики назовите персонажа; для кнопки — надпись на ней.",
+              "Запишите, чего ожидали и что увидели. Если ошибка повторяется, укажите, происходит ли это после перезапуска.",
+              "Откройте [Issues проекта](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). Проверьте текст сообщения и вложения перед публикацией."
+            ]
+          },
+          {
+            "title": "О личных данных",
+            "body": "Публичный Issue читают другие игроки. Перед публикацией проверьте, видны ли на снимке имена учётных записей, личные пути или уведомления. Для технического разбора обычно достаточно сообщения, версий и относящихся к ошибке строк журнала. Полный каталог сохранений не требуется."
+          },
+          {
+            "title": "Что попадает в архив",
+            "body": "Сборщик проверяет журналы игры и CEF, OBSE64, UE4SS, Mainspring, OblivionPerfFix, отдельных плагинов и MagicLoader, порядок плагинов и доступные события лаунчера KOMP. Из недавних сбоев берутся отдельные текстовые поля, максимум из трёх читаемых описаний за семь дней. Размер каждого журнала ограничен. Сохранения, дампы памяти и полный журнал установки в архив не входят. Перед отправкой просмотрите содержимое."
+          }
+        ]
+      },
+      {
+        "title": "Версия, авторы и источники",
+        "intro": "Подборка 0.1.0 воспроизводит установку Криника на 10 декабря. Проекты, которые добавляют несколько файлов или вариантов, посчитаны один раз. Авторский KrinikOblivionManager добавляет обратную связь и учитывается отдельно от декабрьских исходных проектов.",
+        "sections": [
+          {
+            "title": "Что проверено",
+            "body": "Fixed RU и EN прошли запуск, диалог в Имперской тюрьме, сохранение, загрузку и восстановление исходников. Full EN установила 479 управляемых файлов с 41 записью порядка плагинов, Full RU — 495 файлов с 44 записями. Оба варианта дошли до главного меню через OBSE. После удаления прежняя ручная установка совпала с исходным состоянием по всем 495 проверяемым путям."
+          },
+          {
+            "title": "Где следить за проектом",
+            "body": "Состав подбирает Криник. Исходники лаунчера и документация находятся в [репозитории KOMP](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack). Файлы, доступные игрокам, перечисляются на [странице релизов](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases). Полный офлайн-комплект 0.1.0 проверен локально. Публичная раздача сторонних компонентов зависит от разрешений и авторских источников."
+          },
+          {
+            "title": "Каталог модов",
+            "body": "Далее приведены все 80 исходных проектов, сгруппированные по тому, что они меняют в игре. Название каждого открывает страницу автора или проекта. Семь позиций относятся только к русскому варианту. Авторы сохраняют права на свои работы."
+          }
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "Player’s guide",
+    "subtitle": "Fixed Vanilla and Krinik’s Full pack for Oblivion Remastered Deluxe",
+    "chapters": [
+      {
+        "title": "Choose your edition",
+        "intro": "Version 0.1.0 offers the original adventure with fixes or Krinik’s December 10 selection for exploring Cyrodiil. One launcher manages both editions.",
+        "sections": [
+          {
+            "title": "Four installation choices",
+            "rows": [
+              [
+                "Profile",
+                "Choose it for",
+                "What you get"
+              ],
+              [
+                "Fixed EN",
+                "Original gameplay",
+                "UORP, Deluxe fixes, OblivionPerfFix and the original text and voices."
+              ],
+              [
+                "Fixed RU",
+                "Russian vanilla play",
+                "The same fixes with Segnetofaza’s text, SynthVoiceRu dialogue and translated patch resources."
+              ],
+              [
+                "Full EN",
+                "Exploration with mods",
+                "73 source projects, original dialogue and English map data."
+              ],
+              [
+                "Full RU",
+                "The full Russian selection",
+                "80 source projects, Russian text and voices, the gold map and localized mods."
+              ]
+            ]
+          },
+          {
+            "title": "What changes in Full",
+            "body": "Bruma, Cheydinhal and the Imperial City have new lighting. Travellers carry torches. Opening the map in a city or interior takes you to the local view. The selection also changes armor textures, the camera, quick keys and skill progression."
+          }
+        ]
+      },
+      {
+        "title": "Before you install",
+        "intro": "The tested game is Oblivion Remastered Deluxe 1.512.105.0, build 237883, on 64-bit Windows. The game, mod pack and launcher each have their own version number.",
+        "sections": [
+          {
+            "title": "What you need",
+            "steps": [
+              "Confirm that Deluxe is installed and starts on its own.",
+              "Exit the game before installing, changing profiles or removing the pack. Keep an important character save in a separate slot.",
+              "Use a writable folder and leave room for extraction, installation and the originals needed for rollback. The offline ZIP is approximately 6.6 GB.",
+              "The window uses Microsoft Edge WebView2 Runtime. If Windows reports that it is missing, obtain the Runtime from Microsoft."
+            ]
+          },
+          {
+            "title": "An existing modded game",
+            "body": "KOMP tracks its own installation. If an existing file belongs to another pack or differs from the expected original, the launcher reports a conflict. Check the named file and the mod that supplied it. Back up your work before moving an existing mod or save."
+          }
+        ]
+      },
+      {
+        "title": "First launch and installation",
+        "intro": "The complete local bundle includes the catalogs and author archives for both languages. Normal installation uses those files automatically.",
+        "sections": [
+          {
+            "title": "From the ZIP to the game",
+            "steps": [
+              "Extract the entire KOMP-Full-0.1.0-Offline-win-x64.zip. Keep catalog.json and the payload folder beside KrinikOblivion_0.1.0.exe.",
+              "Run the EXE. It searches Steam libraries and known game directories. Select the intended installation if several appear.",
+              "If discovery misses your game, use «Выбрать папку» or «Обзор…» (choose folder or browse). Select the installation root containing OblivionRemastered.exe.",
+              "Click «Установить сборку» (Install pack), pick your language and edition, and confirm.",
+              "The main screen shows the current operation. When the status changes to installed, click «Играть» (Play)."
+            ]
+          },
+          {
+            "title": "Installation progress",
+            "image": "art/storefront/launcher_progress.webp",
+            "caption": "Fixed Vanilla being installed in the native launcher. Preparation and file operations are shown on its main screen."
+          }
+        ]
+      },
+      {
+        "title": "Language and your first session",
+        "intro": "The profile language selects the game files: dialogue, translation and localized mod resources. English uses the original text and voices.",
+        "sections": [
+          {
+            "title": "Check the language",
+            "steps": [
+              "Use «Играть» (Play). Fixed starts the regular game; Full starts it through OBSE64.",
+              "Check the text language under the game’s interface options. Select Russian for a Russian installation if the game retained a previous preference.",
+              "Enable subtitles and listen to a line in the Imperial Prison. The Russian voice port has partial coverage; some characters can still speak English.",
+              "When reporting a line, include the speaker, location, profile language and the opening words. These details help distinguish a missing translation from an installation issue."
+            ]
+          },
+          {
+            "title": "Dialogue in the Imperial Prison",
+            "image": "art/storefront/prison-en.webp",
+            "caption": "English subtitles from the verified Fixed Vanilla session. The Russian edition of this guide shows the same scene in Russian."
+          }
+        ]
+      },
+      {
+        "title": "Map, interface and keys",
+        "intro": "These changes belong to Full. The table describes the supplied configuration. Existing custom bindings can change the result.",
+        "sections": [
+          {
+            "title": "Controls",
+            "rows": [
+              [
+                "Action",
+                "Key or condition",
+                "Component"
+              ],
+              [
+                "Close the open map",
+                "M",
+                "M To Close Map"
+              ],
+              [
+                "Hide or restore the HUD",
+                "Delete",
+                "HideUI"
+              ],
+              [
+                "Use extra equipment slots 1–8",
+                "Z, X, V, G, H, Y, B, N in order",
+                "More Quick Keys"
+              ],
+              [
+                "Confirm in supported menus",
+                "E",
+                "Selected Enter Key Rebind variant"
+              ],
+              [
+                "Open the local map",
+                "Open the map in a city or interior",
+                "Auto Local Map"
+              ]
+            ],
+            "image": "art/storefront/keys-en.webp",
+            "caption": "Supplied QWERTY bindings. Small numbers mark the extra equipment slots."
+          },
+          {
+            "title": "On the road",
+            "body": "The normal world map stays available outdoors. Extra map markers and the revised map menu help you find landmarks. Press Delete to take a landscape screenshot and press it again to restore the HUD. Armor and weapon icons and the equipped-item colour make inventory lists easier to scan."
+          }
+        ]
+      },
+      {
+        "title": "Changing editions and updating",
+        "intro": "You can change an existing installation. Exit the game and check the selected folder if you keep several installations.",
+        "sections": [
+          {
+            "title": "Switch from Fixed to Full or change language",
+            "steps": [
+              "Open «Настройки сборки» (Pack settings) for the installed game.",
+              "Select the profile and language, then «Применить» (Apply). The launcher calculates the file and plugin-order changes.",
+              "Wait for completion. Use Play so the launcher uses the entry point recorded for that edition."
+            ]
+          },
+          {
+            "title": "Two independent updates",
+            "rows": [
+              [
+                "Notification",
+                "What happens"
+              ],
+              [
+                "«Обновить сборку» (Update pack)",
+                "A manifest release reuses matching local files. Missing files, parts or a small-file group are downloaded and checked against SHA-256."
+              ],
+              [
+                "«Обновить лаунчер» (Update launcher)",
+                "The new EXE has its version in its name. The old launcher waits for the new window to confirm readiness. If startup fails, the previous version remains available."
+              ],
+              [
+                "«Продолжить загрузку» (Resume download)",
+                "After an interruption, resume the download. When the server supports ranges, the launcher reuses bytes already received."
+              ]
+            ]
+          },
+          {
+            "title": "Offline use",
+            "body": "An extracted complete offline bundle works without an internet connection. On first installation the standalone EXE needs a compatible published release or a local bundle. An unavailable update feed and missing local payload files have different remedies."
+          }
+        ]
+      },
+      {
+        "title": "Removal and recovery",
+        "intro": "The launcher records its installation and keeps replaced originals. This record identifies the files owned by the pack.",
+        "sections": [
+          {
+            "title": "Choose the state to return to",
+            "steps": [
+              "Exit the game. Open «Настройки сборки» (Pack settings), then «Удалить сборку» (Remove pack).",
+              "From Full, choose «Исправленная ваниль» to retain the fixes or «Чистая игра» for full removal. Fixed can return to a clean game.",
+              "Choose «Рассчитать план» (Calculate plan), review the changes, and confirm with «Применить изменения» (Apply changes).",
+              "Wait for the result. Full removal restores the replaced originals and removes the files added by the launcher."
+            ]
+          },
+          {
+            "title": "After an interruption",
+            "body": "If the launcher offers «Восстановить сборку» (Recover pack), exit the game and use that action. Keep the .komp journal and original backups until recovery finishes. If the launcher reports an incomplete installation or a conflict, record the exact message and named file. Avoid deleting the entire mods directory."
+          },
+          {
+            "title": "Character saves",
+            "body": "Removing the pack changes the game files. A character save can still depend on removed plugins. Keep an independent copy of an important playthrough before changing editions."
+          }
+        ]
+      },
+      {
+        "title": "Troubleshooting",
+        "intro": "Start with the state shown in the launcher. The exact error and file name are more informative than reinstalling the game.",
+        "sections": [
+          {
+            "title": "Match the symptom",
+            "rows": [
+              [
+                "Symptom",
+                "What to check"
+              ],
+              [
+                "Game not found",
+                "Select the root containing OblivionRemastered.exe. If several copies appear, choose the one you play."
+              ],
+              [
+                "Build missing from catalog",
+                "Check the game edition and build. This release was verified on Deluxe 1.512.105.0 (237883)."
+              ],
+              [
+                "Missing archive or checksum mismatch",
+                "Extract the complete matching release again. A similar file name can belong to a different archive version."
+              ],
+              [
+                "Insufficient disk space",
+                "Free space on the download and installation volumes. Keep the launcher’s rollback originals."
+              ],
+              [
+                "File conflict or modified file",
+                "Read the plan and identify which existing mod supplies the path. Back up your customized file before changing it."
+              ],
+              [
+                "New launcher fails to start",
+                "Use the previous executable. Check write access and whether another file already has the expected new name."
+              ],
+              [
+                "A save fails after removal",
+                "That character may require a removed plugin. Try the separate character backup from before the change."
+              ]
+            ]
+          },
+          {
+            "title": "Known limits in 0.1.0",
+            "body": "Full includes Resource HUD, whose module rejects the tested executable. Bow Undraw lacks part of its expected package. Respawning Varla and Welkynd Stones includes the ESP without the optional SyncMap configuration. An in-scene Full save/load test through OBSE with an isolated save folder remains open."
+          }
+        ]
+      },
+      {
+        "title": "Feedback and diagnostic reports",
+        "intro": "A useful report explains where you were, what you did and what you expected. General feedback about the pack can be sent without game logs.",
+        "sections": [
+          {
+            "title": "From the game or launcher",
+            "body": "Full includes KrinikOblivionManager, Krinik’s own main-menu mod. Click Feedback below the pack logo at the upper right. In the launcher, click «Отзыв» beside «О сборке» (About). The launcher entry works with either edition and can be used after the game has closed.",
+            "image": "art/storefront/feedback-menu-en.webp",
+            "caption": "The game’s actual main menu in English. The logo and feedback action sit above the menu on the right."
+          },
+          {
+            "title": "Review, save and share",
+            "steps": [
+              "Describe the issue in the text field. For a simple suggestion you can save a note without diagnostics.",
+              "Click Collect logs. Select an entry in the list to inspect its content. The summary records which sources were available.",
+              "Click Save ZIP… and choose a writable destination. Show ZIP opens the location of the saved archive.",
+              "Compose email opens your mail client. GitHub Issues opens the project’s issue form. Attach the ZIP and submit the message yourself."
+            ],
+            "image": "art/storefront/feedback-dialog-en.webp",
+            "caption": "Preview and save controls in the actual English feedback window."
+          },
+          {
+            "title": "What to include",
+            "steps": [
+              "Give the pack and launcher versions, game build, edition and language.",
+              "Name the location or menu and the steps to reproduce the issue. For dialogue, identify the speaker; for a button, quote its label.",
+              "Describe the expected and actual result. Say whether it happens again after restarting.",
+              "Open the [project issues page](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). Review the message and attachments before posting."
+            ]
+          },
+          {
+            "title": "Personal information",
+            "body": "Other players can read a public issue. Check screenshots for account names, personal paths and notifications. The message, versions and relevant log lines usually suffice for diagnosis. A copy of the entire save folder is unnecessary."
+          },
+          {
+            "title": "What enters the archive",
+            "body": "Only named sources are considered: the game and CEF logs when present, OBSE64, UE4SS, Mainspring, OblivionPerfFix, selected plugins and MagicLoader, the plugin list and available KOMP launcher events. Up to three readable recent crash summaries contribute selected text fields. Each log has a size limit. Memory dumps, save files and the full installation journal are excluded. Review the final text before sharing it."
+          }
+        ]
+      },
+      {
+        "title": "Version, credits and sources",
+        "intro": "Version 0.1.0 reproduces Krinik’s December 10 installation. Projects supplying several files or variants are counted once. KrinikOblivionManager is the pack author’s additional feedback mod; it is counted separately from the December source projects.",
+        "sections": [
+          {
+            "title": "Verification",
+            "body": "Fixed RU and EN passed launch, the Imperial Prison dialogue, saving, reloading and restoration. Full EN installed 479 managed files and 41 load-order entries; Full RU installed 495 files and 44 entries. Both reached the main menu through OBSE. After removal the earlier manual installation matched its starting state across all 495 checked paths."
+          },
+          {
+            "title": "Project links",
+            "body": "Krinik curates the pack. The [KOMP repository](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack) hosts the launcher source and documentation. Available downloads are listed under [Releases](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases). The complete offline 0.1.0 bundle was verified locally. Public distribution of third-party components depends on permission and authorized sources."
+          },
+          {
+            "title": "Mod catalog",
+            "body": "The following reference covers all 80 source projects, arranged by their effect on the game. Each title links to a source or author page. Seven entries are specific to the Russian edition. Third-party work remains the property of its respective creators."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -10,7 +10,8 @@ internal sealed record Profile(string Id, string Language, string[] Artifacts, s
 internal sealed record Catalog(
     string Release, string ExecutableSha256, string GameVersion, string GameBuild,
     string[] StockPlugins, Dictionary<string, Artifact> Artifacts, Profile[] Profiles,
-    Dictionary<string, SourceArchive>? Archives = null, string[]? RequiredFiles = null, string? FixedBaseRecipe = null);
+    Dictionary<string, SourceArchive>? Archives = null, string[]? RequiredFiles = null, string? FixedBaseRecipe = null,
+    string? PreviousRecipe = null);
 internal sealed record InstalledFile(string Path, string Sha256, string? Original, long? Bytes = null, long? WriteTime = null);
 internal sealed record LaunchRecord(string Entry, string Fingerprint, long ShippingSize, long ShippingWriteTime);
 internal sealed record InstalledPack(string Profile, string Language, string Version, InstalledFile[] Files, LaunchRecord? Launch = null,
@@ -89,6 +90,8 @@ internal sealed class Planner
     }
 
     internal string? Release => catalog?.Release;
+    internal bool Succeeds(InstalledPack? installed) => installed?.RecipeId is { } id &&
+        catalog?.Release == installed.Version && Matches(id,catalog.PreviousRecipe);
     internal string? RecipeId { get; }
     internal IEnumerable<(string Source, long Size, string Sha256)> LocalPayload =>
         catalog is null ? [] : catalog.Artifacts.Values.Where(a => a.Entry is null)

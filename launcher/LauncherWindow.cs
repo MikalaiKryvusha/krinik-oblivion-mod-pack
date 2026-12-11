@@ -15,6 +15,7 @@ internal sealed class LauncherWindow : Form
     private readonly PackDownload downloads;
     private CancellationTokenSource? activeDownload;
     private readonly Stand? stand;
+    private readonly string diagnosticFile;
     private InstallTransaction? installer;
     private readonly Queue<string> imports;
     private readonly Queue<string?> picks;
@@ -43,6 +44,8 @@ internal sealed class LauncherWindow : Form
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP"), "Releases");
         downloads = new PackDownload(storage, stand?.Feed is { } url ? new Uri(url) : null);
         this.stand = stand;
+        diagnosticFile = Path.Combine(stand?.Output ?? Program.PortableDirectory, "KOMP-logs", "launcher.log");
+        TraceOperation("start");
         installer = InstallerFor(planner, catalogFile);
         picks = new Queue<string?>(stand?.Folders ?? []);
         Text = "Krinik Oblivion Mod Pack";
@@ -157,6 +160,12 @@ internal sealed class LauncherWindow : Form
         {
             switch (command)
             {
+                case "feedback":
+                    var saved = stand?.GameUserDirectory is { } testUser ? Path.Combine(testUser,"Saved") :
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Oblivion Remastered\Saved");
+                    using (var form = new Krinik.Feedback.FeedbackWindow(game.Root ?? "", saved, diagnosticFile,
+                        SelfUpdate.Version, game.Installed?.Language == "en")) form.ShowDialog(this);
+                    break;
                 case "ready":
                     Post(new { kind = "ready", game, dpi = DeviceDpi, runtime = web.CoreWebView2.Environment.BrowserVersionString,
                         elapsedMs = startup.ElapsedMilliseconds, clientWidth = ClientSize.Width,
@@ -246,6 +255,11 @@ internal sealed class LauncherWindow : Form
                         finally { activeDownload = null; }
                     }
                     break;
+                case "update-pack" when initialCatalog is not null && initialPlanner.Succeeds(game.Installed):
+                    busy = true;
+                    confirmed = null;
+                    await UpdatePlan(initialCatalog);
+                    break;
                 case "update-pack" when game.Installed is not null && offer is { } update &&
                     Planner.Matches(update.Fingerprint, game.Fingerprint):
                     busy = true;
@@ -284,14 +298,19 @@ internal sealed class LauncherWindow : Form
                     if (intent is not ("install" or "remove") || target is not ("fixed" or "full" or "clean")
                         || language is not ("ru" or "en")) return;
                     busy = true;
-                    var automatic = intent == "install" && installer is not null && stand?.InspectPlans != true;
+                    var migrate = initialCatalog is not null && initialPlanner.Succeeds(game.Installed);
+                    var sourcePlanner = migrate ? initialPlanner : planner;
+                    var sourceRecipe = migrate ? initialCatalog : catalogFile;
+                    var previousPlanner = migrate ? planner : null;
+                    var sourceInstaller = migrate ? InstallerFor(sourcePlanner, sourceRecipe) : installer;
+                    var automatic = intent == "install" && sourceInstaller is not null && stand?.InspectPlans != true;
                     if (automatic) Post(new { kind = "working", message = "Проверяем файлы установки…" });
-                    var plan = await Task.Run(() => planner.Plan(game, intent, target, language));
+                    var plan = await Task.Run(() => sourcePlanner.Plan(game, intent, target, language, previousPlanner));
                     if (stand is not null)
                         File.WriteAllText(Path.Combine(stand.Output, "last-plan.json"), JsonSerializer.Serialize(plan, Planner.Json));
-                    if (plan.Applicable && installer is not null)
+                    if (plan.Applicable && sourceInstaller is not null)
                     {
-                        confirmed = new(intent, plan, planner, catalogFile!, installer);
+                        confirmed = new(intent, plan, sourcePlanner, sourceRecipe!, sourceInstaller, previousPlanner);
                         if (automatic)
                         {
                             await ApplyConfirmed(confirmed);
@@ -335,6 +354,7 @@ internal sealed class LauncherWindow : Form
                 : ex is IOException or UnauthorizedAccessException
                 ? "Не удалось открыть файлы. Проверьте права доступа и закройте другие программы, работающие с папкой игры."
                 : ex.Message });
+            TraceOperation(command + " failed " + ex.GetType().Name + " " + ex.HResult);
         }
         finally { busy = false; }
     }
@@ -374,7 +394,8 @@ internal sealed class LauncherWindow : Form
     {
         busy = true;
         Post(new { kind = "working" });
-        try { game = await Task.Run(change); }
+        TraceOperation("begin " + target);
+        try { game = await Task.Run(change); TraceOperation("complete " + target); }
         catch
         {
             game = await Task.Run(() => planner.Inspect(game.Root));
@@ -428,6 +449,11 @@ internal sealed class LauncherWindow : Form
             }
             cached = receipt?.RecipeId is not null ? downloads.InstalledRecipe(receipt.RecipeId)
                 : downloads.Cached(initial.Fingerprint, receipt?.Version);
+            if (cached is null && initialPlanner.Succeeds(receipt))
+            {
+                var previous = Path.Combine(AppContext.BaseDirectory, "compat", "dec10-010", "catalog.json");
+                if (Planner.Matches(Planner.TryHash(previous), receipt!.RecipeId)) cached = previous;
+            }
             if (receipt is { RecipeId: null } && initial.Status != "interrupted" && cached is null)
             {
                 var legacy = Path.Combine(AppContext.BaseDirectory, "compat", "local-010", "catalog.json");
@@ -464,7 +490,16 @@ internal sealed class LauncherWindow : Form
 
     private async void PostFeed()
     {
-        if (feedStatus is null || IsDisposed) return;
+        if (IsDisposed) return;
+        if (initialCatalog is not null && initialPlanner.Succeeds(game.Installed))
+        {
+            ++feedView;
+            var launcher = releases?.Launcher;
+            Post(new { kind="feed", status="downloaded", root=game.Root, localRevision=true, downloadedVersion=initialPlanner.Release,
+                launcher=launcher is not null && Version.Parse(launcher.Version)>Version.Parse(SelfUpdate.Version) ? launcher.Version : null });
+            return;
+        }
+        if (feedStatus is null) { Post(new {kind="feed",status="current",root=game.Root}); return; }
         var view = ++feedView;
         var match = releases?.ForGame(game);
         var status = feedStatus;
@@ -527,6 +562,44 @@ internal sealed class LauncherWindow : Form
             UseDescriptionForTitle = true,
         };
         return picker.ShowDialog(this) == DialogResult.OK ? picker.SelectedPath : null;
+    }
+
+    private void TraceOperation(string operation)
+    {
+        void Write(string file)
+        {
+            Planner.CheckRoot(Path.GetDirectoryName(file)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            Planner.CheckRoot(file);
+            using var stream = new FileStream(file, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+            if (stream.Length >= 256 * 1024) stream.SetLength(0);
+            stream.Seek(0, SeekOrigin.End);
+            using var writer = new StreamWriter(stream);
+            writer.WriteLine($"{DateTime.UtcNow:u} KOMP {SelfUpdate.Version} {operation}");
+        }
+        try
+        {
+            Write(diagnosticFile);
+            if (game.Root is { } root && Directory.Exists(Path.Combine(root,".komp")))
+            {
+                var mirror = Planner.At(root,".komp/launcher.log");
+                const string header = "KOMP local diagnostics";
+                if (File.Exists(mirror))
+                {
+                    using var input = new StreamReader(mirror);
+                    if (input.ReadLine() != header) return;
+                }
+                if (operation == "complete clean") File.Delete(mirror);
+                else if (File.Exists(Planner.At(root,Planner.Journal)))
+                {
+                    if (!File.Exists(mirror) || new FileInfo(mirror).Length >= 256*1024)
+                        File.WriteAllText(mirror,header+Environment.NewLine);
+                    Write(mirror);
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+        { /* Diagnostics cannot prevent installation or recovery. */ }
     }
 
     private void Post<T>(T message)

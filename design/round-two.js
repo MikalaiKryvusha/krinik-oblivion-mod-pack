@@ -24,7 +24,7 @@ const previewState = route.get('state');
 const modes = [
   ['mods', 'Моды'],
   ['updates', 'Обновления'],
-  ['report', 'Отчёт'],
+  ['report', 'Отзыв'],
 ];
 
 function actions(className = '') {
@@ -110,7 +110,8 @@ function stronghold() {
       <progress max="100" aria-label="Ход установки"></progress>
       <small></small>
     </section>
-    <button class="plate about-button" type="button" data-action="about">О сборке</button>`;
+    <button class="plate about-button" type="button" data-action="about">О сборке</button>
+    <button class="plate about-button feedback-button" type="button" data-action="report">Отзыв</button>`;
 }
 
 function showTaskProgress(launcher, title, percent, detail = '') {
@@ -209,7 +210,7 @@ const messages = {
   folder: ['Папка игры', 'В лаунчере эта кнопка откроет окно выбора папки Oblivion Remastered.'],
   mods: ['Моды', 'В списке можно будет прочитать, что меняет каждый мод, и выбрать, какие необязательные моды включить.'],
   updates: ['Обновления', 'В этом разделе лаунчер будет проверять обновления сборки и самого лаунчера.'],
-  report: ['Отчёт', 'Игрок сможет просмотреть отчёт о работе сборки перед отправкой автору.'],
+  report: ['Отзыв', 'В лаунчере здесь открывается окно отзыва. Вы можете написать Кринику и по желанию собрать журналы игры.'],
   play: ['Запуск игры', 'Эта кнопка запускает Oblivion Remastered с установленной сборкой.'],
   'pack-update': ['Обновление сборки', 'Доступна версия сборки 0.2.0.'],
   'launcher-update': ['Обновление лаунчера', 'Доступна версия лаунчера 1.1.0.'],

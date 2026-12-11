@@ -135,6 +135,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .stronghold { --rail-bottom: 40px; }
 .stronghold .brand { position: relative; }
 .stronghold .about-button { bottom: calc(var(--rail-bottom) + 35px); }
+.stronghold .feedback-button { left: 225px; }
 .stronghold .stronghold-status { position: static; }
 .stronghold .window-controls { position: absolute; top: 24px; right: 30px; }
 .stronghold .launcher-version { position: absolute; left: 50px; bottom: var(--rail-bottom); }
