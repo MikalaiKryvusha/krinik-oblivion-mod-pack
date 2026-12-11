@@ -41,7 +41,7 @@ You can install either edition in Russian or in English. The Russian install giv
 
 ## What the full Krinik Oblivion Mod Pack brings
 
-The Full edition changes the whole journey through Cyrodiil, from the road at night to the way your character grows.
+The full pack radically expands and enriches the original game, from the road at night to the way your character grows.
 
 **Roads by night, cities by lamplight.** Lanterns burn at signposts and inns, travelers carry torches after dark, and the glow of campfires and Ayleid wells carries three times as far. Your own torch lights twice the area around you. In the evening the streets of the Imperial City, Cheydinhal and Bruma fill with new lights, light and shadow give the landscape a new look, and the weather follows a different rhythm.
 
