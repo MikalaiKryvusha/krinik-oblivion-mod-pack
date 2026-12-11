@@ -40,6 +40,7 @@ static class Ui
         S("link.Почта", "Почта", "Email");
         // --- кнопки столбика
         S("btn.play", "Играть", "Play");
+        S("u.no.map", "В папке игры нет файлов сборки, по которым лаунчер её удаляет. Обновите сборку и повторите удаление.", "The game folder holds no pack files the launcher removes the pack by. Update the pack and try again.");
         S("box.play.running", "Oblivion Remastered уже запущена. Закройте игру перед новым запуском.", "Oblivion Remastered is already running. Close the game before starting it again.");
         S("btn.install", "Установить сборку", "Install mod pack");
         S("btn.pick", "Указать папку игры", "Choose game folder");

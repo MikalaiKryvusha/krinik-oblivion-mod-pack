@@ -906,10 +906,59 @@ sealed class Launcher
         if (started != null) Form.Close();
     }
 
+    // «Удалить сборку» снимает сборку исполнителем карты раскладки (KompInstall, намерение remove, цель clean): файлы сборки уходят, файлы чистой
+    // игры возвращаются из .komp\originals, журнал стирается; лаунчер остаётся открытым и предлагает «Установить сборку» (HOUSE_RULES 26). Прежде
+    // здесь искался деинсталлятор Conan, у KOMP его нет, и кнопка ничего не делала (KUMM TC L19). Карта — catalog.json распакованной папки сборки в
+    // игре. Шесть ответов EFFICIENT_CODE: событие — нажатие «Да»; входы — журнал и карта; N — файлы журнала, один раз; постоянного нет; бюджет —
+    // фоновое дело с полосой; замер — строка журнала лаунчера. [NOT-TESTED]
     void Uninstall()
     {
         var ask = MessageBox.Show(Form, Ui.T("box.uninstall.ask"), Ui.T("box.uninstall"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
-        if (ask != DialogResult.Yes) return;
+        if (ask != DialogResult.Yes || job != null) return;
+        if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        string map = null;
+        try
+        {
+            foreach (var d in Directory.EnumerateDirectories(game.Dir, "Krinik_*"))
+                if (File.Exists(Path.Combine(d, "catalog.json")) && File.Exists(Path.Combine(d, "pack", ".krinik_unpacked"))) { map = d; break; }
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папки сборки не прочитаны: " + ex.Message); }
+        if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        job = new Job { Version = game.BuildVersion ?? "" };
+        job.Enter(Job.Stage.Remove);
+        shownStage = job.Now; stageStart = 0; meter.Reset();
+        Form.Busy = true; tick.Start(); Refresh();
+        string gameDir = game.Dir;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            string error = null;
+            try
+            {
+                var planner = KompPlanner.Load(map);
+                var install = new KompInstall(planner);
+                var state = planner.Inspect(gameDir);
+                if (state.Status == "interrupted") state = install.Recover(state);
+                var plan = planner.Plan(state, "remove", "clean", null);
+                if (!plan.Applicable) { var c = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict", c.Path, c.Reason); }
+                else
+                {
+                    var clock = Stopwatch.StartNew();
+                    install.Apply(state, "remove", plan, (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
+                    MetalWindow.Log($"сборка удалена по карте {map} за {clock.ElapsedMilliseconds} мс: операций {plan.Operations.Length}");
+                }
+            }
+            catch (Exception ex) { MetalWindow.Log("удаление сборки упало: " + ex); error = Ui.F("u.failed", ex.Message); }
+            OnUi(() =>
+            {
+                job = null; Form.Busy = false; tick.Stop();
+                Refresh();
+                if (error != null) MessageBox.Show(Form, error, Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            });
+        });
+    }
+
+    void UninstallConan()
+    {
         string cmd = Path.Combine(game.Dir, UninstallName);
         if (!File.Exists(cmd)) { Refresh(); return; }
         // Лаунчер остаётся открытым (`[OWNER]` 2026-11-02 08:36): когда окно удаления закрылось, окно смотрит на игру снова (HOUSE_RULES 26).
