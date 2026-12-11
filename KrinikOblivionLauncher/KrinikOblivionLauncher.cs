@@ -793,7 +793,8 @@ sealed class Launcher
             default:
                 what = job.Update ? Ui.F("p.update", v) : Ui.F("p.install", v);
                 percent = job.ModsTotal > 0 ? Math.Min(100, job.ModsDone * 100 / job.ModsTotal) : 0;
-                rows.Add(new StatePanel.Row(Ui.T("st.mods"), Ui.F("v.of", job.ModsDone, job.ModsTotal)));
+                // Счётчик исполнителя — два прохода (сверка и перенос), не число файлов: «1158 из 1159» при 579 файлах сборки (стенд 2026-12-12 02:18).
+                // Ход показывают проценты и полоса; строки счётчика нет. [NOT-TESTED]
                 rows.Add(new StatePanel.Row(Ui.T("st.elapsed"), elapsedText));
                 rows.Add(new StatePanel.Row(null, Ui.T("v.keep.open")));
                 return job.Update ? "updating-install" : "install";
