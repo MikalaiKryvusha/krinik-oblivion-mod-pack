@@ -68,7 +68,7 @@ If the launcher cannot find the game, click “Choose game folder” and select 
 
 ## Removal
 
-To remove the pack, run the launcher and click “Remove mod pack”. The launcher returns the game to the way it was before the installation.
+To remove the pack and return your copy of the game to its original state from before the installation, run the launcher and click “Remove mod pack”.
 
 ## Feedback
 
