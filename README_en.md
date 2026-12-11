@@ -16,7 +16,7 @@
 [![Mods in English 1 + 73](https://img.shields.io/badge/Mods_in_English-1_%2B_73-8E44AD.svg?style=flat-square)](#mod-list)
 
 <p align="center">
-  <a href="#two-editions">Editions</a> · <a href="#what-the-full-edition-adds">What the Full edition adds</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#mod-list">Mod list</a> · <a href="#the-author-and-links">Links</a>
+  <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#mod-list">Mod list</a> · <a href="#the-author-and-links">Links</a>
 </p>
 
 **Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
@@ -39,7 +39,7 @@ The Full edition includes everything in Fixed Vanilla and takes the game much fu
 
 You can install either edition in Russian or in English. The Russian install gives you the game's text in Russian and Russian character voices from the 1C dub, though not every line has a Russian voice. The English install keeps the original multilingual game, with English as the default.
 
-## What the Full edition adds
+## What the full Krinik Oblivion Mod Pack brings
 
 The Full edition changes the whole journey through Cyrodiil, from the road at night to the way your character grows.
 
