@@ -79,20 +79,23 @@ static class Feed
     // GameVersion / GameCl — для какой игры собрана сборка: строка-метка в тексте выпуска (комментарий HTML, на странице выпуска не видна)
     // «<!-- krinik-game: 3.1.1 CL-383549 -->» (разведка §3: список выпусков уже несёт текст, лишнего запроса нет). Выпуск без метки ни к одной игре
     // не подходит. [NOT-TESTED]
-    public sealed class Release { public string Tag, Page, GameVersion; public int GameCl; public ReleaseNumber Number; public readonly List<Asset> Assets = new List<Asset>(); }
+    public sealed class Release { public string Tag, Page, GameVersion, GameFingerprint; public ReleaseNumber Number; public readonly List<Asset> Assets = new List<Asset>(); }
     public sealed class Answer
     {
         public Release Build, Launcher;
         public readonly List<Release> Builds = new List<Release>();
         // Новейшая сборка для этой игры: по номеру сборки Funcom из метки выпуска.
-        public Release BuildFor(int cl)
+        // Новейшая сборка для этой копии игры: по отпечатку её исполняемого файла из метки выпуска (план 84, шаг 4).
+        public Release BuildFor(string fingerprint)
         {
             Release best = null;
-            if (cl > 0) foreach (var r in Builds) if (r.GameCl == cl && (best == null || r.Number > best.Number)) best = r;
+            if (!string.IsNullOrEmpty(fingerprint)) foreach (var r in Builds)
+                if (string.Equals(r.GameFingerprint, fingerprint, StringComparison.OrdinalIgnoreCase) && (best == null || r.Number > best.Number)) best = r;
             return best;
         }
     }
-    static readonly Regex GAME_MARK = new Regex(@"krinik-game:\s*(?<v>\d+(?:\.\d+){1,3})\s+CL-(?<cl>\d+)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    // Метка игры в тексте выпуска KOMP: «<!-- krinik-game: 1.512.105.0 sha256:<отпечаток исполняемого файла игры> -->».
+    static readonly Regex GAME_MARK = new Regex(@"krinik-game:\s*(?<v>\d+(?:\.\d+){1,3})\s+sha256:(?<fp>[0-9a-fA-F]{64})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     const string BUILD_PREFIX = "v", LAUNCHER_PREFIX = "launcher-v";
     // Лента — подсказка, а не условие запуска: окно открывается сразу, ответ ждём не дольше этого.
@@ -185,11 +188,11 @@ static class Feed
             if (version == null) continue;
             var release = new Release { Tag = tag, Page = Str(d, "html_url"), Number = version };
             var mark = GAME_MARK.Match(Str(d, "body"));
-            if (mark.Success && int.TryParse(mark.Groups["cl"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int gameCl))
+            if (mark.Success)
             {
-                release.GameCl = gameCl;
+                release.GameFingerprint = mark.Groups["fp"].Value.ToLowerInvariant();
                 release.GameVersion = mark.Groups["v"].Value;
-                Games.Learn(gameCl, release.GameVersion);
+                Games.Learn(release.GameFingerprint, release.GameVersion);
             }
             if (d.TryGetValue("assets", out var assets) && assets is object[] files)
                 foreach (var f in files)

@@ -98,7 +98,7 @@ static class Ui
         S("v.feed.wait", "лаунчер проверяет выпуски на GitHub", "the launcher is checking the releases on GitHub");
         S("v.feed.none", "Лаунчер не связался с GitHub и пока не знает, какая сборка подходит этой игре.",
                          "The launcher could not reach GitHub and does not know yet which mod pack fits this game.");
-        S("v.cl", "CL-{0}", "CL-{0}");
+        S("v.unknown.version", "версия неизвестна", "unknown version");
         S("v.speed.wait", "ожидание данных", "waiting for data");
         S("v.left.wait", "оценивается", "estimating");
         // --- полоса прогресса

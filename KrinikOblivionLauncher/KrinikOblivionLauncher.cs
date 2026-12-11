@@ -353,7 +353,7 @@ sealed class Launcher
 
         // Игра: лаунчер в её папке → она; выбранная раньше → она; иначе поиск по дискам (в фоне, у снимка — сразу).
         string dir = Games.Around(here) ?? Games.Chosen();
-        if (dir != null) { game = Games.Describe(dir, UninstallName); copies.Add(game); MetalWindow.Log("игра: " + dir + " · CL " + game.Cl + " · " + game.Kind); }
+        if (dir != null) { game = Games.Describe(dir, UninstallName); copies.Add(game); MetalWindow.Log("игра: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind); }
         if (MetalWindow.SnapshotMode)
         {
             if (game == null) FinishSearch(Games.Search(searchProgress, () => false));
@@ -472,8 +472,8 @@ sealed class Launcher
 
     string PackShown() => Shown().pack;
     string GameShown() => Shown().game;
-    string GameVersionText(GameCopy c) => c.Version ?? Ui.F("v.cl", c.Cl);
-    Feed.Release BuildRelease() => game != null ? feed?.BuildFor(game.Cl) : null;
+    string GameVersionText(GameCopy c) => c.Version ?? Ui.T("v.unknown.version");
+    Feed.Release BuildRelease() => game != null ? feed?.BuildFor(game.Fingerprint) : null;
 
     string GuidePdf()
     {
@@ -827,7 +827,7 @@ sealed class Launcher
             // Что стоит в копии; копии другой версии игры — и какая сборка ей подойдёт (макет 75b310e: «без модов, подойдёт сборка 0.9.0»).
             string state = c.Kind == CopyKind.Krinik ? (c.BuildVersion != null ? Ui.F("m.krinik", c.BuildVersion) : Ui.T("m.krinik.any"))
                          : c.Kind == CopyKind.OtherMods ? Ui.T("m.other") : Ui.T("m.clean");
-            var r = feed?.BuildFor(c.Cl);
+            var r = feed?.BuildFor(c.Fingerprint);
             if (feed != null && r == null) state = Ui.T("m.none");
             else if (r != null && feed.Build != null && r != feed.Build && c.Kind != CopyKind.Krinik) state = Ui.F("m.fits", state, r.Number);
             chooser.List.Items.Add(new CopyList.Item { Name = "Conan Exiles " + GameVersionText(c), State = state, Path = c.Dir });
