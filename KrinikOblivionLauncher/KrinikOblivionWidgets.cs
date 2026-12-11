@@ -269,12 +269,17 @@ sealed class UpdatePlate : Control
     public Bitmap FrameH, FrameV;
     string buildText, buildNumber, launcherText, launcherNumber;
     float scale = 1f, buildBase, launcherBase;
+    // Вид Обливиона (план 84, шаг 5а; Николай 2026-12-11 22:27 «не по макету плашка» · 22:28 «нет контурной обводки»): бумажная панель 0.2.0 с её
+    // рамкой (.update-list > li макета: border-image ivory-dialog-panel 160 / 14px), тёмный текст #412e1e без тени, тёмная кнопка. [NOT-TESTED]
+    static readonly Bitmap Paper = KrinikOblivionLauncher.LoadBitmap("res.panel-ivory.png");
+    static readonly Color PaperInk = Metal.Html("#412e1e");
 
     public UpdatePlate()
     {
         SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
         BackColor = Color.Transparent;
+        if (Paper != null) { BuildButton.Gold = false; LauncherButton.Gold = false; }
         Controls.Add(BuildButton);
         Controls.Add(LauncherButton);
         Visible = false;
@@ -310,6 +315,11 @@ sealed class UpdatePlate : Control
     {
         base.OnPaintBackground(e);
         var g = e.Graphics;
+        if (Paper != null)
+        {
+            Skin.Nine(g, Paper, new RectangleF(0, 0, Width, Height), 1f, 160f, 14f * .75f * scale);
+            return;
+        }
         using (var b = new SolidBrush(Look.Rgba(12, 8, 4, .74))) g.FillRectangle(b, ClientRectangle);
         int f = Math.Max(1, (int)Math.Round(FRAME * scale));
         if (FrameH != null && FrameV != null)
@@ -328,7 +338,12 @@ sealed class UpdatePlate : Control
         var runs = new List<(GraphicsPath, Color)>();
         if (buildText != null) Line(runs, buildText, buildNumber, buildBase);
         if (launcherText != null) Line(runs, launcherText, launcherNumber, launcherBase);
-        Look.Lettered(e.Graphics, runs, scale);
+        if (Paper != null)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            foreach (var r in runs) using (var b = new SolidBrush(PaperInk)) e.Graphics.FillPath(b, r.Item1);
+        }
+        else Look.Lettered(e.Graphics, runs, scale);
         foreach (var r in runs) r.Item1.Dispose();
     }
 

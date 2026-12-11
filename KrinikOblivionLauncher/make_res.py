@@ -25,6 +25,8 @@ JOBS = [
     (ASSETS / "ivory-window-language.webp", "plate-language.png", []),
     (ASSETS / "ivory-window-version.webp", "plate-version.png", []),
     (ASSETS / "ivory-dialog-panel.webp", "panel-ivory.png", []),
+    # Значок окна и exe — тот же, что у лаунчера 0.2.0 (Николай 2026-12-11 22:29 «нет иконки утверженной»); копируется как есть.
+    (HERE.parent / "launcher" / "Komp.Launcher.ico", "app.ico", None),
 ]
 
 
@@ -36,6 +38,10 @@ def main():
         if not src.exists():
             sys.exit("missing source: %s" % src)
         out = RES / name
+        if opts is None:
+            shutil.copyfile(src, out)
+            print("%-20s %8d KB  <- %s (copied)" % (name, out.stat().st_size // 1024, src.name))
+            continue
         r = subprocess.run(["magick", str(src), *opts, str(out)], capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit("magick failed on %s: %s" % (src.name, r.stderr[-300:]))

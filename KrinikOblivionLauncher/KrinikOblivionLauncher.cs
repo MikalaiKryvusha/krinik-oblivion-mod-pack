@@ -306,14 +306,18 @@ sealed class Launcher
 
         main.Click += (s, e) => mainAction?.Invoke();
         cancel.Click += (s, e) => { stop = true; cancel.Enabled = false; MetalWindow.Log("нажата «Отменить»"); };
-        guide.Click += (s, e) => { var pdf = GuidePdf(); if (pdf != null) Process.Start(new ProcessStartInfo(pdf) { UseShellExecute = true }); };
+        // Николай 2026-12-11 22:28 «руководство неактивна»: без PDF рядом кнопка открывает руководство на GitHub (план 84, шаг 16). [NOT-TESTED]
+        guide.Click += (s, e) => { var pdf = GuidePdf(); KrinikOblivionLauncher.Open(pdf ?? GuideOnline); };
         // «Отзыв» открывает и закрывает табличку; замер нажатия и кадр таблички — для стенда (кейс perf-report, баг 110: владелец 2026-11-22 15:06 назвал
         // это окно медленным). [NOT-TESTED]
+        // «Отзыв» открывает окно отзыва KOMP, как лаунчер 0.2.0 (LauncherWindow.cs, case "feedback"): папка игры, сохранения в «Мои документы»,
+        // журнал лаунчера; табличка Conan с «Conan-report» больше не открывается (Николай 2026-12-11 22:29 «отзыв неверно работает»). [NOT-TESTED]
         feedback.Click += (s, e) =>
         {
-            using (MetalWindow.Perf("Feedback.Toggle")) report.Visible = !report.Visible;
-            MetalWindow.Log("отзыв: табличка " + (report.Visible ? "открыта" : "закрыта") + " · окно " + Form.ClientSize.Width + "x" + Form.ClientSize.Height);
-            SaveFrame(screen + (report.Visible ? "-report" : "-noreport"));
+            var saved = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Oblivion Remastered\Saved");
+            var log = Path.Combine(Path.GetTempPath(), "KrinikOblivionLauncher.log");
+            using (var form = new Krinik.Feedback.FeedbackWindow(game?.Dir ?? "", saved, log, BuildInfo.LauncherVersion, Ui.Current == Ui.Lang.En, 1.30f))
+                form.ShowDialog(Form);
         };
         uninstall.Click += (s, e) => Uninstall();
         gameNotes.Click += (s, e) => KrinikOblivionLauncher.Open(Bundle.GameNotes(here));
@@ -475,6 +479,10 @@ sealed class Launcher
     string GameVersionText(GameCopy c) => c.Version ?? Ui.T("v.unknown.version");
     Feed.Release BuildRelease() => game != null ? feed?.BuildFor(game.Fingerprint) : null;
 
+    // Руководство в публичном репозитории сборки: двуязычный PDF выпуска (github/docs/guide).
+    string GuideOnline => "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_"
+                          + BuildInfo.LauncherVersion + "_guide.pdf";
+
     string GuidePdf()
     {
         var name = Bundle.GuidePdf(here);
@@ -556,7 +564,7 @@ sealed class Launcher
         // Под выбором копии кнопки окна не нажимаются (выбор модальный); «Руководство» светится, только когда PDF руководства есть рядом или в
         // папке установленной сборки (прежнее правило лаунчера, 2026-11-01).
         bool modal = chooser.Visible;
-        guide.Enabled = !modal && GuidePdf() != null;
+        guide.Enabled = !modal;
         feedback.Enabled = uninstall.Enabled = !modal;
         Form.SetColumn(gold, goldOn, panel, mid, low);
         if (id != screen)
@@ -1305,15 +1313,21 @@ static class Skin
     static readonly Bitmap Primary = KrinikOblivionLauncher.LoadBitmap("res.plate-primary.png"), Secondary = KrinikOblivionLauncher.LoadBitmap("res.plate-secondary.png");
     const float CORNER = .24f;   // угол нарезки — доля высоты картинки в исходнике и высоты плашки на экране
     public static bool On => Primary != null && Secondary != null;
+    // Плашка версии лаунчера — та же картинка, что у «RU» (Николай 2026-12-11 22:21 «стиль обводок разный, баг»).
+    public static readonly Bitmap Language = KrinikOblivionLauncher.LoadBitmap("res.plate-language.png");
 
     public static Bitmap For(ColorBlend face) =>
         face == Metal.GoldFace || face == Metal.GoldHover || face == Metal.GoldDown ? Primary : Secondary;
 
-    public static RectangleF Nine(Graphics g, Bitmap img, RectangleF d, float brightness)
+    public static RectangleF Nine(Graphics g, Bitmap img, RectangleF d, float brightness) =>
+        Nine(g, img, d, brightness, img.Height * CORNER, Math.Min(d.Height * CORNER, d.Width / 2f));
+
+    // sc — угол нарезки в пикселях картинки, dc — на экране (border-image-slice / border-width макета).
+    public static RectangleF Nine(Graphics g, Bitmap img, RectangleF d, float brightness, float sc, float dc)
     {
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        float sc = img.Height * CORNER, dc = Math.Min(d.Height * CORNER, d.Width / 2f);
+        dc = Math.Min(dc, Math.Min(d.Width, d.Height) / 2f);
         float[] sx = { 0, sc, img.Width - sc, img.Width }, sy = { 0, sc, img.Height - sc, img.Height };
         float[] dx = { d.Left, d.Left + dc, d.Right - dc, d.Right }, dy = { d.Top, d.Top + dc, d.Bottom - dc, d.Bottom };
         using (var ia = new ImageAttributes())
@@ -2338,7 +2352,13 @@ sealed class MetalWindow : Form
                 lang.List.Arrange(s, lang.Right, Px(LangSwitch.LIST_TOP));
             }
             // Плашка версии лаунчера: по центру под парой кнопок окна, не уже пары; длинный номер растит её влево (судья 2026-11-18, риск 1).
-            if (!string.IsNullOrEmpty(LauncherLine))
+            if (!string.IsNullOrEmpty(LauncherLine) && Skin.Language != null)
+            {
+                // Вид Обливиона: справа под кнопками окна, по правому краю «Закрыть», 146×29 и отступ 9 макета × 0.75. [NOT-TESTED]
+                int pw = Px(146 * .75f), ph = Px(29 * .75f);
+                lverRect = new Rectangle(close.Right - pw, close.Bottom + Px(9 * .75f), pw, ph);
+            }
+            else if (!string.IsNullOrEmpty(LauncherLine))
             {
                 float tw = Lettering.Advance(LauncherLine, Fonts.Body, FontStyle.Regular, LVER_PX * s);
                 int pw = Math.Max(Px(LVER_W), (int)Math.Ceiling(tw + 2 * (LVER_PAD + LVER_RIM) * s)), pairCx = (minimize.Left + close.Right) / 2;
@@ -2363,6 +2383,20 @@ sealed class MetalWindow : Form
     {
         if (lverRect.Width <= 0 || string.IsNullOrEmpty(LauncherLine)) return;
         float s = Zoom;
+        if (Skin.Language != null)
+        {
+            // Вид Обливиона: плашка «RU», надпись Georgia 500 14 px #f1e4cb макета × 0.75, по центру. [NOT-TESTED]
+            Skin.Nine(g, Skin.Language, new RectangleF(lverRect.X, lverRect.Y, lverRect.Width, lverRect.Height), 1f);
+            float vpx = 14f * .75f * s, vw = Lettering.Width(LauncherLine, SerifFont, FontStyle.Regular, vpx, 0f);
+            using (var path = new GraphicsPath())
+            using (var b = new SolidBrush(Metal.Html("#f1e4cb")))
+            {
+                Lettering.Add(path, LauncherLine, SerifFont, FontStyle.Regular, vpx, 0f, lverRect.X + (lverRect.Width - vw) / 2f,
+                              lverRect.Y + lverRect.Height / 2f + vpx * .35f);
+                g.FillPath(b, path);
+            }
+            return;
+        }
         var outer = new RectangleF(lverRect.X, lverRect.Y, lverRect.Width, lverRect.Height);
         using (var path = Metal.Chamfer(outer, LVER_CUT * s))
         using (var b = new LinearGradientBrush(RectangleF.Inflate(outer, 0, 1), Metal.Html("#8a6a40"), Metal.Html("#4a3018"), 90f)) g.FillPath(b, path);
@@ -2430,7 +2464,8 @@ sealed class MetalWindow : Form
             {
                 float px = 21f * K * s, vw = Lettering.Width(PackVersion, SerifFont, FontStyle.Bold, px, 0f);
                 float vtop = bottom + 9f * K * s;
-                head.Add(new List<Run> { TextRun(PackVersion, SerifFont, px, 0f, cx - vw / 2, vtop + px * .917f, Metal.Html("#f3ead4"), FontStyle.Bold) });
+                // Белый, как логотип (Николай 2026-12-11 22:29 «цвет версии белым»).
+                head.Add(new List<Run> { TextRun(PackVersion, SerifFont, px, 0f, cx - vw / 2, vtop + px * .917f, Color.White, FontStyle.Bold) });
                 bottom = vtop + px * 1.136f;
             }
             float dw = 245f * K * s, dh = 23f * K * s;

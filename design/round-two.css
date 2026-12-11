@@ -141,7 +141,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .stronghold .feedback-button { left: 415px; }
 .pack-version {
   margin-top: 9px;
-  color: #f3ead4;
+  color: #ffffff; /* Николай 2026-12-11 22:29 «цвет версии белым» — как логотип */
   font: 600 21px/1 var(--serif);
   font-variant-numeric: lining-nums tabular-nums;
 }
