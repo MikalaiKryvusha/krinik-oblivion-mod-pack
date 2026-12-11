@@ -214,6 +214,8 @@ internal sealed class LauncherWindow : Form
             Post(new { kind = "captured", frame, jpeg = Convert.ToBase64String(stream.ToArray()) });
             return;
         }
+        // One log line per player action (epic 78): a report shows what the player pressed and whether the window was busy.
+        if (command is not ("feedback" or "ready")) TraceOperation("action " + command + (busy ? " (busy)" : ""));
         if (busy)
         {
             // Паритет с Conan (таблица паритета, строки 6 и 10): свернуть окно можно всегда, закрыть — пока идёт
@@ -374,7 +376,9 @@ internal sealed class LauncherWindow : Form
                     var previousPlanner = migrate ? planner : null;
                     var sourceInstaller = migrate ? InstallerFor(sourcePlanner, sourceRecipe) : installer;
                     var automatic = intent == "install" && sourceInstaller is not null && stand?.InspectPlans != true;
-                    if (automatic) Post(new { kind = "working", message = "Проверяем файлы установки…" });
+                    // A plan hashes every installed file (gigabytes for Full): the player sees the check for any intent,
+                    // not only for installation (epic 78, bug 01 part 2 run; parity row 50). [NOT-TESTED]
+                    Post(new { kind = "working", message = "Проверяем файлы установки…" });
                     var plan = await Task.Run(() => sourcePlanner.Plan(game, intent, target, language, previousPlanner));
                     if (stand is not null)
                         File.WriteAllText(Path.Combine(stand.Output, "last-plan.json"), JsonSerializer.Serialize(plan, Planner.Json));
@@ -493,7 +497,8 @@ internal sealed class LauncherWindow : Form
     private string? recognisedRoot;
     private async Task RecogniseFromFeed()
     {
-        if (releases is null || game.Root is not { } root || game.Status != "catalog-missing" || recognisedRoot == root) return;
+        if (releases is null || game.Root is not { } root || game.Status is not ("catalog-missing" or "outdated") ||
+            recognisedRoot == root) return;
         recognisedRoot = root;
         InstalledPack? receipt;
         try { receipt = Planner.Read<InstalledPack>(Planner.At(root, Planner.Journal)); }

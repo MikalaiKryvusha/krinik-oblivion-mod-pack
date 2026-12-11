@@ -501,3 +501,6 @@ body.native-shell { min-width: 0; overflow: hidden; }
 .native-shell .stronghold button, .native-shell .stronghold a, .native-shell .stronghold input,
 .native-shell .stronghold select, .native-shell .stronghold label, .native-shell .stronghold [role="menu"],
 .native-shell .stronghold .language-picker, .native-shell dialog, .native-shell dialog * { app-region: no-drag; }
+
+/* Yes / No answers of the one-question dialog that replaced the plan window (epic 78). */
+.native-answers { display: flex; gap: 16px; justify-content: flex-end; margin-top: 18px; }

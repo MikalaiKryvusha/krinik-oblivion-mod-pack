@@ -33,6 +33,7 @@
   let inspectPlans = false;
   let canPlay = false;
   let available = [];
+  let catalogRelease = null;
   let reopenSetup = false;
   const notices = document.createElement('ul');
   notices.className = 'update-notices update-list';
@@ -120,12 +121,9 @@
     'catalog-missing': 'Игра найдена',
     incomplete: 'Состояние установки требует проверки',
     interrupted: 'Установка была прервана',
+    outdated: 'Установлена прежняя версия сборки',
     ready: 'Игра найдена',
     installed: 'Сборка установлена',
-  };
-  const actionLabels = {
-    keep: 'Сохранить', write: 'Добавить', replace: 'Заменить',
-    restore: 'Вернуть исходный файл', remove: 'Удалить', conflict: 'Конфликт', prepare: 'Подготовить перевод',
   };
 
   document.body.classList.add('native-shell');
@@ -149,7 +147,10 @@
     if (['checking', 'searching'].includes(next.status)) notices.hidden = true;
     screen.dataset.nativeStatus = game.status;
     status.hidden = game.status === 'installed';
-    statusText.textContent = ['ready', 'catalog-missing'].includes(game.status) ? 'Oblivion Remastered' : gameLabels[game.status];
+    statusText.textContent = ['ready', 'catalog-missing'].includes(game.status) ? 'Oblivion Remastered'
+      : game.status === 'outdated' && game.installed?.version
+        ? `Установлена сборка ${game.installed.version}, доступна ${catalogRelease ?? 'новая версия'}.`
+        : gameLabels[game.status];
     version.textContent = game.version ? `Версия ${game.version} · билд ${game.build}` : '';
     version.hidden = !game.version;
     rootText.textContent = game.root ? 'Папка игры: ' + game.root : '';
@@ -161,10 +162,13 @@
     folder.disabled = game.status === 'searching' || game.status === 'checking';
     primary.classList.toggle('primary', !canPlay || game.status !== 'installed');
     primary.classList.toggle('build-settings', canPlay && game.status === 'installed');
+    // Bug 01, part 2 (epic 78): another release's installation is never a dead end — like Conan, the launcher reads the
+    // installed version from the journal in the game folder and the main button updates it (setup → install over it).
     primary.disabled = !['ready','installed','catalog-missing'].includes(game.status) &&
-      !(canApply && game.status === 'interrupted');
+      !(canApply && ['interrupted','outdated'].includes(game.status));
     primary.textContent = game.status === 'installed' ? 'Настройки сборки' : 'Установить сборку';
     if (game.status === 'interrupted') primary.textContent = 'Восстановить сборку';
+    if (game.status === 'outdated') primary.textContent = 'Обновить сборку';
     remove.hidden = true;
     play.hidden = !canPlay || game.status !== 'installed';
   }
@@ -238,50 +242,37 @@
     openDialog('Выберите копию игры');
   }
 
+  // Like the Conan launcher: «Удалить сборку» leads straight to one question (showPlan) after the launcher checks the
+  // installed files; no choice of «state after removal» here. Full → Fixed lives in «Настройки сборки», where the
+  // player chooses the variant (epic 65, criterion 12). [NOT-TESTED]
   function showRemoval() {
-    const form = document.createElement('form');
-    form.className = 'dialog-form';
-    form.innerHTML = `
-      <label class="native-label">Состояние после удаления
-        <select name="target">
-          ${game.installed.profile === 'full' && available.some(p => p.id === 'fixed' && p.language === game.installed.language)
-            ? '<option value="fixed">Исправленная ваниль</option>' : ''}
-          <option value="clean">Чистая игра</option>
-        </select>
-      </label>
-      <button class="plate primary" type="submit">Рассчитать план</button>`;
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const target = form.elements.target.value;
-      dialog.close();
-      send('plan', { intent: 'remove', target, language: game.installed.language });
-    });
-    dialogBody.replaceChildren(form);
-    openDialog('Удаление сборки', 'install');
+    send('plan', { intent: 'remove', target: 'clean', language: game.installed.language });
   }
 
+  // Like the Conan launcher (epic 78, plan 80; owner 2026-12-11 19:13–19:14): no window with the list of files.
+  // Before a change the player gets one short question, «Нет» by default; the operations stay in the launcher log.
+  // On a conflict only the files that block the change are listed, with their reason. [NOT-TESTED]
   function showPlan(plan) {
-    const headline = document.createElement('p');
-    headline.textContent = `${plan.target === 'clean' ? 'Чистая игра' : profiles[plan.target].name} · билд ${plan.gameBuild} · каталог ${plan.release}`;
-    const detail = document.createElement('p');
-    detail.textContent = plan.applicable ? `Данные сборки: ${plan.downloadBytes} байт.`
-      : 'Есть конфликты. Сначала проверьте перечисленные файлы.';
-    const operations = document.createElement('ul');
-    operations.className = 'native-operations';
-    for (const operation of plan.operations) {
-      const item = document.createElement('li');
-      item.dataset.operation = operation.kind;
-      item.textContent = `${actionLabels[operation.kind]} · ${operation.path}`;
-      if (operation.source || operation.reason) {
-        const note = document.createElement('small');
-        note.textContent = operation.reason ?? operation.source;
-        item.append(note);
+    const question = document.createElement('p');
+    if (!plan.applicable) {
+      question.textContent = 'Лаунчер не может продолжить: эти файлы игры изменены вне лаунчера. Верните их или проверьте целостность игры в Steam.';
+      const conflicts = document.createElement('ul');
+      conflicts.className = 'native-operations';
+      for (const operation of plan.operations.filter(op => op.kind === 'conflict')) {
+        const item = document.createElement('li');
+        item.textContent = operation.reason ? `${operation.path} · ${operation.reason}` : operation.path;
+        conflicts.append(item);
       }
-      operations.append(item);
+      dialogBody.replaceChildren(question, conflicts);
+      openDialog('Проверка установки');
+      return;
     }
-    const plugins = document.createElement('p');
-    plugins.textContent = `Порядок плагинов: ${plan.plugins.join(', ')}.`;
-    dialogBody.replaceChildren(headline, detail, operations, plugins);
+    question.textContent = plan.target === 'clean'
+      ? 'Удалить сборку Krinik Oblivion Mod Pack и вернуть игру в тот вид, в каком она была до установки сборки? Сохранения останутся на месте. Закройте игру перед удалением.'
+      : game.installed && game.installed.profile === 'full' && plan.target === 'fixed'
+        ? 'Перейти на исправленную ваниль? Моды полной сборки будут удалены, сохранения останутся на месте. Закройте игру перед изменением.'
+        : `Установить «${profiles[plan.target]?.name ?? plan.target}»? Лаунчер скачает ${formatBytes(plan.downloadBytes)}.`;
+    dialogBody.replaceChildren(question);
     const authorDownloads = Object.entries(plan.archives).filter(([, archive]) => !archive.bundled);
     if (authorDownloads.length) {
       const instruction = document.createElement('p');
@@ -307,30 +298,26 @@
       }
       dialogBody.append(instruction, archives);
     }
-    if (plan.language === 'ru') {
-      const voice = document.createElement('p');
-      voice.textContent = plan.voice === 'original'
-        ? 'Оригинальная озвучка.'
-        : `Озвучка · ${plan.voice}`;
-      dialogBody.append(voice);
+    if (canApply) {
+      const answers = document.createElement('div');
+      answers.className = 'native-answers';
+      const yes = document.createElement('button');
+      yes.className = 'plate';
+      yes.type = 'button';
+      yes.textContent = 'Да';
+      yes.addEventListener('click', () => { dialog.close(); send('apply'); });
+      const no = document.createElement('button');
+      no.className = 'plate primary';
+      no.type = 'button';
+      no.textContent = 'Нет';
+      no.addEventListener('click', () => dialog.close());
+      answers.append(yes, no);
+      dialogBody.append(answers);
+      openDialog(plan.target === 'clean' ? 'Удаление сборки' : 'Установка сборки', 'install');
+      no.focus();
+      return;
     }
-    if (plan.foreignPlugins.length) {
-      const other = document.createElement('p');
-      other.textContent = `Сторонние плагины: ${plan.foreignPlugins.join(', ')}.`;
-      dialogBody.append(other);
-    }
-    if (canApply && plan.applicable) {
-      const apply = document.createElement('button');
-      apply.className = 'plate primary';
-      apply.type = 'button';
-      apply.textContent = 'Применить изменения';
-      apply.addEventListener('click', () => {
-        dialog.close();
-        send('apply');
-      });
-      dialogBody.append(apply);
-    }
-    openDialog('План изменений');
+    openDialog(plan.target === 'clean' ? 'Удаление сборки' : 'Установка сборки', 'install');
   }
 
   screen.addEventListener('click', event => {
@@ -356,6 +343,7 @@
     if (data.kind === 'catalog') {
       canApply = data.canApply;
       available = data.profiles;
+      catalogRelease = data.release ?? null;
       screen.querySelector('.pack-version').textContent = data.release ?? '';
     }
     if (data.kind === 'archive-imported') {

@@ -170,6 +170,11 @@ internal sealed class Planner
         try
         {
             var installed = saved ?? Read<InstalledPack>(journal);
+            // Bug 01, part 2 (epic 78): a readable journal of ANOTHER release is an installation to recognise, update or
+            // remove, never a dead end. Removal to the clean game needs only the journal (Plan, intent "remove").
+            // [NOT-TESTED]
+            if (installed.Version != catalog.Release)
+                return new("outdated", root, catalog.GameVersion, catalog.GameBuild, fingerprint, installed);
             var profile = catalog.Profiles.SingleOrDefault(p => p.Id == installed.Profile && p.Language == installed.Language);
             var knownRecipe = installed.RecipeId is null || Matches(RecipeId, installed.RecipeId) ||
                 installed.Profile == "fixed" && Matches(catalog.FixedBaseRecipe, installed.RecipeId);
@@ -199,7 +204,9 @@ internal sealed class Planner
 
     internal FilePlan Plan(Game game, string intent, string target, string language, Planner? previous = null)
     {
-        if (catalog is null || game.Root is null || game.Status is not ("ready" or "installed"))
+        // Bug 01, part 2: an installation of another release is updated from its journal (every installed file with its
+        // hash and original), like Conan compares the files on disk with the new manifest; no old catalog is needed.
+        if (catalog is null || game.Root is null || game.Status is not ("ready" or "installed" or "outdated"))
             throw new InvalidOperationException("Сначала выберите поддерживаемую копию игры.");
         // Re-read the selected tree before deriving a plan. The user can change it outside the window.
         var current = (previous ?? this).Inspect(game.Root);

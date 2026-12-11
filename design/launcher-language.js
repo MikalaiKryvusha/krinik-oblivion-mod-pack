@@ -33,7 +33,13 @@
     'Язык сборки':'Mod pack language','Английский':'English','Русский':'Russian','Озвучка':'Voices','Применить':'Apply',
     'Николай Кривуша':'Mikalai Kryvusha','Автор Krinik Oblivion Mod Pack':'Creator of Krinik Oblivion Mod Pack','Почта':'Email',
     'Репозиторий проекта':'Project repository','GitHub автора':'Creator on GitHub','Закрыть':'Close','Закрыть окно':'Close window','Свернуть':'Minimise',
-    'Удалить сборку':'Uninstall mod pack','Состояние после удаления':'After uninstalling','Чистая игра':'Unmodified game',
+    'Удалить сборку':'Uninstall mod pack','Установлена прежняя версия сборки':'An earlier version of the mod pack is installed',
+    'Да':'Yes','Нет':'No',    'Удалить сборку Krinik Oblivion Mod Pack и вернуть игру в тот вид, в каком она была до установки сборки? Сохранения останутся на месте. Закройте игру перед удалением.':
+      'Uninstall Krinik Oblivion Mod Pack and return the game to the state it had before the mod pack was installed? Your saves stay in place. Close the game before uninstalling.',
+    'Перейти на исправленную ваниль? Моды полной сборки будут удалены, сохранения останутся на месте. Закройте игру перед изменением.':
+      'Switch to Fixed Vanilla? The mods of the full pack will be removed and your saves stay in place. Close the game before the change.',
+    'Лаунчер не может продолжить: эти файлы игры изменены вне лаунчера. Верните их или проверьте целостность игры в Steam.':
+      'The launcher cannot continue: these game files were changed outside the launcher. Restore them or verify the game files in Steam.','Состояние после удаления':'After uninstalling','Чистая игра':'Unmodified game',
     'Рассчитать план':'Review changes','Удаление сборки':'Uninstall mod pack','План изменений':'Planned changes','Применить изменения':'Apply changes',
     'Сохранить':'Keep','Добавить':'Add','Заменить':'Replace','Вернуть исходный файл':'Restore original','Удалить':'Remove','Конфликт':'Conflict',
     'Подготовить перевод':'Prepare translation','Есть конфликты. Сначала проверьте перечисленные файлы.':'Resolve the listed file conflicts first.',
