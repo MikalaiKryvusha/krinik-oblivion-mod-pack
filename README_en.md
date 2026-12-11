@@ -29,7 +29,7 @@ Krinik Oblivion Mod Pack comes in two editions.
 
 ### Fixed Vanilla
 
-This is the original Oblivion Remastered, finished properly. Community mods and patches fix the game's bugs and help it run more smoothly, while the story, the rules and your character's progression stay just as the developers designed them. Fixed Vanilla lets you play Oblivion the way it should have shipped.
+This is the original Oblivion Remastered, finished properly. Community mods and patches fix the game's bugs, raise the frame rate and drastically cut lags and freezes by reworking the game's engine in depth, while the story, the rules and your character's progression stay just as the developers designed them. Fixed Vanilla lets you play Oblivion the way it should have shipped.
 
 ### The Full Krinik Oblivion Mod Pack
 
