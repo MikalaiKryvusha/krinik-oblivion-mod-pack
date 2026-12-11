@@ -72,7 +72,7 @@ To remove the pack and return your copy of the game to its original state from b
 
 ## Feedback
 
-Click “Feedback” in the launcher window. In the Full edition, the same button sits below the pack logo in the game's main menu. We would love to hear your feedback: tell us what you liked and what could be better. The feedback window can also pack the game's logs into an archive for you to attach to an email or to a message in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues).
+Click “Feedback” in the launcher window. In the Full edition, the same button sits below the pack logo in the game's main menu. We would love to hear from you: in the feedback window you can leave a review, share ideas or report a bug or a crash. The feedback window can also pack the game's logs into an archive for you to attach to an email or to a message in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues).
 
 ## Mod list
 
