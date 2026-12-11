@@ -79,6 +79,53 @@ internal sealed partial class PackDownload
         return m.Files;
     }
 
+    // Bug 01 (epic 78): only the manifest and the catalog of an INSTALLED release, so the launcher recognises an
+    // installation whose catalog left the cache (a cleared cache, a new Windows profile, a stand install). The catalog
+    // travels as its own asset or inside a small-file group; its digest must equal the journal's recipe id. The result
+    // is stored where InstalledRecipe looks. Efficient code: one manifest and one small unit per game folder, once.
+    // [NOT-TESTED]
+    internal async Task<string?> FetchCatalog(GameRelease release, string recipeId, CancellationToken token)
+    {
+        if (release.Files is null || !IsDigest(recipeId)) return null;
+        if (release.Asset.Bytes > 16 * 1024 * 1024) throw new InvalidDataException("Список файлов слишком велик.");
+        CheckRoot(root);
+        var folder = At(root, release.Asset.Sha256);
+        var dl = At(folder, ".dl");
+        Directory.CreateDirectory(dl);
+        var meter = new TransferMeter(_ => { });
+        async Task<string> Download(ReleaseAsset asset, string destination)
+        {
+            if (Matches(TryHash(destination), asset.Sha256)) return destination;
+            var url = new Uri(asset.Url);
+            if (standFeed is not null) url = new Uri(standFeed, url.AbsolutePath);
+            await TransferFile(url, destination + ".part", asset, meter, token, retryDigest: true);
+            File.Move(destination + ".part", destination, true);
+            return destination;
+        }
+        var manifest = await Download(release.Asset, At(folder, "manifest.json"));
+        var entry = ReadManifest(manifest, release).Single(e => e.Path == "catalog.json");
+        if (!Matches(entry.Sha256, recipeId) || entry.Size is <= 0 or > 16 * 1024 * 1024) return null;
+        byte[] bytes;
+        if (entry.Group is { } group)
+        {
+            using var zip = ZipFile.OpenRead(await Download(release.Files[group], At(dl, group)));
+            var member = zip.GetEntry(entry.Path) ?? throw new InvalidDataException("В архиве файлов выпуска нет каталога.");
+            using var input = member.Open();
+            using var buffer = new MemoryStream();
+            await input.CopyToAsync(buffer, token);
+            bytes = buffer.ToArray();
+        }
+        else if (entry.Asset is { } name)
+            bytes = await File.ReadAllBytesAsync(await Download(release.Files[name], At(dl, name)), token);
+        else return null;
+        if (!Matches(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)), recipeId))
+            throw new InvalidDataException("Каталог выпуска повреждён.");
+        var target = At(root, "catalogs/" + recipeId + "/catalog.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        await AtomicWrite(target, bytes, token);
+        return target;
+    }
+
     private async Task FetchByManifest(GameRelease release, string folder, string? currentCatalog,
         IProgress<Transfer> progress, CancellationToken token)
     {

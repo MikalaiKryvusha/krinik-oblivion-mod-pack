@@ -254,6 +254,7 @@ internal sealed class LauncherWindow : Form
                         if (copies.Length == 1) await InspectFolder(copies[0]);
                         Post(new { kind = "game", game });
                         PostFeed();
+                        await RecogniseFromFeed();
                         if (copies.Length > 1) Post(new { kind = "copies", copies });
                     }
                     break;
@@ -485,6 +486,41 @@ internal sealed class LauncherWindow : Form
         Post(new { kind = "applied", target });
     }
 
+    // Bug 01 (epic 78): an installation whose catalog left the download cache is recognised from the feed. Only the
+    // installed release's manifest and catalog are fetched (PackDownload.FetchCatalog); the catalog digest must equal
+    // the journal's recipe id. Runs once per game folder, when both the feed and the folder are known.
+    // [NOT-TESTED]
+    private string? recognisedRoot;
+    private async Task RecogniseFromFeed()
+    {
+        if (releases is null || game.Root is not { } root || game.Status != "catalog-missing" || recognisedRoot == root) return;
+        recognisedRoot = root;
+        InstalledPack? receipt;
+        try { receipt = Planner.Read<InstalledPack>(Planner.At(root, Planner.Journal)); }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or UnauthorizedAccessException) { return; }
+        if (receipt?.RecipeId is not { } recipeId || receipt.Version is null) return;
+        var release = releases.Packs.FirstOrDefault(p => Planner.Matches(p.Fingerprint, game.Fingerprint) && p.Asset.Version == receipt.Version);
+        if (release is null) return;
+        var wasBusy = busy;
+        busy = true;
+        try
+        {
+            var recipe = await Task.Run(() => downloads.FetchCatalog(release, recipeId, lifetime.Token));
+            if (recipe is null) { TraceOperation("recognise skipped " + receipt.Version); return; }
+            ActivateCatalog(recipe);
+            game = await Task.Run(() => planner.Inspect(root, startup: true));
+            TraceOperation("recognised " + receipt.Version + " " + game.Status);
+            Post(new { kind = "game", game });
+            PostFeed();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or JsonException or
+            OperationCanceledException or InvalidOperationException or KeyNotFoundException)
+        {
+            TraceOperation("recognise failed " + ex.GetType().Name);
+        }
+        finally { busy = wasBusy; }
+    }
+
     private async Task RefreshFeed()
     {
         feedStatus = "checking";
@@ -507,6 +543,7 @@ internal sealed class LauncherWindow : Form
             feedStatus = "invalid";
         }
         PostFeed();
+        if (!busy) await RecogniseFromFeed();
     }
 
     private async Task InspectFolder(string folder)
