@@ -27,6 +27,7 @@ internal sealed class LauncherWindow : Form
     private Game game = new("unselected");
     private string[] copies = [];
     private bool busy;
+    private bool searching;
     private bool searched;
     private readonly CancellationTokenSource lifetime = new();
     private ReleaseList? releases;
@@ -58,6 +59,8 @@ internal sealed class LauncherWindow : Form
         Text = "Krinik Oblivion Mod Pack";
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         FormBorderStyle = FormBorderStyle.None;
+        // Окно фиксированного размера: двойной щелчок по области перетаскивания не разворачивает его. [NOT-TESTED]
+        MaximizeBox = false;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = Color.FromArgb(21, 17, 15);
         AutoScaleMode = AutoScaleMode.None;
@@ -96,12 +99,25 @@ internal sealed class LauncherWindow : Form
         Controls.Add(splash);
         splash.BringToFront();
         SizeChanged += (_, _) => FitArt();
-        FormClosing += (_, e) => { if (busy) e.Cancel = true; };
+        FormClosing += (_, e) => { if (busy && !searching) e.Cancel = true; };
         FormClosed += (_, _) => lifetime.Cancel();
         Shown += async (_, _) => await LoadUi();
     }
 
     protected override bool ShowWithoutActivation => stand is not null;
+
+    // Паритет с Conan (строка 7, L:1986-1995): окно без рамки получает WS_MINIMIZEBOX и WS_SYSMENU, чтобы
+    // щелчок по значку на панели задач сворачивал и разворачивал его. [NOT-TESTED]
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            const int WS_MINIMIZEBOX = 0x00020000, WS_SYSMENU = 0x00080000;
+            var parameters = base.CreateParams;
+            parameters.Style |= WS_MINIMIZEBOX | WS_SYSMENU;
+            return parameters;
+        }
+    }
 
     private async Task LoadUi()
     {
@@ -120,6 +136,9 @@ internal sealed class LauncherWindow : Form
             core.Settings.AreDevToolsEnabled = stand is not null;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            // Перетаскивание окна за фон (паритет, строка 5): области CSS `app-region: drag` WebView2 считает
+            // заголовком окна; кнопки и поля помечены `no-drag` в round-two.css. [NOT-TESTED]
+            core.Settings.IsNonClientRegionSupportEnabled = true;
             core.SetVirtualHostNameToFolderMapping("komp.test", Path.Combine(AppContext.BaseDirectory, "ui"),
                 CoreWebView2HostResourceAccessKind.DenyCors);
             core.NavigationStarting += (_, eventArgs) =>
@@ -197,7 +216,11 @@ internal sealed class LauncherWindow : Form
         }
         if (busy)
         {
+            // Паритет с Conan (таблица паритета, строки 6 и 10): свернуть окно можно всегда, закрыть — пока идёт
+            // только поиск игры; установку и загрузку закрытие не прерывает. [NOT-TESTED]
             if (command == "cancel-download") activeDownload?.Cancel();
+            else if (command == "minimize") WindowState = FormWindowState.Minimized;
+            else if (command == "close" && searching) Close();
             return;
         }
         try
@@ -224,8 +247,10 @@ internal sealed class LauncherWindow : Form
                         searched = true;
                         if (feedStatus is not null) _ = RefreshFeed();
                         busy = true;
+                        searching = true;
                         Post(new { kind = "game", game = new Game("searching") });
                         copies = await Task.Run(() => Discovery.Find(stand?.SearchRoots, stand?.SteamRoot));
+                        searching = false;
                         if (copies.Length == 1) await InspectFolder(copies[0]);
                         Post(new { kind = "game", game });
                         PostFeed();
@@ -379,6 +404,13 @@ internal sealed class LauncherWindow : Form
                         game = await Task.Run(() => planner.Inspect(game.Root));
                         throw;
                     }
+                    // Правило 26 Николая и паритет с Conan (строка 56): «Играть» запускает игру и закрывает лаунчер.
+                    // Стенд оставляет окно открытым, чтобы прочитать результат. [NOT-TESTED]
+                    if (stand is null)
+                    {
+                        busy = false;
+                        Close();
+                    }
                     break;
                 case "minimize":
                     WindowState = FormWindowState.Minimized;
@@ -400,7 +432,7 @@ internal sealed class LauncherWindow : Form
                 : ex.Message });
             TraceOperation(command + " failed " + ex.GetType().Name + " " + ex.HResult);
         }
-        finally { busy = false; }
+        finally { busy = false; searching = false; }
     }
 
     private async Task ApplyConfirmed(Choice choice)

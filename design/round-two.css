@@ -495,3 +495,9 @@ body.native-shell { min-width: 0; overflow: hidden; }
 .native-shell #previews, .native-shell .stronghold { width: 100vw; }
 .native-shell .stronghold { height: 100vh; box-shadow: none; }
 .native-shell dialog { max-height: calc(100vh - 24px); overflow-y: auto; }
+/* Window drag by the background, like the Conan launcher (epic 78, parity row 5). WebView2 treats
+   app-region: drag as the window caption; every control and dialog stays clickable. [NOT-TESTED] */
+.native-shell .stronghold { app-region: drag; }
+.native-shell .stronghold button, .native-shell .stronghold a, .native-shell .stronghold input,
+.native-shell .stronghold select, .native-shell .stronghold label, .native-shell .stronghold [role="menu"],
+.native-shell .stronghold .language-picker, .native-shell dialog, .native-shell dialog * { app-region: no-drag; }

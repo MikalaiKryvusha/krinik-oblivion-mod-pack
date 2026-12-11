@@ -65,6 +65,10 @@ internal static class Program
 
             var planner = catalogPath is null ? new Planner(null) : Planner.Load(catalogPath);
 
+            // Паритет с Conan (строка 62): неожиданная ошибка в окне показывает своё сообщение на двух языках,
+            // а лаунчер продолжает работу; стандартное окно .NET игрок не видит. [NOT-TESTED]
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (_, e) => ShowUnexpected(e.Exception, args is ["--stand", _]);
             Application.SetHighDpiMode(stand?.DpiUnaware == true ? HighDpiMode.DpiUnaware : HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -81,6 +85,19 @@ internal static class Program
             MessageBox.Show(ex.Message, "Проверка установки KOMP", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
+    }
+
+    private static void ShowUnexpected(Exception error, bool stand)
+    {
+        if (stand)
+        {
+            Console.Error.WriteLine("unexpected " + error.GetType().Name + ": " + error.Message);
+            return;
+        }
+        MessageBox.Show(
+            "В лаунчере произошла непредвиденная ошибка. Окно продолжит работу; если действие не получилось, повторите его.\n" +
+            "The launcher hit an unexpected error. It keeps running; if the action failed, try it again.\n\n" + error.Message,
+            "Krinik Oblivion Mod Pack", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     // Разработчику: KOMP_DEV_FEED направляет обычный путь игрока на локальную ленту, чтобы пройти установку
