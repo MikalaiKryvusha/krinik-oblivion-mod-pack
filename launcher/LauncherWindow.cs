@@ -106,6 +106,17 @@ internal sealed class LauncherWindow : Form
 
     protected override bool ShowWithoutActivation => stand is not null;
 
+    // Окно фиксированного размера: двойной щелчок по области перетаскивания (WebView2 app-region) и системная команда
+    // «Развернуть» его не разворачивают. MaximizeBox = false этого не держит: проверка 11.12 19:28 развернула окно на
+    // 3840×2160 двойным щелчком по фону. [NOT-TESTED]
+    protected override void WndProc(ref Message m)
+    {
+        const int WM_SYSCOMMAND = 0x0112, SC_MAXIMIZE = 0xF030, WM_NCLBUTTONDBLCLK = 0x00A3;
+        if (m.Msg == WM_NCLBUTTONDBLCLK) return;
+        if (m.Msg == WM_SYSCOMMAND && ((int)m.WParam & 0xFFF0) == SC_MAXIMIZE) return;
+        base.WndProc(ref m);
+    }
+
     // Паритет с Conan (строка 7, L:1986-1995): окно без рамки получает WS_MINIMIZEBOX и WS_SYSMENU, чтобы
     // щелчок по значку на панели задач сворачивал и разворачивал его. [NOT-TESTED]
     protected override CreateParams CreateParams
