@@ -128,6 +128,7 @@
     restore: 'Вернуть исходный файл', remove: 'Удалить', conflict: 'Конфликт', prepare: 'Подготовить перевод',
   };
 
+  document.body.classList.add('native-shell');
   screen.classList.add('native-preview');
   const windowControls = screen.querySelector('.window-controls');
   windowControls.removeAttribute('aria-hidden');
@@ -338,7 +339,7 @@
     const { action } = button.dataset;
     if (!['folder', 'install', 'native-remove', 'native-play', 'report'].includes(action)) return;
     event.stopPropagation();
-    if (action === 'report') { send('feedback'); return; }
+    if (action === 'report') { send('feedback', {uiLanguage:document.documentElement.lang}); return; }
     if (action === 'folder') {
       showGame({ ...game, status: 'checking' });
       send('choose-folder');
@@ -452,4 +453,6 @@
   });
   showGame(game);
   send('ready');
+  Promise.allSettled([document.fonts.ready, ...Array.from(screen.querySelectorAll('img'), img => img.decode())])
+    .then(() => send('ui-painted'));
 })();

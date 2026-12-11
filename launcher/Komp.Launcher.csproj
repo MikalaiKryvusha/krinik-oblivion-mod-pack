@@ -17,12 +17,13 @@
     <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../mods/KrinikOblivionManager/logo.png" LogicalName="KOMP.StartupLogo" />
     <Compile Include="../feedback/FeedbackReport.cs;../feedback/FeedbackWindow.cs" />
     <Content Include="../pack/compat/local-010/**/*" Link="compat/local-010/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../pack/compat/dec10-010/catalog.json" Link="compat/dec10-010/catalog.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../pack/compat/manager-010/catalog.json" Link="compat/manager-010/catalog.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" GeneratePathProperty="true" />
-    <Content Include="../design/round-two.html;../design/round-two.css;../design/round-two.js;../design/native-preview.js"
+    <Content Include="../design/round-two.html;../design/round-two.css;../design/round-two.js;../design/native-preview.js;../design/launcher-language.js"
              Link="ui/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../design/assets/*.webp" Exclude="../design/assets/hill-city.webp"
              Link="ui/assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -2,3 +2,7 @@
 /design/flow-map/screens-stronghold/
 /launcher/bin/
 /launcher/obj/
+# KAIF hook state of the agent's sessions, never part of the product
+.kaif/
+# Pack art is copied from the private art folder by the pack build; binaries stay out of the public history
+/pack/*/payload/art/

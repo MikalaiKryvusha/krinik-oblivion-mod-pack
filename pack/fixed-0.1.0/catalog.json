@@ -164,6 +164,223 @@
       "size": 166,
       "sha256": "826747b95d250ecaf3c0a50faf5114b8d64c98364d85cbca47ce8306c6c4b88e",
       "original": null
+    },
+    "art/wallpapers/INDEX.md": {
+      "path": "KrinikOblivionModPack/art/wallpapers/INDEX.md",
+      "source": "art/wallpapers/INDEX.md",
+      "size": 1094,
+      "sha256": "1c6e802a5121a9768d2e5ec7be2446c45101149919781b189f7aac134b065ea7",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_1080p_1920x1080.png",
+      "size": 3008415,
+      "sha256": "69dee7b821052575a96728a43f488df1508a3f5b442240ecf4c7d7a3d11d0880",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_2K_2560x1440.png",
+      "size": 4917697,
+      "sha256": "45c1243e7457837d6a6c47e40465bc6666030f5767233e707bf032bdbb5a2fde",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.png",
+      "size": 9751116,
+      "sha256": "32254ee1b7cf56f531b43896efefc9633cafac18bf4bdee5abe93227f69a1dd7",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_1080p_1920x1080.png",
+      "size": 3510348,
+      "sha256": "44b18dde4213df4318e46b6264ac3c47394380c12e6777829c36dd1f245f0988",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_2K_2560x1440.png",
+      "size": 6046346,
+      "sha256": "a579160ef54f2cd0ab502abd634b9efb7dfe8ad7564c43017e4d84fb2ba79369",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_4K_3840x2160.png",
+      "size": 13166638,
+      "sha256": "9e6385be433b72b6d40a55534cd266124525edd22cc3b5c8e387b0dfa274991f",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_1080p_1920x1080.png",
+      "size": 3280610,
+      "sha256": "84944cb7fb30bbf009c06ab5d4c48f0ee775522d4fe7e4c127b53dd2d979a819",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_2K_2560x1440.png",
+      "size": 5394644,
+      "sha256": "fd726217e2b731e609342c1fbe3228f1f4965d05e13d0b6009b61051232d0074",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_4K_3840x2160.png",
+      "size": 10779059,
+      "sha256": "85064b677c2afa26ecff84142547aabf4bbf788f11b439a0cab7e4e9f789f289",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_1080p_1920x1080.png",
+      "size": 3770712,
+      "sha256": "effd9586d152a4b78ef184b832850f3eb6cdcb3b791eebbb53b11feb78e9597f",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_2K_2560x1440.png",
+      "size": 6503286,
+      "sha256": "51ec1645c10a23f938efa6df91ba72c452dffc0af84f0184637b39f43629885f",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_4K_3840x2160.png",
+      "size": 14094110,
+      "sha256": "e5c6c6892ff8c8d17e5a1ab0acc1a3d4ddbdd5e60aa33ef3ca51bcbfcc74460f",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_1080p_1920x1080.png",
+      "size": 3371551,
+      "sha256": "57a2af319f707f8be8795c57b3b744fb2931ca0c2a8fac597552fcf055873276",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_2K_2560x1440.png",
+      "size": 5512465,
+      "sha256": "3e34ee12489ed72287c9e485e5c6e09b1179200f7ac068afcd83675af4f4c530",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_4K_3840x2160.png",
+      "size": 10974131,
+      "sha256": "123780cacf3e24220fa12d28a593c25a2188eae139679a427d9c4e8386c7ba81",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_1080p_1920x1080.png",
+      "size": 3847967,
+      "sha256": "807e2715ebc75e7955fc6a979be5f7d3cf383113fb822f11b60d8f45155174b5",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_2K_2560x1440.png",
+      "size": 6605498,
+      "sha256": "0ce7da655e5a67ea473542d8eed9bfa50e285162c8916710c64722465dd23980",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_4K_3840x2160.png",
+      "size": 14264465,
+      "sha256": "88b1912d63c5ce0b882a5e75f14a05efd864f9d381e8846bcd0e1999c34eca40",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_1080p_1920x1080.png",
+      "size": 2360701,
+      "sha256": "7dee69f5f5ad549c1653812a9ad1e0e3d69c24514525ac2a5a24d5f1ef90cf35",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_2K_2560x1440.png",
+      "size": 3799702,
+      "sha256": "03a2c3dafabc21748451cab985b4d7d138d40015add2ebc15ce693c1fecdba33",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_4K_3840x2160.png",
+      "size": 7445467,
+      "sha256": "9b8422fc278c050520438b47cb333d8e0b8baff428a2fb84a8f0b05b513ca29e",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_1080p_1920x1080.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_1080p_1920x1080.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_1080p_1920x1080.png",
+      "size": 2856745,
+      "sha256": "5582cfb62c5631a83c8160d1d1c7196ed346a28351542c3fc4a90941203efcd2",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_2K_2560x1440.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_2K_2560x1440.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_2K_2560x1440.png",
+      "size": 4870159,
+      "sha256": "a511165619bd6b5e7b4908ec0ff88e7a47b6f801b88e923b00658573f3bb2b46",
+      "original": null
+    },
+    "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_4K_3840x2160.png": {
+      "path": "KrinikOblivionModPack/art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_4K_3840x2160.png",
+      "source": "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_4K_3840x2160.png",
+      "size": 10548981,
+      "sha256": "f02997caf8156e61c98afeaccca4a2d22671725ab6d05a7ff273b7c245566497",
+      "original": null
+    },
+    "art/icons/KOMP_Icon_1_v1.ico": {
+      "path": "KrinikOblivionModPack/art/icons/KOMP_Icon_1_v1.ico",
+      "source": "art/icons/KOMP_Icon_1_v1.ico",
+      "size": 540504,
+      "sha256": "7c1c1926fa197202ef8e5666b1892f41487148843db69dfcd75fe4cc56e1da94",
+      "original": null
+    },
+    "art/icons/KOMP_Icon_2_v1.ico": {
+      "path": "KrinikOblivionModPack/art/icons/KOMP_Icon_2_v1.ico",
+      "source": "art/icons/KOMP_Icon_2_v1.ico",
+      "size": 586578,
+      "sha256": "3a3f922b46f7197504387e092b8e4c1592f9f208e7af1dcba84ecc837065f1b5",
+      "original": null
+    },
+    "art/icons/KOMP_Icon_3_v1.ico": {
+      "path": "KrinikOblivionModPack/art/icons/KOMP_Icon_3_v1.ico",
+      "source": "art/icons/KOMP_Icon_3_v1.ico",
+      "size": 543454,
+      "sha256": "73c28c69171421737c168307b43e8159c05c3e9af0eb6e144591f58f21ae3214",
+      "original": null
+    },
+    "art/icons/KOMP_Icon_4_v1.ico": {
+      "path": "KrinikOblivionModPack/art/icons/KOMP_Icon_4_v1.ico",
+      "source": "art/icons/KOMP_Icon_4_v1.ico",
+      "size": 885001,
+      "sha256": "473a2f3a9b294e4f7890d61de3d9487a53b3e47b9f83805a001bab3da153171b",
+      "original": null
+    },
+    "art/icons/KOMP_Icon_5_v1.ico": {
+      "path": "KrinikOblivionModPack/art/icons/KOMP_Icon_5_v1.ico",
+      "source": "art/icons/KOMP_Icon_5_v1.ico",
+      "size": 555156,
+      "sha256": "4677b63b215bc501727f99e3b5463ef5bde705044b1013df956ca2d1e50cec8d",
+      "original": null
+    },
+    "art/icons/KOMP_Icon_6_v1.ico": {
+      "path": "KrinikOblivionModPack/art/icons/KOMP_Icon_6_v1.ico",
+      "source": "art/icons/KOMP_Icon_6_v1.ico",
+      "size": 584723,
+      "sha256": "301d8b9511cc490e5e976af16e504c19f6808d07e9c08da3bd7746f08cdfbf90",
+      "original": null
     }
   },
   "profiles": [
@@ -175,7 +392,38 @@
         "uorp-deluxe",
         "version.dll",
         "OblivionPerfFix.ini",
-        "order-fixed-en"
+        "order-fixed-en",
+        "art/icons/KOMP_Icon_1_v1.ico",
+        "art/icons/KOMP_Icon_2_v1.ico",
+        "art/icons/KOMP_Icon_3_v1.ico",
+        "art/icons/KOMP_Icon_4_v1.ico",
+        "art/icons/KOMP_Icon_5_v1.ico",
+        "art/icons/KOMP_Icon_6_v1.ico",
+        "art/wallpapers/INDEX.md",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_4K_3840x2160.png"
       ],
       "plugins": [
         "Oblivion.esm",
@@ -218,7 +466,38 @@
         "order-fixed-ru",
         "uorp-ru-plugin",
         "uorp-ru-strings",
-        "ru-lang"
+        "ru-lang",
+        "art/icons/KOMP_Icon_1_v1.ico",
+        "art/icons/KOMP_Icon_2_v1.ico",
+        "art/icons/KOMP_Icon_3_v1.ico",
+        "art/icons/KOMP_Icon_4_v1.ico",
+        "art/icons/KOMP_Icon_5_v1.ico",
+        "art/icons/KOMP_Icon_6_v1.ico",
+        "art/wallpapers/INDEX.md",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_1_v1_ultrasharp_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_2_v1_ultrasharp_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_3_v1_ultrasharp_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_digitalart_4K_3840x2160.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_1080p_1920x1080.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_2K_2560x1440.png",
+        "art/wallpapers/KOMP_Wallpaper_4_v1_ultrasharp_4K_3840x2160.png"
       ],
       "plugins": [
         "Oblivion.esm",
@@ -303,5 +582,9 @@
       "sha256": "0d80e9071a736aa1555a0ad6cf404b9c7a18ae763a8e72dba61c5ec23b70c7b3",
       "url": "https://www.nexusmods.com/oblivionremastered/mods/1966?tab=files&file_id=18318"
     }
-  }
+  },
+  "previousRecipes": [
+    "c50d7091849ce25f193413f209b29f999353d94d05dfc83826528f2fd6bfbf80",
+    "d211f2e42f0e1072202747e6d6d9dac51d1a63c48b61c566d20abd4a109ff3d9"
+  ]
 }

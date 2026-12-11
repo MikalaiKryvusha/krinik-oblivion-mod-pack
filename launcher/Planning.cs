@@ -363,7 +363,8 @@ internal sealed class Planner
         CheckRelative(path);
         if (path.Contains('\\') || path.Split('/').Any(part => part.Contains('~') && part != "~mods") ||
             !(path.StartsWith("OblivionRemastered/", StringComparison.Ordinal) ||
-              path.StartsWith("MagicLoader/", StringComparison.Ordinal)) ||
+              path.StartsWith("MagicLoader/", StringComparison.Ordinal) ||
+              path.StartsWith("KrinikOblivionModPack/art/", StringComparison.Ordinal)) ||
             Matches(path, Shipping))
             throw new InvalidDataException("Каталог содержит путь за пределами файлов сборки: " + path);
     }

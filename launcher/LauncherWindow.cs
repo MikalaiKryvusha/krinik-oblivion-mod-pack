@@ -7,6 +7,8 @@ namespace Komp.Launcher;
 
 internal sealed class LauncherWindow : Form
 {
+    private const double WindowScale = 0.55;
+    private const double ContentScale = 0.65;
     private const string UiAddress = "https://komp.test/round-two.html?screen=stronghold";
     private Planner planner;
     private readonly Planner initialPlanner;
@@ -20,6 +22,7 @@ internal sealed class LauncherWindow : Form
     private readonly Queue<string> imports;
     private readonly Queue<string?> picks;
     private readonly Stopwatch startup = Stopwatch.StartNew();
+    private readonly PictureBox splash = new() { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };
     private readonly WebView2 web = new() { Dock = DockStyle.Fill };
     private Game game = new("unselected");
     private string[] copies = [];
@@ -44,7 +47,7 @@ internal sealed class LauncherWindow : Form
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP"), "Releases");
         downloads = new PackDownload(storage, stand?.Feed is { } url ? new Uri(url) : null);
         this.stand = stand;
-        diagnosticFile = Path.Combine(stand?.Output ?? Program.PortableDirectory, "KOMP-logs", "launcher.log");
+        diagnosticFile = Path.Combine(stand?.Output ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP"), "KOMP-logs", "launcher.log");
         TraceOperation("start");
         installer = InstallerFor(planner, catalogFile);
         picks = new Queue<string?>(stand?.Folders ?? []);
@@ -53,19 +56,41 @@ internal sealed class LauncherWindow : Form
         FormBorderStyle = FormBorderStyle.None;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = Color.FromArgb(21, 17, 15);
-        var area = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1280, 720);
-        var width = stand?.Width ?? Math.Min(1280, area.Width);
-        var height = stand?.Height ?? Math.Min(720, area.Height);
-        ClientSize = new Size(width, height);
-        if (stand is not null)
+        AutoScaleMode = AutoScaleMode.None;
+        StartPosition = FormStartPosition.Manual;
+        if (stand is { SystemWindowSize: false })
         {
-            StartPosition = FormStartPosition.Manual;
-            Location = new Point(SystemInformation.VirtualScreen.Right + 32, area.Top);
+            ClientSize = new Size(stand.Width, stand.Height);
+            Location = new Point(SystemInformation.VirtualScreen.Right + 32, Screen.PrimaryScreen!.WorkingArea.Top);
             ShowInTaskbar = false;
         }
-        else StartPosition = FormStartPosition.CenterScreen;
+        else
+        {
+            var monitor = Screen.FromPoint(Cursor.Position);
+            Location = monitor.WorkingArea.Location;
+            ShowInTaskbar = stand is null;
+            Load += (_, _) =>
+            {
+                SizeForMonitor(monitor.WorkingArea, DeviceDpi, true);
+                if (stand is not null) Location = new Point(SystemInformation.VirtualScreen.Right + 32, monitor.WorkingArea.Top);
+            };
+            DpiChanged += (_, e) => BeginInvoke(() =>
+                SizeForMonitor(Screen.FromRectangle(e.SuggestedRectangle).WorkingArea, DeviceDpi, false));
+        }
         if (stand is null || stand.Feed is not null) feedStatus = "checking";
+        using (var logo = typeof(LauncherWindow).Assembly.GetManifestResourceStream("KOMP.StartupLogo")!)
+        using (var image = Image.FromStream(logo))
+            splash.Image = new Bitmap(image);
+        splash.BackColor = BackColor;
+        splash.Resize += (_, _) =>
+        {
+            var margin = (int)Math.Round(splash.Width * (1 - 0.5 * ContentScale / WindowScale) / 2);
+            splash.Padding = new Padding(margin, 0, margin, 0);
+        };
+        splash.Disposed += (_, _) => splash.Image?.Dispose();
         Controls.Add(web);
+        Controls.Add(splash);
+        splash.BringToFront();
         SizeChanged += (_, _) => FitArt();
         FormClosing += (_, e) => { if (busy) e.Cancel = true; };
         FormClosed += (_, _) => lifetime.Cancel();
@@ -81,7 +106,7 @@ internal sealed class LauncherWindow : Form
             var data = stand is null
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP", "WebView")
                 : Path.Combine(stand.Output, "webview");
-            var options = new CoreWebView2EnvironmentOptions();
+            var options = new CoreWebView2EnvironmentOptions { Language = System.Globalization.CultureInfo.CurrentUICulture.Name };
             if (stand is not null)
                 options.AdditionalBrowserArguments = $"--remote-debugging-port={stand.Port} --disable-backgrounding-occluded-windows";
             var runtime = await CoreWebView2Environment.CreateAsync(
@@ -122,11 +147,21 @@ internal sealed class LauncherWindow : Form
         }
     }
 
+    private void SizeForMonitor(Rectangle area, int dpi, bool center)
+    {
+        var scale = WindowScale * Math.Min(dpi / 96d, Math.Min(area.Width / 1280d, area.Height / 720d));
+        ClientSize = new Size((int)Math.Round(1280 * scale), (int)Math.Round(720 * scale));
+        Location = center
+            ? new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2)
+            : new Point(Math.Clamp(Left, area.Left, area.Right - Width), Math.Clamp(Top, area.Top, area.Bottom - Height));
+        FitArt();
+    }
+
     private void FitArt()
     {
         if (web.CoreWebView2 is null || ClientSize.Width == 0 || ClientSize.Height == 0) return;
         var scale = DeviceDpi / 96d;
-        web.ZoomFactor = Math.Min(ClientSize.Width / (1280 * scale), ClientSize.Height / (720 * scale));
+        web.ZoomFactor = ContentScale / WindowScale * Math.Min(ClientSize.Width / (1280 * scale), ClientSize.Height / (720 * scale));
     }
 
     // The local page sends actions. It cannot provide a filesystem path or edit a calculated plan.
@@ -141,6 +176,11 @@ internal sealed class LauncherWindow : Form
         if (payload.ValueKind != JsonValueKind.Object || !payload.TryGetProperty("action", out var action) ||
             action.ValueKind != JsonValueKind.String) return;
         var command = action.GetString();
+        if (command == "ui-painted")
+        {
+            if (!splash.IsDisposed) { splash.Dispose(); TraceOperation("home-visible"); }
+            return;
+        }
         if (command == "stand-capture" && stand is not null)
         {
             if (!payload.TryGetProperty("frame", out var name) || name.ValueKind != JsonValueKind.String) return;
@@ -164,7 +204,7 @@ internal sealed class LauncherWindow : Form
                     var saved = stand?.GameUserDirectory is { } testUser ? Path.Combine(testUser,"Saved") :
                         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Oblivion Remastered\Saved");
                     using (var form = new Krinik.Feedback.FeedbackWindow(game.Root ?? "", saved, diagnosticFile,
-                        SelfUpdate.Version, game.Installed?.Language == "en")) form.ShowDialog(this);
+                        SelfUpdate.Version, payload.TryGetProperty("uiLanguage", out var uiLanguage) && uiLanguage.GetString() == "en", 1.30f)) form.ShowDialog(this);
                     break;
                 case "ready":
                     Post(new { kind = "ready", game, dpi = DeviceDpi, runtime = web.CoreWebView2.Environment.BrowserVersionString,

@@ -16,14 +16,14 @@ namespace Krinik.Feedback
         readonly bool en;
         readonly string game, saved, launcherLog, version;
         string T(string ru,string english){return en?english:ru;}
-        public FeedbackWindow(string gameRoot,string savedDir,string log,string build,bool english)
+        public FeedbackWindow(string gameRoot,string savedDir,string log,string build,bool english,float visualScale=1f)
         {
             en=english;game=gameRoot;saved=savedDir;launcherLog=log;version=build;
             SuspendLayout();
             AutoScaleDimensions=new SizeF(96,96);
             AutoScaleMode=AutoScaleMode.Dpi;
             Text=T("Отзыв о сборке","Pack feedback")+" — Krinik Oblivion";
-            Font=new Font("Segoe UI",11f);MinimumSize=new Size(660,460);ClientSize=new Size(800,540);
+            Font=new Font("Segoe UI",11f*visualScale);MinimumSize=new Size(660,460);ClientSize=new Size(800,540);
             StartPosition=FormStartPosition.CenterScreen;
             BackColor=Color.FromArgb(245,239,222);ForeColor=Color.FromArgb(48,38,28);
             var body=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(20),ColumnCount=1,RowCount=7};
@@ -35,7 +35,8 @@ namespace Krinik.Feedback
             body.Controls.Add(note,0,1);
             var collect=Button(T("Собрать журналы","Collect logs"));
             body.Controls.Add(collect,0,2);body.Controls.Add(entries,0,3);body.Controls.Add(preview,0,4);
-            var status=new Label{AutoSize=true,MaximumSize=new Size(700,0),Text=T("Журналы необязательны. Проверьте содержимое архива перед отправкой.","Logs are optional. Review the archive contents before sharing.")};
+            var status=new Label{AutoSize=true,MaximumSize=new Size(700,0),Visible=false};
+            status.TextChanged+=(a,b)=>{status.Visible=status.Text.Length>0;};
             body.Controls.Add(status,0,5);
             var bar=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink};
             var save=Button(T("Сохранить ZIP…","Save ZIP…"));var show=Button(T("Показать ZIP","Show ZIP"));show.Enabled=false;
@@ -73,6 +74,7 @@ namespace Krinik.Feedback
                     "&body="+Uri.EscapeDataString(draft),status);
             };
             issue.Click+=(a,b)=>Open("https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues/new",status);
+            if(visualScale!=1f)Scale(new SizeF(visualScale,visualScale));
             ResumeLayout(true);
         }
         static Button Button(string text){return new Button{Text=text,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,

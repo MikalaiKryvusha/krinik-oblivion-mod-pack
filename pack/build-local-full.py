@@ -61,7 +61,11 @@ def assemble(out, game, archives, map_archive, launcher):
     catalog = json.loads(base_recipe)
     catalog["fixedBaseRecipe"] = hashlib.sha256(base_recipe).hexdigest()
     catalog["previousRecipe"] = hashlib.sha256((ROOT / "compat/dec10-010/catalog.json").read_bytes()).hexdigest()
-    catalog["previousRecipes"] = [hashlib.sha256((ROOT / "compat/manager-010/catalog.json").read_bytes()).hexdigest()]
+    catalog["previousRecipes"] = [hashlib.sha256((ROOT / "compat/manager-010/catalog.json").read_bytes()).hexdigest(),
+                                  "a0819d14c02ed1e5a9f845d45dbfa0e8b0779cca8a0588629b441e87ed96fea3",
+                                  "9e1f1ed63dc23674ab85cabc1e18ea771d3536c9ddcc8ca9d2c2a89c7250b793",
+                                  "c50d7091849ce25f193413f209b29f999353d94d05dfc83826528f2fd6bfbf80"]
+    catalog["previousRecipes"].extend(['5bced81a928d3b94f1fd3c45da315df76c4dbaae8aad420f32f5a6154af9ee0d', 'd211f2e42f0e1072202747e6d6d9dac51d1a63c48b61c566d20abd4a109ff3d9'])
     if snap["release"] != catalog["release"]:
         raise ValueError("Base and overlay releases differ")
     expected_exe = "KrinikOblivion_" + subprocess.check_output(

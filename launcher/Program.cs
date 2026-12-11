@@ -3,7 +3,7 @@ namespace Komp.Launcher;
 internal sealed record Stand(string? Catalog, int Port, string?[] Folders, string Output,
     string[] SearchRoots, string? SteamRoot = null, int Width = 1280, int Height = 720,
     bool DpiUnaware = false, string? RuntimeDirectory = null, string? ApplyRoot = null, string? Feed = null,
-    string[]? ImportFiles = null, string? GameUserDirectory = null, bool InspectPlans = false);
+    string[]? ImportFiles = null, string? GameUserDirectory = null, bool InspectPlans = false, bool SystemWindowSize = false);
 
 internal static class Program
 {

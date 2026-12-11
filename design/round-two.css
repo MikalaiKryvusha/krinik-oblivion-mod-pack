@@ -399,7 +399,7 @@ dialog {
   border: 1px solid #a88958;
   color: #33251b;
   background: radial-gradient(ellipse at 30% 0%, #f5e8c6, #ddc69b);
-  box-shadow: 0 24px 65px #0d0705ca;
+  box-shadow: none;
   color-scheme: light;
 }
 dialog::backdrop { background: #1e1411bb; }
@@ -473,3 +473,25 @@ dialog[data-surface="about"] {
 .native-operations small { display: block; color: #634b36; }
 
 dialog progress { width: 100%; accent-color: #825d2b; margin: 14px 0; }
+
+.window-controls { z-index: 4; }
+.language-picker { position: relative; }
+.language-picker button { cursor: pointer; }
+.language-picker [aria-expanded="true"] { filter: brightness(1.25); }
+.language-picker [aria-expanded="true"] .icon-chevron { transform: rotate(180deg); }
+.language-options {
+  position: absolute; z-index: 5; top: calc(100% + 3px); right: 0;
+  min-width: 134px; padding: 3px; border: 1px solid #c69b57;
+  background: #30271f; box-shadow: 0 3px 8px #0008;
+}
+.language-options button {
+  width: 100%; padding: 7px 12px; color: #ffedc5; text-align: left;
+  border: 0; border-left: 3px solid transparent; background: transparent; font: 16px var(--serif);
+}
+.language-options button[aria-checked="true"] { border-left-color: #e4b466; }
+.language-options button:hover, .language-options button:focus-visible { background: #594637; }
+/* WebView fits the controls at their requested scale; the panorama fills the client. */
+body.native-shell { min-width: 0; overflow: hidden; }
+.native-shell #previews, .native-shell .stronghold { width: 100vw; }
+.native-shell .stronghold { height: 100vh; box-shadow: none; }
+.native-shell dialog { max-height: calc(100vh - 24px); overflow-y: auto; }

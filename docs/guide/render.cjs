@@ -143,9 +143,9 @@ function renderHtml(doc, mods, lang) {
     const members = mods.filter(m => m.category === cat)
     const records = members.map(m => `
       <div class="mod">
-        <h4><a href="${escapeHtml(m.url)}">${escapeHtml(m.name)}</a></h4>
+        <h4>${m.url ? `<a href="${escapeHtml(m.url)}">${escapeHtml(m.name)}</a>` : escapeHtml(m.name)}</h4>
         ${m.ruOnly ? '<span class="locale">' + t.russianOnly + '</span>' : ''}
-        <p><strong>${lang === 'ru' ? 'Автор' : 'Author'}</strong> · ${escapeHtml(m.author)}</p>
+        ${m.author ? `<p><strong>${lang === 'ru' ? 'Автор' : 'Author'}</strong> · ${escapeHtml(m.author)}</p>` : ''}
         <p>${inline(m[lang])}</p>
       </div>`).join('')
     return '<section><h3 id="category-' + i + '">' + t.categories[i] + '</h3>' + records + '</section>'

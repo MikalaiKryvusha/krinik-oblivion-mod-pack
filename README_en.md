@@ -19,9 +19,9 @@
   <a href="#two-editions">Editions</a> · <a href="#install-and-play">Installation</a> · <a href="#update-or-uninstall">Removal</a> · <a href="#in-game-feedback">Feedback</a> · <a href="docs/guide/KOMP-0.1.0-EN.pdf">Player’s guide (PDF)</a> · <a href="docs/releases/0.1.0.md#english">Release notes</a>
 </p>
 
-**Full pairs Krinik’s own KrinikOblivionManager with 73 source projects in English or 80 in Russian. Fixed Vanilla keeps the original gameplay and adds the unofficial patches and engine fixes. Both editions use the same Windows launcher.**
+**Cyrodiil is worth returning to for the journey alone. Krinik Oblivion Mod Pack brings the world of Oblivion Remastered to life and gives you more freedom to explore it, fight your way through it and shape the hero you become.**
 
-Your journey begins with a voice from the next cell in the Imperial Prison. Beyond the city gates, Bruma and Cheydinhal have new lighting, travellers carry torches, and extra map markers give you places to explore. Choose how much of Cyrodiil you want to change.
+At dusk, you see a light on the road long before you can make out the traveller carrying the torch. The city lights are already in sight, but you passed an Ayleid ruin a little way back, and dawn is hours away. The Full edition makes it easier to follow that impulse. Find your bearings, change weapons in the heat of a fight and find your way back to the place you walked past last time. You can spend a whole evening on the road to Cheydinhal and never quite get there.
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher.zip"><img src="art/storefront/download-en.webp" width="275" alt="Download the Windows x64 launcher"></a></p>
 
@@ -95,7 +95,7 @@ English uses the game's original text and voices. Russian includes Segnetofaza�
 | 52 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Designed to show numerical health, magicka and fatigue. Version 1.0.1 rejects this game executable at startup, so the panel is inactive in this build. |
 | 53 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Press E to confirm your selection in most menus. |
 | 54 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Highlights equipped items in purple in your inventory. |
-| 55 | [Oblivicon](https://www.nexusmods.com/oblivionremastered/mods/4077) | NeuroticNinjah | Replaces the inventory icons for weapons and armor. |
+| 55 | OblivionUI | | Other improvements to the game’s user interface. |
 | 56 | [Display Date Time Location](https://www.nexusmods.com/oblivionremastered/mods/4370) | yakuzadeso | Displays the in-game time, date and current location in the menu. |
 | 57 | [NL-Tag Remover](https://www.nexusmods.com/oblivionremastered/mods/473) | Meridiano | Removes the [NL] tag from the names of items added or changed by mods. |
 | 58 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Replaces young male and female face textures. Argonian and Khajiit face textures are unaffected. |

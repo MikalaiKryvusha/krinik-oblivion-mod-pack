@@ -89,7 +89,7 @@ internal sealed partial class PackDownload
             if (Matches(TryHash(destination), asset.Sha256)) return destination;
             var url = new Uri(asset.Url);
             if (standFeed is not null) url = new Uri(standFeed, url.AbsolutePath);
-            await TransferFile(url, destination + ".part", asset, meter, token);
+            await TransferFile(url, destination + ".part", asset, meter, token, retryDigest: true);
             File.Move(destination + ".part", destination, true);
             return destination;
         }

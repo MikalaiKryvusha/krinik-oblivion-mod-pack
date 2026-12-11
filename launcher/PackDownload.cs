@@ -265,10 +265,12 @@ internal sealed partial class PackDownload(string root, Uri? standFeed)
         finally { File.Delete(tmp); }
     }
 
-    internal static async Task TransferFile(Uri url, string part, ReleaseAsset asset, IProgress<Transfer> progress, CancellationToken token)
+    internal static async Task TransferFile(Uri url, string part, ReleaseAsset asset, IProgress<Transfer> progress, CancellationToken token, bool retryDigest = false)
     {
         var timer = Stopwatch.StartNew();
-        for (var attempt = 0; attempt < 2; attempt++)
+        var retriedRange = false;
+        var retriedDigest = false;
+        while (true)
         {
             var start = File.Exists(part) ? new FileInfo(part).Length : 0L;
             if (start >= asset.Bytes)
@@ -284,6 +286,8 @@ internal sealed partial class PackDownload(string root, Uri? standFeed)
             if (start > 0 && response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable)
             {
                 File.Delete(part);
+                if (retriedRange) throw new InvalidDataException("Сервер отклонил диапазон повторно.");
+                retriedRange = true;
                 continue;
             }
             response.EnsureSuccessStatusCode();
@@ -324,8 +328,9 @@ internal sealed partial class PackDownload(string root, Uri? standFeed)
             }
             if (Matches(Hash(part), asset.Sha256)) return;
             File.Delete(part);
-            if (start == 0) throw new InvalidDataException("Скачанный архив повреждён. Скачайте его ещё раз.");
+            if (retriedDigest || (start == 0 && !retryDigest))
+                throw new InvalidDataException("Скачанный файл повреждён. Повторите загрузку.");
+            retriedDigest = true;
         }
-        throw new InvalidDataException("Не удалось продолжить загрузку. Повторите попытку.");
     }
 }
