@@ -111,6 +111,7 @@ function stronghold() {
       <small></small>
     </section>
     <button class="plate about-button" type="button" data-action="about">О сборке</button>
+    <button class="plate about-button guide-button" type="button" data-action="guide">Руководство</button>
     <button class="plate about-button feedback-button" type="button" data-action="report">Отзыв</button>`;
 }
 
@@ -211,6 +212,7 @@ const messages = {
   mods: ['Моды', 'В списке можно будет прочитать, что меняет каждый мод, и выбрать, какие необязательные моды включить.'],
   updates: ['Обновления', 'В этом разделе лаунчер будет проверять обновления сборки и самого лаунчера.'],
   report: ['Отзыв', 'В лаунчере здесь открывается окно отзыва. Вы можете написать Кринику и по желанию собрать журналы игры.'],
+  guide: ['Руководство', 'В лаунчере эта кнопка открывает руководство игрока.'],
   play: ['Запуск игры', 'Эта кнопка запускает Oblivion Remastered с установленной сборкой.'],
   'pack-update': ['Обновление сборки', 'Доступна версия сборки 0.2.0.'],
   'launcher-update': ['Обновление лаунчера', 'Доступна версия лаунчера 1.1.0.'],

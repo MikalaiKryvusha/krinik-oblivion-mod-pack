@@ -134,11 +134,11 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .stronghold-heading { position: absolute; top: 31px; left: 40px; display: grid; justify-items: start; gap: 10px; }
 .stronghold { --rail-bottom: 40px; }
 .stronghold .brand { position: relative; }
-.stronghold .about-button { bottom: calc(var(--rail-bottom) + 35px); }
-.stronghold .feedback-button { left: 225px; }
-.stronghold .stronghold-status { position: static; }
-.stronghold .window-controls { position: absolute; top: 24px; right: 30px; }
-.stronghold .launcher-version { position: absolute; left: 50px; bottom: var(--rail-bottom); }
+/* Николай 2026-12-11 22:17: слева внизу «О сборке» и «Руководство»; плашка версии лаунчера — вверху справа под кнопками окна, как у Conan */
+.stronghold .about-button { bottom: var(--rail-bottom); }
+.stronghold .guide-button { left: 225px; }
+/* 22:21 «вот тут в ряд и отзыв поставь»: «Отзыв» — третьей в том же ряду */
+.stronghold .feedback-button { left: 415px; }
 .pack-version {
   margin-top: 9px;
   color: #f3ead4;
@@ -193,9 +193,11 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
   gap: 5px;
   justify-self: end;
   width: 146px;
-  height: 27px;
+  height: 29px;
   margin: 0;
-  background: var(--window-version) center / 100% 100% no-repeat;
+  /* Николай 2026-12-11 22:21 «стиль обводок разный, баг»: плашка версии — та же картинка, что у «RU», нарезкой на девять частей, углы не тянутся */
+  border: 8px solid transparent;
+  border-image: var(--window-language) 64 fill / 8px stretch;
   color: #f1e4cb;
   font: 500 14px/1 var(--serif);
   font-variant-numeric: tabular-nums;
@@ -461,7 +463,8 @@ dialog[data-surface="about"] {
 
 .native-preview .install-status { max-width: 380px; flex-wrap: wrap; }
 .native-preview .native-version { flex-basis: 100%; color: #decba8; font-size: 11px; }
-.native-preview button.window-control { padding: 0; border: 0; }
+/* Николай 2026-12-11 22:20 «баг»: на кадрах KUIPS вокруг «RU» проступала серая кнопка браузера — обнуление рамки и фона стояло только в окне */
+button.window-control { padding: 0; border: 0; background-color: transparent; }
 .native-preview button.window-control:hover { filter: brightness(1.17); }
 .native-preview .primary:disabled { opacity: .53; cursor: default; }
 .native-preview [hidden] { display: none; }
