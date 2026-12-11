@@ -32,6 +32,7 @@ internal sealed class LauncherWindow : Form
     private ReleaseList? releases;
     private GameRelease? offer;
     private string? feedStatus;
+    private readonly Uri? feed;
     private int feedView;
     private sealed record Choice(string Intent, FilePlan Plan, Planner Planner, string Catalog, InstallTransaction Installer,
         Planner? Previous = null);
@@ -45,10 +46,13 @@ internal sealed class LauncherWindow : Form
         imports = new Queue<string>(stand?.ImportFiles ?? []);
         var storage = Path.Combine(stand?.Output ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP"), "Releases");
-        downloads = new PackDownload(storage, stand?.Feed is { } url ? new Uri(url) : null);
+        // Одна лента на всё окно: стендовая, локальная лента разработчика или публичный GitHub (null).
+        feed = stand?.Feed is { } url ? new Uri(url) : Program.DeveloperFeed();
+        downloads = new PackDownload(storage, feed);
         this.stand = stand;
         diagnosticFile = Path.Combine(stand?.Output ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KOMP"), "KOMP-logs", "launcher.log");
         TraceOperation("start");
+        if (stand is null && feed is not null) TraceOperation("developer-feed " + feed);
         installer = InstallerFor(planner, catalogFile);
         picks = new Queue<string?>(stand?.Folders ?? []);
         Text = "Krinik Oblivion Mod Pack";
@@ -256,7 +260,7 @@ internal sealed class LauncherWindow : Form
                     using (var stop = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
                     {
                         activeDownload = stop;
-                        try { await Task.Run(() => SelfUpdate.Apply(launcher, stand?.Feed is { } address ? new Uri(address) : null, updateMeter, stop.Token)); }
+                        try { await Task.Run(() => SelfUpdate.Apply(launcher, feed, updateMeter, stop.Token)); }
                         finally { activeDownload = null; }
                     }
                     busy = false;
@@ -457,7 +461,7 @@ internal sealed class LauncherWindow : Form
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         try
         {
-            releases = await ReleaseFeed.Read(new Uri(stand?.Feed ?? ReleaseFeed.Public), timeout.Token);
+            releases = await ReleaseFeed.Read(feed ?? new Uri(ReleaseFeed.Public), timeout.Token);
             feedStatus = "loaded";
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }

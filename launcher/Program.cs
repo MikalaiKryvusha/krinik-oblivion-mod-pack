@@ -83,6 +83,21 @@ internal static class Program
         }
     }
 
+    // Разработчику: KOMP_DEV_FEED направляет обычный путь игрока на локальную ленту, чтобы пройти установку
+    // в настоящую игру без GitHub. Стендовый режим ставит только в отдельную копию игры (эпик 78, план 80, шаг 1.0).
+    // Принимается только http на локальном узле без строки запроса; другой адрес останавливает запуск, а не уводит
+    // лаунчер на GitHub молча. Без переменной путь игрока не меняется.
+    // [NOT-TESTED]
+    internal static Uri? DeveloperFeed()
+    {
+        var value = Environment.GetEnvironmentVariable("KOMP_DEV_FEED");
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var feed) || feed.Scheme != "http" || !feed.IsLoopback ||
+            feed.Query.Length != 0)
+            throw new InvalidDataException("KOMP_DEV_FEED должна указывать на локальный HTTP-сервер.");
+        return feed;
+    }
+
     private static void CheckStandOutput(string output)
     {
         // Steam can discover a copy outside the explicitly configured picker folders.
