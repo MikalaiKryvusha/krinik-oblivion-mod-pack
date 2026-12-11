@@ -211,6 +211,6 @@ Krinik Oblivion Mod Pack is made by Krinik.
 
 ## Thanks
 
-Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in the [mod list](#mod-list).
+Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game, and to the SynthVoiceRu team for the Russian voice-over. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in the [mod list](#mod-list).
 
 Thank you, and enjoy the game!
