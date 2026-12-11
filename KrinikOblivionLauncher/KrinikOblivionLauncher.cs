@@ -132,7 +132,8 @@ static class KrinikOblivionLauncher
     // внутри; кнопка по умолчанию — «Нет» (судья 2026-11-17, epic 55 B7 п. 4). [TESTED: 2026-11-18 · stand L9 · KUMM testcases/reports/2026-11-18_conan-launcher-b7-verification.md]
     internal const string OLD_BUNDLE_ARG = "--old-bundle";
     static readonly System.Text.RegularExpressions.Regex BUNDLE_NAME = new System.Text.RegularExpressions.Regex(@"^Krinik_[A-Za-z0-9_]+$");
-    static readonly string[] GAME_SIGNS = { "Saved", "Content", "Binaries", "ConanSandbox" };
+    // Признаки игры внутри папки: у Oblivion Remastered — папка OblivionRemastered (так начинается каждый путь карты catalog.json). [NOT-TESTED]
+    static readonly string[] GAME_SIGNS = { "Saved", "Content", "Binaries", "OblivionRemastered" };
     static string oldBundle;
 
     internal static void OfferOldBundle(Form form)
