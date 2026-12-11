@@ -21,7 +21,7 @@
 
 **Krinik Oblivion Mod Pack расширяет и дополняет Oblivion Remastered. Живой и насыщенный мир Сиродила становится удобнее и захватывает надолго.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher.exe"><img src="art/storefront/download-ru.webp" width="275" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivion_0.3.0.exe"><img src="art/storefront/download-ru.webp" width="275" alt="Скачать лаунчер для Windows"></a></p>
 
 ## Два варианта сборки
 
