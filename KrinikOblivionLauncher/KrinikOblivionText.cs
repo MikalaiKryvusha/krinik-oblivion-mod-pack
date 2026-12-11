@@ -27,8 +27,8 @@ static class Ui
     static Ui()
     {
         // --- окно
-        S("window.title", "Сборка модов Krinik Mod Pack {0} для Conan Exiles Enhanced {1}", "Krinik Mod Pack {0} for Conan Exiles Enhanced {1}");
-        S("head.title", "Сборка модов Krinik Mod Pack {0}", "Krinik Mod Pack {0}");
+        S("window.title", "Krinik Oblivion Mod Pack {0} для The Elder Scrolls IV: Oblivion Remastered {1}", "Krinik Oblivion Mod Pack {0} for The Elder Scrolls IV: Oblivion Remastered {1}");
+        S("head.title", "Krinik Oblivion Mod Pack {0}", "Krinik Oblivion Mod Pack {0}");
         S("caps.minimize", "Свернуть", "Minimize");
         S("caps.close", "Закрыть", "Close");
         S("caps.language", "Язык окна", "Window language");
@@ -126,9 +126,9 @@ static class Ui
         S("m.cancel", "Отмена", "Cancel");
         S("m.list", "Копии игры", "Game copies");
         // --- выбор папки игры
-        S("pick.title", "Папка игры Conan Exiles: в ней лежит ConanSandbox.exe", "The Conan Exiles folder, the one that holds ConanSandbox.exe");
-        S("pick.wrong", "В папке {0} нет игры Conan Exiles: в ней нет файла ConanSandbox.exe.\n\nУкажите папку, в которую установлена игра.",
-                        "The folder {0} holds no Conan Exiles: there is no ConanSandbox.exe in it.\n\nChoose the folder the game is installed in.");
+        S("pick.title", "Папка игры Oblivion Remastered: в ней лежит OblivionRemastered.exe", "The Oblivion Remastered folder, the one that holds OblivionRemastered.exe");
+        S("pick.wrong", "В папке {0} нет игры Oblivion Remastered: в ней нет файла OblivionRemastered.exe.\n\nУкажите папку, в которую установлена игра.",
+                        "The folder {0} holds no Oblivion Remastered: there is no OblivionRemastered.exe in it.\n\nChoose the folder the game is installed in.");
         // --- табличка «Отзыв»
         S("report.title", "Как прислать отзыв или отчёт о падении", "How to send feedback or a crash report");
         S("report.1", "1. Нажмите «Собрать отчёт». Игру закрывать не обязательно.", "1. Press «Collect report». The game may stay open.");

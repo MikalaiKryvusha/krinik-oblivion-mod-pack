@@ -432,7 +432,7 @@ sealed class Launcher
         string pack = PackShown(), gv = GameShown();
         Form.Text = Ui.F("window.title", pack, gv);
         Form.Title = Ui.F("head.title", pack);
-        Form.GameName = "Conan Exiles Enhanced " + gv;
+        Form.GameName = "Oblivion Remastered " + gv;
         Form.GameVersion = gv;
         Form.PackVersion = pack;
         Form.LauncherLine = Ui.F("launcher.version", BuildInfo.LauncherVersion);
@@ -535,7 +535,8 @@ sealed class Launcher
         {
             // Сборка стоит: «Играть» и «Удалить сборку», списка состояния нет (`[OWNER]` 2026-11-18 10:18–10:19). Новее для этой игры — плашка.
             gold = main; main.Text = Ui.T("btn.play"); mainAction = Play;
-            low.Add(uninstall);
+            // Вид Обливиона: «Удалить сборку» стоит над «Играть», на месте будущей кнопки «Настройки сборки» (план 84, шаги 5а, 11). [NOT-TESTED]
+            if (Skin.On) mid.Add(uninstall); else low.Add(uninstall);
             var r = BuildRelease();
             string installed = game.BuildVersion ?? Bundle.PackVersion(here);
             id = "installed";
@@ -1296,6 +1297,41 @@ static class Lettering
 }
 
 // Металл Конана: медь и золото букв логотипа (art/logos/conan-exiles-enhanced-logo-3x.webp) и тёмное железо его таблички.
+// Плашки вида Обливиона — картинки «Слоновой кости» окна 0.2.0 (`github/design/assets`, в res/ их кладёт make_res.py: .NET Framework не читает WebP).
+// Нарезка на девять частей, как border-image макета: углы не тянутся при любой ширине кнопки. Нет картинки — null, и плашка рисуется металлом.
+// Шесть ответов (KUMM researches/efficient-code): рисование — по WM_PAINT кнопки, 9 DrawImage на плашку, картинки загружены один раз. [NOT-TESTED]
+static class Skin
+{
+    static readonly Bitmap Primary = KrinikOblivionLauncher.LoadBitmap("res.plate-primary.png"), Secondary = KrinikOblivionLauncher.LoadBitmap("res.plate-secondary.png");
+    const float CORNER = .24f;   // угол нарезки — доля высоты картинки в исходнике и высоты плашки на экране
+    public static bool On => Primary != null && Secondary != null;
+
+    public static Bitmap For(ColorBlend face) =>
+        face == Metal.GoldFace || face == Metal.GoldHover || face == Metal.GoldDown ? Primary : Secondary;
+
+    public static RectangleF Nine(Graphics g, Bitmap img, RectangleF d, float brightness)
+    {
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        float sc = img.Height * CORNER, dc = Math.Min(d.Height * CORNER, d.Width / 2f);
+        float[] sx = { 0, sc, img.Width - sc, img.Width }, sy = { 0, sc, img.Height - sc, img.Height };
+        float[] dx = { d.Left, d.Left + dc, d.Right - dc, d.Right }, dy = { d.Top, d.Top + dc, d.Bottom - dc, d.Bottom };
+        using (var ia = new ImageAttributes())
+        {
+            ia.SetWrapMode(WrapMode.TileFlipXY);
+            if (brightness != 1f) ia.SetColorMatrix(new ColorMatrix { Matrix00 = brightness, Matrix11 = brightness, Matrix22 = brightness });
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 3; c++)
+                {
+                    var dest = Rectangle.Round(RectangleF.FromLTRB(dx[c], dy[r], dx[c + 1], dy[r + 1]));
+                    if (dest.Width > 0 && dest.Height > 0)
+                        g.DrawImage(img, dest, sx[c], sy[r], sx[c + 1] - sx[c], sy[r + 1] - sy[r], GraphicsUnit.Pixel, ia);
+                }
+        }
+        return RectangleF.Inflate(d, -dc / 2f, -d.Height * .1f);
+    }
+}
+
 static class Metal
 {
     public static Color Html(string hex) => ColorTranslator.FromHtml(hex);
@@ -1380,6 +1416,16 @@ static class Metal
 
     static RectangleF Plaque(Graphics g, Rectangle bounds, float scale, ColorBlend rimBlend, ColorBlend faceBlend, Color sheen)
     {
+        // Вид Обливиона (план 84, шаг 5а; Николай 2026-12-11 22:16 «вот это красиво» про окно 0.2.0): плашка — картинка «Слоновой кости» 0.2.0,
+        // светлое лицо (золото Conan) — бумажная «Играть», тёмное — обычная кнопка. Металл ниже остаётся запасным, если картинок нет. [NOT-TESTED]
+        var skin = Skin.For(faceBlend);
+        if (skin != null)
+        {
+            // Наведение — ярче на 15 %, как filter: brightness() макета; погасшая кнопка — темнее.
+            bool hover = faceBlend == GoldHover || faceBlend.Colors[0].ToArgb() == Html("#56412b").ToArgb();
+            float bright = rimBlend == RimOff ? .62f : hover ? 1.15f : 1f;
+            return Skin.Nine(g, skin, new RectangleF(bounds.X, bounds.Y, bounds.Width, bounds.Height), bright);
+        }
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         var outer = new RectangleF(bounds.X, bounds.Y, bounds.Width, bounds.Height);
@@ -1799,6 +1845,10 @@ sealed class MetalWindow : Form
     readonly Bitmap wallpaper = KrinikOblivionLauncher.LoadBitmap("res.wallpaper.jpg");
     readonly Bitmap logoGame = KrinikOblivionLauncher.LoadBitmap("res.logo-game.png"), logoPack = KrinikOblivionLauncher.LoadBitmap("res.logo-pack.png");
     readonly Bitmap frameTop = KrinikOblivionLauncher.LoadBitmap("res.frame_h.png"), frameLeft = KrinikOblivionLauncher.LoadBitmap("res.frame_v.png");
+    // Вид Обливиона: гравированный разделитель под номером сборки (макет .brand::after) и шрифт номера — Georgia, как у кнопок.
+    readonly Bitmap divider = KrinikOblivionLauncher.LoadBitmap("res.divider.png");
+    Rectangle dividerRect;
+    static readonly FontFamily SerifFont = SystemFamily("Georgia", "Times New Roman");
     readonly Bitmap frameBottom, frameRight;
     // Имена кнопок окна ставит Retext из таблицы языка (Ui).
     readonly CaptionButton minimize = new CaptionButton(false, ""), close = new CaptionButton(true, "");
@@ -2206,6 +2256,46 @@ sealed class MetalWindow : Form
                 if (need > h) h = (int)Math.Ceiling(need);
             }
 
+            if (Skin.On)
+            {
+                // Вид Обливиона (план 84, шаг 5а; макет round-two.css × 0.75 = окно 960×540): «Играть» внизу справа (справа 35, снизу 40, 285×76, 28 px),
+                // над ней по центру кнопки середины (224×51, 16 px) и панель состояния; снизу слева ряд «Руководство», «Отзыв» (слева 35, шаг 190,
+                // 176×44, 18 px; Николай 22:17–22:21). Ссылки и «Что нового» на главном экране не показываются: их место — окно «О сборке». [NOT-TESTED]
+                const float K = .75f;
+                int gw = Px(285 * K), gh = Px(76 * K), gx = w - Px(35 * K) - gw, gy = h - Px(40 * K) - gh;
+                if (gold != null) { SetPixelFont(gold, (gold.Text.Length > 8 ? 22f : 28f) * K * s); gold.Bounds = new Rectangle(gx, gy, gw, gh); }
+                int top = gold != null ? gy : h - Px(40 * K);
+                int mw = Px(224 * K), mh = Px(51 * K), mx = gx + (gw - mw) / 2;
+                for (int i = mid.Count - 1; i >= 0; i--)
+                {
+                    SetPixelFont(mid[i], 16f * K * s);
+                    top -= Px(10 * K) + mh;
+                    mid[i].Bounds = new Rectangle(mx, top, mw, mh);
+                }
+                panel.Visible = !panel.Empty;
+                if (!panel.Empty)
+                {
+                    int ph = panel.Measure(gw, s);
+                    top -= Px(10 * K) + ph;
+                    panel.Bounds = new Rectangle(gx, top, gw, ph);
+                }
+                float lx = 35 * K * s;
+                foreach (var b in low)
+                {
+                    SetPixelFont(b, 18f * K * s);
+                    b.Bounds = new Rectangle((int)Math.Round(lx), h - Px(40 * K) - Px(44 * K), Px(176 * K), Px(44 * K));
+                    lx += 190 * K * s;
+                }
+                if (gameNotes != null) gameNotes.Visible = false;
+                if (packNotes != null) packNotes.Visible = false;
+                foreach (var run in linkBlock) run.Path.Dispose();
+                linkBlock = new List<Run>();
+                links.Clear();
+                linksKey = "skin";
+                if (asideOn) aside.Location = AsideAt(h, s, linksH);
+            }
+            else
+            {
             // Столбик сверху вниз: золотая главная, панель состояния, середина; низ — от нижнего края вверх.
             float y = COL_TOP * s;
             if (gold != null) { gold.Bounds = new Rectangle(colX, (int)Math.Round(y), colW, Px(PLAY_H)); y += (PLAY_H + COL_GAP) * s; }
@@ -2236,6 +2326,7 @@ sealed class MetalWindow : Form
                 linksKey = lk.ToString();
             }
             if (asideOn) aside.Location = AsideAt(h, s, linksH);
+            }
 
             var size = new Size(Px(CAP_W), Px(CAP_H));
             close.Bounds = new Rectangle(w - Px(CAPS_RIGHT) - size.Width, Px(CAPS_TOP), size.Width, size.Height);
@@ -2325,6 +2416,27 @@ sealed class MetalWindow : Form
     // Под заголовком по центру — название игры; «для» висит слева от него и в центровку не входит (18:37). Возвращает низ шапки.
     float LayoutTitle(float s)
     {
+        // Вид Обливиона (план 84, шаг 5а; макет round-two.css .stronghold-heading, числа 1280×720 × 0.75 = окно 960×540): белый логотип сборки слева
+        // вверху (31 / 40, ширина 316), под ним номер сборки (Georgia 600 21px #f3ead4, отступ 9) и гравированный разделитель (245×23, отступ 7).
+        // Названия сборки и игры буквами нет — их несёт логотип. [NOT-TESTED]
+        if (logoPack != null)
+        {
+            const float K = .75f;
+            float lw = 316f * K * s, lh = lw * logoPack.Height / logoPack.Width, lx = 40f * K * s, ly = 31f * K * s;
+            logoGameRect = Rectangle.Empty;
+            logoPackRect = Rectangle.Round(new RectangleF(lx, ly, lw, lh));
+            float bottom = ly + lh, cx = lx + lw / 2;
+            if (!string.IsNullOrEmpty(PackVersion))
+            {
+                float px = 21f * K * s, vw = Lettering.Width(PackVersion, SerifFont, FontStyle.Bold, px, 0f);
+                float vtop = bottom + 9f * K * s;
+                head.Add(new List<Run> { TextRun(PackVersion, SerifFont, px, 0f, cx - vw / 2, vtop + px * .917f, Metal.Html("#f3ead4"), FontStyle.Bold) });
+                bottom = vtop + px * 1.136f;
+            }
+            float dw = 245f * K * s, dh = 23f * K * s;
+            dividerRect = Rectangle.Round(new RectangleF(cx - dw / 2, bottom + 7f * K * s, dw, dh));
+            return dividerRect.Bottom;
+        }
         float top = TOP * s;
         float hG = LOGO_GAME_H * s, wG = logoGame != null ? hG * logoGame.Width / logoGame.Height : 0f;
         float hP = LOGO_PACK_H * s, wP = logoPack != null ? hP * logoPack.Width / logoPack.Height : 0f;
@@ -2508,7 +2620,7 @@ sealed class MetalWindow : Form
     void RenderNow()
     {
         int w = canvas.Width, h = canvas.Height;
-        string bk = string.Join("|", w, h, logoGameRect, logoPackRect);
+        string bk = string.Join("|", w, h, logoGameRect, logoPackRect, dividerRect);
         if (baseLayer == null || bk != baseKey) { baseLayer?.Dispose(); baseLayer = RenderBase(w, h); baseKey = bk; }
         cache?.Dispose();
         cache = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
@@ -2537,6 +2649,7 @@ sealed class MetalWindow : Form
             DrawShade(g, w, h);
             DrawImage(g, logoGame, logoGameRect);
             DrawImage(g, logoPack, logoPackRect);
+            DrawImage(g, divider, dividerRect);
             try { DrawFrame(g, w, h); }
             catch (Exception ex) when (ex is ArgumentException || ex is ExternalException || ex is InvalidOperationException) { Log("рамка не нарисовалась: " + ex); }
         }
@@ -2615,11 +2728,11 @@ sealed class MetalWindow : Form
 
     // Затемнение под текстом (18:32 «затемнение под текстом ок верни») — три градиента ::before макета 11, цвет rgb(6,4,2):
     // сверху вниз .78 → .35 на 22 % → 0 на 34 %; снизу вверх .82 → 0 на 38 %; справа налево .82 → .55 на 26 % → 0 на 40 %.
+    // Вид Обливиона (план 84, шаг 5а): вуаль окна 0.2.0 (.stronghold --veil макета round-two.css) — сверху .28 → 0 на 26 %, снизу 0 от 73 % → .31.
+    // Тёмная тень Conan (.78/.82 с трёх сторон) прятала обои. [NOT-TESTED]
     static void DrawShade(Graphics g, int w, int h)
     {
-        Shade(g, new RectangleF(0, 0, w, h), 90f, (.78f, 0f), (.35f, .22f), (0f, .34f), (0f, 1f));
-        Shade(g, new RectangleF(0, 0, w, h), 90f, (0f, 0f), (0f, .62f), (.82f, 1f));
-        Shade(g, new RectangleF(0, 0, w, h), 180f, (.82f, 0f), (.55f, .26f), (0f, .40f), (0f, 1f));
+        Shade(g, new RectangleF(0, 0, w, h), 90f, (.28f, 0f), (0f, .26f), (0f, .73f), (.31f, 1f));
     }
 
     static void Shade(Graphics g, RectangleF r, float angle, params (float alpha, float pos)[] stops)
