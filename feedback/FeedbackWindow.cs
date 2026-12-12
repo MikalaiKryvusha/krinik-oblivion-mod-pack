@@ -143,7 +143,11 @@ namespace Krinik.Feedback
             worker.Start();
         }
 
-        string Subject() { return T("Отзыв о Krinik Oblivion Mod Pack ", "Krinik Oblivion Mod Pack feedback ") + version; }
+        string Subject(FeedbackReport report)
+        {
+            return T("Отзыв о Krinik Oblivion Mod Pack", "Krinik Oblivion Mod Pack feedback")
+                + (string.IsNullOrEmpty(report.PackVersion) ? "" : " " + report.PackVersion);
+        }
 
         // Сведения о сборке игрока под его текстом (Николай 2026-12-12 01:15: «сразу подставляй нужные данные о клиенте и его сборке»): сборка из
         // журнала раскладки, версия игры от лаунчера, версия лаунчера, Windows и что с журналами. Папки и имя пользователя в письмо не идут.
@@ -157,7 +161,7 @@ namespace Krinik.Feedback
             lines.Append("—\n");
             lines.Append(T("Сборка: Krinik Oblivion Mod Pack ", "Mod pack: Krinik Oblivion Mod Pack ")).Append(pack).Append('\n');
             if (!string.IsNullOrEmpty(gameVersion)) lines.Append(T("Игра: Oblivion Remastered ", "Game: Oblivion Remastered ")).Append(gameVersion).Append('\n');
-            lines.Append(T("Лаунчер: ", "Launcher: ")).Append(version).Append('\n');
+            lines.Append(launcherLog == null ? T("Программа отзыва: ", "Feedback tool: ") : T("Лаунчер: ", "Launcher: ")).Append(version).Append('\n');
             lines.Append("Windows: ").Append(Environment.OSVersion.Version.ToString()).Append(Environment.Is64BitOperatingSystem ? " x64" : "").Append('\n');
             lines.Append(attached ? T("Журналы игры — во вложении: ", "Game logs are attached: ") : T("Журналы игры — архив для вложения: ", "Game logs — the archive to attach: "))
                  .Append(Path.GetFileName(zip));
@@ -166,7 +170,7 @@ namespace Krinik.Feedback
 
         string Send(string text, FeedbackReport report, string zip)
         {
-            int code = Mapi.Send(AUTHOR_MAIL, Subject(), text + "\n\n" + Details(report, zip, true), zip);
+            int code = Mapi.Send(AUTHOR_MAIL, Subject(report), text + "\n\n" + Details(report, zip, true), zip);
             Log("отзыв: Simple MAPI " + (code == Mapi.NO_CLIENT ? "пропущен: почтовая программа по умолчанию не названа" : "вернул " + code) + ", архив " + zip);
             if (code == Mapi.SUCCESS) return T("Почтовая программа открыла письмо Кринику с журналами игры во вложении. Спасибо за отзыв!",
                                                 "Your mail program opened an email to Krinik with the game logs attached. Thank you for the feedback!");
@@ -175,7 +179,7 @@ namespace Krinik.Feedback
             // Почтовой программы с MAPI нет: письмо по ссылке mailto (текст до 1500 знаков, полный — в архиве) и архив в Проводнике.
             string body = (text.Length <= 1500 ? text : text.Substring(0, 1500) + "\n\n" + T("Полный текст отзыва — в архиве.", "The full text is in the archive."))
                         + "\n\n" + Details(report, zip, false);
-            bool mailOpened = Open("mailto:" + AUTHOR_MAIL + "?subject=" + Uri.EscapeDataString(Subject()) + "&body=" + Uri.EscapeDataString(body));
+            bool mailOpened = Open("mailto:" + AUTHOR_MAIL + "?subject=" + Uri.EscapeDataString(Subject(report)) + "&body=" + Uri.EscapeDataString(body));
             Open("explorer.exe", "/select,\"" + zip + "\"");
             return mailOpened
                 ? T("Почтовая программа открыла письмо Кринику. Перетащите в письмо архив с журналами игры из окна Проводника.",

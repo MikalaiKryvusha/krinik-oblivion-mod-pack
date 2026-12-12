@@ -304,8 +304,8 @@ static class Ui
         S("setup.lang.en", "Английский", "English");
         S("setup.variant", "Вариант сборки", "Mod pack edition");
         S("setup.fixed", "Исправленная ваниль", "Fixed Vanilla");
-        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.",
-                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.0.");
+        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.1.",
+                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.1.");
         S("setup.full", "Полная сборка Krinik Oblivion Mod Pack", "Full Krinik Oblivion Mod Pack");
         S("setup.full.note", "Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.",
                              "Changes the gameplay, makes the game more comfortable and gives more reasons to explore the living world of Cyrodiil.");

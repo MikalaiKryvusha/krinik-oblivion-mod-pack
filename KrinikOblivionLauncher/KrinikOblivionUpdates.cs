@@ -327,7 +327,7 @@ static class Bundle
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidOperationException)
         {
-            MetalWindow.Log("pack\\modpack.json не прочитан: " + ex.Message);
+            MetalWindow.Log("catalog.json не прочитан: " + ex.Message);
         }
         lock (cache) cache[here] = d;
         return d;
@@ -650,7 +650,7 @@ static class SelfUpdate
 }
 
 /// «Установить сборку» и «Обновить сборку» (KUMM plan 54, epic 55 B, plans/57 phases 3–4). Три источника сборки:
-//   1) сборка уже распакована рядом с лаунчером (Local: install.ps1 и pack\modpack.json в его папке) — ставится как есть;
+//   1) сборка уже распакована рядом с лаунчером (Local: catalog.json и payload в его папке) — ставится как есть;
 //   2) части архива выпуска (Krinik_Mod_Pack_X_Y_Z.zip.001 …) лежат рядом с лаунчером (Beside: игрок скачал их сам) — сверяются по SHA-256, не качаются
 //      и не удаляются (это файлы игрока);
 //   3) частей нет — скачиваются с GitHub в папку игры (<игра>\<архив>_parts) с докачкой, каждая сверяется по SHA-256.
@@ -729,16 +729,17 @@ sealed class BuildUpdate
         }
     }
 
-    // Сборка, распакованная рядом с лаунчером: в его папке install.ps1 и pack\modpack.json с версией. null — рядом такой нет.
+    // Сборка, распакованная рядом с лаунчером: в его папке catalog.json и payload с версией. null — рядом такой нет.
     public static string LocalBundle(string here) =>
-        File.Exists(Path.Combine(here, "install.ps1")) && Bundle.PackVersionIn(here) != null ? Path.GetFullPath(here).TrimEnd('\\') : null;
+        Directory.Exists(Path.Combine(here, "payload")) && File.Exists(Path.Combine(here, "catalog.json")) && Feed.ParseVersion(Bundle.PackVersionIn(here)) != null ? Path.GetFullPath(here).TrimEnd('\\') : null;
 
-    public static BuildUpdate PrepareLocal(string gameDir, string here)
+    public static BuildUpdate PrepareLocal(string gameDir, string here, string target, string language)
     {
-        var u = new BuildUpdate { GameDir = gameDir, Local = LocalBundle(here), BundleDir = LocalBundle(here) };
+        var local = LocalBundle(here) ?? throw new InvalidDataException(Ui.T("setup.no.map"));
+        var u = new BuildUpdate { GameDir = gameDir, Local = local, BundleDir = local, Target = target, Language = language };
         u.Uninstaller = Path.Combine(gameDir, Bundle.UninstallCmd(here));
-        try { foreach (var f in new DirectoryInfo(u.Local).EnumerateFiles("*", SearchOption.AllDirectories)) u.LocalSize += f.Length; }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+        // The player already has the payload. Only the files of the selected edition need new space.
+        u.LocalSize = KompPlanner.Load(local).ProfileBytes(target, language);
         u.ReadFree();
         return u;
     }

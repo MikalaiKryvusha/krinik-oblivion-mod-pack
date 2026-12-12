@@ -530,6 +530,16 @@
     "author": "Regret"
   },
   {
+    "id": "5862",
+    "name": "Robe Clipping Fixes",
+    "category": "Combat and equipment",
+    "ru": "Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь.",
+    "en": "Fixes gloves and amulets showing through robes after a camera switch or a change of location.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5862",
+    "ruOnly": false,
+    "author": "mrfliptoy"
+  },
+  {
     "id": "3444",
     "name": "AutoConfirmPoison",
     "category": "Combat and equipment",
@@ -830,6 +840,16 @@
     "author": "Halk Hogan PL"
   },
   {
+    "id": "609",
+    "name": "Classic Blackwood Company Armor",
+    "category": "Characters and armor",
+    "ru": "Возвращает доспехам и щитам компании «Чёрный лес» тёмный цвет из оригинала.",
+    "en": "Restores the dark metal of the original Blackwood Company armor and shields.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/609",
+    "ruOnly": false,
+    "author": "ProhagonCreations"
+  },
+  {
     "id": "3987",
     "name": "Fix Persistent Character Glow",
     "category": "Characters and armor",
@@ -905,10 +925,10 @@
     "category": "Fixes and mod support",
     "ru": "Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше.",
     "en": "Reworks the game's engine in depth: higher FPS and far fewer lags and freezes.",
-    "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.0",
+    "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.1",
     "ruOnly": false,
     "author": "LTSharpe and contributors",
-    "authorSource": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/blob/v2.0.0/LICENSE"
+    "authorSource": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/blob/v2.0.1/LICENSE"
   },
   {
     "id": "282",

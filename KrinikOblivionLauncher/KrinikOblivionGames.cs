@@ -148,7 +148,9 @@ static class Games
             if (File.Exists(JournalOf(dir)))
             {
                 c.Kind = CopyKind.Krinik;
-                c.BuildVersion = InstalledVersion(dir);
+                var journal = InstalledJournal(dir);
+                c.BuildVersion = journal?.Version;
+                c.BuildGame = VersionOf(journal?.Launch?.Fingerprint);
                 return c;
             }
             string mods = Path.Combine(dir, "OblivionRemastered", "Content", "Paks", "~mods");
@@ -161,9 +163,9 @@ static class Games
     }
 
     // Номер поставленной сборки — из журнала KOMP; журнал не читается — номер неизвестен (окно покажет «сборка стоит» без номера).
-    static string InstalledVersion(string dir)
+    static KompInstalled InstalledJournal(string dir)
     {
-        try { return KompPlanner.ReadJournal(dir)?.Version; }
+        try { return KompPlanner.ReadJournal(dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException) { return null; }
     }
 

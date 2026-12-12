@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -25,7 +25,7 @@
         },
         {
           "title": "Моды сообщества",
-          "text": "В полной сборке на русском языке 95 модов сообщества, на английском их 88, и к ним добавляются моды Криника."
+          "text": "В полной сборке на русском языке 97 модов сообщества, на английском их 90, и к ним добавляются моды Криника."
         },
         {
           "title": "Установка и обновление",
@@ -58,7 +58,7 @@
         },
         {
           "title": "Community mods",
-          "text": "The Full edition has 95 community mods in Russian and 88 in English, and Krinik's own mods come on top of them."
+          "text": "The Full edition has 97 community mods in Russian and 90 in English, and Krinik's own mods come on top of them."
         },
         {
           "title": "Install and update",
@@ -98,8 +98,8 @@
               ["Вариант и язык", "Что вы получите"],
               ["«Исправленная ваниль» на русском языке", "Исправленную игру, переведённую на русский, с русскими голосами героев."],
               ["«Исправленная ваниль» на английском языке", "Исправленную игру со всеми языками оригинала, в которой по умолчанию включён английский."],
-              ["Полная сборка на русском языке", "«Исправленную ваниль», 95 модов сообщества и моды Криника. Вся игра переведена на русский, а герои говорят русскими голосами."],
-              ["Полная сборка на английском языке", "«Исправленную ваниль», 88 модов сообщества и моды Криника. Доступны все языки оригинала, а по умолчанию включён английский."]
+              ["Полная сборка на русском языке", "«Исправленную ваниль», 97 модов сообщества и моды Криника. Вся игра переведена на русский, а герои говорят русскими голосами."],
+              ["Полная сборка на английском языке", "«Исправленную ваниль», 90 модов сообщества и моды Криника. Доступны все языки оригинала, а по умолчанию включён английский."]
             ]
           }
         ]
@@ -115,7 +115,7 @@
           {
             "title": "Как установить сборку",
             "steps": [
-              "Скачайте лаунчер [KrinikOblivionLauncher_0.3.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.3.0.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
+              "Скачайте лаунчер [KrinikOblivionLauncher_0.4.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.4.0.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
               "Запустите файл, и лаунчер сам найдёт Oblivion Remastered на компьютере.",
               "Нажмите «Установить сборку» и выберите вариант сборки и язык.",
               "Дождитесь, пока лаунчер скачает файлы сборки с GitHub и установит их.",
@@ -228,7 +228,7 @@
         "sections": [
           {
             "title": "Где найти кнопку «Отзыв»",
-            "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Она есть в окне лаунчера, а в полной сборке такая же кнопка стоит под логотипом сборки в главном меню игры.",
+            "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Она есть в окне лаунчера, а в обеих редакциях такая же кнопка стоит под логотипом сборки в главном меню игры.",
             "caption": "Кнопка «Отзыв» в главном меню полной сборки.",
             "image": "art/storefront/feedback-menu.webp"
           },
@@ -282,7 +282,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "Полная сборка на русском языке включает 95 модов сообщества и моды Криника. На английском языке в неё входят 88 модов сообщества и моды Криника: семь модов с пометкой «только с русским языком» нужны лишь русской сборке.",
+      "intro": "Полная сборка на русском языке включает 97 модов сообщества и моды Криника. На английском языке в неё входят 90 модов сообщества и моды Криника: семь модов с пометкой «только с русским языком» нужны лишь русской сборке.",
       "columns": ["№", "Мод", "Автор", "Что меняется для игрока"],
       "russianOnly": "только с русским языком",
       "categories": ["Интерфейс и камера", "Карта и путешествия", "Свет и погода", "Облик мира", "Бой и снаряжение", "Навыки и добыча", "Персонажи и доспехи", "Русский язык", "Исправления и загрузчики модов"]
@@ -315,8 +315,8 @@
               ["Edition and language", "What you get"],
               ["Fixed Vanilla in Russian", "The fixed game, translated into Russian, with Russian character voices."],
               ["Fixed Vanilla in English", "The fixed game with every language of the original, English by default."],
-              ["The Full edition in Russian", "Fixed Vanilla, 95 community mods and Krinik's mods. The whole game is translated into Russian, and the characters speak with Russian voices."],
-              ["The Full edition in English", "Fixed Vanilla, 88 community mods and Krinik's mods. Every language of the original is available, with English as the default."]
+              ["The Full edition in Russian", "Fixed Vanilla, 97 community mods and Krinik's mods. The whole game is translated into Russian, and the characters speak with Russian voices."],
+              ["The Full edition in English", "Fixed Vanilla, 90 community mods and Krinik's mods. Every language of the original is available, with English as the default."]
             ]
           }
         ]
@@ -332,7 +332,7 @@
           {
             "title": "How to install the pack",
             "steps": [
-              "Download the launcher, [KrinikOblivionLauncher_0.3.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.3.0.exe). It is best to put it in the game folder, but it runs from any other folder too.",
+              "Download the launcher, [KrinikOblivionLauncher_0.4.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.4.0.exe). It is best to put it in the game folder, but it runs from any other folder too.",
               "Run the file, and the launcher finds Oblivion Remastered on your computer by itself.",
               "Click “Install mod pack” and choose the edition and the language.",
               "Wait while the launcher downloads the pack's files from GitHub and installs them.",
@@ -445,7 +445,7 @@
         "sections": [
           {
             "title": "Where to find the Feedback button",
-            "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window, and in the Full edition the same button sits below the pack logo in the game's main menu.",
+            "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window, and in both editions the same button sits below the pack logo in the game's main menu.",
             "caption": "The Feedback button in the main menu of the Full edition.",
             "image": "art/storefront/feedback-menu-en.webp"
           },
@@ -499,7 +499,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "In Russian, the Full edition contains 95 community mods and Krinik's mods. In English it contains 88 community mods and Krinik's mods: the seven mods marked “Russian only” are needed only for the Russian install.",
+      "intro": "In Russian, the Full edition contains 97 community mods and Krinik's mods. In English it contains 90 community mods and Krinik's mods: the seven mods marked “Russian only” are needed only for the Russian install.",
       "columns": ["#", "Mod", "Author", "What changes for you"],
       "russianOnly": "Russian only",
       "categories": ["Interface and camera", "Maps and travel", "Light and weather", "World visuals", "Combat and gear", "Skills and gathering", "Characters and armor", "Russian language", "Fixes and mod loaders"]

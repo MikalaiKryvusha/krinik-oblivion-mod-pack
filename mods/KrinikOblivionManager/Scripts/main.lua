@@ -3,7 +3,7 @@ local source = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("/", "\\")
 local mod = assert(source:match("^(.*)\\[^\\]+\\[^\\]+$"))
 local wrapper = "/Game/UI/Modern/Prefabs/Buttons/WBP_MainMenu_Button_Wrapper.WBP_MainMenu_Button_Wrapper_C"
 local clicked = wrapper .. ":BndEvt__WBP_MainMenu_Button_Wrapper_WBP_MainMenu_Button_K2Node_ComponentBoundEvent_0_CommonButtonBaseClicked__DelegateSignature"
-local active, hooked, watching, queued, lastError, lastClick, wanted
+local active, hooked, watching, queued, lastError, wanted
 local pending=true
 local function valid(obj) return obj and obj:IsValid() end
 local function log(s) print("[KrinikOblivionManager] " .. s .. "\n") end
@@ -44,8 +44,7 @@ local function english()
     return true
 end
 local function openFeedback()
-    if lastClick and os.time()-lastClick<2 then return end
-    lastClick=os.time()
+    -- The feedback application already activates the open window via its single-instance mutex.
     -- Windows paths cannot contain quotes. Reject command expansion characters as well.
     local function unavailable(reason)
         log(reason)

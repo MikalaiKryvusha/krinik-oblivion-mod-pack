@@ -10,10 +10,10 @@
   <a href="README_en.md"><img src="https://img.shields.io/badge/English-2C7BE5?style=for-the-badge" alt="English"></a>
 </p>
 
-[![Pack version 0.3.0](https://img.shields.io/badge/Pack_version-0.3.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
+[![Pack version 0.4.0](https://img.shields.io/badge/Pack_version-0.4.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Mods in Russian 1 + 95](https://img.shields.io/badge/Mods_in_Russian-1_%2B_95-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![Mods in English 1 + 88](https://img.shields.io/badge/Mods_in_English-1_%2B_88-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Mods in Russian 1 + 97](https://img.shields.io/badge/Mods_in_Russian-1_%2B_97-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Mods in English 1 + 90](https://img.shields.io/badge/Mods_in_English-1_%2B_90-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -21,7 +21,12 @@
 
 **Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.3.0.exe"><img src="art/storefront/download-en.webp" width="275" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-en.webp" width="275" alt="Download the Windows launcher"></a></p>
+
+<p align="center">
+  <a href="art/storefront/Cyrodiil.mp4"><img src="art/storefront/cyrodiil-film.webp" width="640" alt="Niben bridge at sunset"></a><br>
+  <a href="art/storefront/Cyrodiil.mp4">▶ Watch Cyrodiil in the Full edition</a> · 1:51 · 1080p · 44 MB
+</p>
 
 ## Two editions
 
@@ -59,7 +64,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. If the game is running, close it first.
 
-1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_0.3.0.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
+1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_0.4.0.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
 2. Click “Install mod pack” and choose the edition and the language.
 3. Wait while the launcher downloads the pack's files from GitHub and installs them.
 4. Click “Play”.
@@ -72,11 +77,11 @@ To remove the pack and return your copy of the game to its original state from b
 
 ## Feedback
 
-Click “Feedback” in the launcher window. In the Full edition, the same button sits below the pack logo in the game's main menu. We would love to hear from you: in the feedback window you can leave a review, share ideas or report a bug or a crash. The feedback window can also pack the game's logs into an archive for you to attach to an email or to a message in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues).
+Click “Feedback” in the launcher window. In both editions, the same button sits below the pack logo in the game's main menu. We would love to hear from you: in the feedback window you can leave a review, share ideas or report a bug or a crash. The feedback window can also pack the game's logs into an archive for you to attach to an email or to a message in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues).
 
 ## Krinik Oblivion Mod Pack contents
 
-In Russian, the full pack includes 95 community mods and Krinik's mods. In English it includes 88 community mods and Krinik's mods: the seven mods marked “Russian only” are needed only for the Russian install.
+In Russian, the full pack includes 97 community mods and Krinik's mods. In English it includes 90 community mods and Krinik's mods: the seven mods marked “Russian only” are needed only for the Russian install.
 
 ### Interface and camera
 
@@ -155,69 +160,71 @@ In Russian, the full pack includes 95 community mods and Krinik's mods. In Engli
 | 51 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
 | 52 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
 | 53 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | Robes can be worn with greaves, gloves and boots. |
-| 54 | [AutoConfirmPoison](https://www.nexusmods.com/oblivionremastered/mods/3444) | Wallam | A poison from the quick-access bar goes onto your weapon in one keypress. |
-| 55 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Enchanted weapons and staves hold twice as much charge. |
-| 56 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Your enchanted weapons slowly regain their charge on their own, no soul gems needed. |
-| 57 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Leveled quest rewards grow along with your character. |
-| 58 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Weaker creatures and basic gear keep turning up in the world as you level up. |
+| 54 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Fixes gloves and amulets showing through robes after a camera switch or a change of location. |
+| 55 | [AutoConfirmPoison](https://www.nexusmods.com/oblivionremastered/mods/3444) | Wallam | A poison from the quick-access bar goes onto your weapon in one keypress. |
+| 56 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Enchanted weapons and staves hold twice as much charge. |
+| 57 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Your enchanted weapons slowly regain their charge on their own, no soul gems needed. |
+| 58 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Leveled quest rewards grow along with your character. |
+| 59 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Weaker creatures and basic gear keep turning up in the world as you level up. |
 
 ### Skills and gathering
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 59 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. |
-| 60 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Your attributes can rise above 100. |
-| 61 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Skill levels above 100 still raise your damage and lower the magicka cost of spells. |
-| 62 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Attributes above 100 keep adding to the damage you deal. |
-| 63 | [Magic Skill Leveling Fixed](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Spells earn the right amount of experience, and magic skills keep growing past 100. |
-| 64 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Each new skill point takes more experience than the last. |
-| 65 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Potions you brew are four times as strong. |
-| 66 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Enchantments you make are stronger and hold their charge longer, and armor enchantments are much more powerful. |
-| 67 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Weapons and armor wear out five times more slowly, and each repair earns five times as much Armorer experience. |
-| 68 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Ore and amber veins replenish over time, and clams yield new finds. |
-| 69 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Nirnroot you pick grows back in the same spot over time. |
-| 70 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Varla and Welkynd stones return after a day of game time. |
-| 71 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Silverware, gems, pelts and other odds and ends are worth more. |
+| 60 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. |
+| 61 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Your attributes can rise above 100. |
+| 62 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Skill levels above 100 still raise your damage and lower the magicka cost of spells. |
+| 63 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Attributes above 100 keep adding to the damage you deal. |
+| 64 | [Magic Skill Leveling Fixed](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Spells earn the right amount of experience, and magic skills keep growing past 100. |
+| 65 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Each new skill point takes more experience than the last. |
+| 66 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Potions you brew are four times as strong. |
+| 67 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Enchantments you make are stronger and hold their charge longer, and armor enchantments are much more powerful. |
+| 68 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Weapons and armor wear out five times more slowly, and each repair earns five times as much Armorer experience. |
+| 69 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Ore and amber veins replenish over time, and clams yield new finds. |
+| 70 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Nirnroot you pick grows back in the same spot over time. |
+| 71 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Varla and Welkynd stones return after a day of game time. |
+| 72 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Silverware, gems, pelts and other odds and ends are worth more. |
 
 ### Characters and armor
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 72 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Male and female faces get youthful textures, while Argonians and Khajiit keep their own faces. |
-| 73 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Body skin gets richer surface detail. |
-| 74 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Characters' underwear gets new fabric textures. |
-| 75 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | The shackles in the Imperial Prison fit your character's wrists and ankles. |
-| 76 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | Every race gets new eye textures. |
-| 77 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Dunmer women get younger facial features. |
-| 78 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | Your character leans less on steep slopes. |
-| 79 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Imperial bodies are rendered in much finer detail. |
-| 80 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Khajiit are rendered in finer detail. |
-| 81 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Iron armor gets crisp, high-quality, high-resolution textures. |
-| 82 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Leather armor gets crisp, high-quality, high-resolution textures. |
-| 83 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Ebony armor gets crisp, high-quality, high-resolution textures. |
-| 84 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | The glow from enchanted gear fades when its effect ends. |
-| 85 | [Invisibility and Chameleon Visuals Fix](https://www.nexusmods.com/oblivionremastered/mods/5780) | Zorkanne33 | Invisibility and Chameleon cover all of your gear, and once they wear off, your head, hands, armor and weapon are fully visible again. |
+| 73 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Male and female faces get youthful textures, while Argonians and Khajiit keep their own faces. |
+| 74 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Body skin gets richer surface detail. |
+| 75 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Characters' underwear gets new fabric textures. |
+| 76 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | The shackles in the Imperial Prison fit your character's wrists and ankles. |
+| 77 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | Every race gets new eye textures. |
+| 78 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Dunmer women get younger facial features. |
+| 79 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | Your character leans less on steep slopes. |
+| 80 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Imperial bodies are rendered in much finer detail. |
+| 81 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Khajiit are rendered in finer detail. |
+| 82 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Iron armor gets crisp, high-quality, high-resolution textures. |
+| 83 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Leather armor gets crisp, high-quality, high-resolution textures. |
+| 84 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Ebony armor gets crisp, high-quality, high-resolution textures. |
+| 85 | [Classic Blackwood Company Armor](https://www.nexusmods.com/oblivionremastered/mods/609) | ProhagonCreations | Restores the dark metal of the original Blackwood Company armor and shields. |
+| 86 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | The glow from enchanted gear fades when its effect ends. |
+| 87 | [Invisibility and Chameleon Visuals Fix](https://www.nexusmods.com/oblivionremastered/mods/5780) | Zorkanne33 | Invisibility and Chameleon cover all of your gear, and once they wear off, your head, hands, armor and weapon are fully visible again. |
 
 ### Russian language
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 86 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · Russian only | Анна Сегнет (Segnetofaza) | Dialogue, game text and lettering on textures are translated into Russian. |
-| 87 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · Russian only | SynthVoiceRu | Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion, though some lines remain in English. |
-| 88 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · Russian only | Anduric | Characters get back their voices from the original Oblivion, which the Russian voice port builds on. |
-| 89 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · Russian only | The Unofficial Patch Project Team | Lines changed by the unofficial patch are translated into Russian. |
+| 88 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · Russian only | Анна Сегнет (Segnetofaza) | Dialogue, game text and lettering on textures are translated into Russian. |
+| 89 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · Russian only | SynthVoiceRu | Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion, though some lines remain in English. |
+| 90 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · Russian only | Anduric | Characters get back their voices from the original Oblivion, which the Russian voice port builds on. |
+| 91 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · Russian only | The Unofficial Patch Project Team | Lines changed by the unofficial patch are translated into Russian. |
 
 ### Fixes and mod loaders
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 90 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
-| 91 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.0) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
-| 92 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
-| 93 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
-| 94 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
-| 95 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Loads Mainspring modules and opens their settings in the game. |
-| 96 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Merges mod changes into files the game can read. |
+| 92 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
+| 93 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.1) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
+| 94 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
+| 95 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
+| 96 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
+| 97 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Loads Mainspring modules and opens their settings in the game. |
+| 98 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Merges mod changes into files the game can read. |
 
 ## The author and links
 

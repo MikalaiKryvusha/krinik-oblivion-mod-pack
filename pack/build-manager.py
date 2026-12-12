@@ -5,7 +5,7 @@ import os
 import shutil
 import subprocess
 import tempfile
-import xml.etree.ElementTree as ET
+import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "KrinikOblivionManager"
@@ -26,7 +26,7 @@ def build(destination):
         (mod / "Feedback").mkdir()
         shutil.copyfile(ROOT / "feedback/KrinikOblivionFeedback.exe.config",
                         mod / "Feedback/KrinikOblivionFeedback.exe.config")
-        version = ET.parse(ROOT / "launcher/Komp.Launcher.csproj").findtext(".//Version")
+        version = runpy.run_path(str(ROOT / "KrinikOblivionLauncher/build.py"))["version"]()
         info = Path(temp) / "Version.cs"
         info.write_text('using System.Reflection;\n[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]\n'
                         '[assembly: AssemblyVersion("' + version + '.0")]\n'

@@ -662,7 +662,7 @@ sealed class Launcher
         var local = BuildUpdate.LocalBundle(here);
         if (local != null && game.Version != null && Bundle.GameVersion(here) == game.Version)
         {
-            gold = main; main.Text = Ui.T("btn.install"); mainAction = InstallLocal;
+            gold = main; main.Text = Ui.T("btn.install"); mainAction = () => OpenSetup(null);
             Info(rows, Ui.T("st.build"), Ui.F("v.build.for", Bundle.PackVersion(here), game.Version));
             Info(rows, Ui.T("st.files"), Ui.T("v.files.beside"));
             return "found-files";
@@ -998,14 +998,39 @@ sealed class Launcher
     }
 
     // Папка сборки с картой раскладки рядом с игрой: первая Krinik_* с catalog.json и меткой «распаковано целиком». null — такой нет.
-    string BundleMap()
+    string BundleMap() => InstalledMap(game.Dir, here);
+
+    // Multiple releases can be cached. Match the journal before offering to change the installed edition.
+    internal static string InstalledMap(string root, string local)
     {
-        try
+        KompInstalled journal;
+        try { journal = KompPlanner.ReadJournal(root); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                    ex is ArgumentException || ex is InvalidOperationException)
+        { MetalWindow.Log("Ошибка чтения журнала: " + ex.Message); return null; }
+        if (journal == null) return null;
+        var dirs = new List<string>();
+        try { dirs.AddRange(Directory.GetDirectories(root, "Krinik_*")); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log("Ошибка чтения папок сборки: " + ex.Message); }
+        if (BuildUpdate.LocalBundle(local) != null) dirs.Add(local);
+        foreach (var dir in dirs)
         {
-            foreach (var d in Directory.EnumerateDirectories(game.Dir, "Krinik_*"))
-                if (File.Exists(Path.Combine(d, "catalog.json")) && File.Exists(Path.Combine(d, "pack", ".krinik_unpacked"))) return d;
+            if (dir != local && !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
+            try
+            {
+                var file = Path.Combine(dir, "catalog.json");
+                if (!File.Exists(file)) continue;
+                if (Komp.IsDigest(journal.RecipeId))
+                {
+                    if (Komp.Matches(Komp.Hash(file), journal.RecipeId)) return dir;
+                }
+                else if (KompPlanner.Load(dir).Release == journal.Version) return dir;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                        ex is ArgumentException || ex is InvalidOperationException)
+            { MetalWindow.Log("Ошибка чтения карты: " + ex.Message); }
         }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папки сборки не прочитаны: " + ex.Message); }
         return null;
     }
 
@@ -1081,7 +1106,7 @@ sealed class Launcher
         catch (InvalidOperationException) { return false; }
     }
 
-    void InstallLocal() => RunJob(BuildUpdate.PrepareLocal(game.Dir, here), false);
+    bool installingLocal;
 
     // choice — вариант и язык из окна «Установка сборки»: они едут в BuildUpdate (Target, Language) через скачивание и сборку папки до раскладки
     // (BuildUpdate.Run → KompPlanner.Plan(…, «install», Target, Language)). Без выбора (обновление) вариант и язык берутся из журнала. [NOT-TESTED]
@@ -1128,7 +1153,8 @@ sealed class Launcher
     {
         if (game == null || job != null) return;
         var (t, l) = Remembered();
-        string bundle = r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
+        installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
+        string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
         setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle));
     }
 
@@ -1184,6 +1210,19 @@ sealed class Launcher
     {
         State.Write(SETUP_FILE, c.Target + "|" + c.Language);
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
+        if (installingLocal)
+        {
+            if (game.Kind == CopyKind.Krinik || job != null) return;
+            if (BuildUpdate.LocalBundle(here) == null || Bundle.GameVersion(here) != game.Version)
+            { MessageBox.Show(Form, Ui.T("u.unsupported"), Ui.T("box.install")); return; }
+            BuildUpdate local;
+            try { local = BuildUpdate.PrepareLocal(game.Dir, here, c.Target, c.Language); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                        ex is InvalidOperationException || ex is ArgumentException || ex is OverflowException)
+            { MessageBox.Show(Form, Ui.T("setup.no.map"), Ui.T("box.install")); return; }
+            RunJob(local, false);
+            return;
+        }
         var r = BuildRelease();
         if (r == null || game.Kind == CopyKind.Krinik || job != null) { MetalWindow.Log("установка из окна не начата: экран " + screen); return; }
         chosen = c;
@@ -1223,6 +1262,9 @@ sealed class Launcher
                 var state = planner.Inspect(gameDir);
                 if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
                 if (state.Status == "unsupported") error = Ui.T("u.unsupported");
+                else if (state.Status == "outdated" || state.Installed == null ||
+                         (Komp.IsDigest(state.Installed.RecipeId) && !Komp.Matches(state.Installed.RecipeId, planner.RecipeId)))
+                    error = Ui.T("setup.no.map");
                 else if (state.Status == "incomplete") error = Ui.T("u.incomplete");
                 else
                 {
@@ -1256,6 +1298,7 @@ sealed class Launcher
             case "setup": case "setup-list": OpenSetup(BuildRelease()); break;
             case "settings": case "settings-list": OpenSettings(); break;
             case "remove": Uninstall(); break;
+            case "language": lang.Open(); break;
             case "about": aboutBox.Show(Form.Picture(aboutBox), Form.Zoom); break;
         }
         if (SetupDialog.SnapshotScreen.EndsWith("-list")) setup.OpenList();
@@ -2822,7 +2865,7 @@ sealed class MetalWindow : Form
             {
                 var ls = LangSwitch.SizeAt(s);
                 lang.Bounds = new Rectangle(w - Px(LANG_RIGHT) - ls.Width, Px(CAPS_TOP), ls.Width, ls.Height);
-                lang.List.Arrange(s, lang.Right, Px(LangSwitch.LIST_TOP));
+                lang.List.Arrange(s, Math.Min(lang.Right, close.Right - Px(146 * .75f + 5)), Px(LangSwitch.LIST_TOP));
             }
             // Плашка версии лаунчера: по центру под парой кнопок окна, не уже пары; длинный номер растит её влево (судья 2026-11-18, риск 1).
             if (!string.IsNullOrEmpty(LauncherLine) && Skin.Language != null)

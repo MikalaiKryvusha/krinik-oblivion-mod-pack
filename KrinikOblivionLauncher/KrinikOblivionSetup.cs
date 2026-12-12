@@ -30,7 +30,7 @@ sealed class SetupDialog : PaperDialog
     static string ReadSnapshotScreen()
     {
         var parts = (Environment.GetEnvironmentVariable("KRINIK_LAUNCHER_SNAPSHOT") ?? "").Split(';');
-        return parts.Length > 2 && new[] { "setup", "setup-list", "settings", "settings-list", "remove", "about" }.Contains(parts[2]) ? parts[2] : null;
+        return parts.Length > 2 && new[] { "setup", "setup-list", "settings", "settings-list", "remove", "about", "language" }.Contains(parts[2]) ? parts[2] : null;
     }
 
     // Варианты и языки — в порядке листа: исправленная ваниль, полная сборка; русский, английский.

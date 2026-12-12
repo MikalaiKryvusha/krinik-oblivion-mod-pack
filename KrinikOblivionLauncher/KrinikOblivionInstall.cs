@@ -312,6 +312,11 @@ sealed class KompPlanner
     public string GameVersion => catalog?.GameVersion;
     public KompProfile[] Profiles => catalog?.Profiles ?? new KompProfile[0];
     public KompProfile Profile(string id, string language) => Profiles.FirstOrDefault(p => p.Id == id && p.Language == language);
+    public long ProfileBytes(string id, string language)
+    {
+        var profile = Profile(id, language) ?? throw new InvalidDataException(Ui.T("i.no.profile"));
+        return profile.Artifacts.Sum(key => catalog.Artifacts[key].Size);
+    }
     public string SourceOf(KompOperation op) => Komp.At(BundleDir, op.Source);
 
     public KompInstalled Installation(KompPlan plan, string root)
@@ -366,7 +371,10 @@ sealed class KompPlanner
         }
         game.Installed = saved;
         // Журнал другого выпуска — установка, которую можно обновить или удалить по журналу, а не тупик (баг 01 эпика 78).
-        if (saved.Version != catalog.Release) { game.Status = "outdated"; return game; }
+        // A refresh under the same release number can replace the catalog. Compare against
+        // the installed journal first, then let Plan check each existing file before migration.
+        if (saved.Version != catalog.Release || (Komp.IsDigest(saved.RecipeId) && !Komp.Matches(saved.RecipeId, RecipeId)))
+        { game.Status = "outdated"; return game; }
         var profile = catalog.Profiles.FirstOrDefault(p => p.Id == saved.Profile && p.Language == saved.Language);
         try
         {
