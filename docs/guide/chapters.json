@@ -25,7 +25,7 @@
         },
         {
           "title": "Моды сообщества",
-          "text": "В полной сборке на русском языке 97 модов сообщества, на английском их 90, и к ним добавляются моды Криника."
+          "text": "В полной сборке на русском языке 116 модов сообщества, на английском их 108, и к ним добавляются моды Криника."
         },
         {
           "title": "Установка и обновление",
@@ -58,7 +58,7 @@
         },
         {
           "title": "Community mods",
-          "text": "The Full edition has 97 community mods in Russian and 90 in English, and Krinik's own mods come on top of them."
+          "text": "The Full edition has 116 community mods in Russian and 108 in English, and Krinik's own mods come on top of them."
         },
         {
           "title": "Install and update",
@@ -98,8 +98,8 @@
               ["Вариант и язык", "Что вы получите"],
               ["«Исправленная ваниль» на русском языке", "Исправленную игру, переведённую на русский, с русскими голосами героев."],
               ["«Исправленная ваниль» на английском языке", "Исправленную игру со всеми языками оригинала, в которой по умолчанию включён английский."],
-              ["Полная сборка на русском языке", "«Исправленную ваниль», 97 модов сообщества и моды Криника. Вся игра переведена на русский, а герои говорят русскими голосами."],
-              ["Полная сборка на английском языке", "«Исправленную ваниль», 90 модов сообщества и моды Криника. Доступны все языки оригинала, а по умолчанию включён английский."]
+              ["Полная сборка на русском языке", "«Исправленную ваниль», 116 модов сообщества и моды Криника. Вся игра переведена на русский, а герои говорят русскими голосами."],
+              ["Полная сборка на английском языке", "«Исправленную ваниль», 108 модов сообщества и моды Криника. Доступны все языки оригинала, а по умолчанию включён английский."]
             ]
           }
         ]
@@ -234,7 +234,7 @@
           },
           {
             "title": "Как сообщить об ошибке",
-            "body": "Если что-то сломалось, игра вылетела на рабочий стол, зависла или начала тормозить, очень важно запомнить, что вы делали перед этим, собрать отчёт с вашей копии игры и выслать отчёт об ошибке Кринику. В окне отзыва соберите журналы игры в архив и приложите его к письму автору или к сообщению в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues) на GitHub. В отчёте назовите вариант и язык сборки и опишите по порядку, где был герой и что вы делали перед ошибкой. По такому отчёту ошибку легче воспроизвести и исправить."
+            "body": "Если что-то сломалось, игра вылетела на рабочий стол, зависла или начала тормозить, очень важно запомнить, что вы делали перед этим, собрать отчёт с вашей копии игры и выслать отчёт об ошибке Кринику. Нажмите «Написать письмо». Программа сохранит архив с журналами игры на рабочем столе и откроет письмо Кринику. Если почтовая программа не прикрепит архив, приложите его к письму сами. В письме указано имя файла. Об ошибке можно также сообщить публично в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). В отчёте назовите вариант и язык сборки и опишите по порядку, где был герой и что вы делали перед ошибкой. По такому отчёту ошибку легче воспроизвести и исправить."
           },
           {
             "title": "Раздел Issues открыт для всех",
@@ -282,10 +282,10 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "Полная сборка на русском языке включает 97 модов сообщества и моды Криника. На английском языке в неё входят 90 модов сообщества и моды Криника: семь модов с пометкой «только с русским языком» нужны лишь русской сборке.",
+      "intro": "Полная сборка на русском языке включает 116 модов сообщества и моды Криника. На английском языке в неё входят 108 модов сообщества и моды Криника: девять модов с пометкой «только с русским языком» нужны лишь русской сборке.",
       "columns": ["№", "Мод", "Автор", "Что меняется для игрока"],
       "russianOnly": "только с русским языком",
-      "categories": ["Интерфейс и камера", "Карта и путешествия", "Свет и погода", "Облик мира", "Бой и снаряжение", "Навыки и добыча", "Персонажи и доспехи", "Русский язык", "Исправления и загрузчики модов"]
+      "categories": ["Интерфейс и камера", "Карта и путешествия", "Свет и погода", "Облик мира", "Задания и приключения", "Бой и снаряжение", "Навыки и добыча", "Персонажи и доспехи", "Русский язык", "Исправления и загрузчики модов"]
     }
   },
   "en": {
@@ -315,8 +315,8 @@
               ["Edition and language", "What you get"],
               ["Fixed Vanilla in Russian", "The fixed game, translated into Russian, with Russian character voices."],
               ["Fixed Vanilla in English", "The fixed game with every language of the original, English by default."],
-              ["The Full edition in Russian", "Fixed Vanilla, 97 community mods and Krinik's mods. The whole game is translated into Russian, and the characters speak with Russian voices."],
-              ["The Full edition in English", "Fixed Vanilla, 90 community mods and Krinik's mods. Every language of the original is available, with English as the default."]
+              ["The Full edition in Russian", "Fixed Vanilla, 116 community mods and Krinik's mods. The whole game is translated into Russian, and the characters speak with Russian voices."],
+              ["The Full edition in English", "Fixed Vanilla, 108 community mods and Krinik's mods. Every language of the original is available, with English as the default."]
             ]
           }
         ]
@@ -451,7 +451,7 @@
           },
           {
             "title": "How to report a bug",
-            "body": "If something breaks, or the game crashes to the desktop, freezes or starts to lag, it is very important to remember what you were doing just before, collect a report from your copy of the game and send the bug report to Krinik. In the feedback window, collect the game's logs into an archive and attach it to an email to the author or to a message in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues) on GitHub. In the report, name the edition and the language of the pack, and describe step by step where your character was and what you were doing before the bug. A report like this makes the bug easier to reproduce and fix."
+            "body": "If something breaks, or the game crashes to the desktop, freezes or starts to lag, it is very important to remember what you were doing just before, collect a report from your copy of the game and send the bug report to Krinik. Click “Write an email”. The feedback tool saves the game logs to a ZIP file on your desktop and opens a draft addressed to Krinik. If your mail app cannot attach the archive, attach the file named in the draft yourself. You can also report a bug publicly in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). In the report, name the edition and the language of the pack, and describe step by step where your character was and what you were doing before the bug. A report like this makes the bug easier to reproduce and fix."
           },
           {
             "title": "Issues are public",
@@ -499,10 +499,10 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "In Russian, the Full edition contains 97 community mods and Krinik's mods. In English it contains 90 community mods and Krinik's mods: the seven mods marked “Russian only” are needed only for the Russian install.",
+      "intro": "In Russian, the Full edition contains 116 community mods and Krinik's mods. In English it contains 108 community mods and Krinik's mods: the nine mods marked “Russian only” are needed only for the Russian install.",
       "columns": ["#", "Mod", "Author", "What changes for you"],
       "russianOnly": "Russian only",
-      "categories": ["Interface and camera", "Maps and travel", "Light and weather", "World visuals", "Combat and gear", "Skills and gathering", "Characters and armor", "Russian language", "Fixes and mod loaders"]
+      "categories": ["Interface and camera", "Maps and travel", "Light and weather", "World visuals", "Quests and adventures", "Combat and gear", "Skills and gathering", "Characters and armor", "Russian language", "Fixes and mod loaders"]
     }
   }
 }

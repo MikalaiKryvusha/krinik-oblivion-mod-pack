@@ -346,8 +346,6 @@ static class Bundle
     // Так же без вшитой запасной: игра, для которой собрана сборка в этой папке (папка Krinik_* в игре, Games.InstalledVersion). null — манифест её не называет.
     public static string GameVersionIn(string dir) => Str(Manifest(dir), "gameVersion");
     public static string GameNotes(string here) => Str(Obj(Manifest(here), "launcher"), "gameNotes") ?? BuildInfo.GameNotes;
-    // Руководство экспорт кладёт в корень архива под его собственным именем — берём имя файла из пути манифеста.
-    public static string GuidePdf(string here) => Str(Manifest(here), "guide") is string g ? Path.GetFileName(g.Replace('/', '\\')) : BuildInfo.GuidePdf;
     public static string UninstallCmd(string here) => Str(Obj(Manifest(here), "uninstall"), "cmd") ?? BuildInfo.UninstallCmd;
 }
 

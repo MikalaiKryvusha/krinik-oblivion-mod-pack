@@ -92,6 +92,12 @@ static class KrinikOblivionLauncher
     internal static void Open(string url)
     {
         if (!(url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))) url = Feed.LatestBuildPage;
+        OpenTarget(url);
+    }
+
+    // Only the guide handler supplies a local file. Links from the feed go through Open.
+    internal static void OpenTarget(string url)
+    {
         MetalWindow.Log((Dry ? "открыл бы " : "открываю ") + url);
         if (Dry) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
@@ -317,30 +323,8 @@ sealed class Launcher
 
         main.Click += (s, e) => mainAction?.Invoke();
         cancel.Click += (s, e) => { stop = true; cancel.Enabled = false; MetalWindow.Log("нажата «Отменить»"); };
-        // Николай 2026-12-11 22:28 «руководство неактивна»: без PDF рядом кнопка открывает руководство на GitHub (план 84, шаг 16). [NOT-TESTED]
-        guide.Click += (s, e) => { var pdf = GuidePdf(); KrinikOblivionLauncher.Open(pdf ?? GuideOnline); };
-        // «Отзыв» открывает и закрывает табличку; замер нажатия и кадр таблички — для стенда (кейс perf-report, баг 110: владелец 2026-11-22 15:06 назвал
-        // это окно медленным). [NOT-TESTED]
-        // «Отзыв» открывает окно отзыва KOMP, как лаунчер 0.2.0 (LauncherWindow.cs, case "feedback"): папка игры, сохранения в «Мои документы»,
-        // журнал лаунчера; табличка Conan с «Conan-report» больше не открывается (Николай 2026-12-11 22:29 «отзыв неверно работает»). [NOT-TESTED]
-        feedback.Click += (s, e) =>
-        {
-            var saved = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Oblivion Remastered\Saved");
-            var log = Path.Combine(Path.GetTempPath(), "KrinikOblivionLauncher.log");
-            // Окно отзыва в пропорции листа: пиксель листа = 0,75 × масштаб окна, как у остальных частей вида Обливиона (Relayout, K = .75).
-            // Модальный диалог листа: лаунчер под ним затемнён полупрозрачной чёрной пеленой во всё окно, диалог стоит над пеленой
-            // (Николай 2026-12-12 01:22: «модальный диалог отзыва?»). [NOT-TESTED]
-            using (var veil = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                                         BackColor = Color.Black, Opacity = .55, Bounds = Form.Bounds })
-            using (var form = new Krinik.Feedback.FeedbackWindow(game?.Dir ?? "", saved, log, BuildInfo.LauncherVersion, Ui.Current == Ui.Lang.En,
-                                                                 .75f * Form.Zoom, game != null ? GameVersionText(game) : null))
-            {
-                veil.Show(Form);
-                form.StartPosition = FormStartPosition.Manual;
-                form.Location = new Point(Form.Left + (Form.Width - form.Width) / 2, Form.Top + (Form.Height - form.Height) / 2);
-                form.ShowDialog(veil);
-            }
-        };
+        guide.Click += (s, e) => OpenGuide();
+        feedback.Click += (s, e) => OpenFeedback();
         uninstall.Click += (s, e) => Uninstall();
         // «⚙ Настройки сборки» открывает окно настроек; его «Удалить сборку» — вопрос об удалении, «Применить» — смена варианта и языка по карте.
         settings.Click += (s, e) => OpenSettings();
@@ -516,44 +500,127 @@ sealed class Launcher
     string GameVersionText(GameCopy c) => c.Version ?? Ui.T("v.unknown.version");
     Feed.Release BuildRelease() => game != null ? feed?.BuildFor(game.Fingerprint) : null;
 
-    // Руководство в публичном репозитории сборки: двуязычный PDF выпуска (github/docs/guide).
-    string GuideOnline => "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_"
-                          + BuildInfo.LauncherVersion + "_guide.pdf";
-
-    string GuidePdf()
+    void OpenGuide()
     {
-        var name = Bundle.GuidePdf(here);
-        var pdf = Path.Combine(here, name);
-        if (File.Exists(pdf)) return pdf;
-        if (game != null)
-            try { foreach (var d in Directory.EnumerateDirectories(game.Dir, "Krinik_*")) { var f = Path.Combine(d, Bundle.GuidePdf(d)); if (File.Exists(f)) return f; } }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
-        return EmbeddedGuide();
+        var release = Feed.ParseVersion(PackShown()) ?? Feed.ParseVersion(BuildInfo.PackVersion);
+        string name = release.ToString() == "0.1.0"
+            ? "KOMP-0.1.0-" + (Ui.Current == Ui.Lang.En ? "EN" : "RU") + ".pdf"
+            : "Krinik_Oblivion_Mod_Pack_" + release + "_guide.pdf";
+        string local = LocalGuide(release, name);
+        if (local != null) KrinikOblivionLauncher.OpenTarget(local);
+        else KrinikOblivionLauncher.Open("https://github.com/" + BuildInfo.FeedRepo + "/blob/main/docs/guide/" + name);
     }
 
-    // Руководство, встроенное в exe (build.py: res.guide.pdf), ложится в папку состояния лаунчера один раз на версию и открывается оттуда — с диска,
-    // без сети (Николай 2026-12-12 00:50: «руководство должно не в гитхабе пдф открывать а локально»). null — ресурса нет или запись не удалась.
-    // [NOT-TESTED]
-    static string EmbeddedGuide()
+    string LocalGuide(ReleaseNumber release, string name)
+    {
+        bool installed = game?.Kind == CopyKind.Krinik;
+        var dirs = new List<string>();
+        if (game != null)
+        {
+            dirs.Add(Path.Combine(game.Dir, Delta.Stem(release)));
+            dirs.Add(game.Dir);
+        }
+        dirs.Add(here);
+        foreach (var dir in dirs)
+        {
+            string pdf = Path.Combine(dir, name);
+            if (IsPdf(pdf)) return pdf;
+        }
+        try
+        {
+            var file = Path.Combine(State.Dir(), name);
+            if (installed && release == Feed.ParseVersion(BuildInfo.PackVersion))
+                return ExtractResource("guide.pdf", file);
+            return IsPdf(file) ? file : null;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log("Ошибка чтения руководства: " + ex.Message); return null; }
+    }
+
+    static bool IsPdf(string file)
+    {
+        if (!File.Exists(file)) return false;
+        try
+        {
+            using (var stream = File.OpenRead(file))
+            using (var reader = new BinaryReader(stream))
+                return Encoding.ASCII.GetString(reader.ReadBytes(5)) == "%PDF-";
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return false; }
+    }
+
+    static byte[] Resource(string name)
+    {
+        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("res." + name))
+        {
+            if (s == null) throw new FileNotFoundException(name);
+            using (var reader = new BinaryReader(s)) return reader.ReadBytes(checked((int)s.Length));
+        }
+    }
+
+    static string ExtractResource(string name, string file)
+    {
+        var data = Resource(name);
+        if (Komp.Matches(Komp.TryHash(file), Komp.HashBytes(data))) return file;
+        Directory.CreateDirectory(Path.GetDirectoryName(file));
+        string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllBytes(temp, data);
+            if (File.Exists(file)) File.Replace(temp, file, null);
+            else File.Move(temp, file);
+            return file;
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
+    string FeedbackProgram()
+    {
+        const string exe = "KrinikOblivionFeedback.exe";
+        if (game?.Kind == CopyKind.Krinik)
+        {
+            var file = Path.Combine(game.Dir, @"OblivionRemastered\Binaries\Win64\ue4ss\Mods\KrinikOblivionManager\Feedback", exe);
+            if (Komp.Matches(Komp.TryHash(file), Komp.HashBytes(Resource(exe))) &&
+                Komp.Matches(Komp.TryHash(file + ".config"), Komp.HashBytes(Resource(exe + ".config")))) return file;
+        }
+        // Keep feedback available before installation and during recovery of a damaged installation.
+        string cached = Path.Combine(State.Dir(), "Feedback", BuildInfo.LauncherVersion, exe);
+        ExtractResource(exe + ".config", cached + ".config");
+        return ExtractResource(exe, cached);
+    }
+
+    void OpenFeedback()
     {
         try
         {
-            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("res.guide.pdf"))
+            var exe = FeedbackProgram();
+            var start = new ProcessStartInfo(exe, Ui.Current == Ui.Lang.En ? "--launcher --en" : "--launcher")
+                { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) };
+            start.EnvironmentVariables["KOMP_FEEDBACK_GAME"] = game?.Dir ?? "";
+            start.EnvironmentVariables["KOMP_FEEDBACK_VERSION"] = game?.Version ?? "";
+            start.EnvironmentVariables["KOMP_FEEDBACK_ZOOM"] = (.75f * Form.Zoom).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            using (var veil = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
+                                         BackColor = Color.Black, Opacity = .55, Bounds = Form.Bounds })
+            using (var child = new Process { StartInfo = start, SynchronizingObject = veil, EnableRaisingEvents = true })
             {
-                if (s == null) return null;
-                var file = Path.Combine(State.Dir(), "Krinik_Oblivion_Mod_Pack_" + BuildInfo.LauncherVersion + "_guide.pdf");
-                if (!File.Exists(file) || new FileInfo(file).Length != s.Length)
+                start.EnvironmentVariables["KOMP_FEEDBACK_OWNER"] = veil.Handle.ToInt64().ToString();
+                child.Exited += (s, e) => veil.Close();
+                veil.Shown += (s, e) =>
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(file));
-                    var tmp = file + ".tmp";
-                    using (var f = File.Create(tmp)) s.CopyTo(f);
-                    if (File.Exists(file)) File.Delete(file);
-                    File.Move(tmp, file);
-                }
-                return file;
+                    try { child.Start(); }
+                    catch (Exception ex) { veil.Close(); FeedbackError(ex); }
+                };
+                veil.ShowDialog(Form);
             }
         }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("руководство не выложено на диск: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.ComponentModel.Win32Exception)
+        { FeedbackError(ex); }
+    }
+
+    void FeedbackError(Exception ex)
+    {
+        MetalWindow.Log("Ошибка запуска программы отзыва: " + ex.Message);
+        MessageBox.Show(Form, Ui.T("feedback.error"), Ui.T("btn.feedback"), MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     // --- экран
@@ -626,8 +693,6 @@ sealed class Launcher
         // Плашка сведений листа начинается названием игры (stronghold-home: «Oblivion Remastered»), когда игра найдена и никакое дело не идёт.
         panel.Title = Skin.On && job == null && !searching && game != null ? "Oblivion Remastered" : null;
         panel.Set(what, percent, rows);
-        // Под выбором копии кнопки окна не нажимаются (выбор модальный); «Руководство» светится, только когда PDF руководства есть рядом или в
-        // папке установленной сборки (прежнее правило лаунчера, 2026-11-01).
         bool modal = chooser.Visible;
         guide.Enabled = !modal;
         feedback.Enabled = uninstall.Enabled = settings.Enabled = about.Enabled = !modal;

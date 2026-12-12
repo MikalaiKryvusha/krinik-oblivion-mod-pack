@@ -250,6 +250,16 @@
     "author": "PushTheWinButton"
   },
   {
+    "id": "698",
+    "name": "Shadowmere DB Saddle Fix",
+    "category": "Maps and travel",
+    "ru": "У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет.",
+    "en": "Shadowmere has a black saddle and a brown bridle. Other horses keep their original saddles.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/698",
+    "ruOnly": false,
+    "author": "ProhagonCreations"
+  },
+  {
     "id": "3155",
     "name": "Horse Whistle RU",
     "category": "Maps and travel",
@@ -328,6 +338,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2303",
     "ruOnly": false,
     "author": "RabbitDoesStuff"
+  },
+  {
+    "id": "3795",
+    "name": "Dynamic Fog Control",
+    "category": "Light and weather",
+    "ru": "В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается.",
+    "en": "Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3795",
+    "ruOnly": false,
+    "author": "Northwall1"
   },
   {
     "id": "2852",
@@ -440,6 +460,136 @@
     "author": "Alex311281"
   },
   {
+    "id": "855",
+    "name": "Ruins of Sutch",
+    "category": "World visuals",
+    "ru": "У форта Сатч сохранились развалины старого города.",
+    "en": "The ruins of the old city stand near Fort Sutch.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/855",
+    "ruOnly": false,
+    "author": "Gerald"
+  },
+  {
+    "id": "3371",
+    "name": "Arena - Infinitum",
+    "category": "Adventures",
+    "ru": "Великий чемпион может снова выходить на Арену и выбирать число соперников.",
+    "en": "The Grand Champion can return to the Arena and choose how many challengers to face.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3371",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3264",
+    "name": "Fighter's Guild - Infinitum",
+    "category": "Adventures",
+    "ru": "В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра.",
+    "en": "Fighters Guild halls offer contracts to hunt monsters and Daedra.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3264",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3170",
+    "name": "Dark Brotherhood - Infinitum",
+    "category": "Adventures",
+    "ru": "В убежище Тёмного братства появляются новые контракты.",
+    "en": "New contracts await in the Dark Brotherhood Sanctuary.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3170",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3529",
+    "name": "Thieves Guild - Infinitum",
+    "category": "Adventures",
+    "ru": "В саду Дарелота можно получить заказ на кражу или подделку записей.",
+    "en": "The Garden of Dareloth offers jobs to steal items or falsify records.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3529",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3734",
+    "name": "Mages Guild - Infinitum",
+    "category": "Adventures",
+    "ru": "Маги исследуют зверей, делают посохи и доставляют эликсиры.",
+    "en": "Mages study beasts, craft staves and deliver elixirs.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3734",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3858",
+    "name": "Radiant Mages Guild Dungeon Quests",
+    "category": "Adventures",
+    "ru": "Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов.",
+    "en": "The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3858",
+    "ruOnly": false,
+    "author": "roymend"
+  },
+  {
+    "id": "5470",
+    "name": "Knights of the Nine - Infinitum",
+    "category": "Adventures",
+    "ru": "После победы над Умарилом можно вновь откликаться на молитвы жителей и защищать их от нападений.",
+    "en": "After defeating Umaril, you can answer prayers and defend people from attack.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5470",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "5478",
+    "name": "Radiant Knights of the Nine Dungeon Quests",
+    "category": "Adventures",
+    "ru": "В Приорате Девяти рыцари получают новые задания на поиски священных реликвий.",
+    "en": "Knights can seek lost holy relics for the Priory of the Nine.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5478",
+    "ruOnly": false,
+    "author": "roymend"
+  },
+  {
+    "id": "5724",
+    "name": "County Bounties - Bounty Quests for Oblivion Remastered",
+    "category": "Adventures",
+    "ru": "В тавернах и замках можно брать поручения местных жителей за награду.",
+    "en": "Inns and castles offer paid work in the surrounding county.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5724",
+    "ruOnly": false,
+    "author": "roymend and ChatGPT"
+  },
+  {
+    "id": "5519",
+    "name": "Simple Bounty System",
+    "category": "Adventures",
+    "ru": "За доказательство гибели главаря разбойников в замке можно получить сто золотых.",
+    "en": "Castles pay a hundred gold for proof of a bandit leader’s death.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5519",
+    "ruOnly": false,
+    "author": "Sasquatch678"
+  },
+  {
+    "id": "2225",
+    "name": "Little Locations",
+    "category": "Adventures",
+    "ru": "За пределами городов можно найти больше сотни новых мест без отметок на карте.",
+    "en": "Over a hundred unmarked locations await outside the cities.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2225",
+    "ruOnly": false,
+    "author": "hpau"
+  },
+  {
+    "id": "4277",
+    "name": "Little Locations - Russian",
+    "category": "Adventures",
+    "ru": "Переводит на русский язык тексты Little Locations.",
+    "en": "Translates Little Locations into Russian.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4277",
+    "ruOnly": true,
+    "author": "Lavallet"
+  },
+  {
     "id": "164",
     "name": "Better Reticle",
     "category": "Combat and equipment",
@@ -478,6 +628,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5801",
     "ruOnly": false,
     "author": "Galreonis team"
+  },
+  {
+    "id": "1228",
+    "name": "Xorberax’s Attack-Cancelling",
+    "category": "Combat and equipment",
+    "ru": "Во время замаха можно прервать атаку и поставить блок.",
+    "en": "You can interrupt an attack to block an incoming blow.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1228",
+    "ruOnly": false,
+    "author": "Xorberax"
   },
   {
     "id": "glorious-holes-of-oblivion-gho-",
@@ -658,6 +818,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4470",
     "ruOnly": false,
     "author": "XJiggitsX"
+  },
+  {
+    "id": "496",
+    "name": "Alchemy Overhaul",
+    "category": "Skills and gathering",
+    "ru": "Лечебные зелья восстанавливают здоровье в течение пяти секунд. Яды за это время постепенно наносят урон.",
+    "en": "Healing potions restore health over five seconds. Poisons deal damage over the same period.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/496",
+    "ruOnly": false,
+    "author": "Zzyxzz"
   },
   {
     "id": "better-enchanting-and-soul-gems",
@@ -860,6 +1030,16 @@
     "author": "Decode64"
   },
   {
+    "id": "5851",
+    "name": "No More Shield Effect Outline",
+    "category": "Characters and armor",
+    "ru": "Постоянный эффект «Щит» больше не обводит силуэт героя синим.",
+    "en": "A permanent Shield effect no longer outlines your character in blue.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5851",
+    "ruOnly": false,
+    "author": "donmamonde"
+  },
+  {
     "id": "invisibility-and-chameleon-visuals-fix",
     "name": "Invisibility and Chameleon Visuals Fix",
     "category": "Characters and armor",
@@ -908,6 +1088,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/3312",
     "ruOnly": true,
     "author": "The Unofficial Patch Project Team"
+  },
+  {
+    "id": "krinikoblivionrussianlocalisation",
+    "name": "KrinikOblivionRussianLocalisation",
+    "category": "Russian language",
+    "ru": "Добавляет русский перевод заданий, диалогов, предметов и объявлений для десяти модов. Для каждого мода используется своя таблица.",
+    "en": "Provides Russian quest, dialogue, item and notice text for ten mods, with a separate table for each one.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianLocalisation",
+    "ruOnly": true,
+    "author": "Krinik"
   },
   {
     "id": "477",
@@ -979,5 +1169,15 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1966",
     "ruOnly": false,
     "author": "VibrantLGBT"
+  },
+  {
+    "id": "1272",
+    "name": "UE4SS TesSyncMapInjector",
+    "category": "Fixes and mod support",
+    "ru": "Связывает новые предметы и персонажей модов с их моделями в игре.",
+    "en": "Links new items and characters to their in-game models.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1272",
+    "ruOnly": false,
+    "author": "GodschildGaming"
   }
 ]

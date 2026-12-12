@@ -12,8 +12,8 @@
 
 [![Версия сборки 0.4.0](https://img.shields.io/badge/Версия_сборки-0.4.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Модов на русском 1 + 97](https://img.shields.io/badge/Модов_на_русском-1_%2B_97-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Модов на английском 1 + 90](https://img.shields.io/badge/Модов_на_английском-1_%2B_90-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Модов на русском 2 + 116](https://img.shields.io/badge/Модов_на_русском-2_%2B_116-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Модов на английском 1 + 108](https://img.shields.io/badge/Модов_на_английском-1_%2B_108-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -77,11 +77,11 @@
 
 ## Отзыв
 
-Нажмите «Отзыв» в окне лаунчера. В обеих редакциях такая же кнопка стоит под логотипом сборки в главном меню игры. Нам важно получить вашу обратную связь: в окне отзыва можно оставить отзыв, поделиться идеями и сообщить об ошибке или сбое. В окне отзыва можно собрать журналы игры в архив и приложить его к письму автору или к сообщению в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues).
+Нажмите «Отзыв» в окне лаунчера. В обеих редакциях такая же кнопка стоит под логотипом сборки в главном меню игры. Нажмите «Написать письмо». Программа сохранит архив с журналами игры на рабочем столе и откроет письмо Кринику. Если почтовая программа не прикрепит архив, приложите его к письму сами. В письме указано имя файла. Об ошибке можно также сообщить публично в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues).
 
 ## Состав сборки Krinik Oblivion Mod Pack
 
-Полная сборка на русском языке включает 97 модов сообщества и моды Криника. На английском языке в неё входят 90 модов сообщества и моды Криника: семь модов с пометкой «только с русским языком» нужны лишь русской сборке.
+Полная сборка на русском языке включает 116 модов сообщества и моды Криника. На английском языке в неё входят 108 модов сообщества и моды Криника: девять модов с пометкой «только с русским языком» нужны лишь русской сборке.
 
 ### Интерфейс и камера
 
@@ -117,114 +117,139 @@
 | 23 | [Auto Local Map](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
 | 24 | [M To Close Map](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
 | 25 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Своего коня можно подозвать свистом. |
-| 26 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским языком | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
-| 27 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
-| 28 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
-| 29 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
+| 26 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет. |
+| 27 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским языком | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
+| 28 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
+| 29 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
+| 30 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
 
 ### Свет и погода
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 30 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Одни виды погоды в Сиродиле выпадают чаще, другие реже. |
-| 31 | [Enhanced Light Radius](https://www.nexusmods.com/oblivionremastered/mods/1971) | Tewix | Свет костров, айлейдских колодцев и других огней виден втрое дальше. |
-| 32 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
-| 33 | [Rabbit's Real Lights and Landscapes](https://www.nexusmods.com/oblivionremastered/mods/2303) | RabbitDoesStuff | Свет и тени по-новому рисуют пейзажи Сиродила. |
-| 34 | [Rabbit's Real Lights Imperial City](https://www.nexusmods.com/oblivionremastered/mods/2852) | RabbitDoesStuff | Вечером на улицах Имперского города горят новые огни. |
-| 35 | [Rabbit's Real Lights Cheydinhal](https://www.nexusmods.com/oblivionremastered/mods/4197) | RabbitDoesStuff | Улицы Чейдинхола освещают новые огни. |
-| 36 | [Rabbit's Real Lights Bruma](https://www.nexusmods.com/oblivionremastered/mods/4460) | RabbitDoesStuff | После заката Бруму освещают новые огни. |
-| 37 | [Rabbit's Real Lights Skingrad](https://www.nexusmods.com/oblivionremastered/mods/5087) | RabbitDoesStuff | На улицах и в домах Скинграда горят новые огни. |
-| 38 | [Rabbit's Real Lights Wawnet Inn](https://www.nexusmods.com/oblivionremastered/mods/4316) | RabbitDoesStuff | В таверне «Ваунет» у Имперского города горят новые огни. |
-| 39 | [Rabbit's Real Lights West Weald Inn](https://www.nexusmods.com/oblivionremastered/mods/4015) | RabbitDoesStuff | Таверну «Западный вельд» в Скинграде освещают новые огни. |
-| 40 | [Lumière – Lights of Cyrodiil](https://www.nexusmods.com/oblivionremastered/mods/3100) | Tewix | Фонари освещают дороги у указателей и трактиров. |
-| 41 | [Traveling NPCs Carry Torches](https://www.nexusmods.com/oblivionremastered/mods/3689) | War | Ночью путники идут по дорогам с факелами. |
+| 31 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Одни виды погоды в Сиродиле выпадают чаще, другие реже. |
+| 32 | [Enhanced Light Radius](https://www.nexusmods.com/oblivionremastered/mods/1971) | Tewix | Свет костров, айлейдских колодцев и других огней виден втрое дальше. |
+| 33 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
+| 34 | [Rabbit's Real Lights and Landscapes](https://www.nexusmods.com/oblivionremastered/mods/2303) | RabbitDoesStuff | Свет и тени по-новому рисуют пейзажи Сиродила. |
+| 35 | [Dynamic Fog Control](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается. |
+| 36 | [Rabbit's Real Lights Imperial City](https://www.nexusmods.com/oblivionremastered/mods/2852) | RabbitDoesStuff | Вечером на улицах Имперского города горят новые огни. |
+| 37 | [Rabbit's Real Lights Cheydinhal](https://www.nexusmods.com/oblivionremastered/mods/4197) | RabbitDoesStuff | Улицы Чейдинхола освещают новые огни. |
+| 38 | [Rabbit's Real Lights Bruma](https://www.nexusmods.com/oblivionremastered/mods/4460) | RabbitDoesStuff | После заката Бруму освещают новые огни. |
+| 39 | [Rabbit's Real Lights Skingrad](https://www.nexusmods.com/oblivionremastered/mods/5087) | RabbitDoesStuff | На улицах и в домах Скинграда горят новые огни. |
+| 40 | [Rabbit's Real Lights Wawnet Inn](https://www.nexusmods.com/oblivionremastered/mods/4316) | RabbitDoesStuff | В таверне «Ваунет» у Имперского города горят новые огни. |
+| 41 | [Rabbit's Real Lights West Weald Inn](https://www.nexusmods.com/oblivionremastered/mods/4015) | RabbitDoesStuff | Таверну «Западный вельд» в Скинграде освещают новые огни. |
+| 42 | [Lumière – Lights of Cyrodiil](https://www.nexusmods.com/oblivionremastered/mods/3100) | Tewix | Фонари освещают дороги у указателей и трактиров. |
+| 43 | [Traveling NPCs Carry Torches](https://www.nexusmods.com/oblivionremastered/mods/3689) | War | Ночью путники идут по дорогам с факелами. |
 
 ### Облик мира
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 42 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Айлейдские руины выглядят белыми, как в оригинальном Oblivion, и получают чёткие текстуры высокого разрешения. |
-| 43 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Кора деревьев получает более качественные и чёткие текстуры. |
-| 44 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Трава и земля окрашены в более сочный зелёный цвет. |
+| 44 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Айлейдские руины выглядят белыми, как в оригинальном Oblivion, и получают чёткие текстуры высокого разрешения. |
+| 45 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Кора деревьев получает более качественные и чёткие текстуры. |
+| 46 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Трава и земля окрашены в более сочный зелёный цвет. |
+| 47 | [Ruins of Sutch](https://www.nexusmods.com/oblivionremastered/mods/855) | Gerald | У форта Сатч сохранились развалины старого города. |
+
+### Задания и приключения
+
+| № | Мод | Автор | Что меняется для игрока |
+|---:|---|---|---|
+| 48 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | Великий чемпион может снова выходить на Арену и выбирать число соперников. |
+| 49 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра. |
+| 50 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | В убежище Тёмного братства появляются новые контракты. |
+| 51 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | В саду Дарелота можно получить заказ на кражу или подделку записей. |
+| 52 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | Маги исследуют зверей, делают посохи и доставляют эликсиры. |
+| 53 | [Radiant Mages Guild Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов. |
+| 54 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | После победы над Умарилом можно вновь откликаться на молитвы жителей и защищать их от нападений. |
+| 55 | [Radiant Knights of the Nine Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | В Приорате Девяти рыцари получают новые задания на поиски священных реликвий. |
+| 56 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | В тавернах и замках можно брать поручения местных жителей за награду. |
+| 57 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | За доказательство гибели главаря разбойников в замке можно получить сто золотых. |
+| 58 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | За пределами городов можно найти больше сотни новых мест без отметок на карте. |
+| 59 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · только с русским языком | Lavallet | Переводит на русский язык тексты Little Locations. |
 
 ### Бой и снаряжение
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 45 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
-| 46 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
-| 47 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
-| 48 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
-| 49 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
-| 50 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | Шкала сложности меняет урон плавно: даже на крайних отметках удары героя и противников становятся сильнее или слабее не больше чем вдвое. |
-| 51 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
-| 52 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
-| 53 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |
-| 54 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь. |
-| 55 | [AutoConfirmPoison](https://www.nexusmods.com/oblivionremastered/mods/3444) | Wallam | Яд с панели быстрого доступа герой наносит на оружие одним нажатием. |
-| 56 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Заряда чар на оружии и посохах хватает вдвое дольше. |
-| 57 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Зачарованное оружие героя понемногу восстанавливает заряд само, без камней душ. |
-| 58 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Уровневые награды за задания растут вместе с героем. |
-| 59 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Слабые существа и простое снаряжение не исчезают из мира, когда герой растёт в уровнях. |
+| 60 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
+| 61 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
+| 62 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
+| 63 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
+| 64 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
+| 65 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
+| 66 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | Шкала сложности меняет урон плавно: даже на крайних отметках удары героя и противников становятся сильнее или слабее не больше чем вдвое. |
+| 67 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
+| 68 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
+| 69 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |
+| 70 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь. |
+| 71 | [AutoConfirmPoison](https://www.nexusmods.com/oblivionremastered/mods/3444) | Wallam | Яд с панели быстрого доступа герой наносит на оружие одним нажатием. |
+| 72 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Заряда чар на оружии и посохах хватает вдвое дольше. |
+| 73 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Зачарованное оружие героя понемногу восстанавливает заряд само, без камней душ. |
+| 74 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Уровневые награды за задания растут вместе с героем. |
+| 75 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Слабые существа и простое снаряжение не исчезают из мира, когда герой растёт в уровнях. |
 
 ### Навыки и добыча
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 60 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. |
-| 61 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Характеристики героя можно поднимать выше 100. |
-| 62 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Навык выше 100 усиливает удар и снижает расход магии на заклинания. |
-| 63 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Характеристики выше 100 продолжают увеличивать урон героя. |
-| 64 | [Magic Skill Leveling Fixed](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Герой получает верный опыт за заклинания, и магические навыки растут выше 100. |
-| 65 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Каждое следующее очко навыка требует больше опыта. |
-| 66 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Зелья, которые готовит герой, действуют вчетверо сильнее. |
-| 67 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Зачарования, которые создаёт герой, сильнее и дольше держат заряд, а чары на доспехах заметно мощнее. |
-| 68 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Оружие и доспехи изнашиваются впятеро медленнее, а за каждую починку герой получает впятеро больше опыта в навыке «Оружейник». |
-| 69 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Жилы руды и янтаря со временем восстанавливаются, а в раковинах вновь появляется добыча. |
-| 70 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Сорванный корень Нирна со временем отрастает на прежнем месте. |
-| 71 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Камни Варла и Велкинд восстанавливаются за игровые сутки. |
-| 72 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Серебряная посуда, самоцветы, шкуры и другие мелкие вещи стоят дороже. |
+| 76 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. |
+| 77 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Характеристики героя можно поднимать выше 100. |
+| 78 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Навык выше 100 усиливает удар и снижает расход магии на заклинания. |
+| 79 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Характеристики выше 100 продолжают увеличивать урон героя. |
+| 80 | [Magic Skill Leveling Fixed](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Герой получает верный опыт за заклинания, и магические навыки растут выше 100. |
+| 81 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Каждое следующее очко навыка требует больше опыта. |
+| 82 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Зелья, которые готовит герой, действуют вчетверо сильнее. |
+| 83 | [Alchemy Overhaul](https://www.nexusmods.com/oblivionremastered/mods/496) | Zzyxzz | Лечебные зелья восстанавливают здоровье в течение пяти секунд. Яды за это время постепенно наносят урон. |
+| 84 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Зачарования, которые создаёт герой, сильнее и дольше держат заряд, а чары на доспехах заметно мощнее. |
+| 85 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Оружие и доспехи изнашиваются впятеро медленнее, а за каждую починку герой получает впятеро больше опыта в навыке «Оружейник». |
+| 86 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Жилы руды и янтаря со временем восстанавливаются, а в раковинах вновь появляется добыча. |
+| 87 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Сорванный корень Нирна со временем отрастает на прежнем месте. |
+| 88 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Камни Варла и Велкинд восстанавливаются за игровые сутки. |
+| 89 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Серебряная посуда, самоцветы, шкуры и другие мелкие вещи стоят дороже. |
 
 ### Персонажи и доспехи
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 73 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Мужские и женские лица получают молодые текстуры, а у аргониан и каджитов лица прежние. |
-| 74 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Кожа тела получает более выразительный рельеф. |
-| 75 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Нижнее бельё персонажей получает новые текстуры ткани. |
-| 76 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | Оковы в Имперской тюрьме подогнаны по запястьям и лодыжкам героя. |
-| 77 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | У всех рас новые текстуры глаз. |
-| 78 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Данмерки получают более юные черты лица. |
-| 79 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | На крутом склоне герой меньше наклоняется корпусом. |
-| 80 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Тела имперцев прорисованы гораздо подробнее. |
-| 81 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Каджиты прорисованы подробнее. |
-| 82 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Железные доспехи получают качественные чёткие текстуры высокого разрешения. |
-| 83 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Кожаные доспехи получают качественные чёткие текстуры высокого разрешения. |
-| 84 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Эбонитовые доспехи получают качественные чёткие текстуры высокого разрешения. |
-| 85 | [Classic Blackwood Company Armor](https://www.nexusmods.com/oblivionremastered/mods/609) | ProhagonCreations | Возвращает доспехам и щитам компании «Чёрный лес» тёмный цвет из оригинала. |
-| 86 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | Свечение от зачарованного снаряжения гаснет вместе с его эффектом. |
-| 87 | [Invisibility and Chameleon Visuals Fix](https://www.nexusmods.com/oblivionremastered/mods/5780) | Zorkanne33 | Невидимость и хамелеон действуют на всё снаряжение героя, а когда чары спадают, голова, руки, доспехи и оружие видны целиком. |
+| 90 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Мужские и женские лица получают молодые текстуры, а у аргониан и каджитов лица прежние. |
+| 91 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Кожа тела получает более выразительный рельеф. |
+| 92 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Нижнее бельё персонажей получает новые текстуры ткани. |
+| 93 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | Оковы в Имперской тюрьме подогнаны по запястьям и лодыжкам героя. |
+| 94 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | У всех рас новые текстуры глаз. |
+| 95 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Данмерки получают более юные черты лица. |
+| 96 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | На крутом склоне герой меньше наклоняется корпусом. |
+| 97 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Тела имперцев прорисованы гораздо подробнее. |
+| 98 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Каджиты прорисованы подробнее. |
+| 99 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Железные доспехи получают качественные чёткие текстуры высокого разрешения. |
+| 100 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Кожаные доспехи получают качественные чёткие текстуры высокого разрешения. |
+| 101 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Эбонитовые доспехи получают качественные чёткие текстуры высокого разрешения. |
+| 102 | [Classic Blackwood Company Armor](https://www.nexusmods.com/oblivionremastered/mods/609) | ProhagonCreations | Возвращает доспехам и щитам компании «Чёрный лес» тёмный цвет из оригинала. |
+| 103 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | Свечение от зачарованного снаряжения гаснет вместе с его эффектом. |
+| 104 | [No More Shield Effect Outline](https://www.nexusmods.com/oblivionremastered/mods/5851) | donmamonde | Постоянный эффект «Щит» больше не обводит силуэт героя синим. |
+| 105 | [Invisibility and Chameleon Visuals Fix](https://www.nexusmods.com/oblivionremastered/mods/5780) | Zorkanne33 | Невидимость и хамелеон действуют на всё снаряжение героя, а когда чары спадают, голова, руки, доспехи и оружие видны целиком. |
 
 ### Русский язык
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 88 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · только с русским языком | Анна Сегнет (Segnetofaza) | Диалоги, тексты игры и надписи на текстурах переведены на русский язык. |
-| 89 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · только с русским языком | SynthVoiceRu | Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года, но часть реплик звучит по-английски. |
-| 90 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · только с русским языком | Anduric | Героям возвращаются голоса из оригинального Oblivion, и на них опирается русская озвучка. |
-| 91 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · только с русским языком | The Unofficial Patch Project Team | Строки, исправленные неофициальным патчем, переведены на русский язык. |
+| 106 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · только с русским языком | Анна Сегнет (Segnetofaza) | Диалоги, тексты игры и надписи на текстурах переведены на русский язык. |
+| 107 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · только с русским языком | SynthVoiceRu | Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года, но часть реплик звучит по-английски. |
+| 108 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · только с русским языком | Anduric | Героям возвращаются голоса из оригинального Oblivion, и на них опирается русская озвучка. |
+| 109 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · только с русским языком | The Unofficial Patch Project Team | Строки, исправленные неофициальным патчем, переведены на русский язык. |
 
 ### Исправления и загрузчики модов
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 92 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
-| 93 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.1) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
-| 94 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
-| 95 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
-| 96 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
-| 97 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Подключает модули Mainspring и открывает их настройки в игре. |
-| 98 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Собирает изменения модов в файлы, которые читает игра. |
+| 110 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · только с русским языком | Krinik | Добавляет русский перевод заданий, диалогов, предметов и объявлений для десяти модов. Для каждого мода используется своя таблица. |
+| 111 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
+| 112 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.1) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
+| 113 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
+| 114 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
+| 115 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
+| 116 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Подключает модули Mainspring и открывает их настройки в игре. |
+| 117 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Собирает изменения модов в файлы, которые читает игра. |
+| 118 | [UE4SS TesSyncMapInjector](https://www.nexusmods.com/oblivionremastered/mods/1272) | GodschildGaming | Связывает новые предметы и персонажей модов с их моделями в игре. |
 
 ## Автор сборки и ссылки
 

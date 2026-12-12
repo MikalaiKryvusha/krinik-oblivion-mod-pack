@@ -1,0 +1,14 @@
+{
+  "modules": {
+    "ArenaInfinitum.json": "44e33d21817154fbf00b2bc7dd820cd0116829facb3e52e188208addef011316",
+    "Basic Bounty System.json": "6388fdedf2b43af8fce321bad48b410c6c3ffa9a64e3981cac8c9dbc6302f0aa",
+    "CountyBounties.json": "516098a6559b06aaa834f6f3cbb046358352de4fdbe6dcffb87a69cc085680ed",
+    "DarkBrotherhoodInfinitum.json": "7cb8354db5459ed1f3b14de2499b1fa9f16f2e310bd79271d6c1dcbe66afae8f",
+    "FightersGuildInfinitum.json": "dd50a86d228c2bd841bbee30e1465231404951b4e452c6773ecb5fc5f62998e6",
+    "KnightsOfNineRadiantDungeonQuests.json": "080db9ec5a2ee875d4576a25424d33b081c7f6ae2befdb85bf040f22042679ab",
+    "KOTNInfinitum.json": "1f99ab646e4ade5b1b658ff50d1259d03f30436b13276cc281f96f5dbe60b8ca",
+    "MagesGuildInfinitum.json": "566dc8edc586fbb314efc5066088f6dfe1ad9f311ae7582cb7837fca1a671530",
+    "MagesGuildRadiantNecroQuests.json": "54c05814bb070016ba0806f0cede348dcaf08fc35f6025f4ab94196009a03dd0",
+    "ThievesGuildInfinitum.json": "62676918bc0283cc9abb31e531f79c8b9789fb24d81e026762ccb407d354f9cf"
+  }
+}

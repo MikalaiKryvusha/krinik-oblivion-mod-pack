@@ -3,8 +3,8 @@
 // 2026-12-12 00:50 по кадру прежнего окна (кнопки и поле наезжали друг на друга, значок Windows): «это дерьмо ты так и не починил, чини!».
 // Окно: бумага с рамкой, заголовок, поле, одна кнопка «Написать письмо», строка состояния. Кнопка собирает журналы игры в архив и открывает письмо
 // автору через Simple MAPI (MAPISendMailW) с архивом во вложении; без почтовой программы с MAPI — письмо по ссылке mailto и Проводник с выделенным
-// архивом. Код — C# 5: этот же файл собирает и программа отзыва игрового меню (pack/build-manager.py, /langversion:5). Картинки бумаги и плашки —
-// ресурсы сборки res.panel-ivory.png и res.plate-primary.png (лаунчер: build.py; программа меню: build-manager.py). Числа — пиксели листа (CSS),
+// архивом. Код — C# 5: программа отзыва для обеих точек входа (pack/build-manager.py, /langversion:5). Картинки бумаги и плашки —
+// ресурсы сборки res.panel-ivory.png и res.plate-primary.png (pack/build-manager.py). Числа — пиксели листа (CSS),
 // на экране умножаются на css: в лаунчере 0,75 × масштаб окна, в программе меню — DPI / 96. [NOT-TESTED]
 using System;
 using System.Diagnostics;
@@ -61,6 +61,7 @@ namespace Krinik.Feedback
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (ArgumentException) { } catch (IOException) { }
             BackColor = Paper;
             ClientSize = new Size(Px(W), Px(H));
+            if (PaperImage != null) Region = PaperRegion(ClientSize, Px(BORDER));
             titleFont = new Font("Georgia", TITLE_PX * u, FontStyle.Bold, GraphicsUnit.Pixel);
             promptFont = new Font("Segoe UI", PROMPT_PX * u, FontStyle.Regular, GraphicsUnit.Pixel);
             statusFont = new Font("Segoe UI", STATUS_PX * u, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -82,10 +83,19 @@ namespace Krinik.Feedback
             close.Click += (s, e) => Close();
             Controls.Add(close);
             MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } };
-            status = T("Почтовая программа откроет письмо Кринику с вашим текстом и архивом журналов игры.",
-                       "Your mail program opens an email to Krinik with your text and an archive of the game logs.");
+            status = T("Если почтовая программа не прикрепит архив с журналами игры, вы найдёте его на рабочем столе.",
+                       "If your mail app cannot attach the game logs, you can find the archive on your desktop.");
             KeyPreview = true;
             KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) Close(); };
+            FormClosing += (s, e) =>
+            {
+                if (!send.Enabled && e.CloseReason == CloseReason.UserClosing)
+                {
+                    e.Cancel = true;
+                    SetStatus(T("Дождитесь окончания сбора журналов. Если письмо уже открыто, закройте его окно.",
+                                "Wait for log collection to finish. If a mail draft is open, close it first."));
+                }
+            };
             Shown += (s, e) => note.Focus();
         }
 
@@ -95,6 +105,26 @@ namespace Krinik.Feedback
         {
             if (disposing) { titleFont.Dispose(); promptFont.Dispose(); statusFont.Dispose(); }
             base.Dispose(disposing);
+        }
+
+        // Clip the opaque WinForms background to the actual nine-slice border, including the cutouts.
+        static Region PaperRegion(Size size, int border)
+        {
+            using (var mask = new Bitmap(size.Width, size.Height))
+            using (var path = new GraphicsPath())
+            {
+                using (var g = Graphics.FromImage(mask))
+                    Nine(g, PaperImage, new Rectangle(Point.Empty, size), 160, border);
+                for (int y = 0; y < size.Height; y++)
+                {
+                    int left = 0, right = size.Width - 1;
+                    while (left < border && mask.GetPixel(left, y).A < 128) left++;
+                    if (left == border && mask.GetPixel(size.Width / 2, y).A < 128) continue;
+                    while (right >= size.Width - border && mask.GetPixel(right, y).A < 128) right--;
+                    path.AddRectangle(new Rectangle(left, y, right - left + 1, 1));
+                }
+                return new Region(path);
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -118,7 +148,7 @@ namespace Krinik.Feedback
 
         void SetStatus(string text) { status = text; Invalidate(new Rectangle(0, Px(STATUS_Y), ClientSize.Width, Px(STATUS_PX * STATUS_LINE * 3) + 4)); }
 
-        // Нажатие: журналы игры — в архив во временной папке, затем письмо. Сбор и письмо идут в своём потоке STA: MAPISendMail держит поток, пока
+        // При нажатии собираем архив журналов и открываем письмо. Сбор и письмо идут в своём потоке STA: MAPISendMail держит поток, пока
         // открыто окно письма, а окно отзыва остаётся живым.
         void Compose()
         {
@@ -131,7 +161,9 @@ namespace Krinik.Feedback
                 try
                 {
                     var report = FeedbackReport.Collect(game, saved, launcherLog, version);
-                    zip = Path.Combine(Path.GetTempPath(), "KOMP-feedback-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
+                    var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                    if (string.IsNullOrEmpty(desktop)) throw new IOException(T("Рабочий стол недоступен.", "Desktop unavailable."));
+                    zip = Path.Combine(desktop, "KOMP-feedback-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".zip");
                     report.Save(zip, text);
                     result = Send(text, report, zip);
                 }
@@ -163,8 +195,11 @@ namespace Krinik.Feedback
             if (!string.IsNullOrEmpty(gameVersion)) lines.Append(T("Игра: Oblivion Remastered ", "Game: Oblivion Remastered ")).Append(gameVersion).Append('\n');
             lines.Append(launcherLog == null ? T("Программа отзыва: ", "Feedback tool: ") : T("Лаунчер: ", "Launcher: ")).Append(version).Append('\n');
             lines.Append("Windows: ").Append(Environment.OSVersion.Version.ToString()).Append(Environment.Is64BitOperatingSystem ? " x64" : "").Append('\n');
-            lines.Append(attached ? T("Журналы игры — во вложении: ", "Game logs are attached: ") : T("Журналы игры — архив для вложения: ", "Game logs — the archive to attach: "))
-                 .Append(Path.GetFileName(zip));
+            string name = Path.GetFileName(zip);
+            lines.Append(attached
+                ? T("К письму приложен архив с журналами игры «" + name + "».", "The game logs are attached as " + name + ".")
+                : T("Архив с журналами игры «" + name + "» находится на вашем рабочем столе. Пожалуйста, приложите этот файл к отчёту.",
+                    "The game log archive " + name + " is on your desktop. Please attach it to your report."));
             return lines.ToString();
         }
 
@@ -177,15 +212,15 @@ namespace Krinik.Feedback
             if (code == Mapi.USER_ABORT) return T("Письмо закрыто без отправки. Нажмите «Написать письмо», чтобы открыть его снова.",
                                                   "The email was closed without sending. Press «Write an email» to open it again.");
             // Почтовой программы с MAPI нет: письмо по ссылке mailto (текст до 1500 знаков, полный — в архиве) и архив в Проводнике.
-            string body = (text.Length <= 1500 ? text : text.Substring(0, 1500) + "\n\n" + T("Полный текст отзыва — в архиве.", "The full text is in the archive."))
+            string body = (text.Length <= 1500 ? text : text.Substring(0, 1500) + "\n\n" + T("В архиве сохранён полный текст отзыва.", "The full text is in the archive."))
                         + "\n\n" + Details(report, zip, false);
             bool mailOpened = Open("mailto:" + AUTHOR_MAIL + "?subject=" + Uri.EscapeDataString(Subject(report)) + "&body=" + Uri.EscapeDataString(body));
             Open("explorer.exe", "/select,\"" + zip + "\"");
             return mailOpened
-                ? T("Почтовая программа открыла письмо Кринику. Перетащите в письмо архив с журналами игры из окна Проводника.",
-                    "Your mail program opened an email to Krinik. Drag the game log archive from the Explorer window into the email.")
-                : T("Напишите Кринику на " + AUTHOR_MAIL + " и приложите к письму архив с журналами игры из окна Проводника.",
-                    "Email Krinik at " + AUTHOR_MAIL + " and attach the game log archive from the Explorer window.");
+                ? T("Пожалуйста, приложите к письму архив «" + Path.GetFileName(zip) + "» с рабочего стола.",
+                    "Please attach " + Path.GetFileName(zip) + " from your desktop to the email.")
+                : T("Напишите Кринику на " + AUTHOR_MAIL + " и приложите к письму архив «" + Path.GetFileName(zip) + "» с рабочего стола.",
+                    "Email Krinik at " + AUTHOR_MAIL + " and attach " + Path.GetFileName(zip) + " from your desktop.");
         }
 
         static bool Open(string file, string args = null)

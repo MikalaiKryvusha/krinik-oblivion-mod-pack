@@ -199,7 +199,7 @@ namespace Krinik.Feedback
                                 throw new InvalidDataException("Diagnostic archive did not pass the privacy check");
                         }
                 }
-                if(File.Exists(path))File.Replace(temporary,path,null);else File.Move(temporary,path);
+                File.Move(temporary,path);
             }finally{if(File.Exists(temporary))File.Delete(temporary);}
         }
     }

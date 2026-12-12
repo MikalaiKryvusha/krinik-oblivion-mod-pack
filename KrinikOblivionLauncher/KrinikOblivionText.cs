@@ -48,6 +48,7 @@ static class Ui
         S("btn.retry", "Проверить ещё раз", "Check again");
         S("btn.stop", "Остановить", "Stop");
         S("btn.guide", "Руководство", "User guide");
+        S("feedback.error", "Не удалось открыть окно отзыва.", "Could not open the feedback window.");
         S("btn.feedback", "Отзыв", "Feedback");
         S("btn.uninstall", "Удалить сборку", "Remove mod pack");
         S("btn.update", "Обновить сборку", "Update mod pack");
