@@ -7,3 +7,9 @@ The local pack builder selects each module independently. When a plugin is missi
 The 0.4.0 tables cover the five standalone Infinitum releases for the Arena, Fighters Guild, Mages Guild, Thieves Guild and Dark Brotherhood, plus County Bounties, Simple Bounty System, Radiant Mages Guild Dungeon Quests, Knights of the Nine — Infinitum and Radiant Knights of the Nine Dungeon Quests. Little Locations uses the separate translation by Lavallet.
 
 The reviewed tables are inputs to the pack build. The approval manifest pins their source hashes. A full rebuild with KOMP_LOCALISATION=off produces the no-translation control in a separate directory. KOMP_PREVIEW_RU=1 selects the local review build. The game files and source archives are not edited in place.
+
+## Literal menu entries
+
+Modules with a `messages` table can translate complete lists of literal MessageBox arguments, including short button labels. The compiler checks the English script and every corresponding compiled argument, rebuilds their lengths and keeps the remaining instructions intact. Only single-event scripts with the tested argument layout are accepted. Missing translations, changed operands or unexpected commands stop that build.
+
+The local Plan 96 builds are separate from approved.json. The optional trials and unreviewed translation modules are never selected by a regular build. Publication requires independent review of the strings and a fresh build of the final catalogue.

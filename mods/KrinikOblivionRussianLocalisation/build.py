@@ -36,7 +36,8 @@ def compose(language, plugins, sources, files, modules):
         return {}, {}
     from pathlib import Path
     import runpy
-    patch_fields = runpy.run_path(str(Path(__file__).with_name("fields.py")))["localise"]
+    helpers = runpy.run_path(str(Path(__file__).with_name("fields.py")))
+    patch_fields = helpers["localise"]
     translated, overrides = {}, {}
     active = {p.casefold() for p in plugins}
     for module in modules:
@@ -50,8 +51,13 @@ def compose(language, plugins, sources, files, modules):
             if stem + ".json" not in sources:
                 continue
             translated.update(select(language, plugins, sources, {plugin: strings}))
-        if module["fields"]:
+        if module["fields"] or module.get("messages"):
             changed, additions = patch_fields(plugin, files[plugin](), module["fields"])
+            if module.get("messages"):
+                changed, messages = helpers["localise_messages"](plugin, changed, module["messages"])
+                if messages.keys() & additions.keys():
+                    raise ValueError(f"Duplicate script key in {plugin}")
+                additions.update(messages)
             overrides[plugin] = changed
             recipe = translated.setdefault(name, {"RequiresActivePlugin": [plugin], "NewStrings": {}})
             if recipe["NewStrings"].keys() & additions.keys():
