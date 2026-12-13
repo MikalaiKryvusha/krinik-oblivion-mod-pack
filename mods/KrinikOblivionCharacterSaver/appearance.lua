@@ -1,7 +1,6 @@
 -- Appearance data only. Do not retain actor references across loads or editor sessions.
 local json = require("dkjson")
 local M={}
-local portrait=require("portrait")
 local base64=require("character64")
 local assets={"FaceBaseMesh","Hair","Beard","Mustache","EyeMaterial","Eyebrows"}
 local maps={"FaceMorphValuesMap","SkinParametersMap","SkinColorsMapL"}
@@ -85,17 +84,6 @@ local function png(data)
     local e=assert(data:find("\0\0\0\0IEND\174B\96\130",25,true))
     return data:sub(1,e+11)
 end
-local function take(menu)
-    local name="portrait-"..tostring(math.floor(os.clock()*100000))..".png"
-    local file=temporary()..name
-    assert(not readable(file))
-    portrait.take(menu,temporary(),name)
-    local f=assert(io.open(file,"rb"))
-    local raw=f:read("*a")
-    f:close()
-    os.remove(file)
-    return base64.encode(png(raw))
-end
 function M.preview(menu,encoded)
     local bytes=png(base64.decode(encoded))
     local file=temporary()..("preview-%d.png"):format(math.floor(os.clock()*100000))
@@ -127,7 +115,7 @@ local function snapshot(a,p)
     assert(next(data.FaceMorphValuesMap),"Empty morph set")
     return data
 end
-function M.save(n,menu)
+function M.save(n,menu,raw)
     assert(not M.exists(n),"Occupied preset")
     local data=snapshot(actor())
     local vm=menu.VRaceSexMenuViewModel
@@ -137,7 +125,7 @@ function M.save(n,menu)
         if i==data.OriginIndex+1 then data.Origin=val:get().Name:ToString() end
     end)
     data.RaceLabel=menu.PageSwitcher.RacePage.WBP_RacePage_BodyScrollbox.RaceLabel.text_block:GetText():ToString()
-    data.PortraitPNG=take(menu)
+    data.PortraitPNG=base64.encode(png(raw))
     data.ModName="KrinikOblivionCharacterSaver"
     data.CreatedOn=os.date("%Y-%m-%d")
     local encoded=json.encode(data,{indent=true})

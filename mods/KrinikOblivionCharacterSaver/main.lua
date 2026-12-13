@@ -1,5 +1,6 @@
 -- Place a native page beside the stock editor pages, keeping Q/E on the original pages.
 local preset=require("appearance")
+local portrait=require("portrait")
 local menuClass="WBP_Modern_CharacterCreationMenu_C"
 local menuPath="/Game/UI/Modern/GameMenuLayer/CharacterCreation/WBP_Modern_CharacterCreationMenu."..menuClass
 local common="/Game/UI/Modern/GameMenuLayer/CharacterCreation/Common/WBP_Modern_CharacterCreation_"
@@ -82,10 +83,47 @@ local function refresh(s,notice)
     end
     paint(s,notice)
 end
+local function startExport(s,file)
+    if s.request then return end
+    local token={}
+    s.request=token
+    local function active()
+        if current~=s or s.request~=token then return end
+        if not valid(s.menu) or not valid(s.dialog) or s.mode~="name" or not s.menu:IsVisible()
+            or not s.dialog:IsVisible() or not valid(s.input)
+            or s.input:GetText():ToString():gsub("%.[jJ][sS][oO][nN]$","")~=file then
+            s.request=nil
+            return
+        end
+        return s.menu
+    end
+    local function complete(raw)
+        preset.save(file,s.menu,raw)
+        s.request=nil
+        s.slot=file
+        modal(s,nil)
+        refresh(s,s.ru and "Герой сохранен" or "Character saved")
+        log("export completed")
+    end
+    local function fail(err)
+        if current~=s or s.request~=token then return end
+        s.request=nil
+        log(err)
+        if not valid(s.dialogError) then return end
+        local text=s.ru and "Ошибка файла героя" or "Character file error"
+        if err=="blink" then
+            text=s.ru and "Глаза закрыты. Повторите снимок" or "Eyes closed. Try again."
+        end
+        s.dialogError:SetText(FText(text))
+    end
+    local ok,err=pcall(portrait.take,s.menu,active,complete,fail)
+    if not ok then fail(err) end
+end
+
 local function press(s,k)
     if not valid(s.menu) or not valid(s.panel) then return end
     if s.mode then
-        if k=="no" then modal(s,nil);return end
+        if k=="no" then s.request=nil;modal(s,nil);return end
         if k~="yes" then return end
         local mode=s.mode
         if mode=="export" then modal(s,"name");return end
@@ -99,10 +137,7 @@ local function press(s,k)
                 s.dialogError:SetText(FText(s.ru and "Такой файл уже есть" or "File already exists"))
                 return
             end
-            preset.save(file,s.menu)
-            s.slot=file
-            modal(s,nil)
-            refresh(s,s.ru and "Герой сохранен" or "Character saved")
+            return startExport(s,file)
         elseif mode=="import" then
             local ok=preset.load(s.slot,s.menu,s.original)
             modal(s,nil)

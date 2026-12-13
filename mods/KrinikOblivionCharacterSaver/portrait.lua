@@ -1,12 +1,13 @@
--- Capture the playable character with a temporary portrait camera. No viewpoint or HUD changes.
+-- Center the main viewport on the hero for the user-confirmed photo.
 local M={}
+local shutter=require("shutter")
+local dir="ue4ss/Mods/KrinikOblivionCharacterSaver/"
+local busy=false
 local function valid(o) return o and o:IsValid() end
-function M.take(menu,folder,filename)
-    local pc=menu:GetOwningPlayer()
-    local hero=pc:K2_GetPawn()
+local function log(s) print("[KrinikOblivionCharacterSaver] "..s.."\n") end
+local function frame(pc,hero)
     assert(valid(hero) and valid(hero.Mesh),"No head mesh")
     local gs=StaticFindObject("/Script/Engine.Default__GameplayStatics")
-    local lib=StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
     assert(hero.Mesh:DoesSocketExist(FName("head")),"No head socket")
     local head=hero.Mesh:GetSocketLocation(FName("head"))
     local pos=hero:K2_GetActorLocation()
@@ -45,56 +46,141 @@ function M.take(menu,folder,filename)
         basis,gaze,camera,(camera-gaze+180)%360-180,dist))
     local rot={Yaw=math.deg(math.atan(-fw.Y,-fw.X)),Roll=0,Pitch=-6.5}
     local xf={Rotation={X=0,Y=0,Z=0,W=1},Translation=loc,Scale3D={X=1,Y=1,Z=1}}
-    local cls=StaticFindObject("/Script/Engine.SceneCapture2D")
-    assert(valid(cls),"No capture class")
-    local a=gs:BeginDeferredActorSpawnFromClass(pc,cls,xf,1,nil,1)
-    assert(valid(a),"No camera")
-    local light
-    local ok,err=pcall(function()
-        local capture=a.CaptureComponent2D
-        assert(valid(capture),"Capture component missing")
-        capture.bCaptureEveryFrame=false
-        capture.bCaptureOnMovement=false
-        a=gs:FinishSpawningActor(a,xf,1)
-        a:K2_TeleportTo(loc,rot)
-        capture=a.CaptureComponent2D
-        capture.FOVAngle=27
-        local settings=capture.PostProcessSettings
-        settings.bOverride_AutoExposureBias=true
-        settings.AutoExposureBias=-3.95
-        settings.bOverride_ColorGamma=true
-        settings.ColorGamma={X=1,Y=1,Z=1,W=1.06}
-        settings.bOverride_AutoExposureMethod=true
-        settings.AutoExposureMethod=2
-        settings.bOverride_AutoExposureApplyPhysicalCameraExposure=true
-        settings.AutoExposureApplyPhysicalCameraExposure=false
-        settings.bOverride_LocalExposureHighlightContrastScale=true
-        settings.LocalExposureHighlightContrastScale=0.4
-        settings.bOverride_BloomIntensity=true
-        settings.BloomIntensity=0
-        capture.PostProcessBlendWeight=1
-        capture.bAlwaysPersistRenderingState=true
-        capture.CaptureSource=8
-        capture.PrimitiveRenderMode=2
-        capture:ShowOnlyActorComponents(hero,true)
-        local texture=lib:CreateRenderTarget2D(pc,512,512,3,{R=0.1,G=0.08,B=0.05,A=1},false,false)
-        assert(valid(texture),"No target")
-        capture.TextureTarget=texture
-        local right=t
-        local fill={X=head.X+fw.X*55+right.X*28,Y=head.Y+fw.Y*55+right.Y*28,Z=head.Z+24}
-        local transform={Rotation={X=0,Y=0,Z=0,W=1},Translation=fill,Scale3D={X=1,Y=1,Z=1}}
-        light=gs:BeginDeferredActorSpawnFromClass(pc,StaticFindObject("/Script/Engine.PointLight"),transform,1,nil,1)
-        local cp=light.LightComponent
-        cp:SetMobility(2)
-        cp:SetCastShadows(false)
-        cp:SetIntensity(1600)
-        cp:SetLightColor({R=1,G=.82,B=.65,A=1},false)
-        light=gs:FinishSpawningActor(light,transform,1)
-        capture:CaptureScene()
-        lib:ExportRenderTarget(pc,texture,folder,filename)
+    return gs,xf,loc,rot
+end
+
+local function exists(path)
+    local f=io.open(path,"rb")
+    if not f then return false end
+    f:close()
+    return true
+end
+local function after(ms,fn,fail)
+    ExecuteWithDelay(ms,function()
+        ExecuteInGameThread(function()
+            local ok,err=pcall(fn)
+            if not ok then fail(err) end
+        end)
     end)
-    if valid(light) then light:K2_DestroyActor() end
-    if valid(a) then a:K2_DestroyActor() end
-    assert(ok,err)
+end
+
+function M.take(menu,active,complete,failed)
+    if busy then return failed("portrait busy") end
+    local pc=menu:GetOwningPlayer()
+    local hero=pc:K2_GetPawn()
+    local old=pc:GetViewTarget()
+    assert(valid(hero) and valid(hero.Mesh) and valid(old),"No active character")
+    local grab=assert(package.loadlib(dir.."Scripts/viewport.dll","capture"))
+    local savedOpacity=menu:GetRenderOpacity()
+    local enabled=menu:GetIsEnabled()
+    local original=hero.Mesh.RelativeRotation
+    local pose={Pitch=original.Pitch,Roll=original.Roll,Yaw=original.Yaw}
+    local camera,look,move,turned,finished
+    local token=tostring(os.time())..tostring(math.floor(os.clock()*1000)%1000000)
+    local name=dir.."Presets/capture-"..token
+    local request=dir.."Presets/capture.request"
+    local function restore()
+        -- Unwind each change independently so a disappearing actor cannot strand the controls.
+        if valid(pc) then
+            if valid(old) and valid(camera) then
+                pcall(function() pc:SetViewTargetWithBlend(old,0,0,0,false) end)
+            end
+            if look then pcall(function() pc:SetIgnoreLookInput(false) end) end
+            if move then pcall(function() pc:SetIgnoreMoveInput(false) end) end
+        end
+        if turned and valid(hero) then
+            pcall(function() hero.Mesh:K2_SetRelativeRotation(pose,false,{},true) end)
+        end
+        if valid(camera) then pcall(function() camera:K2_DestroyActor() end) end
+        if valid(menu) then
+            pcall(function() menu:SetRenderOpacity(savedOpacity) end)
+            pcall(function() menu:SetIsEnabled(enabled) end)
+        end
+        busy=false
+        log("view restored")
+    end
+    local function fail(err)
+        if finished then return end
+        finished=true
+        restore()
+        os.remove(name..".failed")
+        os.remove(name..".png")
+        failed(err)
+    end
+    local function current()
+        if finished then return nil end
+        if not valid(pc) or not valid(hero) or not valid(menu) or active()~=menu
+            or pc:K2_GetPawn():GetAddress()~=hero:GetAddress() then
+            fail("editor changed")
+            return nil
+        end
+        return menu
+    end
+    local attempts=0
+    local function poll()
+        if not current() then return end
+        local f=io.open(name..".png","rb")
+        if f then
+            local raw=f:read("*a")
+            f:close()
+            os.remove(name..".png")
+            finished=true
+            restore()
+            local ok,err=pcall(complete,raw)
+            if not ok then failed(err) end
+            return
+        end
+        attempts=attempts+1
+        if exists(name..".failed") or attempts>=40 then return fail("viewport unavailable") end
+        after(25,poll,fail)
+    end
+    local function shoot(_,retries)
+        if not current() then return end
+        assert(valid(camera) and pc:GetViewTarget():GetAddress()==camera:GetAddress(),"Camera changed")
+        local f=assert(io.open(request,"wb"))
+        local ok=f:write(token)
+        assert(f:close() and ok,"Cannot prepare capture")
+        local launched,err=pcall(grab)
+        os.remove(request)
+        assert(launched,err)
+        log("primary capture, blink retries="..retries)
+        after(30,poll,fail)
+    end
+    local function aim()
+        if not current() then return end
+        local gs,xf,loc,rot=frame(pc,hero)
+        camera=gs:BeginDeferredActorSpawnFromClass(pc,StaticFindObject("/Script/Engine.CameraActor"),xf,1,nil,1)
+        assert(valid(camera),"Camera unavailable")
+        camera=gs:FinishSpawningActor(camera,xf,1)
+        assert(camera:K2_TeleportTo(loc,rot),"Camera placement failed")
+        local c=camera.CameraComponent
+        if valid(old.CameraComponent) then
+            c.PostProcessSettings=old.CameraComponent.PostProcessSettings
+            c.PostProcessBlendWeight=old.CameraComponent.PostProcessBlendWeight
+        end
+        c.bConstrainAspectRatio=false
+        local size=StaticFindObject("/Script/UMG.Default__WidgetLayoutLibrary"):GetViewportSize(menu)
+        local aspect=math.max(1,size.X/math.max(1,size.Y))
+        c.FieldOfView=math.deg(2*math.atan(math.tan(math.rad(13.5))*aspect))
+        pc:SetViewTargetWithBlend(camera,0,0,0,false)
+        menu:SetRenderOpacity(0)
+        after(210,function() shutter.request(current,shoot,fail) end,fail)
+    end
+    busy=true
+    local ok,err=pcall(function()
+        pc:SetIgnoreLookInput(true)
+        look=true
+        pc:SetIgnoreMoveInput(true)
+        move=true
+        menu:SetIsEnabled(false)
+        -- The editor's preview mesh can turn separately from the actor. Return it to the
+        -- prison portrait pose, but keep the world actor, position and gameplay heading intact.
+        if math.abs(pose.Yaw+90)>.05 then
+            hero.Mesh:K2_SetRelativeRotation({Pitch=pose.Pitch,Roll=pose.Roll,Yaw=-90},false,{},true)
+            turned=true
+        end
+        after(turned and 90 or 15,aim,fail)
+    end)
+    if not ok then fail(err) end
 end
 return M
