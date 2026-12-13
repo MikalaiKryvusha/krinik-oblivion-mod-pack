@@ -177,7 +177,7 @@ static class KrinikOblivionLauncher
     }
 
     // Игра в прошлый раз упала — лаунчер на следующем запуске сам предлагает собрать отчёт (KUMM plans/55 B8, `[OWNER]` 2026-11-17 21:58 «было бы хорошо»).
-    // Признак падения — папка в ConanSandbox\Saved\Crashes игры новее той, что лаунчер уже видел (файл в папке состояния лаунчера, по одному на папку игры;
+    // Признак падения — папка в My Games\Oblivion Remastered\Saved\Crashes или дамп UE4SS новее той, что лаунчер уже видел (файл в папке состояния лаунчера, по одному на папку игры;
     // первый запуск только запоминает). Каждое падение предлагается один раз, при любом ответе. [TESTED: 2026-11-18 · stand B16′ C1–C6 · KUMM
     // testcases/reports/2026-11-18_conan-launcher-b7-verification.md]
     static string CrashesSeenFile(string gameDir)
@@ -209,6 +209,11 @@ static class KrinikOblivionLauncher
         try { seenFile = CrashesSeenFile(gameDir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException || ex is ArgumentException)
         { MetalWindow.Log("папка состояния лаунчера недоступна: " + ex.Message); return; }
+        ScanCrashes(crashes, ue4ss, seenFile, openFeedback);
+    }
+
+    internal static void ScanCrashes(string crashes, string ue4ss, string seenFile, Action openFeedback)
+    {
         FileSystemInfo newest = null;
         try
         {
@@ -220,7 +225,7 @@ static class KrinikOblivionLauncher
                     if (newest == null || f.CreationTimeUtc > newest.CreationTimeUtc) newest = f;
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папка отчётов о падениях не прочитана: " + ex.Message); return; }
-        string stamp = newest == null ? "нет" /* ui-ok: a state-file stamp, never shown */ : newest.Name + "|" + newest.CreationTimeUtc.Ticks, seen = null;
+        string stamp = newest == null ? "none|0" /* ui-ok: a state-file stamp, never shown */ : newest.Name + "|" + newest.CreationTimeUtc.Ticks, seen = null;
         try { if (File.Exists(seenFile)) seen = File.ReadAllText(seenFile).Trim(); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
         if (seen == stamp) { MetalWindow.Log("отчёты о падениях: новых падений нет"); return; }
@@ -293,7 +298,7 @@ sealed class Launcher
     bool searching, feedDone, offered;
     // Окно удаления сборки, которое открыл лаунчер; пока оно живо — экран «removing» без «Играть» и «Удалить сборку» (судья 2026-11-18, находка 5:
     // «Играть» запускало игру посреди возврата файлов, второе «Удалить сборку» — второе удаление). [NOT-TESTED]
-    Process uninstalling;
+
     readonly Games.Progress searchProgress = new Games.Progress();
     Feed.Answer feed;
     Job job;
@@ -664,10 +669,19 @@ sealed class Launcher
             rows.Add(new StatePanel.Row(null, Ui.T("v.notfound"), warn: true));
             rows.Add(new StatePanel.Row(null, Ui.T("v.pick.hint")));
         }
-        else if (Uninstalling())
+        else if (game.Kind == CopyKind.InvalidJournal)
         {
-            id = "removing";
-            rows.Add(new StatePanel.Row(null, Ui.T("v.removing")));
+            id = "invalid-journal";
+            gold = main; main.Text = Ui.T("btn.pick"); mainAction = PickFolder;
+            rows.Add(new StatePanel.Row(null, Ui.T("v.bad.receipt"), warn: true));
+            rows.Add(new StatePanel.Row(null, Ui.T("v.bad.help")));
+        }
+        else if (game.Kind == CopyKind.Interrupted)
+        {
+            id = "interrupted";
+            gold = main; main.Text = Ui.T("btn.recover"); mainAction = RecoverInstall;
+            rows.Add(new StatePanel.Row(null, Ui.T("v.interrupted"), warn: true));
+            rows.Add(new StatePanel.Row(null, Ui.T("v.recover")));
         }
         else if (game.Kind == CopyKind.Krinik)
         {
@@ -846,12 +860,15 @@ sealed class Launcher
                 rows.Add(new StatePanel.Row(Ui.T("st.elapsed"), elapsedText));
                 mid.Add(cancel);
                 return st == Job.Stage.Copy ? (job.Update ? "updating-copy" : "copy") : job.Update ? "updating-unpack" : "unpack";
+            case Job.Stage.Recover:
+                what = Ui.T("p.recover");
+                rows.Add(new StatePanel.Row(null, Ui.T("v.keep.open")));
+                return "recover";
             case Job.Stage.Remove:
                 // Удаление по карте (Uninstall → KompInstall.Apply) считает операции в job.ModsDone/ModsTotal: полоса идёт по ним (Николай 2026-12-12
                 // 00:54 по кадру «Удаление … 0 %, прошло 1 мин 7 с»: «прогресс не капал»); строка о закрытии говорит об удалении, не об установке. [NOT-TESTED]
                 what = job.Update ? Ui.F("p.update", v) : Ui.T("p.remove");
                 percent = job.ModsTotal > 0 ? Math.Min(100, job.ModsDone * 100 / job.ModsTotal) : 0;
-                if (job.ModsTotal > 0) rows.Add(new StatePanel.Row(Ui.T("st.removed"), Ui.F("v.of", job.ModsDone, job.ModsTotal)));
                 rows.Add(new StatePanel.Row(Ui.T("st.elapsed"), elapsedText));
                 rows.Add(new StatePanel.Row(null, Ui.T(job.Update ? "v.keep.open" : "v.keep.open.remove")));
                 return job.Update ? "updating-remove" : "remove";
@@ -984,7 +1001,9 @@ sealed class Launcher
             var r = feed?.BuildFor(c.Fingerprint);
             if (feed != null && r == null) state = Ui.T("m.none");
             else if (r != null && feed.Build != null && r != feed.Build && c.Kind != CopyKind.Krinik) state = Ui.F("m.fits", state, r.Number);
-            chooser.List.Items.Add(new CopyList.Item { Name = "Conan Exiles " + GameVersionText(c), State = state, Path = c.Dir });
+            if (c.Kind == CopyKind.InvalidJournal) state = Ui.T("v.bad.receipt");
+            if (c.Kind == CopyKind.Interrupted) state = Ui.T("v.interrupted");
+            chooser.List.Items.Add(new CopyList.Item { Name = "Oblivion Remastered " + GameVersionText(c), State = state, Path = c.Dir });
         }
         chooser.List.Invalidate();
         MetalWindow.Log((feed == null ? "выбор копии (лента ещё не ответила): " : "выбор копии: ") + copies.Count + " копий: " + string.Join(" | ", chooser.List.Items.ConvertAll(i => i.Name + " · " + i.State + " · " + i.Path)));
@@ -1002,7 +1021,7 @@ sealed class Launcher
         if (screen == "found-files" || screen == "found-nofiles") mainAction?.Invoke();
     }
 
-    // «Указать папку игры»: окно выбора папки Windows; папка без ConanSandbox.exe — сообщение и выбор снова.
+    // «Указать папку игры»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова.
     void PickFolder()
     {
         // Стенд кадров: окно выбора папки Windows ставит само, по центру экрана, — на экран владельца (наблюдатель стенда 2026-11-18 16:00). Стенд его не
@@ -1031,38 +1050,66 @@ sealed class Launcher
     // сборки — загрузчик OBSE, у исправленной ванили — OblivionRemastered.exe; так делал лаунчер 0.2.0 (InstallTransaction.Play). Прежде здесь
     // стоял запуск Conan — всегда исполняемый файл игры, и полная сборка шла без OBSE (KUMM TC L20). Шесть ответов EFFICIENT_CODE: событие —
     // нажатие; входы — журнал в папке игры; N — один файл; постоянного нет; бюджет — нажатие в один кадр; замер — строка журнала лаунчера. [NOT-TESTED]
+    void RecoverInstall()
+    {
+        if (job != null || game == null) return;
+        string root = game.Dir;
+        job = new Job();
+        job.Enter(Job.Stage.Recover);
+        shownStage = job.Now; stageStart = 0; meter.Reset();
+        Form.Busy = true; tick.Start(); Refresh();
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            string error = null;
+            try { new KompInstall(KompPlanner.Empty).Recover(new KompGame { Root = root }); }
+            catch (Exception ex) { MetalWindow.Log("восстановление прервано: " + ex); error = ex.Message; }
+            OnUi(() =>
+            {
+                job = null; Form.Busy = false; tick.Stop(); Refresh();
+                if (error != null) MessageBox.Show(Form, error, Ui.T("btn.recover"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            });
+        });
+    }
+
     void Play()
     {
+        if (job != null || game == null) return;
         if (BuildUpdate.GameRunning())
         {
             MessageBox.Show(Form, Ui.T("box.play.running"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        string entry = null;
-        try { entry = KompPlanner.ReadJournal(game.Dir)?.Launch?.Entry; }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
-        { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        string exe = game.Exe;
-        try { if (entry != null && File.Exists(Komp.At(game.Dir, entry))) exe = Komp.At(game.Dir, entry); }
-        catch (Exception ex) when (ex is IOException || ex is ArgumentException || ex is InvalidOperationException) { MetalWindow.Log("программа запуска из журнала негодна: " + ex.Message); }
-        MetalWindow.Log("запуск игры: " + exe + (entry == null ? " (в журнале программы запуска нет)" : ""));
-        var started = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true });
-        if (started != null) Form.Close();
+        try
+        {
+            bool started = KompInstall.Launch(game.Dir, exe =>
+            {
+                MetalWindow.Log("запуск игры: " + exe);
+                using (var child = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true }))
+                    return child != null;
+            });
+            if (started) { Form.Close(); return; }
+            Refresh();
+            if (game.Kind == CopyKind.Krinik)
+                MessageBox.Show(Form, Ui.T("u.incomplete"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException ||
+                                   ex is InvalidOperationException || ex is System.ComponentModel.Win32Exception)
+        {
+            MetalWindow.Log("ошибка запуска: " + ex);
+            MessageBox.Show(Form, Ui.F("play.failed", ex.Message), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
-    // «Удалить сборку» снимает сборку исполнителем карты раскладки (KompInstall, намерение remove, цель clean): файлы сборки уходят, файлы чистой
-    // игры возвращаются из .komp\originals, журнал стирается; лаунчер остаётся открытым и предлагает «Установить сборку» (HOUSE_RULES 26). Прежде
-    // здесь искался деинсталлятор Conan, у KOMP его нет, и кнопка ничего не делала (KUMM TC L19). Карта — catalog.json распакованной папки сборки в
-    // игре. Шесть ответов EFFICIENT_CODE: событие — нажатие «Да»; входы — журнал и карта; N — файлы журнала, один раз; постоянного нет; бюджет —
-    // фоновое дело с полосой; замер — строка журнала лаунчера. [NOT-TESTED]
-    // Вопрос — бумажное окно листа «Удаление сборки» (кадр stronghold-remove: равные тёмные «Да» и «Нет», «Нет» по умолчанию) вместо окна Windows.
-    void Uninstall()
+    void Uninstall(string selected = null)
     {
         if (job != null || game == null) return;
-        ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("setup.remove.title"), Ui.T("setup.remove.ask"), Ui.T("setup.yes"), Ui.T("setup.no"), RemovePack);
+        string root = selected ?? game.Dir;
+        if (!SameFolder(root, game.Dir) && !SwitchGame(root)) return;
+        if (game.Kind != CopyKind.Krinik) { Refresh(); return; }
+        ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("setup.remove.title"), Ui.F("setup.remove.ask", root),
+                Ui.T("setup.yes"), Ui.T("setup.no"), () => RemovePack(root));
     }
 
-    // Папка сборки с картой раскладки рядом с игрой: первая Krinik_* с catalog.json и меткой «распаковано целиком». null — такой нет.
     string BundleMap() => InstalledMap(game.Dir, here);
 
     // Multiple releases can be cached. Match the journal before offering to change the installed edition.
@@ -1099,17 +1146,17 @@ sealed class Launcher
         return null;
     }
 
-    void RemovePack()
+    void RemovePack(string gameDir)
     {
-        if (job != null) return;
+        if (job != null || game == null || !SameFolder(gameDir, game.Dir)) return;
+        if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { Refresh(); return; }
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        string map = BundleMap();
+        string map = InstalledMap(gameDir, here);
         if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         job = new Job { Version = game.BuildVersion ?? "" };
         job.Enter(Job.Stage.Remove);
         shownStage = job.Now; stageStart = 0; meter.Reset();
         Form.Busy = true; tick.Start(); Refresh();
-        string gameDir = game.Dir;
         ThreadPool.QueueUserWorkItem(_ =>
         {
             string error = null;
@@ -1118,7 +1165,7 @@ sealed class Launcher
                 var planner = KompPlanner.Load(map);
                 var install = new KompInstall(planner);
                 var state = planner.Inspect(gameDir);
-                if (state.Status == "interrupted") state = install.Recover(state);
+                if (state.Status == "interrupted") throw new InvalidOperationException(Ui.T("i.recover.first"));
                 var plan = planner.Plan(state, "remove", "clean", null);
                 if (!plan.Applicable) { var c = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict", c.Path, c.Reason); }
                 else
@@ -1136,39 +1183,6 @@ sealed class Launcher
                 if (error != null) MessageBox.Show(Form, error, Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             });
         });
-    }
-
-    void UninstallConan()
-    {
-        string cmd = Path.Combine(game.Dir, UninstallName);
-        if (!File.Exists(cmd)) { Refresh(); return; }
-        // Лаунчер остаётся открытым (`[OWNER]` 2026-11-02 08:36): когда окно удаления закрылось, окно смотрит на игру снова (HOUSE_RULES 26).
-        // Стенд кадров запускает окно удаления скрытым: консоль не выходит на экран владельца (как окно выбора папки, PickFolder).
-        var p = Process.Start(new ProcessStartInfo(cmd) { WorkingDirectory = game.Dir, UseShellExecute = true, WindowStyle = Frames.On ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal });
-        if (p == null) return;
-        Children.Track(p);
-        p.EnableRaisingEvents = true;
-        string gameDir = game.Dir;
-        p.Exited += (s, e) => OnUi(() => { uninstalling = null; MetalWindow.Log("окно удаления сборки закрыто"); ForgetLeftUninstaller(gameDir, cmd); Refresh(); });
-        uninstalling = p;
-        MetalWindow.Log("окно удаления сборки открыто");
-        Refresh();
-    }
-
-    // Деинсталлятор стирает себя последней строкой, после «pause»: окно, закрытое крестиком, оставляло его в чистой игре (KUMM bugs/115). Без журнала
-    // раскатки удаление прошло, и файл — наш остаток: двойной щелчок по нему не нашёл бы движка отката и до шаблона 2026-11-21 вывел бы ложное «Готово»
-    // (судья, круг 4, находка 4). С журналом (удаление не завершено) файл остаётся: им игрок повторит удаление. [NOT-TESTED]
-    static void ForgetLeftUninstaller(string gameDir, string cmd)
-    {
-        if (!File.Exists(cmd) || File.Exists(Games.JournalOf(gameDir))) return;
-        try { File.Delete(cmd); MetalWindow.Log("удаление прошло, оставшийся деинсталлятор убран: " + cmd); }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("оставшийся деинсталлятор не убран: " + ex.Message); }
-    }
-
-    bool Uninstalling()
-    {
-        try { return uninstalling != null && !uninstalling.HasExited; }
-        catch (InvalidOperationException) { return false; }
     }
 
     bool installingLocal;

@@ -42,7 +42,7 @@ static class State
     }
 }
 
-enum CopyKind { Clean, Krinik, OtherMods }
+enum CopyKind { Clean, Krinik, OtherMods, Interrupted, InvalidJournal }
 
 sealed class GameCopy
 {
@@ -145,10 +145,15 @@ static class Games
         var c = new GameCopy { Dir = dir, Fingerprint = ReadFingerprint(dir) };
         try
         {
+            if (File.Exists(Path.Combine(dir, Komp.Pending)))
+            {
+                c.Kind = CopyKind.Interrupted;
+                return c;
+            }
             if (File.Exists(JournalOf(dir)))
             {
-                c.Kind = CopyKind.Krinik;
                 var journal = InstalledJournal(dir);
+                c.Kind = UsableJournal(journal) ? CopyKind.Krinik : CopyKind.InvalidJournal;
                 c.BuildVersion = journal?.Version;
                 c.BuildGame = VersionOf(journal?.Launch?.Fingerprint);
                 return c;
@@ -163,6 +168,35 @@ static class Games
     }
 
     // Номер поставленной сборки — из журнала KOMP; журнал не читается — номер неизвестен (окно покажет «сборка стоит» без номера).
+    static bool UsableJournal(KompInstalled receipt) =>
+        receipt != null && (receipt.Profile == "full" || receipt.Profile == "fixed") &&
+        !string.IsNullOrEmpty(receipt.Version) && receipt.Files != null && receipt.Files.Length > 0 &&
+        Array.TrueForAll(receipt.Files, f => f != null && !string.IsNullOrEmpty(f.Path) && Komp.IsDigest(f.Sha256));
+
+    // A previous receipt can still be present during a partially committed switch.
+    internal static string PlayEntry(string root)
+    {
+        if (File.Exists(Path.Combine(root, Komp.Pending))) return null;
+        var receipt = InstalledJournal(root);
+        if (!UsableJournal(receipt)) return null;
+        string entry = receipt.Launch?.Entry;
+        if (receipt.Launch == null)
+        {
+            // Legacy receipts predate explicit launch instructions.
+            const string loader = "OblivionRemastered/Binaries/Win64/obse64_loader.exe";
+            entry = receipt.Profile == "full" && Array.Exists(receipt.Files, f => Komp.Matches(f.Path, loader))
+                ? loader : Komp.Bootstrap;
+        }
+        if (!Komp.Matches(entry, Komp.Bootstrap))
+        {
+            if (string.IsNullOrEmpty(entry) || !entry.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+                !Array.Exists(receipt.Files, f => Komp.Matches(f.Path, entry))) return null;
+            Komp.CheckArtifactPath(entry);
+        }
+        string exe = Komp.At(root, entry);
+        return File.Exists(exe) ? exe : null;
+    }
+
     static KompInstalled InstalledJournal(string dir)
     {
         try { return KompPlanner.ReadJournal(dir); }

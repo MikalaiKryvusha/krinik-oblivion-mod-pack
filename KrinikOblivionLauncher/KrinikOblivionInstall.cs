@@ -388,12 +388,12 @@ sealed class KompPlanner
         return game;
     }
 
-    bool ValidJournal(string root, KompInstalled installed, KompProfile profile, bool verifyFiles)
+    bool ValidJournal(string root, KompInstalled installed, KompProfile profile, bool verifyFiles, bool metadataOnly = false)
     {
         var expected = profile.Artifacts.Select(id => catalog.Artifacts[id]).ToArray();
         if (installed.Files == null || installed.Files.Length != expected.Length || installed.Files.Any(f => f == null || string.IsNullOrEmpty(f.Path))) return false;
         var byPath = installed.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
-        return expected.All(a => byPath.TryGetValue(a.Path, out var f) && Komp.Matches(f.Sha256, a.Sha256) && Komp.Matches(f.Original, a.Original) && Intact(f));
+        return expected.All(a => byPath.TryGetValue(a.Path, out var f) && Komp.Matches(f.Sha256, a.Sha256) && Komp.Matches(f.Original, a.Original) && (metadataOnly || Intact(f)));
 
         bool Intact(KompInstalledFile f)
         {
@@ -407,10 +407,18 @@ sealed class KompPlanner
     // intent: install (вариант target на языке language) · remove (target clean — чистая игра; fixed — с полной на исправленную ваниль).
     public KompPlan Plan(KompGame game, string intent, string target, string language)
     {
-        if (catalog == null || game.Root == null || !(game.Status == "ready" || game.Status == "installed" || game.Status == "outdated"))
+        bool cleanIncomplete = game.Status == "incomplete" && intent == "remove" && target == "clean";
+        if (catalog == null || game.Root == null || !(game.Status == "ready" || game.Status == "installed" || game.Status == "outdated" || cleanIncomplete))
             throw new InvalidOperationException(Ui.T("i.pick.supported"));
         var current = Inspect(game.Root);
         if (current.Status != game.Status || !Komp.Matches(current.Fingerprint, game.Fingerprint)) throw new InvalidOperationException(Ui.T("i.changed"));
+        if (cleanIncomplete)
+        {
+            // Validate every journal claim against this exact recipe before accepting absent pack-only files.
+            var installedProfile = catalog.Profiles.FirstOrDefault(p => p.Id == current.Installed?.Profile && p.Language == current.Installed?.Language);
+            if (installedProfile == null || !ValidJournal(game.Root, current.Installed, installedProfile, true, metadataOnly: true))
+                throw new InvalidDataException(Ui.T("i.bad.receipt"));
+        }
         if (intent == "remove")
         {
             if (current.Installed == null || target != "clean" && !(target == "fixed" && current.Installed.Profile == "full")) throw new InvalidOperationException(Ui.T("i.no.remove"));
@@ -459,6 +467,7 @@ sealed class KompPlanner
             if (prior == null && !Komp.Matches(current, needed.Original)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.foreign") };
             return new KompOperation { Kind = current == null ? "write" : "replace", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
         }
+        if (current == null && prior.Original == null) return new KompOperation { Kind = "absent", Path = path };
         if (!Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.missing") };
         if (prior.Original == null) return new KompOperation { Kind = "remove", Path = path };
         return new KompOperation { Kind = "restore", Path = path, Source = backup, Sha256 = prior.Original };
@@ -509,6 +518,7 @@ sealed class KompInstall
                     if (newFile != null && oldFile == null && original != null) Stage(changes, work, root, backupPath, null, target, original);
                     switch (op.Kind)
                     {
+                        case "absent": RequireHash(target, null); break;
                         case "keep": RequireHash(target, oldFile.Sha256); break;
                         case "write":
                         case "replace": Stage(changes, work, root, op.Path, oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256); break;
@@ -610,6 +620,17 @@ sealed class KompInstall
             TryRemoveWork(work);
         }
         return planner.Inspect(root);
+    }
+
+    internal static bool Launch(string root, Func<string, bool> start)
+    {
+        using (Lock(root))
+        {
+            var exe = Games.PlayEntry(root);
+            if (exe == null) return false;
+            if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("box.play.running"));
+            return start(exe);
+        }
     }
 
     static FileStream Lock(string root)

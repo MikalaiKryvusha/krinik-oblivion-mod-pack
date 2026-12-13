@@ -225,7 +225,7 @@ static class Delta
 
     static string Full(string dir) => Path.GetFullPath(dir).TrimEnd('\\');
     static bool SameDir(string a, string b) => string.Equals(Full(a), Full(b), StringComparison.OrdinalIgnoreCase);
-    static bool IsBundle(string dir) => File.Exists(Path.Combine(dir, "install.ps1")) && File.Exists(Path.Combine(dir, "pack", "modpack.json"));
+    static bool IsBundle(string dir) => BuildUpdate.LocalBundle(dir) != null;
 
     // Проба: настоящая жёсткая ссылка на файл прежней сборки в .staging. Ссылку не дают другой том, FAT32 и exFAT (флешка, внешний диск), папка, смонтированная
     // из другого тома; проба видит все случаи сразу, имя корня пути — только первый (судья 2026-11-21, круг 2, R3). [NOT-TESTED]

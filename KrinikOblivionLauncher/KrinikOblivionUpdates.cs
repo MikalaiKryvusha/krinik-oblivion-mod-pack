@@ -26,7 +26,7 @@ using System.Windows.Forms;
 sealed class Job
 {
     // Copy — лаунчер копирует файлы прежней сборки в новую там, где жёсткая ссылка невозможна (FAT32, exFAT, другой том; KrinikOblivionDelta.cs).
-    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy }
+    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover }
     public volatile Stage Now;
     public volatile bool Update;            // обновление поставленной сборки (полоса «Обновление сборки до …»), а не первая установка
     public string Version = "";             // версия сборки или лаунчера, о которой идёт речь
@@ -554,11 +554,18 @@ static class SelfUpdate
     }
 
     // Работает в фоне. null — новый лаунчер запущен; иначе — текст для игрока, прежний лаунчер остаётся на месте. Ход — в job (полоса окна).
+    internal static Feed.Asset LauncherAsset(Feed.Release release)
+    {
+        string versioned = "KrinikOblivionLauncher_" + release.Number + ".exe";
+        return release.Assets.Find(a => string.Equals(a.Name, versioned, StringComparison.OrdinalIgnoreCase))
+            ?? release.Assets.Find(a => string.Equals(a.Name, ASSET, StringComparison.OrdinalIgnoreCase));
+    }
+
     public static string Run(Feed.Release release, Job job)
     {
-        var asset = release.Assets.Find(a => string.Equals(a.Name, ASSET, StringComparison.OrdinalIgnoreCase));
-        if (asset == null) return Ui.F("s.no.asset", release.Number, ASSET);
-        if (asset.Sha256.Length == 0) return Ui.F("s.no.digest", ASSET);
+        var asset = LauncherAsset(release);
+        if (asset == null) return Ui.F("s.no.asset", release.Number, "KrinikOblivionLauncher_" + release.Number + ".exe");
+        if (string.IsNullOrEmpty(asset.Sha256)) return Ui.F("s.no.digest", asset.Name);
         string self = Application.ExecutablePath, fresh = self + NEW, old = self + OLD;
         // Возврат на прежний лаунчер встал на полпути (keepOld): .old — единственный запасной, его нельзя стирать ради ещё одного нового лаунчера, который
         // ничем себя не доказал (судья, круг 3, R2). Сначала нужен перезапуск: следующий запуск попробует вернуть прежний. [NOT-TESTED]
