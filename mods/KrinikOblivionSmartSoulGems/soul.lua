@@ -11,8 +11,10 @@ types["Oblivion.esm:000193"]={tier=5,reusable=true}
 
 local function scaled(value,intelligence)
     assert(type(intelligence)=="number" and intelligence>=0 and intelligence<math.huge)
-    local s=math.max(50,intelligence)
-    if s>100 then s=100+50*math.log(1+(s-100)/50) end
+    -- Mirror the natural logarithm around the nominal capacity at 100.
+    local delta=intelligence-100
+    local change=50*math.log(1+math.abs(delta)/50)
+    local s=100+(delta<0 and -change or change)
     return math.floor(value*s/100+0.5)
 end
 
