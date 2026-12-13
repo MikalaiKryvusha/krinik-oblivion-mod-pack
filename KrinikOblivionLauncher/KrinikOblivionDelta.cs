@@ -272,9 +272,8 @@ static class Delta
         var dirs = new List<string>();
         foreach (var dir in Directory.GetDirectories(gameDir))
         {
-            string name = Path.GetFileName(dir), bare = name.EndsWith(STAGING, StringComparison.OrdinalIgnoreCase) ? name.Substring(0, name.Length - STAGING.Length) : name;
-            if (!ROOT.IsMatch(bare) || name.EndsWith("_parts", StringComparison.OrdinalIgnoreCase)) continue;
-            if (SameDir(dir, staging)) continue;
+            string name = Path.GetFileName(dir);
+            if (!ROOT.IsMatch(name) || SameDir(dir, staging) || !IsBundle(dir)) continue;
             dirs.Add(dir);
         }
         // Сборка, из которой запущен лаунчер, может лежать вне папки игры: игрок распаковал архив в другое место и поставил сборку оттуда. Она тоже прежняя
@@ -541,9 +540,24 @@ static class Delta
 
     // После удачной сборки: папки .staging других версий (остановленные или отклонённые прежде обновления) больше не нужны; keep == null — уходят все
     // (сборка встала частями архива, судья 2026-11-21, круг 2: .staging этой версии оставался после перехода на части). [NOT-TESTED]
+    public static string DownloadRoot(string gameDir) => Komp.At(gameDir, ".komp/downloads");
+
+    // Only the launcher's private scratch tree is eligible for cleanup.
+    public static IEnumerable<string> StagingDirs(string gameDir)
+    {
+        string root = DownloadRoot(gameDir);
+        if (!Directory.Exists(root)) yield break;
+        foreach (var dir in Directory.GetDirectories(root, "Krinik_*" + STAGING))
+        {
+            string name = Path.GetFileName(dir);
+            if (ROOT.IsMatch(name.Substring(0, name.Length - STAGING.Length)) &&
+                (File.GetAttributes(dir) & FileAttributes.ReparsePoint) == 0) yield return dir;
+        }
+    }
+
     public static void ForgetOtherStaging(string gameDir, string keep)
     {
-        foreach (var dir in Directory.GetDirectories(gameDir, "Krinik_*" + STAGING))
+        foreach (var dir in StagingDirs(gameDir))
             if (keep == null || !SameDir(dir, keep))
                 try { DeleteDir(dir); MetalWindow.Log("убрана папка прежней попытки обновления: " + dir); }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папка прежней попытки осталась: " + ex.Message); }

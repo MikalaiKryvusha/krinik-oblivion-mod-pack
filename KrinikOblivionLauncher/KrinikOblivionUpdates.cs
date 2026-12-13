@@ -776,7 +776,7 @@ sealed class BuildUpdate
         // Все части выпуска рядом с лаунчером, каждая своего размера, — их скачал игрок: качать нечего (критерий 4).
         // Пустой список частей (выпуск только со списком файлов) — не «все части рядом»: TrueForAll пустого списка дал бы true.
         u.Beside = u.Parts.Count > 0 && u.Parts.TrueForAll(p => { var f = Path.Combine(here, p.Name); return File.Exists(f) && new FileInfo(f).Length == p.Size; });
-        u.PartsDir = u.Beside ? Path.GetFullPath(here).TrimEnd('\\') : Path.Combine(u.GameDir, u.Stem + "_parts");
+        u.PartsDir = u.Beside ? Path.GetFullPath(here).TrimEnd('\\') : Path.Combine(Delta.DownloadRoot(u.GameDir), u.Stem + "_parts");
         foreach (var p in u.Parts)
         {
             u.Total += p.Size;
@@ -841,6 +841,8 @@ sealed class BuildUpdate
             if (Games.Never(GameDir)) return Ui.T("u.never");
             if (GameRunning()) return Ui.F("u.game.running", press);
             if (Children.AnyAlive) return Ui.F("u.console", press);
+            using var transfer = Local == null ? LockTransfer(GameDir) : null;
+            if (Local == null) RecoverBundle(BundleDir);
             Started = true;
             // Прежняя причина остановки стирается только здесь, после отказов: стёртая до них (в RunJob), она пропадала и на отказе — игрок остановил
             // скачивание, запустил игру, нажал «Продолжить скачивание», и экран «Вы остановили скачивание» сменялся «не закончил скачивание» (судья
@@ -865,7 +867,7 @@ sealed class BuildUpdate
                     // именем) считаются свободным местом; сами папки уходят только после «Да»: при «Нет» скачанное по списку остаётся для следующей
                     // попытки (круг 4, находка 3). Удаляются имена, байты прежней сборки остаются у её имён.
                     long reclaim = 0;
-                    foreach (var dir in Directory.GetDirectories(GameDir, "Krinik_*" + Delta.STAGING)) reclaim += Delta.OwnBytes(dir);
+                    foreach (var dir in Delta.StagingDirs(GameDir)) reclaim += Delta.OwnBytes(dir);
                     ReadFree();
                     long need = (Beside ? 0 : Total - Have) + Total + (Installed ? 0 : Total) + RESERVE;
                     if (FreeKnown && Free + reclaim < need) return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(need), Ui.Size(Free + reclaim));
@@ -963,7 +965,7 @@ sealed class BuildUpdate
     // <корень>.staging → метка «распаковано целиком» → переименование. Дальше Run ставит сборку тем же установщиком, что и после архива. [NOT-TESTED]
     string RunByManifest(Job job, Func<bool> cancelled, string press, Func<long, int, bool, bool> confirm)
     {
-        string staging = BundleDir + Delta.STAGING, dl = Path.Combine(staging, Delta.DL), file = Path.Combine(dl, Delta.MANIFEST);
+        string staging = Komp.At(GameDir, ".komp/downloads/" + Stem + Delta.STAGING), dl = Path.Combine(staging, Delta.DL), file = Path.Combine(dl, Delta.MANIFEST);
         Directory.CreateDirectory(dl);
         // Две попытки, как у каждого ассета: дайджест считает GitHub, и несовпадение означает порчу при передаче (судья 2026-11-21, круг 2: слово «дважды»
         // стояло после одной попытки). Список всегда скачивается заново: оставшийся от прошлой попытки докачивался бы по Range поверх нового (судья, Д2). [NOT-TESTED]
@@ -1029,8 +1031,7 @@ sealed class BuildUpdate
         string marker = Path.Combine(staging, "pack", ".krinik_unpacked");
         Directory.CreateDirectory(Path.GetDirectoryName(marker));
         File.WriteAllText(marker, MarkerText);
-        if (Directory.Exists(BundleDir)) { MetalWindow.Log($"убираю папку {BundleDir} без метки «распаковано целиком»"); Delta.DeleteDir(BundleDir); }
-        Delta.MoveDir(staging, BundleDir);
+        CommitBundle(staging, BundleDir);
         Delta.ForgetOtherStaging(GameDir, staging);
         Bundle.Forget(BundleDir);
         MetalWindow.Log($"сборка {Release.Number} собрана по списку файлов в {BundleDir}: скачано {Ui.Size(plan.Bytes)}");
@@ -1077,12 +1078,88 @@ sealed class BuildUpdate
 
     // Части — один zip, разрезанный по байтам (make_volumes.sh): читаем их одним потоком, без склеенной копии на диске. Метка «распаковано целиком» —
     // pack\.krinik_unpacked: удаляется первой и пишется последней (судья B7, круг 2, R2). [NOT-TESTED]
+    static FileStream LockTransfer(string gameDir)
+    {
+        string path = Komp.At(gameDir, ".komp/downloads/operation.lock");
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+    }
+
+    static string PendingSwap(string target) => Komp.At(Path.GetDirectoryName(target),
+        ".komp/downloads/" + Path.GetFileName(target) + ".pending");
+
+    // Resume an interrupted directory switch before retrying this release. The journal
+    // stores a random suffix only. Never read a path to move from the journal.
+    internal static void RecoverBundle(string target)
+    {
+        string journal = PendingSwap(target);
+        if (!File.Exists(journal)) return;
+        if (!Directory.Exists(target))
+        {
+            if (!Guid.TryParseExact(File.ReadAllText(journal), "N", out var suffix))
+                throw new InvalidDataException(Ui.T("i.undo.bad"));
+            string previous = target + ".previous-" + suffix.ToString("N");
+            Delta.MoveDir(previous, target);
+            Bundle.Forget(target);
+        }
+        File.Delete(journal);
+    }
+
+    // A folder matching a release name can contain a player's own files.
+    // Preserve it beside the new bundle. Hold the transfer lock for the entire job.
+    internal static void CommitBundle(string staged, string target)
+    {
+        RecoverBundle(target);
+        string journal = null;
+        if (Directory.Exists(target))
+        {
+            string suffix = Guid.NewGuid().ToString("N");
+            journal = PendingSwap(target);
+            Directory.CreateDirectory(Path.GetDirectoryName(journal));
+            using (var stream = new FileStream(journal, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                byte[] bytes = Encoding.ASCII.GetBytes(suffix);
+                stream.Write(bytes, 0, bytes.Length);
+                stream.Flush(true);
+            }
+            string previous = target + ".previous-" + suffix;
+            Delta.MoveDir(target, previous);
+            MetalWindow.Log("прежняя папка сохранена: " + previous);
+        }
+        try { Delta.MoveDir(staged, target); }
+        catch
+        {
+            if (journal != null) RecoverBundle(target);
+            throw;
+        }
+        Bundle.Forget(target);
+        if (journal != null) File.Delete(journal);
+    }
+
     void Unpack(List<string> parts, Job job, Func<bool> cancelled)
     {
-        string root = Path.GetFullPath(BundleDir).TrimEnd('\\') + "\\", manifest = Path.GetFullPath(Manifest), marker = Path.GetFullPath(Marker);
+        var temp = Path.Combine(Delta.DownloadRoot(GameDir), "unpack-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        try
+        {
+            string staged = Path.Combine(temp, Stem);
+            Extract(parts, job, cancelled, temp, staged);
+            if (!File.Exists(Path.Combine(staged, "catalog.json"))) throw new InvalidDataException(Ui.F("u.no.installer", staged));
+            CommitBundle(staged, BundleDir);
+        }
+        finally
+        {
+            try { Delta.DeleteDir(temp); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            { MetalWindow.Log("временная папка распаковки осталась: " + ex.Message); }
+        }
+    }
+
+    void Extract(List<string> parts, Job job, Func<bool> cancelled, string temp, string staged)
+    {
+        string root = Path.GetFullPath(staged).TrimEnd('\\') + "\\", manifest = Path.Combine(staged, "catalog.json"), marker = Path.Combine(staged, "pack", ".krinik_unpacked");
         if (File.Exists(marker)) File.Delete(marker);
         if (File.Exists(manifest)) File.Delete(manifest);
-        Bundle.Forget(BundleDir);
         using (var all = new ConcatStream(parts))
         using (var zip = new ZipArchive(all, ZipArchiveMode.Read))
         {
@@ -1113,7 +1190,7 @@ sealed class BuildUpdate
             foreach (var e in zip.Entries)
             {
                 // Всё в архиве — внутри его папки сборки: путь наружу (..\) — испорченный архив, распаковка встаёт.
-                string target = Path.GetFullPath(Path.Combine(GameDir, e.FullName.Replace('/', '\\')));
+                string target = Path.GetFullPath(Path.Combine(temp, e.FullName.Replace('/', '\\')));
                 if (!(target.TrimEnd('\\') + "\\").StartsWith(root, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException(Ui.F("u.bad.path", e.FullName));   // текст игроку — через u.failed, на языке окна (судья 2026-11-18)
                 if (e.FullName.EndsWith("/")) { Directory.CreateDirectory(target); continue; }
@@ -1124,7 +1201,6 @@ sealed class BuildUpdate
         }
         Directory.CreateDirectory(Path.GetDirectoryName(marker));
         File.WriteAllText(marker, MarkerText);
-        Bundle.Forget(BundleDir);
     }
 
 }
