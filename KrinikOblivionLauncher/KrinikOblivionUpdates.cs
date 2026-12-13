@@ -346,7 +346,6 @@ static class Bundle
     // Так же без вшитой запасной: игра, для которой собрана сборка в этой папке (папка Krinik_* в игре, Games.InstalledVersion). null — манифест её не называет.
     public static string GameVersionIn(string dir) => Str(Manifest(dir), "gameVersion");
     public static string GameNotes(string here) => Str(Obj(Manifest(here), "launcher"), "gameNotes") ?? BuildInfo.GameNotes;
-    public static string UninstallCmd(string here) => Str(Obj(Manifest(here), "uninstall"), "cmd") ?? BuildInfo.UninstallCmd;
 }
 
 // Консоли, которые запустил этот лаунчер (установщик, деинсталлятор): пока жива хоть одна, обновление не начинается — две установки в одну папку
@@ -673,7 +672,7 @@ sealed class BuildUpdate
     const long FREE_UNKNOWN = -1;
 
     public Feed.Release Release;            // null — ставится распакованная рядом сборка (Local)
-    public string GameDir, Stem, PartsDir, BundleDir, Uninstaller, Local;
+    public string GameDir, Stem, PartsDir, BundleDir, Local;
     public bool Beside;
     public readonly List<Feed.Asset> Parts = new List<Feed.Asset>();
     public long Total, Have, Free, LocalSize;
@@ -742,7 +741,6 @@ sealed class BuildUpdate
     {
         var local = LocalBundle(here) ?? throw new InvalidDataException(Ui.T("setup.no.map"));
         var u = new BuildUpdate { GameDir = gameDir, Local = local, BundleDir = local, Target = target, Language = language };
-        u.Uninstaller = Path.Combine(gameDir, Bundle.UninstallCmd(here));
         // The player already has the payload. Only the files of the selected edition need new space.
         u.LocalSize = KompPlanner.Load(local).ProfileBytes(target, language);
         u.ReadFree();
@@ -756,7 +754,6 @@ sealed class BuildUpdate
         if (gameDir == null) { why = Ui.T("u.no.game"); return null; }
         if (Games.Never(gameDir)) { why = Ui.T("u.never"); return null; }
         var u = new BuildUpdate { Release = release, GameDir = Path.GetFullPath(gameDir).TrimEnd('\\') };
-        u.Uninstaller = Path.Combine(u.GameDir, Bundle.UninstallCmd(here));
         foreach (var a in release.Assets)
         {
             var m = PART.Match(a.Name);
@@ -1130,88 +1127,6 @@ sealed class BuildUpdate
         Bundle.Forget(BundleDir);
     }
 
-    // Деинсталлятор — свой .cmd в корне игры; stdin — nul, чтобы «pause» в его конце не ждал клавишу. Успех — его исчезновение.
-    void RunUninstaller()
-    {
-        var psi = new ProcessStartInfo("cmd.exe", "/c \"" + Quote(Uninstaller) + " < nul\"") { UseShellExecute = false, WorkingDirectory = GameDir, CreateNoWindow = true };
-        MetalWindow.Log("запускаю " + psi.FileName + " " + psi.Arguments);
-        using (var p = Process.Start(psi)) { p.WaitForExit(); MetalWindow.Log("код выхода " + p.ExitCode); }
-    }
-
-    // Моды архива — для «Скопировано модов N из M»: включённые записи pack\modpack.json; поставленный мод — строка движка [ok]/[warn]/[FAIL]
-    // с его именем (Deploy-ModPack.ps1 Invoke-DeployTarget). Каждое имя считается один раз: строки проверки после раскатки с теми же именами счёт
-    // не двигают. [NOT-TESTED]
-    static List<string> ModNames(string bundleDir)
-    {
-        var names = new List<string>();
-        try
-        {
-            var d = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue }
-                .DeserializeObject(File.ReadAllText(Path.Combine(bundleDir, "pack", "modpack.json"), Encoding.UTF8)) as Dictionary<string, object>;
-            if (d != null && d.TryGetValue("mods", out var mods) && mods is object[] list)
-                foreach (var m in list)
-                    if (m is Dictionary<string, object> mod && mod.TryGetValue("name", out var n) && n is string name && !(mod.TryGetValue("enabled", out var en) && en is bool b && !b))
-                        names.Add(name);
-        }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidOperationException) { MetalWindow.Log("моды архива не прочитаны: " + ex.Message); }
-        names.Sort((a, b) => b.Length.CompareTo(a.Length));   // длинное имя раньше: «ModB» не съест строку «ModB2»
-        return names;
-    }
-
-    // Строки установщика приходят через перенаправленный вывод Windows PowerShell 5.1 в кодовой странице консоли: длинное тире «—» в имени мода
-    // приходит дефисом, и лаунчер не засчитывал «MSCasaDesFlores — Weapons & Armors» и «— Nails Station» («72 из 74» при «74/74 mods» установщика;
-    // issue #47 и его повтор #15, KUMM EXP-0602). Имена сравниваются после того, как тире, кавычки и неразрывный пробел, которые кодовая страница
-    // может потерять, сведены к ASCII с обеих сторон. [NOT-TESTED]
-    internal static string FoldForCodePage(string s) => s
-        .Replace('—', '-').Replace('–', '-').Replace('‒', '-').Replace('−', '-')
-        .Replace('«', '"').Replace('»', '"').Replace('“', '"').Replace('”', '"').Replace('„', '"')
-        .Replace('‘', '\'').Replace('’', '\'').Replace(' ', ' ');
-
-    int RunInstaller(string ps1, Job job)
-    {
-        var names = ModNames(BundleDir);
-        var folded = names.ConvertAll(FoldForCodePage);
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        job.ModsTotal = names.Count;
-        job.ModsDone = 0;
-        // Без хвостового «\»: у игры в корне диска "D:\" стало бы D:" (кавычка экранирована) — судья, круг 2.
-        var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -File " + Quote(ps1) + " -GameDir " + Quote(GameDir.TrimEnd('\\')))
-        {
-            UseShellExecute = false, WorkingDirectory = BundleDir, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true
-        };
-        MetalWindow.Log("запускаю " + psi.FileName + " " + psi.Arguments);
-        using (var p = Process.Start(psi))
-        {
-            p.StandardInput.Close();   // install.ps1 спрашивает папку игры только без -GameDir; закрытый ввод не даст ему ждать вечно
-            DataReceivedEventHandler line = (s, e) =>
-            {
-                if (e.Data == null) return;
-                MetalWindow.Log("установщик: " + e.Data);
-                var m = MOD_LINE.Match(e.Data);
-                if (!m.Success) return;
-                string rest = FoldForCodePage(m.Groups["rest"].Value);
-                for (int i = 0; i < folded.Count; i++)
-                {
-                    string n = folded[i];
-                    if (rest.StartsWith(n + " ", StringComparison.Ordinal) || rest.StartsWith(n + ":", StringComparison.Ordinal) || rest == n)
-                    {
-                        lock (seen) if (seen.Add(names[i])) job.ModsDone = seen.Count;
-                        break;
-                    }
-                }
-            };
-            p.OutputDataReceived += line;
-            p.ErrorDataReceived += line;
-            p.BeginOutputReadLine();
-            p.BeginErrorReadLine();
-            p.WaitForExit();
-            MetalWindow.Log("код выхода " + p.ExitCode + ", модов в строках установщика " + job.ModsDone + " из " + job.ModsTotal);
-            return p.ExitCode;
-        }
-    }
-
-    static string Quote(string s) => "\"" + s + "\"";
 }
 
 // Части архива одним потоком только для чтения: ZipArchive нужен поток с переходом по месту (каталог zip лежит в конце последней части).

@@ -286,9 +286,9 @@ sealed class Launcher
     readonly QuestionDialog ask = new QuestionDialog();
     readonly AboutDialog aboutBox = new AboutDialog();
     readonly LangSwitch lang = new LangSwitch();
-    readonly ReportPlaque report = new ReportPlaque { Padding = new Padding(18, 14, 18, 14), Margin = Padding.Empty, Visible = false };
+    readonly ReportPlaque report;
     readonly List<(OutlinedLabel label, Func<string> text)> reportTexts = new List<(OutlinedLabel, Func<string>)>();
-    readonly MetalButton collect = KrinikOblivionLauncher.BigButton("");
+    readonly MetalButton collect;
     readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 250 };
     readonly Meter meter = new Meter();
     readonly string reportCmd = Path.Combine(KrinikOblivionLauncher.Here, KrinikOblivionLauncher.REPORT_CMD);
@@ -310,7 +310,6 @@ sealed class Launcher
     int frame;
     double lastFrame = -10;
 
-    string UninstallName => Bundle.UninstallCmd(here);
     const string STOP_MARK = BuildUpdate.STOP_MARK;
 
     public Launcher()
@@ -320,10 +319,15 @@ sealed class Launcher
         main.Gold = true;
         plate.FrameH = Form.FrameH; plate.FrameV = Form.FrameV;
         Form.SetParts(new[] { main, cancel, guide, feedback, uninstall, settings, about }, panel, plate, lang, chooser, gameNotes, packNotes);
-        BuildReport();
-        Form.Aside = report;
-        Form.Controls.Add(report);
-        Form.DragBy(report);
+        if (MetalWindow.ReportSnapshot)
+        {
+            report = new ReportPlaque { Padding = new Padding(18, 14, 18, 14), Margin = Padding.Empty, Visible = false };
+            collect = KrinikOblivionLauncher.BigButton("");
+            BuildReport();
+            Form.Aside = report;
+            Form.Controls.Add(report);
+            Form.DragBy(report);
+        }
         Form.DragBy(plate);
 
         main.Click += (s, e) => mainAction?.Invoke();
@@ -355,15 +359,7 @@ sealed class Launcher
         // Кадр раскрытого списка — для сверки с экраном «language» макета; окно ушло в фон — список закрывается, как у выпадающих списков Windows.
         lang.Opened += () => SaveFrame(screen + "-langlist");
         Form.Deactivate += (s, e) => lang.Close();
-        Ui.Changed += () => { Refresh(); Form.Relayout(); MetalWindow.Log("экран после смены языка: " + screen + " · " + panel.TextForLog()); SaveFrame(screen + "-lang"); ScheduleWarm(); };
-        // Табличка «Отзыв» готовится заранее, через REPORT_WARM_MS после показа окна, когда окно уже нарисовано и игрок ещё ничего не нажал (issue #43),
-        // и заново — после каждой новой картины окна (её кусок запечён в табличку), смены плашки обновлений (от неё зависит, влезет ли табличка) и
-        // смены языка (тексты): таймер перезапускается, подготовка идёт одна, в простое, не внутри щелчка (судья RC5, круг 1, находки 1, 10).
-        warmTimer.Tick += (s, e) => { warmTimer.Stop(); WarmReport(); };
-        Form.Shown += (s, e) => ScheduleWarm();
-        Form.BackdropRendered += ScheduleWarm;
-        plate.VisibleChanged += (s, e) => ScheduleWarm();
-        plate.SizeChanged += (s, e) => ScheduleWarm();   // плашка выросла, окно нет — влезает ли табличка, решается заново (судья RC5, круг 2, R4)
+        Ui.Changed += () => { Refresh(); Form.Relayout(); MetalWindow.Log("экран после смены языка: " + screen + " · " + panel.TextForLog()); SaveFrame(screen + "-lang"); };
         tick.Tick += (s, e) => Tick();
 
         // Пока идёт установка или обновление, окно не закрывается: закрытие посреди снятия сборки оставило бы игру без сборки (судья 2026-11-17).
@@ -380,7 +376,7 @@ sealed class Launcher
 
         // Игра: лаунчер в её папке → она; выбранная раньше → она; иначе поиск по дискам (в фоне, у снимка — сразу).
         string dir = Games.Around(here) ?? Games.Chosen();
-        if (dir != null) { game = Games.Describe(dir, UninstallName); copies.Add(game); MetalWindow.Log("игра: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind); }
+        if (dir != null) { game = Games.Describe(dir); copies.Add(game); MetalWindow.Log("игра: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind); }
         if (MetalWindow.SnapshotMode)
         {
             if (game == null) FinishSearch(Games.Search(searchProgress, () => false));
@@ -397,37 +393,7 @@ sealed class Launcher
 
     // --- тексты
 
-    // Первое открытие таблички «Отзыв» после запуска стоило у владельца 0,13–0,39 с (issue #43, баг 110): окна таблички и её надписей создавались,
-    // раскладывались и рисовались с нуля в момент нажатия. Теперь это делается заранее, в простое: окна (Handle), размеры и место (PrepareAside),
-    // готовые картинки железа с картиной окна под ним и надписей. Нажатие только показывает готовое. Табличка не влезает в окно (оно вырастет при
-    // открытии) — не готовится, первое открытие рисует её само. Шесть ответов EFFICIENT_CODE: событие — показ окна и смена языка; входы — тексты,
-    // шрифты, масштаб, размер окна; N — табличка и её семь частей, один раз; постоянное — вся табличка; бюджет — открытие в один кадр, 16 мс на 300 %;
-    // замер — Feedback.Warm и спаны первого открытия (KRINIK_LAUNCHER_PERF, кейс perf-report стенда). [NOT-TESTED]
-    const int REPORT_WARM_MS = 1000;
-    readonly System.Windows.Forms.Timer warmTimer = new System.Windows.Forms.Timer { Interval = REPORT_WARM_MS };
-
-    void ScheduleWarm()
-    {
-        warmTimer.Stop();
-        warmTimer.Start();
-    }
-
-    void WarmReport()
-    {
-        if (report.IsDisposed || report.Visible || !Form.IsHandleCreated) return;
-        bool placed;
-        using (MetalWindow.Perf("Feedback.Warm"))
-        {
-            var created = report.Handle;
-            foreach (Control c in report.Controls) { var h = c.Handle; }
-            placed = Form.PrepareAside(out bool sized);
-            if (placed) report.EnsureFace();   // железо с картиной окна — только на известном месте
-            if (sized) foreach (Control c in report.Controls) (c as OutlinedLabel)?.Warm();   // надписи от места не зависят
-        }
-        MetalWindow.Log(placed ? "отзыв: табличка подготовлена заранее · " + report.Width + "x" + report.Height + " в " + report.Left + "," + report.Top
-                               : "отзыв: табличка подготовлена без места — при открытии окно вырастет");
-    }
-
+    // Retain the historical layout for explicit comparison snapshots only.
     void BuildReport()
     {
         Func<string> mail = () =>
@@ -473,7 +439,7 @@ sealed class Launcher
         plate.BuildButton.Text = Ui.T("btn.update"); plate.LauncherButton.Text = Ui.T("btn.update.launcher");
         chooser.Ok.Text = Ui.T("btn.install"); chooser.Cancel.Text = Ui.T("m.cancel"); chooser.List.AccessibleName = chooser.List.Text = Ui.T("m.list");
         foreach (var (label, text) in reportTexts) label.Text = text();
-        collect.Text = Ui.T("report.collect");
+        if (collect != null) collect.Text = Ui.T("report.collect");
         lang.Retext();
     }
 
@@ -635,7 +601,7 @@ sealed class Launcher
     void RefreshNow()
     {
         if (Form.IsDisposed) return;
-        if (game != null && job == null) game = Games.Describe(game.Dir, UninstallName);   // после установки и удаления копия другая
+        if (game != null && job == null) game = Games.Describe(game.Dir);   // после установки и удаления копия другая
         ApplyTexts();
         var rows = new List<StatePanel.Row>();
         string id, what = null;
@@ -925,7 +891,7 @@ sealed class Launcher
         ThreadPool.QueueUserWorkItem(_ =>
         {
             var dirs = Games.Search(searchProgress, () => Form.IsDisposed);
-            var list = dirs.ConvertAll(d => Games.Describe(d, UninstallName));
+            var list = dirs.ConvertAll(d => Games.Describe(d));
             OnUi(() => { FinishSearch(dirs, list); Refresh(); if (game != null) OfferCrash(); if (copies.Count > 1) OpenChooser(); });
         });
     }
@@ -933,7 +899,7 @@ sealed class Launcher
     void FinishSearch(List<string> dirs, List<GameCopy> list = null)
     {
         searching = false;
-        copies = list ?? dirs.ConvertAll(d => Games.Describe(d, UninstallName));
+        copies = list ?? dirs.ConvertAll(d => Games.Describe(d));
         if (copies.Count == 1) { game = copies[0]; Games.Choose(game.Dir); }
     }
 
@@ -1034,7 +1000,7 @@ sealed class Launcher
                 if (File.Exists(Path.Combine(dir, Games.GAME_EXE)))
                 {
                     Games.Choose(dir);
-                    game = Games.Describe(dir, UninstallName);
+                    game = Games.Describe(dir);
                     copies = new List<GameCopy> { game };
                     Refresh();
                     OfferCrash();
@@ -1276,7 +1242,7 @@ sealed class Launcher
             return false;
         }
         Games.Choose(dir);
-        game = Games.Describe(dir, UninstallName);
+        game = Games.Describe(dir);
         copies = new List<GameCopy> { game };
         MetalWindow.Log("папка игры из окна сборки: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind);
         Refresh();
@@ -2741,6 +2707,7 @@ sealed class MetalWindow : Form
     // и закрывается. У игрока этой переменной нет.
     static readonly (string file, int dpi, bool report) Snapshot = ReadSnapshotVariable();
     public static bool SnapshotMode => Snapshot.file != null;
+    public static bool ReportSnapshot => SnapshotMode && Snapshot.report;
 
     // Проверка кликов по живому окну (KUMM plan 54): KRINIK_LAUNCHER_NOACTIVATE=1 — окно показывается, не забирая фокус у того, кто работает
     // за компьютером; кнопки нажимаются сообщением BM_CLICK. Стенд кадров (Frames) тоже не берёт фокус. У игрока этих переменных нет.
@@ -3202,9 +3169,7 @@ sealed class MetalWindow : Form
     }
 
     // Номер картины окна: растёт с каждой новой картиной (RenderNow). Часть окна, запёкшая в себя кусок картины (табличка «Отзыв», ReportPlaque),
-    // сверяет по нему, свежий ли её кусок; событие BackdropRendered — сигнал подготовить такую часть заново (лаунчер, issue #43). [NOT-TESTED]
     public int BackdropVersion { get; private set; }
-    public event Action BackdropRendered;
 
     // Картина окна — свежая (нарисовать, если её сбросили или окно сменило размер). [NOT-TESTED]
     public void EnsureBackdrop()
@@ -3265,7 +3230,6 @@ sealed class MetalWindow : Form
             DrawLettering(g, linkBlock);
             DrawVersionPlate(g);
         }
-        BackdropRendered?.Invoke();   // подписчик только ставит таймер: никакой работы внутри перерисовки (лаунчер, ScheduleWarm)
     }
 
     Bitmap RenderBase(int w, int h)
