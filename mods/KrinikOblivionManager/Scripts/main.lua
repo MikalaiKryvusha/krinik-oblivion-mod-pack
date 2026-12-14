@@ -5,7 +5,6 @@ local wrapper = "/Game/UI/Modern/Prefabs/Buttons/WBP_MainMenu_Button_Wrapper.WBP
 local clicked = wrapper .. ":BndEvt__WBP_MainMenu_Button_Wrapper_WBP_MainMenu_Button_K2Node_ComponentBoundEvent_0_CommonButtonBaseClicked__DelegateSignature"
 local screen="/Game/UI/Legacy/MenuLayer/WBP_LegacyMenu_Main.WBP_LegacyMenu_Main_C"
 local active, hooked, bound, lastError
-local buttons={}
 local function valid(obj) return obj and obj:IsValid() end
 local function log(s) print("[KrinikOblivionManager] " .. s .. "\n") end
 local function english()
@@ -56,124 +55,127 @@ local function place(root,widget,w,h,x,y)
     slot:SetSize({X=w,Y=h})
     slot:SetZOrder(70)
 end
--- The onboarding page animates its tint, not its RenderOpacity. After the
--- hand-off the visible native wordmark is a different widget. Leave the
--- prompt's independent exit animation and the button fade to the game.
-local function logoOpacity(owner)
-    local source=owner.Logo
-    if not valid(source) or not source:IsVisible() then
-        local onboarding=owner.OnboardingMenu
-        if not valid(onboarding) or not onboarding:IsVisible() then return 0 end
-        source=onboarding:GetCurrentPage()
-        if not valid(source) or not source:IsVisible()
-            or source:GetClass():GetFName():ToString()~="WBP_Modern_Onboarding_TitleScreen_C" then
-            return 0
-        end
-    end
-    local alpha=source.ColorAndOpacity.A
-    if type(alpha)~="number" then alpha=alpha:get() end
-    return math.max(0,math.min(1,alpha*source:GetRenderOpacity()))
+-- Both the stock logo and the native button row are children of ButtonPanel.
+-- Attach a single group to that same panel. It inherits the engine's fades,
+-- visibility and clipping, including the New Game transition into Bink.
+local function addImage(tree,parent,owner,name,file,w,h,x,y)
+    local render=StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
+    local texture=render:ImportFileAsTexture2D(owner,mod.."\\"..file)
+    if not valid(texture) then error("Cannot load "..file) end
+    local image=StaticConstructObject(StaticFindObject("/Script/UMG.Image"),tree,FName(name))
+    image:SetBrushFromTexture(texture,false)
+    image:SetVisibility(3)
+    place(parent,image,w,h,x,y)
 end
-local function syncBrand(owner,image,row,button)
-    local logo=logoOpacity(owner)
-    if active.logoOpacity~=logo then
-        image:SetRenderOpacity(logo)
-        active.logoOpacity=logo
-    end
-    local opacity=row:IsVisible() and row:GetRenderOpacity() or 0
-    if active.opacity==opacity then return end
-    if opacity>0 and (not active.opacity or active.opacity==0) then active.refresh=true end
-    button:SetRenderOpacity(opacity)
-    button:SetVisibility(opacity>0 and 4 or 1)
-    active.opacity=opacity
-end
-local function attach(owner,panel,row)
+
+local function attach(owner,panel)
     local tree=panel:GetOuter()
     local cls=StaticFindObject(wrapper)
     if not valid(cls) then return end
     if not hooked then
         RegisterHook(clicked,function(context)
             local w=context:get()
-            if not valid(w) or not active or not active.opacity or active.opacity<=0 then return end
-            local parent=w:GetParent()
-            if valid(parent) and parent:GetAddress()==active.panel and w:GetFullName()==active.name
-                and buttons[active.name]==active.root then openFeedback(w) end
+            if not active or not active.shown or active.blocked or active.mods or not valid(w) then return end
+            if w:GetAddress()==active.button then openFeedback(w) end
         end)
         hooked=true
     end
-    -- A world transition can change the full object path without replacing
-    -- this canvas. Reuse its direct children, including on a menu rebuild.
-    local image,button,buttonIndex,imageIndex
+    local group,index
     for i=0,panel:GetChildrenCount()-1 do
-        local child=panel:GetChildAt(i)
-        if valid(child) then
-            if child:GetFName():ToString()=="KrinikManagerLogo" then
-                image=child
-                imageIndex=i
-            elseif child:IsA(cls) and buttons[child:GetFullName()]==owner:GetFName():ToString() then
-                button=child
-                buttonIndex=i
+        local c=panel:GetChildAt(i)
+        if c:GetFName():ToString()=="KrinikManagerPanel" then group=c;index=i;break end
+    end
+    if not group then
+        group=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),tree,FName("KrinikManagerPanel"))
+        group:SetVisibility(1)
+        group:SetRenderOpacity(0)
+        addImage(tree,group,owner,"KrinikManagerLogo","logo.png",380,168,0,0)
+        addImage(tree,group,owner,"KrinikManagerVersion","version.png",160,36,110,167)
+        local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
+        local button=ui:Create(owner,cls,owner:GetOwningPlayer())
+        if not valid(button) then error("Cannot create feedback button") end
+        place(group,button,190,42,95,206)
+        place(panel,group,380,250,42,38)
+        index=panel:GetChildrenCount()-1
+    end
+    local button=group:GetChildAt(2)
+    button:SetButtonText(FText(label(english())))
+    active={panel=panel:GetAddress(),index=index,button=button:GetAddress(),refresh=true}
+    log("Main-menu logo, version and feedback ready")
+end
+
+-- MSPR 1.1.2 mounts its own ScaleBox outside the stock menu stack.
+-- Identify its signature only on layout changes. No scene scans, persistent
+-- UObject wrappers, file reads or timers in the steady-state menu path.
+local function findModsSlot(root,count)
+    for i=count-1,0,-1 do
+        local box=root:GetChildAt(i)
+        if valid(box) and box:GetClass():GetFName():ToString()=="ScaleBox" then
+            local size=box:GetChildAt(0)
+            if valid(size) and size:GetClass():GetFName():ToString()=="SizeBox" then
+                local body=size:GetChildAt(0)
+                if valid(body) and body:GetClass():GetFName():ToString()=="CanvasPanel" and body:GetChildrenCount()>3 then
+                    local title=body:GetChildAt(3)
+                    if title:GetClass():GetFName():ToString()=="SizeBox" then
+                        local line=title:GetChildAt(0)
+                        if valid(line) and line:GetClass():GetFName():ToString()=="TextBlock" then
+                            local text=line:GetText():ToString()
+                            if text=="Моды" or text=="Mods" then return i end
+                        end
+                    end
+                end
             end
         end
     end
-    if not image then
-        local render=StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
-        local texture=render:ImportFileAsTexture2D(owner,mod.."\\logo.png")
-        if not valid(texture) then error("Cannot load logo.png") end
-        image=StaticConstructObject(StaticFindObject("/Script/UMG.Image"),tree,FName("KrinikManagerLogo"))
-        image:SetBrushFromTexture(texture,false)
-        image:SetRenderOpacity(0)
-        image:SetVisibility(3)
-        place(panel,image,380,168,42,38)
-        imageIndex=panel:GetChildrenCount()-1
-    end
-    if not button then
-        local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
-        button=ui:Create(owner,cls,owner:GetOwningPlayer())
-        if not valid(button) then error("Cannot create feedback button") end
-        button:SetVisibility(1)
-        button:SetRenderOpacity(0)
-        place(panel,button,190,42,137,212)
-        buttonIndex=panel:GetChildrenCount()-1
-        buttons[button:GetFullName()]=owner:GetFName():ToString()
-    end
-    local lang=english()
-    button:SetButtonText(FText(label(lang)))
-    active={root=owner:GetFName():ToString(),name=button:GetFullName(),panel=panel:GetAddress(),
-            index=buttonIndex,imageIndex=imageIndex,children=panel:GetChildrenCount(),nextLanguageCheck=os.clock()+0.5}
-    syncBrand(owner,image,row,button)
-    log("Main-menu logo and feedback button ready")
 end
 
--- Keep only simple values across frames. No async game-object work.
+local function syncMods(owner)
+    local root=owner:GetOuter():GetOuter().WidgetTree.RootWidget
+    if not valid(root) then return end
+    local count=root:GetChildrenCount()
+    if active.children~=count then
+        active.slot=findModsSlot(root,count)
+        active.children=count
+    end
+    local box=active.slot and root:GetChildAt(active.slot)
+    local opened=valid(box) and box:IsVisible() or false
+    if opened==active.mods then return end
+    if opened then owner:PlayAnimationForward(owner.StartButtonsFade,1.0,false)
+    elseif active.mods then owner:PlayAnimationReverse(owner.StartButtonsFade,1.0,false) end
+    active.mods=opened
+end
+
 local function sync(owner)
     if not valid(owner) or not owner:IsVisible() then return end
-    local panel,row=owner.MainMenuCanvas,owner.ButtonLayout
-    if not valid(panel) or not valid(row) then return end
-    if not active or active.root~=owner:GetFName():ToString() or active.panel~=panel:GetAddress()
-        or active.children~=panel:GetChildrenCount() then
-        attach(owner,panel,row)
-        return
+    local panel=owner.ButtonPanel
+    if not valid(panel) then return end
+    if not active or active.panel~=panel:GetAddress() or active.index>=panel:GetChildrenCount() then
+        attach(owner,panel)
+        if not active or active.panel~=panel:GetAddress() then return end
     end
-    local button=panel:GetChildAt(active.index)
-    local image=panel:GetChildAt(active.imageIndex)
-    if not valid(button) or button:GetFullName()~=active.name
-        or not valid(image) or image:GetFName():ToString()~="KrinikManagerLogo" then
-        attach(owner,panel,row)
-        return
+    if owner.MainMenuStarted and panel:IsVisible() then syncMods(owner) end
+    local row=owner.ButtonLayout
+    -- Confirmation dialogs dim ButtonPanel themselves. IsNewGameLocked
+    -- is already true in the dialog and must not hide our group early.
+    local shown=owner.MainMenuStarted and panel:IsVisible()
+        and valid(row) and row:IsVisible() and not owner.OnboardingMenu:IsVisible()
+    local opacity=shown and row:GetRenderOpacity() or 0
+    local blocked=owner.BG_Blur_BlockMouseInputWhileInAnotherMenu:IsVisible()
+    local visible=opacity>0
+    if active.opacity==opacity and not active.refresh and active.blocked==blocked then return end
+    local group=panel:GetChildAt(active.index)
+    if not valid(group) or group:GetFName():ToString()~="KrinikManagerPanel" then active=nil;return end
+    if active.opacity~=opacity then group:SetRenderOpacity(opacity);active.opacity=opacity end
+    if active.shown~=visible or active.blocked~=blocked then
+        group:SetVisibility(visible and (blocked and 3 or 4) or 1)
+        active.shown=visible
+        active.blocked=blocked
+        active.refresh=visible
     end
-    syncBrand(owner,image,row,button)
-    if active.refresh or os.clock() >= active.nextLanguageCheck then
+    if active.refresh then
+        local button=group:GetChildAt(2)
+        button:SetButtonText(FText(label(english(),active.unavailable)))
         active.refresh=false
-        active.nextLanguageCheck=os.clock()+0.5
-        local en=english()
-        local expected=label(en,active.unavailable)
-        local inner=button.WBP_MainMenu_Button
-        local line=valid(inner) and inner.button_long_text
-        local text=line and valid(line) and line.text_block
-        if text and valid(text) and text:GetText():ToString()~=expected then
-            button:SetButtonText(FText(expected))
-        end
     end
 end
 
@@ -185,5 +187,17 @@ local function bind()
     end)
     bound=true
 end
+-- On packaged UE4SS 3.0.1 the initial lookup can precede Blueprint
+-- loading and the per-class notification may never arrive. Keep one
+-- pending startup check at a time. Stop as soon as the menu owns Tick.
+local retries = 600
+local function bindAtStartup()
+    if bound then return end
+    bind()
+    if bound then return end
+    if retries == 0 then log("Menu Tick unavailable during startup") return end
+    retries = retries - 1
+    ExecuteWithDelay(100,function() ExecuteInGameThread(bindAtStartup) end)
+end
 NotifyOnNewObject(screen,function() if not bound then ExecuteInGameThread(bind) end end)
-ExecuteInGameThread(bind)
+ExecuteInGameThread(ExecuteInGameThreadAfterFrames and bind or bindAtStartup)

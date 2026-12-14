@@ -1,5 +1,7 @@
 # KrinikOblivionCharacterSaver
 
+The private Full build uses UE4SS 4.0.0 (30afe5ff). The packaged 3.0.1 runtime could not transfer the brush required to construct this page. The editor uses game-thread callbacks after construction and suppresses an unassigned keyboard hint only on the editor tab bar. It leaves keyboard and controller mappings unchanged.
+
 Private Full prototype, no release. Open the last tab of the stock character editor. Choose an entry to see its portrait, name, race, sex, origin and the calendar date of the export. Click the same entry to clear selection. Import and export use separate confirmations. Delete belongs to the selected card. File names never include an extension in the UI.
 
 The builder places Lua scripts and the licensed dkjson module under the mod's Scripts directory. Presets are UTF-8 JSON with an embedded 512 × 512 PNG. The recorded date is ISO 8601, displayed in the language of the editor. English and Russian names up to 24 characters are supported on the tested Windows machine. The Russian filename path probes the CRT using Я.txt and accounts for CP1251. Other legacy Windows code pages are unverified. Only import trusted files. Choose matching race and sex before importing. Actor progress is outside the preset. The independent KrinikOblivionRussianNames module extends the editor's approved character list.

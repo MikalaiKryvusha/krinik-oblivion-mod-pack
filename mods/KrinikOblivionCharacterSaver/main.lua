@@ -188,6 +188,27 @@ local function handle(obj,k)
         field:SetText(FText(s.ru and "Ошибка файла героя" or "Character file error"))
     end
 end
+-- The active keyboard map may contain only None and a shoulder button.
+-- Leave mapped keys, controller hints and bindings alone. Keep the space
+-- so the page titles do not move on an input method change.
+local function syncHints(header)
+    if not valid(header) or not valid(header.HorizontalBox) then return end
+    local bar=header.HorizontalBox
+    for _,i in ipairs({0,bar:GetChildrenCount()-1}) do
+        local hint=bar:GetChildAt(i)
+        if valid(hint) then
+            local name=hint:GetFName():ToString()
+            if name=="TabButton_Right" or name=="TabButton_Left" then
+                local box=hint.KeyboardOverlay
+                local label=hint.InputKeyText
+                if valid(box) and box:IsVisible() and valid(label) and valid(label.text_block)
+                    and label.text_block:GetText():ToString()=="None" then
+                    box:SetVisibility(2)
+                end
+            end
+        end
+    end
+end
 local function attach(m)
     if not valid(m) or not valid(m.Header) or not valid(m.PageSwitcher) or not valid(m.PageSwitcher.RacePage) then return false end
     local h=m.Header
@@ -362,6 +383,21 @@ local function attach(m)
         hook(s.footer,footerEvent,"back")
         hook(s.footer,"LeftButtonClick","prev")
         hook(s.footer,"RightButtonClick","next")
+        local pendingHint=false
+        local function refreshHint(ctx)
+            if pendingHint or not current or not valid(current.menu) then return end
+            local hint=ctx:get()
+            if not valid(hint) or not valid(hint:GetParent())
+                or hint:GetParent():GetAddress()~=current.menu.Header.HorizontalBox:GetAddress() then return end
+            pendingHint=true
+            ExecuteInGameThreadAfterFrames(1,function()
+                pendingHint=false
+                if current and valid(current.menu) then syncHints(current.menu.Header) end
+            end)
+        end
+        local hintClass=h.HorizontalBox:GetChildAt(0):GetClass():GetFullName():match("^[^ ]+ (.+)$")
+        RegisterHook(hintClass..":On Input Method Changed",refreshHint)
+        RegisterHook(hintClass..":SetInputBrush",refreshHint)
         RegisterHook(menuPath..":GoToPage",function(ctx)
             local s=current
             if s and s.open and not s.mode and valid(s.menu) and valid(ctx:get()) and ctx:get():GetAddress()==s.menu:GetAddress() then
@@ -376,29 +412,25 @@ local function attach(m)
     box:AddChildToHorizontalBox(s.tab):SetPadding(h.ButtonPadding)
     s.tab:UpdateText(FText(ru and "Облики" or "Presets"))
     current=s
+    syncHints(h)
     log("Character editor ready")
     return true
 end
+-- UE4SS 4 delivers the editor creation event before the UMG tree is built.
+-- Schedule one game-thread pass after construction; no background scan loop.
 local pending=false
 local function schedule()
     if pending then return end
     pending=true
-    local attempts=0
-    LoopAsync(350,function()
-        attempts=attempts+1
-        ExecuteInGameThread(function()
-            local ok,result=pcall(function()
-                for _,m in ipairs(FindAllOf(menuClass) or {}) do
-                    if valid(m) and valid(m.Header) and attach(m) then return true end
-                end
-                return false
-            end)
-            if not ok then log(result) end
-            if not ok or result then attempts=30 end
+    ExecuteInGameThreadAfterFrames(3,function()
+        pending=false
+        local ok,result=pcall(function()
+            for _,m in ipairs(FindAllOf(menuClass) or {}) do
+                if valid(m) and m:IsVisible() and attach(m) then return true end
+            end
         end)
-        if attempts>=30 then pending=false;return true end
-        return false
+        if not ok then log(result) end
     end)
 end
-NotifyOnNewObject(menuPath,function() schedule() end)
+NotifyOnNewObject(menuPath,schedule)
 schedule()
