@@ -45,7 +45,7 @@ struct MobInit {
     unsigned armor{}, frostResistance{}, diseaseResistance{}, poisonResistance{};
     unsigned magicResistance{}, fireWeakness{};
     unsigned paralysisResistance{}, normalWeaponsResistance{};
-    unsigned poisonWeakness{}, shockResistance{}, restoreHealth{};
+    unsigned poisonWeakness{}, shockResistance{}, restoreHealth{}, chameleon{};
     bool waterBreathing{}, waterWalking{};
     std::vector<Item> inventory{}, death{};
     std::vector<std::size_t> equipment{}; // references into inventory, never duplicate items
@@ -56,7 +56,12 @@ struct MobInit {
 namespace birth {
 struct Slot { FormID id; unsigned count; };
 struct Choice { unsigned minimum; Slot value; };
-struct Table { unsigned none; bool allBelow; std::vector<Choice> choices; };
+struct Table {
+    unsigned none;
+    bool allBelow;
+    std::vector<Choice> choices;
+    bool useMagicSkill{}; // single-school tiered LVSP, checked by the compiler
+};
 struct Profile {
     Traits traits;
     unsigned anchor;
@@ -169,7 +174,8 @@ class Population {
                     // The compiler verifies ascending order and the full
                     // all-below tier span. Never discard equal weighted rows.
                     const auto begin = list.choices.begin();
-                    const auto end = std::upper_bound(begin,list.choices.end(),mob.life.level,
+                    const unsigned tier = list.useMagicSkill ? mob.magic : mob.life.level;
+                    const auto end = std::upper_bound(begin,list.choices.end(),tier,
                         [](unsigned level,const Choice& c){ return level<c.minimum; });
                     if (end==begin) return Slot{};
                     const auto first = list.allBelow ? begin :
@@ -210,6 +216,7 @@ class Population {
                             case 0x4F504B57: mob.poisonWeakness += effect.magnitude; break; // WKPO
                             case 0x48535352: mob.shockResistance += effect.magnitude; break; // RSSH
                             case 0x45484552: mob.restoreHealth += effect.magnitude; break; // REHE
+                            case 0x4C4D4843: mob.chameleon += effect.magnitude; break; // CHML
                             case 0x46464553: // SEFF script kept with its spell
                                 if (!spell.script) throw Refusal{Status::invalid};
                                 break;
