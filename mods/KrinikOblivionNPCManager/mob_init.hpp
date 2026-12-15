@@ -45,6 +45,7 @@ struct MobInit {
     unsigned armor{}, frostResistance{}, diseaseResistance{}, poisonResistance{};
     unsigned magicResistance{}, fireWeakness{};
     unsigned paralysisResistance{}, normalWeaponsResistance{};
+    unsigned poisonWeakness{}, shockResistance{}, restoreHealth{};
     bool waterBreathing{}, waterWalking{};
     std::vector<Item> inventory{}, death{};
     std::vector<std::size_t> equipment{}; // references into inventory, never duplicate items
@@ -206,6 +207,9 @@ class Population {
                             case 0x41574157: mob.waterWalking = true; break; // WAWA
                             case 0x41505352: mob.paralysisResistance += effect.magnitude; break; // RSPA
                             case 0x574E5352: mob.normalWeaponsResistance += effect.magnitude; break; // RSNW
+                            case 0x4F504B57: mob.poisonWeakness += effect.magnitude; break; // WKPO
+                            case 0x48535352: mob.shockResistance += effect.magnitude; break; // RSSH
+                            case 0x45484552: mob.restoreHealth += effect.magnitude; break; // REHE
                             case 0x46464553: // SEFF script kept with its spell
                                 if (!spell.script) throw Refusal{Status::invalid};
                                 break;
