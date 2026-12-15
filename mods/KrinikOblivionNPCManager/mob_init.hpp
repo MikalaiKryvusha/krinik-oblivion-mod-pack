@@ -17,6 +17,7 @@ struct Spell {
 struct Item {
     FormID id;
     unsigned count, type, soul, capacity;
+    FormID script; // zero only for an explicitly scriptless leaf
     // Unworn, unenchanted items without durability in this compiler domain.
 };
 struct Package { FormID id; unsigned location, target, radius; };
