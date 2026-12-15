@@ -42,8 +42,8 @@ function M.level(parent, face)
     return face == 0 and "1" or linear(parent,face,79,80)
 end
 
-function M.creature(role, parent, face)
-    local level = M.level(parent,face)
+function M.at(role, level)
+    level = positive(level)
     local a = role.anchor
     for _,key in ipairs({"anchor","health","magicka","fatigue","combat","magic","stealth"}) do
         local v = role[key]
@@ -61,6 +61,10 @@ function M.creature(role, parent, face)
         magic=linear(level,2,role.magic-shift,1),
         stealth=linear(level,2,role.stealth-shift,1)
     }
+end
+
+function M.creature(role, parent, face)
+    return M.at(role, M.level(parent,face))
 end
 
 return M
