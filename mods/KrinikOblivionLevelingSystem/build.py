@@ -20,6 +20,36 @@ def level(hero, face):
     return max(1,(hero*face+79)//80)
 
 
+def actor_level(kind, name, acbs, lvl):
+    """Keep automatic CREA stats independent of the hero by locking both bounds."""
+    if len(acbs) != 16 or lvl < 1:
+        raise ValueError((name, lvl))
+    # PC-offset creatures already supply coefficients. The ordinary L1 wolf
+    # also reproduced its native HP and fatigue at the anchor in the game.
+    # Fixed high-level species need conversion at their own anchor first.
+    if kind == b"CREA" and (acbs[0] & 128 or name == "CreatureWolf"):
+        return bytes([acbs[0] | 128]) + acbs[1:10] + struct.pack("<hHH", 0, lvl, lvl)
+    return bytes([acbs[0] & 127]) + acbs[1:10] + struct.pack("<hHH", lvl, 0, 0)
+
+
+def skill_carry(data, lvl):
+    """Remastered stores the automatic skill of each creature group as a byte."""
+    if len(data) != 20 or lvl < 1:
+        raise ValueError((len(data), lvl))
+    return tuple((base + 2 * lvl) // 256 * 256 for base in data[1:4])
+
+
+def skill_ability(carry):
+    # One Fortify Skill per shared value. Repeating it for each visible skill
+    # stacks eight times for combat (including Marksman), seven for magic, six for stealth.
+    key = "_".join(map(str, carry))
+    rows = [(b"EDID", f"KOLSSkills{key}\0".encode()), (b"SPIT", struct.pack("<4I",4,0,0,0))]
+    for av, amount in zip((14,22,31), carry, strict=True):
+        if amount:
+            rows.extend([(b"EFID",b"FOSK"), (b"EFIT",struct.pack("<4s5I",b"FOSK",amount,0,0,0,av))])
+    return rows
+
+
 def build(W, game, order, read):
     """Read winning records first. Isolate inventory lists so hero growth cannot reroll equipment."""
     data=game/"OblivionRemastered/Content/Dev/ObvData/Data"
@@ -125,8 +155,7 @@ def build(W, game, order, read):
                 if tag==b'EDID':
                     v=f'KOLS{name}L{lvl}\0'.encode()
                 if tag==b'ACBS':
-                    check(len(v)==16,"unexpected ACBS")
-                    v=bytes([v[0]&127])+v[1:10]+struct.pack('<hHH',lvl,0,0)
+                    v=actor_level(kind, name, v, lvl)
                 if tag in (b'CNTO',b'INAM'):
                     obj=u32(v)
                     eq=source_rows.get((b'LVLI',obj))
@@ -153,6 +182,27 @@ def build(W, game, order, read):
         if output!=rows:
             creatures[i]=output
     check(role.cache_info().currsize>=70 and beasts,"incomplete spawn set")
+    # Append only after allocating every legacy ID. Existing saves reference
+    # actor, list and inventory forms by these numbers.
+    abilities = {}
+    by_carry = {}
+    for rows in beasts.values():
+        fields = dict(rows)
+        acbs = fields[b"ACBS"]
+        if not acbs[0] & 128:
+            continue
+        lvl = struct.unpack_from("<H", acbs, 12)[0]
+        carry = skill_carry(fields[b"DATA"], lvl)
+        if not any(carry):
+            continue
+        if carry not in by_carry:
+            ident = allocate()
+            by_carry[carry] = ident
+            abilities[ident] = skill_ability(carry)
+        pos = next(i for i,(tag,_) in enumerate(rows) if tag in (b"SPLO",b"NIFZ",b"ACBS"))
+        rows.insert(pos,(b"SPLO",num(by_carry[carry])))
+    if abilities:
+        generated[b"SPEL"] = abilities
     deps={0}
     for group in generated.values():
         for i,rows in group.items():
