@@ -7,6 +7,37 @@ local screen="/Game/UI/Legacy/MenuLayer/WBP_LegacyMenu_Main.WBP_LegacyMenu_Main_
 local active, hooked, bound, lastError
 local function valid(obj) return obj and obj:IsValid() end
 local function log(s) print("[KrinikOblivionManager] " .. s .. "\n") end
+-- The native keyboard hint may contain the literal key name None while
+-- the only usable mapping is a controller shoulder. Keep its layout slot.
+local hintClass="/Game/UI/Modern/Prefabs/WBP_ModernPrefab_ControllerInputHint.WBP_ModernPrefab_ControllerInputHint_C"
+local hintHook,hidden=nil,{}
+local function syncHint(ctx)
+    local hint=ctx:get()
+    if not valid(hint) then return end
+    local side=hint:GetFName():ToString()
+    if side~="ToggleButton_Right" and side~="ToggleButton_Left" then return end
+    local id=hint:GetFullName()
+    if not id:find(".WBP_ModernMenu_Player_C_",1,true) then return end
+    local box,label=hint.KeyboardOverlay,hint.InputKeyText
+    if not valid(box) or not valid(label) or not valid(label.text_block) then return end
+    local previous=hidden[id]
+    if label.text_block:GetText():ToString()=="None" then
+        if not previous then hidden[id]=box:GetRenderOpacity() end
+        if box:GetRenderOpacity()~=0 then box:SetRenderOpacity(0) end
+    elseif previous then
+        box:SetRenderOpacity(previous)
+        hidden[id]=nil
+    end
+end
+local function bindHints()
+    local path=hintClass..":SetInputBrush"
+    local fn=StaticFindObject(path)
+    if valid(fn) and hintHook~=fn:GetAddress() then
+        RegisterHook(path,syncHint)
+        hintHook=fn:GetAddress()
+    end
+end
+RegisterHook("/Script/Altar.VMainMenuViewModel:LoadInstanceOfLevels",bindHints)
 local function english()
     local ok,lang=pcall(function()
         local intl=StaticFindObject("/Script/Engine.Default__KismetInternationalizationLibrary")
@@ -157,10 +188,13 @@ local function sync(owner)
     local row=owner.ButtonLayout
     -- Confirmation dialogs dim ButtonPanel themselves. IsNewGameLocked
     -- is already true in the dialog and must not hide our group early.
+    -- Returning from a world can reconstruct the row without onboarding.
+    local onboarding=owner.OnboardingMenu
     local shown=owner.MainMenuStarted and panel:IsVisible()
-        and valid(row) and row:IsVisible() and not owner.OnboardingMenu:IsVisible()
+        and valid(row) and row:IsVisible() and not (valid(onboarding) and onboarding:IsVisible())
     local opacity=shown and row:GetRenderOpacity() or 0
-    local blocked=owner.BG_Blur_BlockMouseInputWhileInAnotherMenu:IsVisible()
+    local blur=owner.BG_Blur_BlockMouseInputWhileInAnotherMenu
+    local blocked=valid(blur) and blur:IsVisible() or false
     local visible=opacity>0
     if active.opacity==opacity and not active.refresh and active.blocked==blocked then return end
     local group=panel:GetChildAt(active.index)
@@ -181,6 +215,9 @@ end
 
 local function bind()
     if bound or not valid(StaticFindObject(screen..":Tick")) then return end
+    if valid(StaticFindObject(screen..":Construct")) then
+        RegisterHook(screen..":Construct",function() active=nil end)
+    end
     RegisterHook(screen..":Tick",function(context)
         local ok,err=pcall(sync,context:get())
         if not ok and tostring(err)~=lastError then lastError=tostring(err);log(lastError) end

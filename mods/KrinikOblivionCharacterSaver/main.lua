@@ -418,16 +418,30 @@ local function attach(m)
 end
 -- UE4SS 4 delivers the editor creation event before the UMG tree is built.
 -- Schedule one game-thread pass after construction; no background scan loop.
-local pending=false
+local pending,constructHook=false,nil
 local function schedule()
     if pending then return end
     pending=true
     ExecuteInGameThreadAfterFrames(3,function()
         pending=false
         local ok,result=pcall(function()
-            for _,m in ipairs(FindAllOf(menuClass) or {}) do
+            local fn=StaticFindObject(menuPath..":Construct")
+            if valid(fn) and constructHook~=fn:GetAddress() then
+                RegisterHook(menuPath..":Construct",function(ctx)
+                    local m=ctx:get()
+                    if not valid(m) then return end
+                    local attached,ready=pcall(attach,m)
+                    if not attached then log(ready) elseif not ready then schedule() end
+                end)
+                constructHook=fn:GetAddress()
+            end
+            -- A returned editor can still be hidden while the opening fade runs.
+            -- attach checks the actual header and page switcher.
+            local menus=FindAllOf(menuClass) or {}
+            for _,m in ipairs(menus) do
                 if valid(m) and m:IsVisible() and attach(m) then return true end
             end
+            if #menus==1 and valid(menus[1]) then return attach(menus[1]) end
         end)
         if not ok then log(result) end
     end)
