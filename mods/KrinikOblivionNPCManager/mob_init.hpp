@@ -18,6 +18,7 @@ struct Item {
     FormID id;
     unsigned count, type, soul, capacity;
     FormID script; // zero only for an explicitly scriptless leaf
+    std::vector<Effect> effects; // never apply carried item effects to the actor
     // Unworn, unenchanted items without durability in this compiler domain.
 };
 struct Package { FormID id; unsigned location, target, radius; };
@@ -39,7 +40,9 @@ struct MobInit {
     Traits traits;
     Resources maximum, current;
     unsigned combat, magic, stealth, attack;
-    unsigned armor{}, frostResistance{};
+    unsigned armor{}, frostResistance{}, diseaseResistance{}, poisonResistance{};
+    unsigned magicResistance{}, fireWeakness{};
+    bool waterBreathing{}, waterWalking{};
     std::vector<Item> inventory{}, equipment{}, death{};
     std::vector<Spell> spells{};
     std::vector<Effect> abilities{};
@@ -48,7 +51,7 @@ struct MobInit {
 namespace birth {
 struct Slot { FormID id; unsigned count; };
 struct Choice { unsigned minimum; Slot value; };
-struct Table { unsigned none; std::vector<Choice> choices; };
+struct Table { unsigned none; bool allBelow; std::vector<Choice> choices; };
 struct Profile {
     Traits traits;
     unsigned anchor;
@@ -58,7 +61,7 @@ struct Profile {
     std::vector<Slot> items, spells, death;
 };
 // Trusted input only from the offline compiler for the exact load order.
-// All tables are acyclic LVLF 3 with unit list count. No untyped leaves.
+// All tables are acyclic LVLF 2 or 3 with unit list count. No untyped leaves.
 struct Catalogue {
     std::unordered_map<FormID,Profile> profiles;
     std::unordered_map<FormID,Table> lists;
@@ -135,16 +138,16 @@ class Population {
                     if (it == data_.lists.end()) return slot;
                     const auto& list = it->second;
                     if (list.none && draw(100) < list.none) return Slot{};
-                    unsigned count = 0;
-                    for (auto& row : list.choices) count += row.minimum <= mob.life.level;
-                    if (!count) return Slot{};
-                    auto index = draw(count);
-                    for (auto& row : list.choices) {
-                        if (row.minimum <= mob.life.level && index-- == 0) {
-                            slot = row.value;
-                            break;
-                        }
-                    }
+                    // The compiler verifies ascending order and the full
+                    // all-below tier span. Never discard equal weighted rows.
+                    const auto begin = list.choices.begin();
+                    const auto end = std::upper_bound(begin,list.choices.end(),mob.life.level,
+                        [](unsigned level,const Choice& c){ return level<c.minimum; });
+                    if (end==begin) return Slot{};
+                    const auto first = list.allBelow ? begin :
+                        std::lower_bound(begin,end,(end-1)->minimum,
+                            [](const Choice& c,unsigned level){ return c.minimum<level; });
+                    slot = first[draw(static_cast<unsigned>(end-first))].value;
                 }
             };
             auto collect = [&](const std::vector<Slot>& slots, std::vector<Item>& out) {
@@ -153,7 +156,7 @@ class Population {
                     if (!leaf.id) continue;
                     auto item = data_.items.at(leaf.id);
                     item.count = leaf.count;
-                    out.push_back(item);
+                    out.push_back(std::move(item));
                 }
             };
             collect(profile.items,mob.inventory);
@@ -165,7 +168,16 @@ class Population {
                 if (spell.kind == 4) {
                     for (auto effect : spell.effects) {
                         mob.abilities.push_back(effect);
-                        if (effect.code == 0x52465352) mob.frostResistance += effect.magnitude; // RSFR
+                        switch (effect.code) {
+                            case 0x52465352: mob.frostResistance += effect.magnitude; break; // RSFR
+                            case 0x49445352: mob.diseaseResistance += effect.magnitude; break; // RSDI
+                            case 0x4F505352: mob.poisonResistance += effect.magnitude; break; // RSPO
+                            case 0x414D5352: mob.magicResistance += effect.magnitude; break; // RSMA
+                            case 0x49464B57: mob.fireWeakness += effect.magnitude; break; // WKFI
+                            case 0x52424157: mob.waterBreathing = true; break; // WABR
+                            case 0x41574157: mob.waterWalking = true; break; // WAWA
+                            default: throw Refusal{Status::invalid};
+                        }
                     }
                 }
             }
