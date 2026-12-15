@@ -21,7 +21,7 @@ struct Item {
     FormID script; // zero only for an explicitly scriptless leaf
     std::vector<Effect> effects; // never apply carried item effects to the actor
     FormID enchantment;
-    unsigned charge, durability, weaponKind, armorRating;
+    unsigned charge, durability, weaponKind, armorRating, ammoScore;
 };
 struct Package { FormID id; unsigned location, target, radius; };
 struct Faction { FormID id; int rank; };
@@ -71,7 +71,7 @@ struct Profile {
     std::vector<Slot> items, spells, death;
 };
 // Trusted input only from the offline compiler for the exact load order.
-// Unit list counts make LVLF bit 1 irrelevant. Bit 0 selects the tier rule.
+// The compiler admits repeated lists only with independent unit draws.
 struct Catalogue {
     std::unordered_map<FormID,Profile> profiles;
     std::unordered_map<FormID,Table> lists;
@@ -129,12 +129,15 @@ class Population {
     // Competing choices need native scoring. Reject instead of rerolling.
     static void outfit(MobInit& mob) {
         if (!(mob.traits.flags & 4)) return;
-        std::optional<std::size_t> primary, shield;
+        std::optional<std::size_t> primary, shield, quiver;
         for (std::size_t i=0;i<mob.inventory.size();++i) {
             const auto& item = mob.inventory[i];
             if (item.type==0x50414557) { // WEAP
-                if (primary || item.count!=1 || item.weaponKind>3) throw Refusal{Status::invalid};
+                if (primary || item.count!=1 || (item.weaponKind>3 && item.weaponKind!=5))
+                    throw Refusal{Status::invalid};
                 primary=i;
+            } else if (item.type==0x4F4D4D41) { // AMMO
+                if (!quiver || item.ammoScore>mob.inventory[*quiver].ammoScore) quiver=i;
             } else if (item.type==0x4F4D5241) { // ARMO: shields only in this catalogue
                 if (shield || item.count!=1) throw Refusal{Status::invalid};
                 shield=i;
@@ -142,6 +145,11 @@ class Population {
         }
         if (!primary) throw Refusal{Status::invalid};
         mob.equipment.push_back(*primary);
+        if (mob.inventory[*primary].weaponKind==5) {
+            if (!quiver) throw Refusal{Status::invalid};
+            mob.equipment.push_back(*quiver);
+            return;
+        }
         if (shield && !(mob.inventory[*primary].weaponKind & 1)) {
             mob.equipment.push_back(*shield);
             mob.armor=mob.inventory[*shield].armorRating;
@@ -165,39 +173,46 @@ class Population {
                 if (saved.bound != bound || saved.value >= bound) throw Refusal{Status::invalid};
                 return saved.value;
             };
-            auto resolve = [&](Slot slot) {
-                for (;;) {
-                    const auto it = data_.lists.find(slot.id);
-                    if (it == data_.lists.end()) return slot;
-                    const auto& list = it->second;
-                    if (list.none && draw(100) < list.none) return Slot{};
-                    // The compiler verifies ascending order and the full
-                    // all-below tier span. Never discard equal weighted rows.
-                    const auto begin = list.choices.begin();
-                    const unsigned tier = list.useMagicSkill ? mob.magic : mob.life.level;
-                    const auto end = std::upper_bound(begin,list.choices.end(),tier,
-                        [](unsigned level,const Choice& c){ return level<c.minimum; });
-                    if (end==begin) return Slot{};
-                    const auto first = list.allBelow ? begin :
-                        std::lower_bound(begin,end,(end-1)->minimum,
-                            [](const Choice& c,unsigned level){ return c.minimum<level; });
-                    slot = first[draw(static_cast<unsigned>(end-first))].value;
+            auto resolve = [&](auto&& self,Slot slot,auto&& receive) -> void {
+                const auto it = data_.lists.find(slot.id);
+                if (it == data_.lists.end()) {
+                    receive(slot);
+                    return;
+                }
+                const auto& list = it->second;
+                // The compiler verifies ascending order and the full
+                // all-below tier span. Never discard equal weighted rows.
+                const auto begin = list.choices.begin();
+                const unsigned tier = list.useMagicSkill ? mob.magic : mob.life.level;
+                const auto end = std::upper_bound(begin,list.choices.end(),tier,
+                    [](unsigned level,const Choice& c){ return level<c.minimum; });
+                const auto first = list.allBelow || end==begin ? begin :
+                    std::lower_bound(begin,end,(end-1)->minimum,
+                        [](const Choice& c,unsigned level){ return c.minimum<level; });
+                for (unsigned i=0;i<slot.count;++i) {
+                    if (list.none && draw(100)<list.none) continue;
+                    if (end!=first)
+                        self(self,first[draw(static_cast<unsigned>(end-first))].value,receive);
                 }
             };
             auto collect = [&](const std::vector<Slot>& slots, std::vector<Item>& out) {
-                for (auto slot : slots) {
-                    const auto leaf = resolve(slot);
-                    if (!leaf.id) continue;
+                for (auto slot : slots) resolve(resolve,slot,[&](Slot leaf) {
                     auto item = data_.items.at(leaf.id);
+                    if (item.ammoScore) {
+                        for (auto& old:out) {
+                            if (old.id!=leaf.id) continue;
+                            if (leaf.count>UINT32_MAX-old.count) throw Refusal{Status::overflow};
+                            old.count+=leaf.count;
+                            return;
+                        }
+                    }
                     item.count = leaf.count;
                     out.push_back(std::move(item));
-                }
+                });
             };
             collect(profile.items,mob.inventory);
             outfit(mob);
-            for (auto slot : profile.spells) {
-                auto leaf = resolve(slot);
-                if (!leaf.id) continue;
+            for (auto slot : profile.spells) resolve(resolve,slot,[&](Slot leaf) {
                 auto& spell = data_.spells.at(leaf.id);
                 mob.spells.push_back(spell);
                 if (spell.kind == 4) {
@@ -224,7 +239,7 @@ class Population {
                         }
                     }
                 }
-            }
+            });
             collect(profile.death,mob.death);
             e.group->push_back(std::move(mob));
             e.draws.clear();
@@ -259,7 +274,7 @@ public:
         }
         auto& e = it->second;
         if (e.decision != decision.value) return {Status::stale};
-        if (e.status == Status::invalid) return {e.status};
+        if (e.status != Status::pending && e.status != Status::ready) return {e.status};
         if (e.status != Status::ready) {
             if (event == Event::consume) return {Status::pending};
             try {
@@ -267,7 +282,7 @@ public:
                 e.status = Status::ready;
             } catch (Refusal refusal) {
                 e.status = refusal.reason;
-                if (e.status == Status::invalid) {
+                if (e.status != Status::pending) {
                     e.group.reset();
                     e.draws.clear();
                 }
