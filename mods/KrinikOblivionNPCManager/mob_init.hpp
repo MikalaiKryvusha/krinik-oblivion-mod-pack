@@ -13,13 +13,15 @@ struct Spell {
     FormID id;
     unsigned kind;
     std::vector<Effect> effects;
+    FormID script;
 };
 struct Item {
     FormID id;
     unsigned count, type, soul, capacity;
     FormID script; // zero only for an explicitly scriptless leaf
     std::vector<Effect> effects; // never apply carried item effects to the actor
-    // Unworn, unenchanted items without durability in this compiler domain.
+    FormID enchantment;
+    unsigned charge, durability, weaponKind, armorRating;
 };
 struct Package { FormID id; unsigned location, target, radius; };
 struct Faction { FormID id; int rank; };
@@ -42,8 +44,10 @@ struct MobInit {
     unsigned combat, magic, stealth, attack;
     unsigned armor{}, frostResistance{}, diseaseResistance{}, poisonResistance{};
     unsigned magicResistance{}, fireWeakness{};
+    unsigned paralysisResistance{}, normalWeaponsResistance{};
     bool waterBreathing{}, waterWalking{};
-    std::vector<Item> inventory{}, equipment{}, death{};
+    std::vector<Item> inventory{}, death{};
+    std::vector<std::size_t> equipment{}; // references into inventory, never duplicate items
     std::vector<Spell> spells{};
     std::vector<Effect> abilities{};
 };
@@ -61,7 +65,7 @@ struct Profile {
     std::vector<Slot> items, spells, death;
 };
 // Trusted input only from the offline compiler for the exact load order.
-// All tables are acyclic LVLF 2 or 3 with unit list count. No untyped leaves.
+// Unit list counts make LVLF bit 1 irrelevant. Bit 0 selects the tier rule.
 struct Catalogue {
     std::unordered_map<FormID,Profile> profiles;
     std::unordered_map<FormID,Table> lists;
@@ -115,6 +119,29 @@ class Population {
     }
 
     struct Refusal { Status reason; };
+    // Only the pinned creature roles with one clear choice per slot.
+    // Competing choices need native scoring. Reject instead of rerolling.
+    static void outfit(MobInit& mob) {
+        if (!(mob.traits.flags & 4)) return;
+        std::optional<std::size_t> primary, shield;
+        for (std::size_t i=0;i<mob.inventory.size();++i) {
+            const auto& item = mob.inventory[i];
+            if (item.type==0x50414557) { // WEAP
+                if (primary || item.count!=1 || item.weaponKind>3) throw Refusal{Status::invalid};
+                primary=i;
+            } else if (item.type==0x4F4D5241) { // ARMO: shields only in this catalogue
+                if (shield || item.count!=1) throw Refusal{Status::invalid};
+                shield=i;
+            }
+        }
+        if (!primary) throw Refusal{Status::invalid};
+        mob.equipment.push_back(*primary);
+        if (shield && !(mob.inventory[*primary].weaponKind & 1)) {
+            mob.equipment.push_back(*shield);
+            mob.armor=mob.inventory[*shield].armorRating;
+        }
+    }
+
     void finish(Entry& e, Choices& choices) {
         const auto& d = *e.decision;
         while (e.group->size() < d.members.size()) {
@@ -160,6 +187,7 @@ class Population {
                 }
             };
             collect(profile.items,mob.inventory);
+            outfit(mob);
             for (auto slot : profile.spells) {
                 auto leaf = resolve(slot);
                 if (!leaf.id) continue;
@@ -176,6 +204,11 @@ class Population {
                             case 0x49464B57: mob.fireWeakness += effect.magnitude; break; // WKFI
                             case 0x52424157: mob.waterBreathing = true; break; // WABR
                             case 0x41574157: mob.waterWalking = true; break; // WAWA
+                            case 0x41505352: mob.paralysisResistance += effect.magnitude; break; // RSPA
+                            case 0x574E5352: mob.normalWeaponsResistance += effect.magnitude; break; // RSNW
+                            case 0x46464553: // SEFF script kept with its spell
+                                if (!spell.script) throw Refusal{Status::invalid};
+                                break;
                             default: throw Refusal{Status::invalid};
                         }
                     }
