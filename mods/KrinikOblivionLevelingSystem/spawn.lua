@@ -6,11 +6,11 @@ return function(growth, hooks)
         local level = hooks.read(key)
         local restored = level ~= nil
         if not restored then
-            level = growth.level(parent,roll())
+            level = tostring(growth.level(parent,roll()))
             hooks.save(key,level)
             if hooks.read(key) ~= level then return nil,"level not saved" end
         end
-        local stats = growth.at(role,level)
+        local stats = growth.at(role,tonumber(level))
         local bound, reason = hooks.bind(ref,role.id,level)
         if not bound then return nil,reason end
         return stats, restored and "level restored" or "level assigned"

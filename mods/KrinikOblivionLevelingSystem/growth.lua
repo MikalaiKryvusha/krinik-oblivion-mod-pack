@@ -1,70 +1,41 @@
--- KOMP spawn-time model. Quantities crossing a save boundary use decimal text.
--- An actor has one rolled level. A species supplies the parameters, never its name.
-local M = {}
+-- KOMP. Actor::GetLevel returns a signed short. Multiplication and all
+-- derived values use wider Lua integers, including on the last valid level.
+local M = { MAX_LEVEL = 32767 }
 
-local function positive(n)
-    if math.type(n) == "integer" and n > 0 then return tostring(n) end
-    assert(type(n) == "string" and n:match("^[1-9]%d*$"), "positive integer level required")
+local function checkLevel(n)
+    assert(math.type(n)=="integer" and n>=1 and n<=M.MAX_LEVEL,"invalid actor level")
     return n
 end
 
--- floor((n * mul + add) / div), bounded below by zero. The factors come
--- from one source record. No conversion of a huge level to a float.
-local function linear(n, mul, add, div)
-    if mul == 0 then return "0" end
-    if #n <= 18 then
-        local x = tonumber(n)
-        if x <= (math.maxinteger - math.max(0,add)) // mul then
-            return tostring(math.max(0,(x*mul+add)//div))
-        end
-    end
-    local digits, carry = {}, add
-    for i = #n, 1, -1 do
-        carry = carry + (n:byte(i)-48) * mul
-        digits[i] = carry % 10
-        carry = carry // 10
-    end
-    if carry < 0 then return "0" end
-    local head = carry // div
-    carry = carry % div
-    for i = 1, #digits do
-        carry = carry*10 + digits[i]
-        digits[i] = string.char(48 + carry // div)
-        carry = carry % div
-    end
-    local value = (tostring(head)..table.concat(digits)):gsub("^0+","")
-    return value == "" and "0" or value
+function M.level(parent,face)
+    assert(math.type(face)=="integer" and face>=0 and face<100,"face outside 0..99")
+    local rolled=(checkLevel(parent)*face+79)//80
+    return math.max(1,math.min(rolled,M.MAX_LEVEL))
 end
 
-function M.level(parent, face)
-    parent = positive(parent)
-    assert(math.type(face) == "integer" and face >= 0 and face < 100, "face outside 0..99")
-    return face == 0 and "1" or linear(parent,face,79,80)
-end
-
-function M.at(role, level)
-    level = positive(level)
-    local a = role.anchor
-    for _,key in ipairs({"anchor","health","magicka","fatigue","combat","magic","stealth"}) do
-        local v = role[key]
-        assert(math.type(v) == "integer" and v >= 0 and v <= 0xffffffff, key)
+function M.at(role,level)
+    checkLevel(level)
+    local a=checkLevel(role.anchor)
+    -- Validate the unsigned source fields before multiplication or allocation.
+    for _,key in ipairs({"health","magicka","fatigue","combat","magic","stealth"}) do
+        local n=role[key]
+        assert(math.type(n)=="integer" and n>=0 and n<=0xffff,key)
     end
-    assert(a >= 1 and role.health > 0, "missing source anchor")
-    local shift = role.automatic and 0 or 2*a
-    local health = linear(level,2*role.health,3*role.health,2*a+3)
+    assert(role.health>0,"invalid health")
+    local delta=2*(role.automatic and level or level-a)
     return {
         level=level,
-        health=health == "0" and "1" or health,
-        magicka=linear(level,role.magicka,0,a),
-        fatigue=linear(level,3*role.fatigue,17*role.fatigue,3*a+17),
-        combat=linear(level,2,role.combat-shift,1),
-        magic=linear(level,2,role.magic-shift,1),
-        stealth=linear(level,2,role.stealth-shift,1)
+        health=math.max(1,role.health*(2*level+3)//(2*a+3)),
+        magicka=role.magicka*level//a,
+        fatigue=role.fatigue*(3*level+17)//(3*a+17),
+        combat=math.max(0,role.combat+delta),
+        magic=math.max(0,role.magic+delta),
+        stealth=math.max(0,role.stealth+delta)
     }
 end
 
-function M.creature(role, parent, face)
-    return M.at(role, M.level(parent,face))
+function M.creature(role,parent,face)
+    return M.at(role,M.level(parent,face))
 end
 
 return M
