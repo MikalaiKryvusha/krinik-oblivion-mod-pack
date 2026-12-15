@@ -39,6 +39,28 @@ def skill_carry(data, lvl):
     return tuple((base + 2 * lvl) // 256 * 256 for base in data[1:4])
 
 
+def fixed_growth(anchor, lvl, data, acbs):
+    """Normalize native growth at the species' original level. Round only once."""
+    if min(anchor,lvl) < 1 or len(data)!=20 or len(acbs)!=16:
+        raise ValueError((anchor,lvl))
+    hp = int.from_bytes(data[6:8],"little")
+    mp, fatigue = struct.unpack_from("<HH", acbs, 4)
+    attack = int.from_bytes(data[10:12],"little")
+    delta = lvl - anchor
+    return (hp * (2*lvl+3) // (2*anchor+3), mp * lvl // anchor,
+            fatigue * (3*lvl+17) // (3*anchor+17), max(1,attack+delta) if attack else 0,
+            *(max(0,base+2*delta) for base in data[1:4]))
+
+
+def fixed_fields(anchor, lvl, data, acbs):
+    hp,mp,ft,attack,*skills = fixed_growth(anchor,lvl,data,acbs)
+    low = bytes(x % 256 for x in skills)
+    data = (data[:1]+low+data[4:6]+struct.pack("<H",hp)+data[8:10]+
+            struct.pack("<H",attack)+data[12:])
+    acbs = acbs[:4]+struct.pack("<HH",mp,ft)+acbs[8:]
+    return data,acbs,tuple(x - byte for x,byte in zip(skills,low,strict=True))
+
+
 def skill_ability(carry):
     # One Fortify Skill per shared value. Repeating it for each visible skill
     # stacks eight times for combat (including Marksman), seven for magic, six for stealth.
@@ -57,6 +79,7 @@ def build(W, game, order, read):
     kinds={b"NPC_",b"CREA",b"LVLC",b"LVLI"}
     slots={n.lower():i for i,n in enumerate(order)}
     source={}
+    anchors={}
     def collect(tag,i,rows):
         edid=dict(rows).get(b"EDID",b"")
         if tag in (b"NPC_",b"CREA") and not (ROLES.fullmatch(edid) or EXTRA.fullmatch(edid)):
@@ -64,6 +87,10 @@ def build(W, game, order, read):
         if tag==b"LVLC" and not LISTS.fullmatch(edid):
             return
         if i>>24<len(names):
+            # Some unleveled overrides replace the original level with 0 or -1.
+            # Keep their winning stats but use the base game's species level.
+            if tag==b"CREA" and plugin=="Oblivion.esm":
+                anchors[resolve(i)]=struct.unpack_from("<h",dict(rows)[b"ACBS"],10)[0]
             source[(tag,resolve(i))]=(rows,names)
     def resolve(i):
         return (slots[names[i>>24].lower()]<<24)|(i&0xffffff)
@@ -142,20 +169,30 @@ def build(W, game, order, read):
         return intern[key]
 
     mappings=['[Meshes]']
+    fixed_carries={}
     @lru_cache(None)
     def role(base):
         kind=b'NPC_' if (b'NPC_',base) in source_rows else b'CREA'
         original=source_rows[kind,base]
-        name=dict(original)[b'EDID'][:-1].decode()
+        fields=dict(original)
+        name=fields[b'EDID'][:-1].decode()
         levels={}
         for lvl in range(1,level(LIMIT,99)+1):
             ident=allocate()
             rows=[]
+            acbs=actor_level(kind,name,fields[b'ACBS'],lvl)
+            data_field=fields[b'DATA']
+            if kind==b'CREA' and not acbs[0]&128:
+                data_field,acbs,carry=fixed_fields(anchors[base],lvl,data_field,acbs)
+                if any(carry):
+                    fixed_carries[ident]=carry
             for tag,v in original:
                 if tag==b'EDID':
                     v=f'KOLS{name}L{lvl}\0'.encode()
                 if tag==b'ACBS':
-                    v=actor_level(kind, name, v, lvl)
+                    v=acbs
+                if tag==b'DATA':
+                    v=data_field
                 if tag in (b'CNTO',b'INAM'):
                     obj=u32(v)
                     eq=source_rows.get((b'LVLI',obj))
@@ -186,6 +223,14 @@ def build(W, game, order, read):
     # actor, list and inventory forms by these numbers.
     abilities = {}
     by_carry = {}
+    def attach(rows,carry):
+        if carry not in by_carry:
+            ident = allocate()
+            by_carry[carry] = ident
+            abilities[ident] = skill_ability(carry)
+        pos = next(i for i,(tag,_) in enumerate(rows) if tag in (b"SPLO",b"NIFZ",b"ACBS"))
+        rows.insert(pos,(b"SPLO",num(by_carry[carry])))
+
     for rows in beasts.values():
         fields = dict(rows)
         acbs = fields[b"ACBS"]
@@ -195,12 +240,9 @@ def build(W, game, order, read):
         carry = skill_carry(fields[b"DATA"], lvl)
         if not any(carry):
             continue
-        if carry not in by_carry:
-            ident = allocate()
-            by_carry[carry] = ident
-            abilities[ident] = skill_ability(carry)
-        pos = next(i for i,(tag,_) in enumerate(rows) if tag in (b"SPLO",b"NIFZ",b"ACBS"))
-        rows.insert(pos,(b"SPLO",num(by_carry[carry])))
+        attach(rows,carry)
+    for ident,carry in fixed_carries.items():
+        attach(beasts[ident],carry)
     if abilities:
         generated[b"SPEL"] = abilities
     deps={0}
