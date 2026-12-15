@@ -1,0 +1,233 @@
+#pragma once
+// Isolated preparation only. A campaign owns its decisions and immutable
+// compiler output. No TES object, engine callbacks or registry entries here.
+#include "encounter.hpp"
+#include <algorithm>
+#include <array>
+
+namespace komp {
+struct Effect {
+    unsigned code, magnitude, area, duration, range, parameter;
+};
+struct Spell {
+    FormID id;
+    unsigned kind;
+    std::vector<Effect> effects;
+};
+struct Item {
+    FormID id;
+    unsigned count, type, soul, capacity;
+    // Unworn, unenchanted items without durability in this compiler domain.
+};
+struct Package { FormID id; unsigned location, target, radius; };
+struct Faction { FormID id; int rank; };
+struct Traits {
+    FormID style, script;
+    unsigned flags, soul, reach;
+    std::array<unsigned,8> attributes;
+    std::array<unsigned,12> behavior;
+    std::vector<Package> packages;
+    std::vector<Faction> factions;
+};
+struct Resources { UID health, magicka, fatigue; };
+struct MobInit {
+    Ticket ticket;
+    std::size_t ordinal;
+    unsigned parent;
+    Member life;
+    Traits traits;
+    Resources maximum, current;
+    unsigned combat, magic, stealth, attack;
+    unsigned armor{}, frostResistance{};
+    std::vector<Item> inventory{}, equipment{}, death{};
+    std::vector<Spell> spells{};
+    std::vector<Effect> abilities{};
+};
+
+namespace birth {
+struct Slot { FormID id; unsigned count; };
+struct Choice { unsigned minimum; Slot value; };
+struct Table { unsigned none; std::vector<Choice> choices; };
+struct Profile {
+    Traits traits;
+    unsigned anchor;
+    bool automatic;
+    Resources base;
+    unsigned combat, magic, stealth, attack;
+    std::vector<Slot> items, spells, death;
+};
+// Trusted input only from the offline compiler for the exact load order.
+// All tables are acyclic LVLF 3 with unit list count. No untyped leaves.
+struct Catalogue {
+    std::unordered_map<FormID,Profile> profiles;
+    std::unordered_map<FormID,Table> lists;
+    std::unordered_map<FormID,Item> items;
+    std::unordered_map<FormID,Spell> spells;
+};
+// Linked once for the verified load order. No caller-supplied profiles.
+const Catalogue& compiledProfiles();
+
+// Contract identical to the level provider. A missing reply, including a
+// throw, must be recoverable by campaign, life and draw index. Zero based.
+struct Choices {
+    virtual ~Choices() = default;
+    virtual std::optional<unsigned> pick(UID campaign, UID uid,
+        std::size_t index, unsigned bound) = 0;
+};
+
+using Group = std::vector<MobInit>;
+struct Batch {
+    Status status;
+    std::shared_ptr<const Group> value{};
+};
+
+class Population {
+    struct Draw { unsigned bound, value; };
+    struct Entry {
+        std::shared_ptr<const Decision> decision;
+        std::shared_ptr<Group> group;
+        std::vector<Draw> draws;
+        Status status{Status::pending};
+    };
+    EncounterManager manager_;
+    const Catalogue& data_;
+    std::unordered_map<FormID,Entry> entries_;
+    bool active_{};
+
+    static MobInit stats(const Decision& d, std::size_t n, const Profile& p) {
+        const auto m = d.members[n];
+        const UID level = m.level, anchor = p.anchor;
+        const Resources r{
+            std::max<UID>(1,p.base.health*(2*level+3)/(2*anchor+3)),
+            p.base.magicka*level/anchor,
+            p.base.fatigue*(3*level+17)/(3*anchor+17)};
+        const int delta = int(m.level) - (p.automatic ? 0 : int(anchor));
+        auto skill = [delta](unsigned base) { return unsigned(std::max(0,int(base)+2*delta)); };
+        // Provisional attack slope from the growth experiment. Combat is a
+        // separate verification gate, including automatic roles.
+        const unsigned attack = p.attack ? unsigned(std::max(1,int(p.attack)+delta)) : 0;
+        return {d.ticket,n,d.parent,m,p.traits,r,r,skill(p.combat),skill(p.magic),
+                skill(p.stealth),attack};
+    }
+
+    struct Refusal { Status reason; };
+    void finish(Entry& e, Choices& choices) {
+        const auto& d = *e.decision;
+        while (e.group->size() < d.members.size()) {
+            const auto n = e.group->size();
+            const auto& profile = data_.profiles.at(d.members[n].species);
+            auto mob = stats(d,n,profile);
+            std::size_t next = 0;
+            auto draw = [&](unsigned bound) {
+                if (next == e.draws.size()) {
+                    auto result = choices.pick(d.ticket.campaign,mob.life.uid,next,bound);
+                    if (!result) throw Refusal{Status::pending};
+                    e.draws.push_back({bound,*result});
+                }
+                const auto saved = e.draws[next++];
+                if (saved.bound != bound || saved.value >= bound) throw Refusal{Status::invalid};
+                return saved.value;
+            };
+            auto resolve = [&](Slot slot) {
+                for (;;) {
+                    const auto it = data_.lists.find(slot.id);
+                    if (it == data_.lists.end()) return slot;
+                    const auto& list = it->second;
+                    if (list.none && draw(100) < list.none) return Slot{};
+                    unsigned count = 0;
+                    for (auto& row : list.choices) count += row.minimum <= mob.life.level;
+                    if (!count) return Slot{};
+                    auto index = draw(count);
+                    for (auto& row : list.choices) {
+                        if (row.minimum <= mob.life.level && index-- == 0) {
+                            slot = row.value;
+                            break;
+                        }
+                    }
+                }
+            };
+            auto collect = [&](const std::vector<Slot>& slots, std::vector<Item>& out) {
+                for (auto slot : slots) {
+                    const auto leaf = resolve(slot);
+                    if (!leaf.id) continue;
+                    auto item = data_.items.at(leaf.id);
+                    item.count = leaf.count;
+                    out.push_back(item);
+                }
+            };
+            collect(profile.items,mob.inventory);
+            for (auto slot : profile.spells) {
+                auto leaf = resolve(slot);
+                if (!leaf.id) continue;
+                auto& spell = data_.spells.at(leaf.id);
+                mob.spells.push_back(spell);
+                if (spell.kind == 4) {
+                    for (auto effect : spell.effects) {
+                        mob.abilities.push_back(effect);
+                        if (effect.code == 0x52465352) mob.frostResistance += effect.magnitude; // RSFR
+                    }
+                }
+            }
+            collect(profile.death,mob.death);
+            e.group->push_back(std::move(mob));
+            e.draws.clear();
+        }
+    }
+
+public:
+    Population(UID campaign, std::size_t capacity)
+        : manager_(campaign,capacity), data_(compiledProfiles()) {}
+    Population(const Population&) = delete;
+    Population& operator=(const Population&) = delete;
+
+    Batch prepare(Ticket t, Event event, Provider& provider, Choices& choices) {
+        if (active_) return {Status::busy};
+        active_ = true;
+        struct Guard { bool& active; ~Guard() { active=false; } } guard{active_};
+        const auto decision = manager_.resolve(t,event,provider);
+        if (decision.status != Status::ready) return {decision.status};
+        auto it = entries_.find(t.point);
+        if (it == entries_.end()) {
+            if (event == Event::consume) return {Status::pending};
+            const auto& members = decision.value->members;
+            for (auto m : members) {
+                if (!data_.profiles.contains(m.species)) {
+                    entries_.emplace(t.point,Entry{decision.value,{},{},Status::invalid});
+                    return {Status::invalid};
+                }
+            }
+            auto group = std::make_shared<Group>();
+            group->reserve(members.size());
+            it = entries_.emplace(t.point,Entry{decision.value,std::move(group),{}}).first;
+        }
+        auto& e = it->second;
+        if (e.decision != decision.value) return {Status::stale};
+        if (e.status == Status::invalid) return {e.status};
+        if (e.status != Status::ready) {
+            if (event == Event::consume) return {Status::pending};
+            try {
+                finish(e,choices);
+                e.status = Status::ready;
+            } catch (Refusal refusal) {
+                e.status = refusal.reason;
+                if (e.status == Status::invalid) {
+                    e.group.reset();
+                    e.draws.clear();
+                }
+                return {e.status};
+            }
+        }
+        return {Status::ready,e.group};
+    }
+
+    bool retire(Ticket t) {
+        if (active_) return false;
+        auto it = entries_.find(t.point);
+        if (it == entries_.end() || it->second.status!=Status::ready
+            || !manager_.retire(t)) return false;
+        entries_.erase(it);
+        return true;
+    }
+};
+} // namespace birth
+} // namespace komp
