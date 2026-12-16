@@ -99,7 +99,7 @@ def assemble(out, game, archives, map_archive, launcher):
 
     extras = {"ru": [], "en": []}
     manager = out / "payload/manager"
-    runpy.run_path(str(ROOT / "build-manager.py"))["build"](manager)
+    runpy.run_path(str(ROOT / "build-manager.py"))["build"](manager, catalog["release"])
     for path in sorted(manager.rglob("*")):
         if not path.is_file():
             continue

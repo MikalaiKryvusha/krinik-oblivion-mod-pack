@@ -92,6 +92,12 @@ static class KrinikOblivionLauncher
     internal static void Open(string url)
     {
         if (!(url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))) url = Feed.LatestBuildPage;
+        OpenTarget(url);
+    }
+
+    // Only the guide handler supplies a local file. Links from the feed go through Open.
+    internal static void OpenTarget(string url)
+    {
         MetalWindow.Log((Dry ? "открыл бы " : "открываю ") + url);
         if (Dry) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
@@ -171,7 +177,7 @@ static class KrinikOblivionLauncher
     }
 
     // Игра в прошлый раз упала — лаунчер на следующем запуске сам предлагает собрать отчёт (KUMM plans/55 B8, `[OWNER]` 2026-11-17 21:58 «было бы хорошо»).
-    // Признак падения — папка в ConanSandbox\Saved\Crashes игры новее той, что лаунчер уже видел (файл в папке состояния лаунчера, по одному на папку игры;
+    // Признак падения — папка в My Games\Oblivion Remastered\Saved\Crashes или дамп UE4SS новее той, что лаунчер уже видел (файл в папке состояния лаунчера, по одному на папку игры;
     // первый запуск только запоминает). Каждое падение предлагается один раз, при любом ответе. [TESTED: 2026-11-18 · stand B16′ C1–C6 · KUMM
     // testcases/reports/2026-11-18_conan-launcher-b7-verification.md]
     static string CrashesSeenFile(string gameDir)
@@ -203,6 +209,11 @@ static class KrinikOblivionLauncher
         try { seenFile = CrashesSeenFile(gameDir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException || ex is ArgumentException)
         { MetalWindow.Log("папка состояния лаунчера недоступна: " + ex.Message); return; }
+        ScanCrashes(crashes, ue4ss, seenFile, openFeedback);
+    }
+
+    internal static void ScanCrashes(string crashes, string ue4ss, string seenFile, Action openFeedback)
+    {
         FileSystemInfo newest = null;
         try
         {
@@ -214,7 +225,7 @@ static class KrinikOblivionLauncher
                     if (newest == null || f.CreationTimeUtc > newest.CreationTimeUtc) newest = f;
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папка отчётов о падениях не прочитана: " + ex.Message); return; }
-        string stamp = newest == null ? "нет" /* ui-ok: a state-file stamp, never shown */ : newest.Name + "|" + newest.CreationTimeUtc.Ticks, seen = null;
+        string stamp = newest == null ? "none|0" /* ui-ok: a state-file stamp, never shown */ : newest.Name + "|" + newest.CreationTimeUtc.Ticks, seen = null;
         try { if (File.Exists(seenFile)) seen = File.ReadAllText(seenFile).Trim(); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
         if (seen == stamp) { MetalWindow.Log("отчёты о падениях: новых падений нет"); return; }
@@ -275,9 +286,9 @@ sealed class Launcher
     readonly QuestionDialog ask = new QuestionDialog();
     readonly AboutDialog aboutBox = new AboutDialog();
     readonly LangSwitch lang = new LangSwitch();
-    readonly ReportPlaque report = new ReportPlaque { Padding = new Padding(18, 14, 18, 14), Margin = Padding.Empty, Visible = false };
+    readonly ReportPlaque report;
     readonly List<(OutlinedLabel label, Func<string> text)> reportTexts = new List<(OutlinedLabel, Func<string>)>();
-    readonly MetalButton collect = KrinikOblivionLauncher.BigButton("");
+    readonly MetalButton collect;
     readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 250 };
     readonly Meter meter = new Meter();
     readonly string reportCmd = Path.Combine(KrinikOblivionLauncher.Here, KrinikOblivionLauncher.REPORT_CMD);
@@ -287,7 +298,7 @@ sealed class Launcher
     bool searching, feedDone, offered;
     // Окно удаления сборки, которое открыл лаунчер; пока оно живо — экран «removing» без «Играть» и «Удалить сборку» (судья 2026-11-18, находка 5:
     // «Играть» запускало игру посреди возврата файлов, второе «Удалить сборку» — второе удаление). [NOT-TESTED]
-    Process uninstalling;
+
     readonly Games.Progress searchProgress = new Games.Progress();
     Feed.Answer feed;
     Job job;
@@ -299,7 +310,6 @@ sealed class Launcher
     int frame;
     double lastFrame = -10;
 
-    string UninstallName => Bundle.UninstallCmd(here);
     const string STOP_MARK = BuildUpdate.STOP_MARK;
 
     public Launcher()
@@ -309,38 +319,21 @@ sealed class Launcher
         main.Gold = true;
         plate.FrameH = Form.FrameH; plate.FrameV = Form.FrameV;
         Form.SetParts(new[] { main, cancel, guide, feedback, uninstall, settings, about }, panel, plate, lang, chooser, gameNotes, packNotes);
-        BuildReport();
-        Form.Aside = report;
-        Form.Controls.Add(report);
-        Form.DragBy(report);
+        if (MetalWindow.ReportSnapshot)
+        {
+            report = new ReportPlaque { Padding = new Padding(18, 14, 18, 14), Margin = Padding.Empty, Visible = false };
+            collect = KrinikOblivionLauncher.BigButton("");
+            BuildReport();
+            Form.Aside = report;
+            Form.Controls.Add(report);
+            Form.DragBy(report);
+        }
         Form.DragBy(plate);
 
         main.Click += (s, e) => mainAction?.Invoke();
         cancel.Click += (s, e) => { stop = true; cancel.Enabled = false; MetalWindow.Log("нажата «Отменить»"); };
-        // Николай 2026-12-11 22:28 «руководство неактивна»: без PDF рядом кнопка открывает руководство на GitHub (план 84, шаг 16). [NOT-TESTED]
-        guide.Click += (s, e) => { var pdf = GuidePdf(); KrinikOblivionLauncher.Open(pdf ?? GuideOnline); };
-        // «Отзыв» открывает и закрывает табличку; замер нажатия и кадр таблички — для стенда (кейс perf-report, баг 110: владелец 2026-11-22 15:06 назвал
-        // это окно медленным). [NOT-TESTED]
-        // «Отзыв» открывает окно отзыва KOMP, как лаунчер 0.2.0 (LauncherWindow.cs, case "feedback"): папка игры, сохранения в «Мои документы»,
-        // журнал лаунчера; табличка Conan с «Conan-report» больше не открывается (Николай 2026-12-11 22:29 «отзыв неверно работает»). [NOT-TESTED]
-        feedback.Click += (s, e) =>
-        {
-            var saved = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Oblivion Remastered\Saved");
-            var log = Path.Combine(Path.GetTempPath(), "KrinikOblivionLauncher.log");
-            // Окно отзыва в пропорции листа: пиксель листа = 0,75 × масштаб окна, как у остальных частей вида Обливиона (Relayout, K = .75).
-            // Модальный диалог листа: лаунчер под ним затемнён полупрозрачной чёрной пеленой во всё окно, диалог стоит над пеленой
-            // (Николай 2026-12-12 01:22: «модальный диалог отзыва?»). [NOT-TESTED]
-            using (var veil = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                                         BackColor = Color.Black, Opacity = .55, Bounds = Form.Bounds })
-            using (var form = new Krinik.Feedback.FeedbackWindow(game?.Dir ?? "", saved, log, BuildInfo.LauncherVersion, Ui.Current == Ui.Lang.En,
-                                                                 .75f * Form.Zoom, game != null ? GameVersionText(game) : null))
-            {
-                veil.Show(Form);
-                form.StartPosition = FormStartPosition.Manual;
-                form.Location = new Point(Form.Left + (Form.Width - form.Width) / 2, Form.Top + (Form.Height - form.Height) / 2);
-                form.ShowDialog(veil);
-            }
-        };
+        guide.Click += (s, e) => OpenGuide();
+        feedback.Click += (s, e) => OpenFeedback();
         uninstall.Click += (s, e) => Uninstall();
         // «⚙ Настройки сборки» открывает окно настроек; его «Удалить сборку» — вопрос об удалении, «Применить» — смена варианта и языка по карте.
         settings.Click += (s, e) => OpenSettings();
@@ -366,15 +359,7 @@ sealed class Launcher
         // Кадр раскрытого списка — для сверки с экраном «language» макета; окно ушло в фон — список закрывается, как у выпадающих списков Windows.
         lang.Opened += () => SaveFrame(screen + "-langlist");
         Form.Deactivate += (s, e) => lang.Close();
-        Ui.Changed += () => { Refresh(); Form.Relayout(); MetalWindow.Log("экран после смены языка: " + screen + " · " + panel.TextForLog()); SaveFrame(screen + "-lang"); ScheduleWarm(); };
-        // Табличка «Отзыв» готовится заранее, через REPORT_WARM_MS после показа окна, когда окно уже нарисовано и игрок ещё ничего не нажал (issue #43),
-        // и заново — после каждой новой картины окна (её кусок запечён в табличку), смены плашки обновлений (от неё зависит, влезет ли табличка) и
-        // смены языка (тексты): таймер перезапускается, подготовка идёт одна, в простое, не внутри щелчка (судья RC5, круг 1, находки 1, 10).
-        warmTimer.Tick += (s, e) => { warmTimer.Stop(); WarmReport(); };
-        Form.Shown += (s, e) => ScheduleWarm();
-        Form.BackdropRendered += ScheduleWarm;
-        plate.VisibleChanged += (s, e) => ScheduleWarm();
-        plate.SizeChanged += (s, e) => ScheduleWarm();   // плашка выросла, окно нет — влезает ли табличка, решается заново (судья RC5, круг 2, R4)
+        Ui.Changed += () => { Refresh(); Form.Relayout(); MetalWindow.Log("экран после смены языка: " + screen + " · " + panel.TextForLog()); SaveFrame(screen + "-lang"); };
         tick.Tick += (s, e) => Tick();
 
         // Пока идёт установка или обновление, окно не закрывается: закрытие посреди снятия сборки оставило бы игру без сборки (судья 2026-11-17).
@@ -391,7 +376,7 @@ sealed class Launcher
 
         // Игра: лаунчер в её папке → она; выбранная раньше → она; иначе поиск по дискам (в фоне, у снимка — сразу).
         string dir = Games.Around(here) ?? Games.Chosen();
-        if (dir != null) { game = Games.Describe(dir, UninstallName); copies.Add(game); MetalWindow.Log("игра: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind); }
+        if (dir != null) { game = Games.Describe(dir); copies.Add(game); MetalWindow.Log("игра: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind); }
         if (MetalWindow.SnapshotMode)
         {
             if (game == null) FinishSearch(Games.Search(searchProgress, () => false));
@@ -408,37 +393,7 @@ sealed class Launcher
 
     // --- тексты
 
-    // Первое открытие таблички «Отзыв» после запуска стоило у владельца 0,13–0,39 с (issue #43, баг 110): окна таблички и её надписей создавались,
-    // раскладывались и рисовались с нуля в момент нажатия. Теперь это делается заранее, в простое: окна (Handle), размеры и место (PrepareAside),
-    // готовые картинки железа с картиной окна под ним и надписей. Нажатие только показывает готовое. Табличка не влезает в окно (оно вырастет при
-    // открытии) — не готовится, первое открытие рисует её само. Шесть ответов EFFICIENT_CODE: событие — показ окна и смена языка; входы — тексты,
-    // шрифты, масштаб, размер окна; N — табличка и её семь частей, один раз; постоянное — вся табличка; бюджет — открытие в один кадр, 16 мс на 300 %;
-    // замер — Feedback.Warm и спаны первого открытия (KRINIK_LAUNCHER_PERF, кейс perf-report стенда). [NOT-TESTED]
-    const int REPORT_WARM_MS = 1000;
-    readonly System.Windows.Forms.Timer warmTimer = new System.Windows.Forms.Timer { Interval = REPORT_WARM_MS };
-
-    void ScheduleWarm()
-    {
-        warmTimer.Stop();
-        warmTimer.Start();
-    }
-
-    void WarmReport()
-    {
-        if (report.IsDisposed || report.Visible || !Form.IsHandleCreated) return;
-        bool placed;
-        using (MetalWindow.Perf("Feedback.Warm"))
-        {
-            var created = report.Handle;
-            foreach (Control c in report.Controls) { var h = c.Handle; }
-            placed = Form.PrepareAside(out bool sized);
-            if (placed) report.EnsureFace();   // железо с картиной окна — только на известном месте
-            if (sized) foreach (Control c in report.Controls) (c as OutlinedLabel)?.Warm();   // надписи от места не зависят
-        }
-        MetalWindow.Log(placed ? "отзыв: табличка подготовлена заранее · " + report.Width + "x" + report.Height + " в " + report.Left + "," + report.Top
-                               : "отзыв: табличка подготовлена без места — при открытии окно вырастет");
-    }
-
+    // Retain the historical layout for explicit comparison snapshots only.
     void BuildReport()
     {
         Func<string> mail = () =>
@@ -484,7 +439,7 @@ sealed class Launcher
         plate.BuildButton.Text = Ui.T("btn.update"); plate.LauncherButton.Text = Ui.T("btn.update.launcher");
         chooser.Ok.Text = Ui.T("btn.install"); chooser.Cancel.Text = Ui.T("m.cancel"); chooser.List.AccessibleName = chooser.List.Text = Ui.T("m.list");
         foreach (var (label, text) in reportTexts) label.Text = text();
-        collect.Text = Ui.T("report.collect");
+        if (collect != null) collect.Text = Ui.T("report.collect");
         lang.Retext();
     }
 
@@ -516,44 +471,127 @@ sealed class Launcher
     string GameVersionText(GameCopy c) => c.Version ?? Ui.T("v.unknown.version");
     Feed.Release BuildRelease() => game != null ? feed?.BuildFor(game.Fingerprint) : null;
 
-    // Руководство в публичном репозитории сборки: двуязычный PDF выпуска (github/docs/guide).
-    string GuideOnline => "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_"
-                          + BuildInfo.LauncherVersion + "_guide.pdf";
-
-    string GuidePdf()
+    void OpenGuide()
     {
-        var name = Bundle.GuidePdf(here);
-        var pdf = Path.Combine(here, name);
-        if (File.Exists(pdf)) return pdf;
-        if (game != null)
-            try { foreach (var d in Directory.EnumerateDirectories(game.Dir, "Krinik_*")) { var f = Path.Combine(d, Bundle.GuidePdf(d)); if (File.Exists(f)) return f; } }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
-        return EmbeddedGuide();
+        var release = Feed.ParseVersion(PackShown()) ?? Feed.ParseVersion(BuildInfo.PackVersion);
+        string name = release.ToString() == "0.1.0"
+            ? "KOMP-0.1.0-" + (Ui.Current == Ui.Lang.En ? "EN" : "RU") + ".pdf"
+            : "Krinik_Oblivion_Mod_Pack_" + release + "_guide.pdf";
+        string local = LocalGuide(release, name);
+        if (local != null) KrinikOblivionLauncher.OpenTarget(local);
+        else KrinikOblivionLauncher.Open("https://github.com/" + BuildInfo.FeedRepo + "/blob/main/docs/guide/" + name);
     }
 
-    // Руководство, встроенное в exe (build.py: res.guide.pdf), ложится в папку состояния лаунчера один раз на версию и открывается оттуда — с диска,
-    // без сети (Николай 2026-12-12 00:50: «руководство должно не в гитхабе пдф открывать а локально»). null — ресурса нет или запись не удалась.
-    // [NOT-TESTED]
-    static string EmbeddedGuide()
+    string LocalGuide(ReleaseNumber release, string name)
+    {
+        bool installed = game?.Kind == CopyKind.Krinik;
+        var dirs = new List<string>();
+        if (game != null)
+        {
+            dirs.Add(Path.Combine(game.Dir, Delta.Stem(release)));
+            dirs.Add(game.Dir);
+        }
+        dirs.Add(here);
+        foreach (var dir in dirs)
+        {
+            string pdf = Path.Combine(dir, name);
+            if (IsPdf(pdf)) return pdf;
+        }
+        try
+        {
+            var file = Path.Combine(State.Dir(), name);
+            if (installed && release == Feed.ParseVersion(BuildInfo.PackVersion))
+                return ExtractResource("guide.pdf", file);
+            return IsPdf(file) ? file : null;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log("Ошибка чтения руководства: " + ex.Message); return null; }
+    }
+
+    static bool IsPdf(string file)
+    {
+        if (!File.Exists(file)) return false;
+        try
+        {
+            using (var stream = File.OpenRead(file))
+            using (var reader = new BinaryReader(stream))
+                return Encoding.ASCII.GetString(reader.ReadBytes(5)) == "%PDF-";
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return false; }
+    }
+
+    static byte[] Resource(string name)
+    {
+        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("res." + name))
+        {
+            if (s == null) throw new FileNotFoundException(name);
+            using (var reader = new BinaryReader(s)) return reader.ReadBytes(checked((int)s.Length));
+        }
+    }
+
+    static string ExtractResource(string name, string file)
+    {
+        var data = Resource(name);
+        if (Komp.Matches(Komp.TryHash(file), Komp.HashBytes(data))) return file;
+        Directory.CreateDirectory(Path.GetDirectoryName(file));
+        string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllBytes(temp, data);
+            if (File.Exists(file)) File.Replace(temp, file, null);
+            else File.Move(temp, file);
+            return file;
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
+    string FeedbackProgram()
+    {
+        const string exe = "KrinikOblivionFeedback.exe";
+        if (game?.Kind == CopyKind.Krinik)
+        {
+            var file = Path.Combine(game.Dir, @"OblivionRemastered\Binaries\Win64\ue4ss\Mods\KrinikOblivionManager\Feedback", exe);
+            if (Komp.Matches(Komp.TryHash(file), Komp.HashBytes(Resource(exe))) &&
+                Komp.Matches(Komp.TryHash(file + ".config"), Komp.HashBytes(Resource(exe + ".config")))) return file;
+        }
+        // Keep feedback available before installation and during recovery of a damaged installation.
+        string cached = Path.Combine(State.Dir(), "Feedback", BuildInfo.LauncherVersion, exe);
+        ExtractResource(exe + ".config", cached + ".config");
+        return ExtractResource(exe, cached);
+    }
+
+    void OpenFeedback()
     {
         try
         {
-            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("res.guide.pdf"))
+            var exe = FeedbackProgram();
+            var start = new ProcessStartInfo(exe, Ui.Current == Ui.Lang.En ? "--launcher --en" : "--launcher")
+                { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) };
+            start.EnvironmentVariables["KOMP_FEEDBACK_GAME"] = game?.Dir ?? "";
+            start.EnvironmentVariables["KOMP_FEEDBACK_VERSION"] = game?.Version ?? "";
+            start.EnvironmentVariables["KOMP_FEEDBACK_ZOOM"] = (.75f * Form.Zoom).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            using (var veil = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
+                                         BackColor = Color.Black, Opacity = .55, Bounds = Form.Bounds })
+            using (var child = new Process { StartInfo = start, SynchronizingObject = veil, EnableRaisingEvents = true })
             {
-                if (s == null) return null;
-                var file = Path.Combine(State.Dir(), "Krinik_Oblivion_Mod_Pack_" + BuildInfo.LauncherVersion + "_guide.pdf");
-                if (!File.Exists(file) || new FileInfo(file).Length != s.Length)
+                start.EnvironmentVariables["KOMP_FEEDBACK_OWNER"] = veil.Handle.ToInt64().ToString();
+                child.Exited += (s, e) => veil.Close();
+                veil.Shown += (s, e) =>
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(file));
-                    var tmp = file + ".tmp";
-                    using (var f = File.Create(tmp)) s.CopyTo(f);
-                    if (File.Exists(file)) File.Delete(file);
-                    File.Move(tmp, file);
-                }
-                return file;
+                    try { child.Start(); }
+                    catch (Exception ex) { veil.Close(); FeedbackError(ex); }
+                };
+                veil.ShowDialog(Form);
             }
         }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("руководство не выложено на диск: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.ComponentModel.Win32Exception)
+        { FeedbackError(ex); }
+    }
+
+    void FeedbackError(Exception ex)
+    {
+        MetalWindow.Log("Ошибка запуска программы отзыва: " + ex.Message);
+        MessageBox.Show(Form, Ui.T("feedback.error"), Ui.T("btn.feedback"), MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     // --- экран
@@ -563,7 +601,7 @@ sealed class Launcher
     void RefreshNow()
     {
         if (Form.IsDisposed) return;
-        if (game != null && job == null) game = Games.Describe(game.Dir, UninstallName);   // после установки и удаления копия другая
+        if (game != null && job == null) game = Games.Describe(game.Dir);   // после установки и удаления копия другая
         ApplyTexts();
         var rows = new List<StatePanel.Row>();
         string id, what = null;
@@ -597,10 +635,19 @@ sealed class Launcher
             rows.Add(new StatePanel.Row(null, Ui.T("v.notfound"), warn: true));
             rows.Add(new StatePanel.Row(null, Ui.T("v.pick.hint")));
         }
-        else if (Uninstalling())
+        else if (game.Kind == CopyKind.InvalidJournal)
         {
-            id = "removing";
-            rows.Add(new StatePanel.Row(null, Ui.T("v.removing")));
+            id = "invalid-journal";
+            gold = main; main.Text = Ui.T("btn.pick"); mainAction = PickFolder;
+            rows.Add(new StatePanel.Row(null, Ui.T("v.bad.receipt"), warn: true));
+            rows.Add(new StatePanel.Row(null, Ui.T("v.bad.help")));
+        }
+        else if (game.Kind == CopyKind.Interrupted)
+        {
+            id = "interrupted";
+            gold = main; main.Text = Ui.T("btn.recover"); mainAction = RecoverInstall;
+            rows.Add(new StatePanel.Row(null, Ui.T("v.interrupted"), warn: true));
+            rows.Add(new StatePanel.Row(null, Ui.T("v.recover")));
         }
         else if (game.Kind == CopyKind.Krinik)
         {
@@ -626,8 +673,6 @@ sealed class Launcher
         // Плашка сведений листа начинается названием игры (stronghold-home: «Oblivion Remastered»), когда игра найдена и никакое дело не идёт.
         panel.Title = Skin.On && job == null && !searching && game != null ? "Oblivion Remastered" : null;
         panel.Set(what, percent, rows);
-        // Под выбором копии кнопки окна не нажимаются (выбор модальный); «Руководство» светится, только когда PDF руководства есть рядом или в
-        // папке установленной сборки (прежнее правило лаунчера, 2026-11-01).
         bool modal = chooser.Visible;
         guide.Enabled = !modal;
         feedback.Enabled = uninstall.Enabled = settings.Enabled = about.Enabled = !modal;
@@ -662,7 +707,7 @@ sealed class Launcher
         var local = BuildUpdate.LocalBundle(here);
         if (local != null && game.Version != null && Bundle.GameVersion(here) == game.Version)
         {
-            gold = main; main.Text = Ui.T("btn.install"); mainAction = InstallLocal;
+            gold = main; main.Text = Ui.T("btn.install"); mainAction = () => OpenSetup(null);
             Info(rows, Ui.T("st.build"), Ui.F("v.build.for", Bundle.PackVersion(here), game.Version));
             Info(rows, Ui.T("st.files"), Ui.T("v.files.beside"));
             return "found-files";
@@ -781,12 +826,15 @@ sealed class Launcher
                 rows.Add(new StatePanel.Row(Ui.T("st.elapsed"), elapsedText));
                 mid.Add(cancel);
                 return st == Job.Stage.Copy ? (job.Update ? "updating-copy" : "copy") : job.Update ? "updating-unpack" : "unpack";
+            case Job.Stage.Recover:
+                what = Ui.T("p.recover");
+                rows.Add(new StatePanel.Row(null, Ui.T("v.keep.open")));
+                return "recover";
             case Job.Stage.Remove:
                 // Удаление по карте (Uninstall → KompInstall.Apply) считает операции в job.ModsDone/ModsTotal: полоса идёт по ним (Николай 2026-12-12
                 // 00:54 по кадру «Удаление … 0 %, прошло 1 мин 7 с»: «прогресс не капал»); строка о закрытии говорит об удалении, не об установке. [NOT-TESTED]
                 what = job.Update ? Ui.F("p.update", v) : Ui.T("p.remove");
                 percent = job.ModsTotal > 0 ? Math.Min(100, job.ModsDone * 100 / job.ModsTotal) : 0;
-                if (job.ModsTotal > 0) rows.Add(new StatePanel.Row(Ui.T("st.removed"), Ui.F("v.of", job.ModsDone, job.ModsTotal)));
                 rows.Add(new StatePanel.Row(Ui.T("st.elapsed"), elapsedText));
                 rows.Add(new StatePanel.Row(null, Ui.T(job.Update ? "v.keep.open" : "v.keep.open.remove")));
                 return job.Update ? "updating-remove" : "remove";
@@ -843,7 +891,7 @@ sealed class Launcher
         ThreadPool.QueueUserWorkItem(_ =>
         {
             var dirs = Games.Search(searchProgress, () => Form.IsDisposed);
-            var list = dirs.ConvertAll(d => Games.Describe(d, UninstallName));
+            var list = dirs.ConvertAll(d => Games.Describe(d));
             OnUi(() => { FinishSearch(dirs, list); Refresh(); if (game != null) OfferCrash(); if (copies.Count > 1) OpenChooser(); });
         });
     }
@@ -851,7 +899,7 @@ sealed class Launcher
     void FinishSearch(List<string> dirs, List<GameCopy> list = null)
     {
         searching = false;
-        copies = list ?? dirs.ConvertAll(d => Games.Describe(d, UninstallName));
+        copies = list ?? dirs.ConvertAll(d => Games.Describe(d));
         if (copies.Count == 1) { game = copies[0]; Games.Choose(game.Dir); }
     }
 
@@ -919,7 +967,9 @@ sealed class Launcher
             var r = feed?.BuildFor(c.Fingerprint);
             if (feed != null && r == null) state = Ui.T("m.none");
             else if (r != null && feed.Build != null && r != feed.Build && c.Kind != CopyKind.Krinik) state = Ui.F("m.fits", state, r.Number);
-            chooser.List.Items.Add(new CopyList.Item { Name = "Conan Exiles " + GameVersionText(c), State = state, Path = c.Dir });
+            if (c.Kind == CopyKind.InvalidJournal) state = Ui.T("v.bad.receipt");
+            if (c.Kind == CopyKind.Interrupted) state = Ui.T("v.interrupted");
+            chooser.List.Items.Add(new CopyList.Item { Name = "Oblivion Remastered " + GameVersionText(c), State = state, Path = c.Dir });
         }
         chooser.List.Invalidate();
         MetalWindow.Log((feed == null ? "выбор копии (лента ещё не ответила): " : "выбор копии: ") + copies.Count + " копий: " + string.Join(" | ", chooser.List.Items.ConvertAll(i => i.Name + " · " + i.State + " · " + i.Path)));
@@ -937,7 +987,7 @@ sealed class Launcher
         if (screen == "found-files" || screen == "found-nofiles") mainAction?.Invoke();
     }
 
-    // «Указать папку игры»: окно выбора папки Windows; папка без ConanSandbox.exe — сообщение и выбор снова.
+    // «Указать папку игры»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова.
     void PickFolder()
     {
         // Стенд кадров: окно выбора папки Windows ставит само, по центру экрана, — на экран владельца (наблюдатель стенда 2026-11-18 16:00). Стенд его не
@@ -950,7 +1000,7 @@ sealed class Launcher
                 if (File.Exists(Path.Combine(dir, Games.GAME_EXE)))
                 {
                     Games.Choose(dir);
-                    game = Games.Describe(dir, UninstallName);
+                    game = Games.Describe(dir);
                     copies = new List<GameCopy> { game };
                     Refresh();
                     OfferCrash();
@@ -966,60 +1016,113 @@ sealed class Launcher
     // сборки — загрузчик OBSE, у исправленной ванили — OblivionRemastered.exe; так делал лаунчер 0.2.0 (InstallTransaction.Play). Прежде здесь
     // стоял запуск Conan — всегда исполняемый файл игры, и полная сборка шла без OBSE (KUMM TC L20). Шесть ответов EFFICIENT_CODE: событие —
     // нажатие; входы — журнал в папке игры; N — один файл; постоянного нет; бюджет — нажатие в один кадр; замер — строка журнала лаунчера. [NOT-TESTED]
+    void RecoverInstall()
+    {
+        if (job != null || game == null) return;
+        string root = game.Dir;
+        job = new Job();
+        job.Enter(Job.Stage.Recover);
+        shownStage = job.Now; stageStart = 0; meter.Reset();
+        Form.Busy = true; tick.Start(); Refresh();
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            string error = null;
+            try { new KompInstall(KompPlanner.Empty).Recover(new KompGame { Root = root }); }
+            catch (Exception ex) { MetalWindow.Log("восстановление прервано: " + ex); error = ex.Message; }
+            OnUi(() =>
+            {
+                job = null; Form.Busy = false; tick.Stop(); Refresh();
+                if (error != null) MessageBox.Show(Form, error, Ui.T("btn.recover"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            });
+        });
+    }
+
     void Play()
     {
+        if (job != null || game == null) return;
         if (BuildUpdate.GameRunning())
         {
             MessageBox.Show(Form, Ui.T("box.play.running"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        string entry = null;
-        try { entry = KompPlanner.ReadJournal(game.Dir)?.Launch?.Entry; }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
-        { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        string exe = game.Exe;
-        try { if (entry != null && File.Exists(Komp.At(game.Dir, entry))) exe = Komp.At(game.Dir, entry); }
-        catch (Exception ex) when (ex is IOException || ex is ArgumentException || ex is InvalidOperationException) { MetalWindow.Log("программа запуска из журнала негодна: " + ex.Message); }
-        MetalWindow.Log("запуск игры: " + exe + (entry == null ? " (в журнале программы запуска нет)" : ""));
-        var started = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true });
-        if (started != null) Form.Close();
-    }
-
-    // «Удалить сборку» снимает сборку исполнителем карты раскладки (KompInstall, намерение remove, цель clean): файлы сборки уходят, файлы чистой
-    // игры возвращаются из .komp\originals, журнал стирается; лаунчер остаётся открытым и предлагает «Установить сборку» (HOUSE_RULES 26). Прежде
-    // здесь искался деинсталлятор Conan, у KOMP его нет, и кнопка ничего не делала (KUMM TC L19). Карта — catalog.json распакованной папки сборки в
-    // игре. Шесть ответов EFFICIENT_CODE: событие — нажатие «Да»; входы — журнал и карта; N — файлы журнала, один раз; постоянного нет; бюджет —
-    // фоновое дело с полосой; замер — строка журнала лаунчера. [NOT-TESTED]
-    // Вопрос — бумажное окно листа «Удаление сборки» (кадр stronghold-remove: равные тёмные «Да» и «Нет», «Нет» по умолчанию) вместо окна Windows.
-    void Uninstall()
-    {
-        if (job != null || game == null) return;
-        ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("setup.remove.title"), Ui.T("setup.remove.ask"), Ui.T("setup.yes"), Ui.T("setup.no"), RemovePack);
-    }
-
-    // Папка сборки с картой раскладки рядом с игрой: первая Krinik_* с catalog.json и меткой «распаковано целиком». null — такой нет.
-    string BundleMap()
-    {
         try
         {
-            foreach (var d in Directory.EnumerateDirectories(game.Dir, "Krinik_*"))
-                if (File.Exists(Path.Combine(d, "catalog.json")) && File.Exists(Path.Combine(d, "pack", ".krinik_unpacked"))) return d;
+            bool started = KompInstall.Launch(game.Dir, exe =>
+            {
+                MetalWindow.Log("запуск игры: " + exe);
+                using (var child = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true }))
+                    return child != null;
+            });
+            if (started) { Form.Close(); return; }
+            Refresh();
+            if (game.Kind == CopyKind.Krinik)
+                MessageBox.Show(Form, Ui.T("u.incomplete"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папки сборки не прочитаны: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException ||
+                                   ex is InvalidOperationException || ex is System.ComponentModel.Win32Exception)
+        {
+            MetalWindow.Log("ошибка запуска: " + ex);
+            MessageBox.Show(Form, Ui.F("play.failed", ex.Message), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    void Uninstall(string selected = null)
+    {
+        if (job != null || game == null) return;
+        string root = selected ?? game.Dir;
+        if (!SameFolder(root, game.Dir) && !SwitchGame(root)) return;
+        if (game.Kind != CopyKind.Krinik) { Refresh(); return; }
+        ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("setup.remove.title"), Ui.F("setup.remove.ask", root),
+                Ui.T("setup.yes"), Ui.T("setup.no"), () => RemovePack(root));
+    }
+
+    string BundleMap() => InstalledMap(game.Dir, here);
+
+    // Multiple releases can be cached. Match the journal before offering to change the installed edition.
+    internal static string InstalledMap(string root, string local)
+    {
+        KompInstalled journal;
+        try { journal = KompPlanner.ReadJournal(root); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                    ex is ArgumentException || ex is InvalidOperationException)
+        { MetalWindow.Log("Ошибка чтения журнала: " + ex.Message); return null; }
+        if (journal == null) return null;
+        var dirs = new List<string>();
+        try { dirs.AddRange(Directory.GetDirectories(root, "Krinik_*")); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log("Ошибка чтения папок сборки: " + ex.Message); }
+        if (BuildUpdate.LocalBundle(local) != null) dirs.Add(local);
+        foreach (var dir in dirs)
+        {
+            if (dir != local && !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
+            try
+            {
+                var file = Path.Combine(dir, "catalog.json");
+                if (!File.Exists(file)) continue;
+                if (Komp.IsDigest(journal.RecipeId))
+                {
+                    if (Komp.Matches(Komp.Hash(file), journal.RecipeId)) return dir;
+                }
+                else if (KompPlanner.Load(dir).Release == journal.Version) return dir;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                        ex is ArgumentException || ex is InvalidOperationException)
+            { MetalWindow.Log("Ошибка чтения карты: " + ex.Message); }
+        }
         return null;
     }
 
-    void RemovePack()
+    void RemovePack(string gameDir)
     {
-        if (job != null) return;
+        if (job != null || game == null || !SameFolder(gameDir, game.Dir)) return;
+        if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { Refresh(); return; }
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        string map = BundleMap();
+        string map = InstalledMap(gameDir, here);
         if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         job = new Job { Version = game.BuildVersion ?? "" };
         job.Enter(Job.Stage.Remove);
         shownStage = job.Now; stageStart = 0; meter.Reset();
         Form.Busy = true; tick.Start(); Refresh();
-        string gameDir = game.Dir;
         ThreadPool.QueueUserWorkItem(_ =>
         {
             string error = null;
@@ -1028,7 +1131,7 @@ sealed class Launcher
                 var planner = KompPlanner.Load(map);
                 var install = new KompInstall(planner);
                 var state = planner.Inspect(gameDir);
-                if (state.Status == "interrupted") state = install.Recover(state);
+                if (state.Status == "interrupted") throw new InvalidOperationException(Ui.T("i.recover.first"));
                 var plan = planner.Plan(state, "remove", "clean", null);
                 if (!plan.Applicable) { var c = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict", c.Path, c.Reason); }
                 else
@@ -1048,40 +1151,7 @@ sealed class Launcher
         });
     }
 
-    void UninstallConan()
-    {
-        string cmd = Path.Combine(game.Dir, UninstallName);
-        if (!File.Exists(cmd)) { Refresh(); return; }
-        // Лаунчер остаётся открытым (`[OWNER]` 2026-11-02 08:36): когда окно удаления закрылось, окно смотрит на игру снова (HOUSE_RULES 26).
-        // Стенд кадров запускает окно удаления скрытым: консоль не выходит на экран владельца (как окно выбора папки, PickFolder).
-        var p = Process.Start(new ProcessStartInfo(cmd) { WorkingDirectory = game.Dir, UseShellExecute = true, WindowStyle = Frames.On ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal });
-        if (p == null) return;
-        Children.Track(p);
-        p.EnableRaisingEvents = true;
-        string gameDir = game.Dir;
-        p.Exited += (s, e) => OnUi(() => { uninstalling = null; MetalWindow.Log("окно удаления сборки закрыто"); ForgetLeftUninstaller(gameDir, cmd); Refresh(); });
-        uninstalling = p;
-        MetalWindow.Log("окно удаления сборки открыто");
-        Refresh();
-    }
-
-    // Деинсталлятор стирает себя последней строкой, после «pause»: окно, закрытое крестиком, оставляло его в чистой игре (KUMM bugs/115). Без журнала
-    // раскатки удаление прошло, и файл — наш остаток: двойной щелчок по нему не нашёл бы движка отката и до шаблона 2026-11-21 вывел бы ложное «Готово»
-    // (судья, круг 4, находка 4). С журналом (удаление не завершено) файл остаётся: им игрок повторит удаление. [NOT-TESTED]
-    static void ForgetLeftUninstaller(string gameDir, string cmd)
-    {
-        if (!File.Exists(cmd) || File.Exists(Games.JournalOf(gameDir))) return;
-        try { File.Delete(cmd); MetalWindow.Log("удаление прошло, оставшийся деинсталлятор убран: " + cmd); }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("оставшийся деинсталлятор не убран: " + ex.Message); }
-    }
-
-    bool Uninstalling()
-    {
-        try { return uninstalling != null && !uninstalling.HasExited; }
-        catch (InvalidOperationException) { return false; }
-    }
-
-    void InstallLocal() => RunJob(BuildUpdate.PrepareLocal(game.Dir, here), false);
+    bool installingLocal;
 
     // choice — вариант и язык из окна «Установка сборки»: они едут в BuildUpdate (Target, Language) через скачивание и сборку папки до раскладки
     // (BuildUpdate.Run → KompPlanner.Plan(…, «install», Target, Language)). Без выбора (обновление) вариант и язык берутся из журнала. [NOT-TESTED]
@@ -1128,7 +1198,8 @@ sealed class Launcher
     {
         if (game == null || job != null) return;
         var (t, l) = Remembered();
-        string bundle = r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
+        installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
+        string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
         setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle));
     }
 
@@ -1171,7 +1242,7 @@ sealed class Launcher
             return false;
         }
         Games.Choose(dir);
-        game = Games.Describe(dir, UninstallName);
+        game = Games.Describe(dir);
         copies = new List<GameCopy> { game };
         MetalWindow.Log("папка игры из окна сборки: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind);
         Refresh();
@@ -1184,6 +1255,19 @@ sealed class Launcher
     {
         State.Write(SETUP_FILE, c.Target + "|" + c.Language);
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
+        if (installingLocal)
+        {
+            if (game.Kind == CopyKind.Krinik || job != null) return;
+            if (BuildUpdate.LocalBundle(here) == null || Bundle.GameVersion(here) != game.Version)
+            { MessageBox.Show(Form, Ui.T("u.unsupported"), Ui.T("box.install")); return; }
+            BuildUpdate local;
+            try { local = BuildUpdate.PrepareLocal(game.Dir, here, c.Target, c.Language); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                        ex is InvalidOperationException || ex is ArgumentException || ex is OverflowException)
+            { MessageBox.Show(Form, Ui.T("setup.no.map"), Ui.T("box.install")); return; }
+            RunJob(local, false);
+            return;
+        }
         var r = BuildRelease();
         if (r == null || game.Kind == CopyKind.Krinik || job != null) { MetalWindow.Log("установка из окна не начата: экран " + screen); return; }
         chosen = c;
@@ -1223,6 +1307,9 @@ sealed class Launcher
                 var state = planner.Inspect(gameDir);
                 if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
                 if (state.Status == "unsupported") error = Ui.T("u.unsupported");
+                else if (state.Status == "outdated" || state.Installed == null ||
+                         (Komp.IsDigest(state.Installed.RecipeId) && !Komp.Matches(state.Installed.RecipeId, planner.RecipeId)))
+                    error = Ui.T("setup.no.map");
                 else if (state.Status == "incomplete") error = Ui.T("u.incomplete");
                 else
                 {
@@ -1256,6 +1343,7 @@ sealed class Launcher
             case "setup": case "setup-list": OpenSetup(BuildRelease()); break;
             case "settings": case "settings-list": OpenSettings(); break;
             case "remove": Uninstall(); break;
+            case "language": lang.Open(); break;
             case "about": aboutBox.Show(Form.Picture(aboutBox), Form.Zoom); break;
         }
         if (SetupDialog.SnapshotScreen.EndsWith("-list")) setup.OpenList();
@@ -2619,6 +2707,7 @@ sealed class MetalWindow : Form
     // и закрывается. У игрока этой переменной нет.
     static readonly (string file, int dpi, bool report) Snapshot = ReadSnapshotVariable();
     public static bool SnapshotMode => Snapshot.file != null;
+    public static bool ReportSnapshot => SnapshotMode && Snapshot.report;
 
     // Проверка кликов по живому окну (KUMM plan 54): KRINIK_LAUNCHER_NOACTIVATE=1 — окно показывается, не забирая фокус у того, кто работает
     // за компьютером; кнопки нажимаются сообщением BM_CLICK. Стенд кадров (Frames) тоже не берёт фокус. У игрока этих переменных нет.
@@ -2822,7 +2911,7 @@ sealed class MetalWindow : Form
             {
                 var ls = LangSwitch.SizeAt(s);
                 lang.Bounds = new Rectangle(w - Px(LANG_RIGHT) - ls.Width, Px(CAPS_TOP), ls.Width, ls.Height);
-                lang.List.Arrange(s, lang.Right, Px(LangSwitch.LIST_TOP));
+                lang.List.Arrange(s, Math.Min(lang.Right, close.Right - Px(146 * .75f + 5)), Px(LangSwitch.LIST_TOP));
             }
             // Плашка версии лаунчера: по центру под парой кнопок окна, не уже пары; длинный номер растит её влево (судья 2026-11-18, риск 1).
             if (!string.IsNullOrEmpty(LauncherLine) && Skin.Language != null)
@@ -3080,9 +3169,7 @@ sealed class MetalWindow : Form
     }
 
     // Номер картины окна: растёт с каждой новой картиной (RenderNow). Часть окна, запёкшая в себя кусок картины (табличка «Отзыв», ReportPlaque),
-    // сверяет по нему, свежий ли её кусок; событие BackdropRendered — сигнал подготовить такую часть заново (лаунчер, issue #43). [NOT-TESTED]
     public int BackdropVersion { get; private set; }
-    public event Action BackdropRendered;
 
     // Картина окна — свежая (нарисовать, если её сбросили или окно сменило размер). [NOT-TESTED]
     public void EnsureBackdrop()
@@ -3143,7 +3230,6 @@ sealed class MetalWindow : Form
             DrawLettering(g, linkBlock);
             DrawVersionPlate(g);
         }
-        BackdropRendered?.Invoke();   // подписчик только ставит таймер: никакой работы внутри перерисовки (лаунчер, ScheduleWarm)
     }
 
     Bitmap RenderBase(int w, int h)

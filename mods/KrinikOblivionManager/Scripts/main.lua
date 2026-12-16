@@ -3,32 +3,41 @@ local source = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("/", "\\")
 local mod = assert(source:match("^(.*)\\[^\\]+\\[^\\]+$"))
 local wrapper = "/Game/UI/Modern/Prefabs/Buttons/WBP_MainMenu_Button_Wrapper.WBP_MainMenu_Button_Wrapper_C"
 local clicked = wrapper .. ":BndEvt__WBP_MainMenu_Button_Wrapper_WBP_MainMenu_Button_K2Node_ComponentBoundEvent_0_CommonButtonBaseClicked__DelegateSignature"
-local active, hooked, watching, queued, lastError, lastClick, wanted
-local pending=true
+local screen="/Game/UI/Legacy/MenuLayer/WBP_LegacyMenu_Main.WBP_LegacyMenu_Main_C"
+local active, hooked, bound, lastError
 local function valid(obj) return obj and obj:IsValid() end
 local function log(s) print("[KrinikOblivionManager] " .. s .. "\n") end
-local function displayed(node)
-    local widget=StaticFindObject("/Script/UMG.Widget")
-    local user=StaticFindObject("/Script/UMG.UserWidget")
-    for _=1,80 do
-        if not valid(node) or not node:IsA(widget) or not node:IsVisible() then return false end
-        local parent=node:GetParent()
-        if not valid(parent) then
-            if node:IsA(user) and node:IsInViewport() then return true end
-            local tree=node:GetOuter()
-            parent=valid(tree) and tree:GetOuter()
-        end
-        node=parent
+-- The native keyboard hint may contain the literal key name None while
+-- the only usable mapping is a controller shoulder. Keep its layout slot.
+local hintClass="/Game/UI/Modern/Prefabs/WBP_ModernPrefab_ControllerInputHint.WBP_ModernPrefab_ControllerInputHint_C"
+local hintHook,hidden=nil,{}
+local function syncHint(ctx)
+    local hint=ctx:get()
+    if not valid(hint) then return end
+    local side=hint:GetFName():ToString()
+    if side~="ToggleButton_Right" and side~="ToggleButton_Left" then return end
+    local id=hint:GetFullName()
+    if not id:find(".WBP_ModernMenu_Player_C_",1,true) then return end
+    local box,label=hint.KeyboardOverlay,hint.InputKeyText
+    if not valid(box) or not valid(label) or not valid(label.text_block) then return end
+    local previous=hidden[id]
+    if label.text_block:GetText():ToString()=="None" then
+        if not previous then hidden[id]=box:GetRenderOpacity() end
+        if box:GetRenderOpacity()~=0 then box:SetRenderOpacity(0) end
+    elseif previous then
+        box:SetRenderOpacity(previous)
+        hidden[id]=nil
     end
-    return false
 end
-local function locate()
-    for _, panel in ipairs(FindAllOf("CanvasPanel") or {}) do
-        if valid(panel) and panel:GetFullName():find("PersistentLevel.",1,true) and panel:GetFName():ToString()=="MainMenuCanvas" and
-           panel:GetFullName():match("WBP_LegacyMenu_Main_C_%d+%.WidgetTree_%d+%.MainMenuCanvas$") and
-           (not wanted or panel:GetOuter():GetOuter():GetAddress()==wanted) and displayed(panel) then return panel end
+local function bindHints()
+    local path=hintClass..":SetInputBrush"
+    local fn=StaticFindObject(path)
+    if valid(fn) and hintHook~=fn:GetAddress() then
+        RegisterHook(path,syncHint)
+        hintHook=fn:GetAddress()
     end
 end
+RegisterHook("/Script/Altar.VMainMenuViewModel:LoadInstanceOfLevels",bindHints)
 local function english()
     local ok,lang=pcall(function()
         local intl=StaticFindObject("/Script/Engine.Default__KismetInternationalizationLibrary")
@@ -43,13 +52,19 @@ local function english()
     if f then f:close();return false end
     return true
 end
-local function openFeedback()
-    if lastClick and os.time()-lastClick<2 then return end
-    lastClick=os.time()
+local function label(en, unavailable)
+    if unavailable then return en and "Use launcher feedback" or "Отзыв в лаунчере" end
+    return en and "Feedback" or "Отзыв"
+end
+local function openFeedback(button)
+    -- The feedback application already activates the open window via its single-instance mutex.
     -- Windows paths cannot contain quotes. Reject command expansion characters as well.
     local function unavailable(reason)
         log(reason)
-        if active and valid(active.button) then active.button:SetButtonText(FText(english() and "Use launcher feedback" or "Отзыв в лаунчере")) end
+        if valid(button) then
+            active.unavailable=true
+            button:SetButtonText(FText(label(english(),true)))
+        end
     end
     if mod:find('[%%!^"\r\n]') then unavailable("Unsupported launcher path");return end
     local helper=mod.."\\Feedback\\KrinikOblivionFeedback.exe"
@@ -71,108 +86,155 @@ local function place(root,widget,w,h,x,y)
     slot:SetSize({X=w,Y=h})
     slot:SetZOrder(70)
 end
-local function childNamed(panel,name)
-    for i=0,panel:GetChildrenCount()-1 do
-        local child=panel:GetChildAt(i)
-        if valid(child) and child:GetFName():ToString()==name then return child end
-    end
+-- Both the stock logo and the native button row are children of ButtonPanel.
+-- Attach a single group to that same panel. It inherits the engine's fades,
+-- visibility and clipping, including the New Game transition into Bink.
+local function addImage(tree,parent,owner,name,file,w,h,x,y)
+    local render=StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
+    local texture=render:ImportFileAsTexture2D(owner,mod.."\\"..file)
+    if not valid(texture) then error("Cannot load "..file) end
+    local image=StaticConstructObject(StaticFindObject("/Script/UMG.Image"),tree,FName(name))
+    image:SetBrushFromTexture(texture,false)
+    image:SetVisibility(3)
+    place(parent,image,w,h,x,y)
 end
-local function syncFeedback()
-    local item=active
-    if not item or not valid(item.button) or not valid(item.row) then return end
-    local opacity=item.row:IsVisible() and item.row:GetRenderOpacity() or 0
-    if item.opacity==opacity then return end
-    item.button:SetRenderOpacity(opacity)
-    item.button:SetVisibility(opacity>0 and 4 or 1)
-    item.opacity=opacity
-end
-local function attach(panel)
+
+local function attach(owner,panel)
     local tree=panel:GetOuter()
-    local owner=tree:GetOuter()
     local cls=StaticFindObject(wrapper)
     if not valid(cls) then return end
-    local buttonPanel=childNamed(panel,"ButtonPanel")
-    local row=valid(buttonPanel) and childNamed(buttonPanel,"ButtonLayout")
-    if not valid(row) then return end
     if not hooked then
         RegisterHook(clicked,function(context)
             local w=context:get()
-            if valid(w) and active and active.opacity and active.opacity>0 and valid(active.button) and w:GetAddress()==active.button:GetAddress() then openFeedback() end
+            if not active or not active.shown or active.blocked or active.mods or not valid(w) then return end
+            if w:GetAddress()==active.button then openFeedback(w) end
         end)
         hooked=true
     end
-    local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
-    local render=StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
-    local texture=render:ImportFileAsTexture2D(owner,mod.."\\logo.png")
-    if not valid(texture) then error("Cannot load logo.png") end
-    local image=StaticConstructObject(StaticFindObject("/Script/UMG.Image"),tree,FName("KrinikManagerLogo"))
-    image:SetBrushFromTexture(texture,false)
-    image:SetVisibility(3)
-    local button=ui:Create(owner,cls,owner:GetOwningPlayer())
-    if not valid(button) then error("Cannot create feedback button") end
-    button:SetVisibility(1)
-    button:SetRenderOpacity(0)
-    place(panel,image,380,168,42,38)
-    place(panel,button,190,42,137,212)
-    local lang=english()
-    button:SetButtonText(FText(lang and "Feedback" or "Отзыв"))
-    active={root=panel,button=button,image=image,en=lang,row=row}
-    syncFeedback()
-    log("Main-menu logo and feedback button ready")
+    local group,index
+    for i=0,panel:GetChildrenCount()-1 do
+        local c=panel:GetChildAt(i)
+        if c:GetFName():ToString()=="KrinikManagerPanel" then group=c;index=i;break end
+    end
+    if not group then
+        group=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),tree,FName("KrinikManagerPanel"))
+        group:SetVisibility(1)
+        group:SetRenderOpacity(0)
+        addImage(tree,group,owner,"KrinikManagerLogo","logo.png",380,168,0,0)
+        addImage(tree,group,owner,"KrinikManagerVersion","version.png",160,36,110,167)
+        local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
+        local button=ui:Create(owner,cls,owner:GetOwningPlayer())
+        if not valid(button) then error("Cannot create feedback button") end
+        place(group,button,190,42,95,206)
+        place(panel,group,380,250,42,38)
+        index=panel:GetChildrenCount()-1
+    end
+    local button=group:GetChildAt(2)
+    button:SetButtonText(FText(label(english())))
+    active={panel=panel:GetAddress(),index=index,button=button:GetAddress(),refresh=true}
+    log("Main-menu logo, version and feedback ready")
 end
-local function enqueue()
-    if queued then return end
-    queued=true
-    ExecuteInGameThread(function()
-        local ok,err=pcall(function()
-            local panel=locate()
-            if not valid(panel) then return end
-            if active and valid(active.root) and active.root:GetAddress()==panel:GetAddress() and valid(active.button) then pending=false;return end
-            attach(panel)
-            if active and not watching then
-                local cls=panel:GetOuter():GetOuter():GetClass():GetFullName():match("^[^ ]+ (.+)$")
-                if cls then
-                    NotifyOnNewObject(cls,function(instance)
-                        wanted=instance:GetAddress()
-                        pending=true
-                    end)
-                    watching=true
+
+-- MSPR 1.1.2 mounts its own ScaleBox outside the stock menu stack.
+-- Identify its signature only on layout changes. No scene scans, persistent
+-- UObject wrappers, file reads or timers in the steady-state menu path.
+local function findModsSlot(root,count)
+    for i=count-1,0,-1 do
+        local box=root:GetChildAt(i)
+        if valid(box) and box:GetClass():GetFName():ToString()=="ScaleBox" then
+            local size=box:GetChildAt(0)
+            if valid(size) and size:GetClass():GetFName():ToString()=="SizeBox" then
+                local body=size:GetChildAt(0)
+                if valid(body) and body:GetClass():GetFName():ToString()=="CanvasPanel" and body:GetChildrenCount()>3 then
+                    local title=body:GetChildAt(3)
+                    if title:GetClass():GetFName():ToString()=="SizeBox" then
+                        local line=title:GetChildAt(0)
+                        if valid(line) and line:GetClass():GetFName():ToString()=="TextBlock" then
+                            local text=line:GetText():ToString()
+                            if text=="Моды" or text=="Mods" then return i end
+                        end
+                    end
                 end
             end
-            if active and watching then pending=false end
-        end)
-        if not ok and tostring(err)~=lastError then lastError=tostring(err);log(lastError) end
-        queued=false
-    end)
+        end
+    end
 end
-LoopAsync(900,function()
-    if pending then enqueue() end
-end)
--- Follow the native menu animation, including its initial zero and intermediate frames.
-local syncQueued=false
-LoopAsync(20,function()
-    if not active or syncQueued then return end
-    syncQueued=true
-    ExecuteInGameThread(function()
-        local ok=pcall(syncFeedback)
-        if not ok then active=nil;pending=true end
-        syncQueued=false
+
+local function syncMods(owner)
+    local root=owner:GetOuter():GetOuter().WidgetTree.RootWidget
+    if not valid(root) then return end
+    local count=root:GetChildrenCount()
+    if active.children~=count then
+        active.slot=findModsSlot(root,count)
+        active.children=count
+    end
+    local box=active.slot and root:GetChildAt(active.slot)
+    local opened=valid(box) and box:IsVisible() or false
+    if opened==active.mods then return end
+    if opened then owner:PlayAnimationForward(owner.StartButtonsFade,1.0,false)
+    elseif active.mods then owner:PlayAnimationReverse(owner.StartButtonsFade,1.0,false) end
+    active.mods=opened
+end
+
+local function sync(owner)
+    if not valid(owner) or not owner:IsVisible() then return end
+    local panel=owner.ButtonPanel
+    if not valid(panel) then return end
+    if not active or active.panel~=panel:GetAddress() or active.index>=panel:GetChildrenCount() then
+        attach(owner,panel)
+        if not active or active.panel~=panel:GetAddress() then return end
+    end
+    if owner.MainMenuStarted and panel:IsVisible() then syncMods(owner) end
+    local row=owner.ButtonLayout
+    -- Confirmation dialogs dim ButtonPanel themselves. IsNewGameLocked
+    -- is already true in the dialog and must not hide our group early.
+    -- Returning from a world can reconstruct the row without onboarding.
+    local onboarding=owner.OnboardingMenu
+    local shown=owner.MainMenuStarted and panel:IsVisible()
+        and valid(row) and row:IsVisible() and not (valid(onboarding) and onboarding:IsVisible())
+    local opacity=shown and row:GetRenderOpacity() or 0
+    local blur=owner.BG_Blur_BlockMouseInputWhileInAnotherMenu
+    local blocked=valid(blur) and blur:IsVisible() or false
+    local visible=opacity>0
+    if active.opacity==opacity and not active.refresh and active.blocked==blocked then return end
+    local group=panel:GetChildAt(active.index)
+    if not valid(group) or group:GetFName():ToString()~="KrinikManagerPanel" then active=nil;return end
+    if active.opacity~=opacity then group:SetRenderOpacity(opacity);active.opacity=opacity end
+    if active.shown~=visible or active.blocked~=blocked then
+        group:SetVisibility(visible and (blocked and 3 or 4) or 1)
+        active.shown=visible
+        active.blocked=blocked
+        active.refresh=visible
+    end
+    if active.refresh then
+        local button=group:GetChildAt(2)
+        button:SetButtonText(FText(label(english(),active.unavailable)))
+        active.refresh=false
+    end
+end
+
+local function bind()
+    if bound or not valid(StaticFindObject(screen..":Tick")) then return end
+    if valid(StaticFindObject(screen..":Construct")) then
+        RegisterHook(screen..":Construct",function() active=nil end)
+    end
+    RegisterHook(screen..":Tick",function(context)
+        local ok,err=pcall(sync,context:get())
+        if not ok and tostring(err)~=lastError then lastError=tostring(err);log(lastError) end
     end)
-end)
--- The game can change its text language without recreating the main menu.
-LoopAsync(2500,function()
-    if not active or queued then return end
-    queued=true
-    ExecuteInGameThread(function()
-        local ok=pcall(function()
-            if not valid(active.root) or not valid(active.button) then active=nil;pending=true;return end
-            local en=english()
-            if en~=active.en then
-                active.button:SetButtonText(FText(en and "Feedback" or "Отзыв"))
-                active.en=en
-            end
-        end)
-        if not ok then active=nil;pending=true end
-        queued=false
-    end)
-end)
+    bound=true
+end
+-- On packaged UE4SS 3.0.1 the initial lookup can precede Blueprint
+-- loading and the per-class notification may never arrive. Keep one
+-- pending startup check at a time. Stop as soon as the menu owns Tick.
+local retries = 600
+local function bindAtStartup()
+    if bound then return end
+    bind()
+    if bound then return end
+    if retries == 0 then log("Menu Tick unavailable during startup") return end
+    retries = retries - 1
+    ExecuteWithDelay(100,function() ExecuteInGameThread(bindAtStartup) end)
+end
+NotifyOnNewObject(screen,function() if not bound then ExecuteInGameThread(bind) end end)
+ExecuteInGameThread(ExecuteInGameThreadAfterFrames and bind or bindAtStartup)

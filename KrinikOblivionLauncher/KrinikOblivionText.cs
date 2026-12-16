@@ -45,9 +45,18 @@ static class Ui
         S("btn.install", "Установить сборку", "Install mod pack");
         S("btn.pick", "Указать папку игры", "Choose game folder");
         S("btn.resume", "Продолжить скачивание", "Resume download");
+        S("btn.recover", "Восстановить", "Restore");
+        S("v.interrupted", "Установка прервалась", "Installation interrupted");
+        S("p.recover", "Восстанавливаем файлы игры", "Restoring game files");
+        S("v.recover", "Верните игру в прежнее состояние.", "Restore the previous game files.");
+        S("play.failed", "Не удалось запустить игру. {0}", "Could not start the game. {0}");
+        S("v.bad.receipt", "Журнал установки повреждён", "Invalid installation record");
+        S("v.bad.help", "Откройте «Отзыв» или выберите другую копию игры.", "Open Feedback or select another copy of the game.");
+        S("i.bad.receipt", "Не удалось проверить журнал установки. Откройте «Отзыв» и приложите отчёт.", "Could not verify the installation record. Open Feedback and attach the report.");
         S("btn.retry", "Проверить ещё раз", "Check again");
         S("btn.stop", "Остановить", "Stop");
         S("btn.guide", "Руководство", "User guide");
+        S("feedback.error", "Не удалось открыть окно отзыва.", "Could not open the feedback window.");
         S("btn.feedback", "Отзыв", "Feedback");
         S("btn.uninstall", "Удалить сборку", "Remove mod pack");
         S("btn.update", "Обновить сборку", "Update mod pack");
@@ -138,8 +147,8 @@ static class Ui
         // --- табличка «Отзыв»
         S("report.title", "Как прислать отзыв или отчёт о падении", "How to send feedback or a crash report");
         S("report.1", "1. Нажмите «Собрать отчёт». Игру закрывать не обязательно.", "1. Press «Collect report». The game may stay open.");
-        S("report.2", "2. Дождитесь строки «Готово»: на рабочем столе появится файл Conan-report-<дата>_<время>.zip.",
-                      "2. Wait for the line «Done»: the file Conan-report-<date>_<time>.zip appears on your desktop.");
+        S("report.2", "2. Найдите на рабочем столе архив KOMP-feedback с датой и временем.",
+                      "2. Find the dated KOMP-feedback archive on your desktop.");
         S("report.3.mail", "3. Отправьте этот файл автору сборки письмом на почту {0} или приложите его к сообщению в разделе Issues на GitHub.",
                            "3. Send the file to the author of the mod pack by email to {0}, or attach it to a message in the Issues section on GitHub.");
         S("report.3", "3. Отправьте этот файл автору сборки письмом или приложите его к сообщению в разделе Issues на GitHub.",
@@ -304,15 +313,15 @@ static class Ui
         S("setup.lang.en", "Английский", "English");
         S("setup.variant", "Вариант сборки", "Mod pack edition");
         S("setup.fixed", "Исправленная ваниль", "Fixed Vanilla");
-        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.",
-                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.0.");
+        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.1.",
+                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.1.");
         S("setup.full", "Полная сборка Krinik Oblivion Mod Pack", "Full Krinik Oblivion Mod Pack");
         S("setup.full.note", "Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.",
                              "Changes the gameplay, makes the game more comfortable and gives more reasons to explore the living world of Cyrodiil.");
         S("setup.apply", "Применить", "Apply");
         S("setup.remove.title", "Удаление сборки", "Remove the mod pack");
-        S("setup.remove.ask", "Удалить сборку Krinik Oblivion Mod Pack и вернуть игру в тот вид, в каком она была до установки сборки? Сохранения останутся на месте. Закройте игру перед удалением.",
-                              "Remove Krinik Oblivion Mod Pack and return the game to the state it had before the mod pack was installed? Your saves stay in place. Close the game before removing it.");
+        S("setup.remove.ask", "Удалить сборку из этой папки и восстановить игру?\n{0}\nСохранения останутся на месте. Перед удалением закройте игру.",
+                              "Remove the mod pack from this folder and restore the game?\n{0}\nYour saves will remain intact. Close the game first.");
         S("setup.yes", "Да", "Yes");
         S("setup.no", "Нет", "No");
         S("setup.no.map", "В папке игры нет файлов сборки, по которым лаунчер меняет её вариант и язык. Напишите автору сборки через «Отзыв».",

@@ -5,6 +5,8 @@
 # Эффективность: сборка запускается вручную, один проход по списку исходников; число файлов — десяток.
 # [NOT-TESTED]
 import re
+import runpy
+import tempfile
 import subprocess
 import sys
 from pathlib import Path
@@ -14,8 +16,7 @@ VSWHERE = Path(r"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswher
 FRAMEWORK_DIR = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319")
 REFERENCES = ("System.dll", "System.Core.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.Web.Extensions.dll",
               "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll", "System.Net.Http.dll", "System.Numerics.dll")
-FEEDBACK = HERE.parent / "feedback"
-SOURCES = sorted(HERE.glob("*.cs")) + [FEEDBACK / "FeedbackReport.cs", FEEDBACK / "FeedbackWindow.cs"]
+SOURCES = sorted(HERE.glob("*.cs"))
 RES_DIR = HERE / "res"
 ICON = RES_DIR / "app.ico"
 CSC_TIMEOUT_S = 300
@@ -37,11 +38,11 @@ def find_csc():
     fail("C# compiler of Visual Studio (MSBuild\\Current\\Bin\\Roslyn\\csc.exe) not found")
 
 
-def version():
+def version(field="LauncherVersion"):
     # Номер лаунчера — одна строка BuildInfo.g.cs (LauncherVersion): имя EXE и окно берут его оттуда.
-    m = re.search(r'LauncherVersion\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', (HERE / "BuildInfo.g.cs").read_text(encoding="utf-8-sig"))
+    m = re.search(field + r'\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', (HERE / "BuildInfo.g.cs").read_text(encoding="utf-8-sig"))
     if not m:
-        fail("BuildInfo.g.cs has no LauncherVersion")
+        fail(f"BuildInfo.g.cs has no {field}")
     return m.group(1)
 
 
@@ -52,16 +53,20 @@ def main():
     refs = [f"-r:{FRAMEWORK_DIR / d}" for d in REFERENCES]
     # Картинки и шрифты окна встраиваются в exe под именем «res.<файл>»: игроку — один файл.
     res = [f"-resource:{p},res.{p.name}" for p in sorted(RES_DIR.glob("*")) if p.is_file()] if RES_DIR.exists() else []
-    # Руководство игрока выпуска (PDF, ~4 МБ) — внутри exe: «Руководство» открывает его с диска до установки и без сети (Николай 2026-12-12 00:50:
-    # «руководство должно не в гитхабе пдф открывать а локально»).
-    guide = HERE.parent / "docs" / "guide" / f"Krinik_Oblivion_Mod_Pack_{v}_guide.pdf"
+    # Offline copy for the installed pack.
+    guide = HERE.parent / "docs" / "guide" / f"Krinik_Oblivion_Mod_Pack_{version('PackVersion')}_guide.pdf"
     if not guide.is_file():
         fail(f"guide PDF not found: {guide}")
     res.append(f"-resource:{guide},res.guide.pdf")
     icon = [f"-win32icon:{ICON}"] if ICON.exists() else []
     args = [str(find_csc()), "-nologo", "-target:winexe", "-langversion:latest", "-optimize+", "-deterministic", "-utf8output",
             f"-out:{out}", *icon, *refs, *res, *map(str, SOURCES)]
-    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=CSC_TIMEOUT_S)
+    with tempfile.TemporaryDirectory(dir=out.parent) as temp:
+        manager = Path(temp) / "manager"
+        runpy.run_path(str(HERE.parent / "pack/build-manager.py"))["build"](manager)
+        for file in sorted((manager / "Feedback").iterdir()):
+            args.append(f"-resource:{file},res.{file.name}")
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=CSC_TIMEOUT_S)
     if r.returncode != 0:
         fail("csc:\n" + r.stdout + r.stderr)
     if r.stdout.strip():

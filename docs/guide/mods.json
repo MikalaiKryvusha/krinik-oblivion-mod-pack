@@ -71,7 +71,7 @@
   },
   {
     "id": "2998",
-    "name": "Player Camera – Stop Looking at My Back",
+    "name": "Player Camera – Stop Looking at My Back · Krinik Modified",
     "category": "Interface and camera",
     "ru": "С убранным оружием камеру можно свободно вращать вокруг героя.",
     "en": "With your weapon sheathed, you can turn the camera freely around your character.",
@@ -91,7 +91,7 @@
   },
   {
     "id": "3880",
-    "name": "More Quick Keys",
+    "name": "More Quick Keys · Krinik Modified",
     "category": "Interface and camera",
     "ru": "Под рукой больше снаряжения: для него есть восемь дополнительных клавиш Z, X, V, G, H, Y, B и N.",
     "en": "Eight extra quick keys, Z, X, V, G, H, Y, B and N, keep more of your gear within reach.",
@@ -153,8 +153,8 @@
     "id": "4370",
     "name": "Display Date Time Location",
     "category": "Interface and camera",
-    "ru": "В меню видны игровая дата, время и название места, где сейчас герой.",
-    "en": "The menu shows the in-game date, the time and where you are.",
+    "ru": "Мод добавляет в меню дату, время и название места. В этой версии панель может не появиться.",
+    "en": "Adds the date, time and location to the menu. The panel may be missing in this version.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4370",
     "ruOnly": false,
     "author": "yakuzadeso"
@@ -250,6 +250,16 @@
     "author": "PushTheWinButton"
   },
   {
+    "id": "698",
+    "name": "Shadowmere DB Saddle Fix",
+    "category": "Maps and travel",
+    "ru": "У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет.",
+    "en": "Shadowmere has a black saddle and a brown bridle. Other horses keep their original saddles.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/698",
+    "ruOnly": false,
+    "author": "ProhagonCreations"
+  },
+  {
     "id": "3155",
     "name": "Horse Whistle RU",
     "category": "Maps and travel",
@@ -328,6 +338,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2303",
     "ruOnly": false,
     "author": "RabbitDoesStuff"
+  },
+  {
+    "id": "3795",
+    "name": "Dynamic Fog Control · Krinik Modified",
+    "category": "Light and weather",
+    "ru": "В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается.",
+    "en": "Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3795",
+    "ruOnly": false,
+    "author": "Northwall1"
   },
   {
     "id": "2852",
@@ -440,6 +460,136 @@
     "author": "Alex311281"
   },
   {
+    "id": "855",
+    "name": "Ruins of Sutch",
+    "category": "World visuals",
+    "ru": "У форта Сатч сохранились развалины старого города.",
+    "en": "The ruins of the old city stand near Fort Sutch.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/855",
+    "ruOnly": false,
+    "author": "Gerald"
+  },
+  {
+    "id": "3371",
+    "name": "Arena - Infinitum",
+    "category": "Adventures",
+    "ru": "Великий чемпион может снова выходить на Арену и выбирать число соперников.",
+    "en": "The Grand Champion can return to the Arena and choose how many challengers to face.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3371",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3264",
+    "name": "Fighter's Guild - Infinitum",
+    "category": "Adventures",
+    "ru": "В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра.",
+    "en": "Fighters Guild halls offer contracts to hunt monsters and Daedra.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3264",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3170",
+    "name": "Dark Brotherhood - Infinitum",
+    "category": "Adventures",
+    "ru": "В убежище Тёмного братства появляются новые контракты.",
+    "en": "New contracts await in the Dark Brotherhood Sanctuary.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3170",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3529",
+    "name": "Thieves Guild - Infinitum",
+    "category": "Adventures",
+    "ru": "В саду Дарелота можно получить заказ на кражу или подделку записей.",
+    "en": "The Garden of Dareloth offers jobs to steal items or falsify records.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3529",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3734",
+    "name": "Mages Guild - Infinitum",
+    "category": "Adventures",
+    "ru": "Маги исследуют зверей, делают посохи и доставляют эликсиры.",
+    "en": "Mages study beasts, craft staves and deliver elixirs.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3734",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "3858",
+    "name": "Radiant Mages Guild Dungeon Quests",
+    "category": "Adventures",
+    "ru": "Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов.",
+    "en": "The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3858",
+    "ruOnly": false,
+    "author": "roymend"
+  },
+  {
+    "id": "5470",
+    "name": "Knights of the Nine - Infinitum",
+    "category": "Adventures",
+    "ru": "После победы над Умарилом можно вновь откликаться на молитвы жителей и защищать их от нападений.",
+    "en": "After defeating Umaril, you can answer prayers and defend people from attack.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5470",
+    "ruOnly": false,
+    "author": "ColdTyrant"
+  },
+  {
+    "id": "5478",
+    "name": "Radiant Knights of the Nine Dungeon Quests",
+    "category": "Adventures",
+    "ru": "В Приорате Девяти рыцари получают новые задания на поиски священных реликвий.",
+    "en": "Knights can seek lost holy relics for the Priory of the Nine.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5478",
+    "ruOnly": false,
+    "author": "roymend"
+  },
+  {
+    "id": "5724",
+    "name": "County Bounties - Bounty Quests for Oblivion Remastered",
+    "category": "Adventures",
+    "ru": "В тавернах и замках можно брать поручения местных жителей за награду.",
+    "en": "Inns and castles offer paid work in the surrounding county.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5724",
+    "ruOnly": false,
+    "author": "roymend and ChatGPT"
+  },
+  {
+    "id": "5519",
+    "name": "Simple Bounty System",
+    "category": "Adventures",
+    "ru": "За доказательство гибели главаря разбойников в замке можно получить сто золотых.",
+    "en": "Castles pay a hundred gold for proof of a bandit leader’s death.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5519",
+    "ruOnly": false,
+    "author": "Sasquatch678"
+  },
+  {
+    "id": "2225",
+    "name": "Little Locations",
+    "category": "Adventures",
+    "ru": "За пределами городов можно найти больше сотни новых мест без отметок на карте.",
+    "en": "Over a hundred unmarked locations await outside the cities.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2225",
+    "ruOnly": false,
+    "author": "hpau"
+  },
+  {
+    "id": "4277",
+    "name": "Little Locations - Russian",
+    "category": "Adventures",
+    "ru": "Переводит на русский язык тексты Little Locations.",
+    "en": "Translates Little Locations into Russian.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4277",
+    "ruOnly": true,
+    "author": "Lavallet"
+  },
+  {
     "id": "164",
     "name": "Better Reticle",
     "category": "Combat and equipment",
@@ -478,6 +628,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5801",
     "ruOnly": false,
     "author": "Galreonis team"
+  },
+  {
+    "id": "1228",
+    "name": "Xorberax’s Attack-Cancelling",
+    "category": "Combat and equipment",
+    "ru": "Во время замаха можно прервать атаку и поставить блок.",
+    "en": "You can interrupt an attack to block an incoming blow.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1228",
+    "ruOnly": false,
+    "author": "Xorberax"
   },
   {
     "id": "glorious-holes-of-oblivion-gho-",
@@ -528,6 +688,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/836",
     "ruOnly": false,
     "author": "Regret"
+  },
+  {
+    "id": "5862",
+    "name": "Robe Clipping Fixes",
+    "category": "Combat and equipment",
+    "ru": "Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь.",
+    "en": "Fixes gloves and amulets showing through robes after a camera switch or a change of location.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5862",
+    "ruOnly": false,
+    "author": "mrfliptoy"
   },
   {
     "id": "3444",
@@ -621,10 +791,10 @@
   },
   {
     "id": "3965",
-    "name": "Magic Skill Leveling Fixed",
+    "name": "Magic Skill Leveling Fixed · Krinik Modified",
     "category": "Skills and gathering",
-    "ru": "Герой получает верный опыт за заклинания, и магические навыки растут выше 100.",
-    "en": "Spells earn the right amount of experience, and magic skills keep growing past 100.",
+    "ru": "Герой получает опыт школы один раз за сотворённое заклинание, даже при промахе.",
+    "en": "Casting a spell grants experience in its school once, even if you miss.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/3965",
     "ruOnly": false,
     "author": "Maegfaer"
@@ -648,6 +818,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4470",
     "ruOnly": false,
     "author": "XJiggitsX"
+  },
+  {
+    "id": "496",
+    "name": "Alchemy Overhaul",
+    "category": "Skills and gathering",
+    "ru": "Лечебные зелья восстанавливают здоровье в течение пяти секунд. Яды за это время постепенно наносят урон.",
+    "en": "Healing potions restore health over five seconds. Poisons deal damage over the same period.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/496",
+    "ruOnly": false,
+    "author": "Zzyxzz"
   },
   {
     "id": "better-enchanting-and-soul-gems",
@@ -830,6 +1010,16 @@
     "author": "Halk Hogan PL"
   },
   {
+    "id": "609",
+    "name": "Classic Blackwood Company Armor",
+    "category": "Characters and armor",
+    "ru": "Возвращает доспехам и щитам компании «Чёрный лес» тёмный цвет из оригинала.",
+    "en": "Restores the dark metal of the original Blackwood Company armor and shields.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/609",
+    "ruOnly": false,
+    "author": "ProhagonCreations"
+  },
+  {
     "id": "3987",
     "name": "Fix Persistent Character Glow",
     "category": "Characters and armor",
@@ -840,8 +1030,18 @@
     "author": "Decode64"
   },
   {
+    "id": "5851",
+    "name": "No More Shield Effect Outline",
+    "category": "Characters and armor",
+    "ru": "Постоянный эффект «Щит» больше не обводит силуэт героя синим.",
+    "en": "A permanent Shield effect no longer outlines your character in blue.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/5851",
+    "ruOnly": false,
+    "author": "donmamonde"
+  },
+  {
     "id": "invisibility-and-chameleon-visuals-fix",
-    "name": "Invisibility and Chameleon Visuals Fix",
+    "name": "Invisibility and Chameleon Visuals Fix · Krinik Modified",
     "category": "Characters and armor",
     "ru": "Невидимость и хамелеон действуют на всё снаряжение героя, а когда чары спадают, голова, руки, доспехи и оружие видны целиком.",
     "en": "Invisibility and Chameleon cover all of your gear, and once they wear off, your head, hands, armor and weapon are fully visible again.",
@@ -890,6 +1090,16 @@
     "author": "The Unofficial Patch Project Team"
   },
   {
+    "id": "krinikoblivionrussianlocalisation",
+    "name": "KrinikOblivionRussianLocalisation",
+    "category": "Russian language",
+    "ru": "Добавляет русский перевод заданий, диалогов, предметов и объявлений для десяти модов. Для каждого мода используется своя таблица.",
+    "en": "Provides Russian quest, dialogue, item and notice text for ten mods, with a separate table for each one.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianLocalisation",
+    "ruOnly": true,
+    "author": "Krinik"
+  },
+  {
     "id": "477",
     "name": "Unofficial Oblivion Remastered Patch",
     "category": "Fixes and mod support",
@@ -905,10 +1115,10 @@
     "category": "Fixes and mod support",
     "ru": "Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше.",
     "en": "Reworks the game's engine in depth: higher FPS and far fewer lags and freezes.",
-    "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.0",
+    "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.1",
     "ruOnly": false,
     "author": "LTSharpe and contributors",
-    "authorSource": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/blob/v2.0.0/LICENSE"
+    "authorSource": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/blob/v2.0.1/LICENSE"
   },
   {
     "id": "282",
@@ -959,5 +1169,75 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1966",
     "ruOnly": false,
     "author": "VibrantLGBT"
+  },
+  {
+    "id": "1272",
+    "name": "UE4SS TesSyncMapInjector",
+    "category": "Fixes and mod support",
+    "ru": "Связывает новые предметы и персонажей модов с их моделями в игре.",
+    "en": "Links new items and characters to their in-game models.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1272",
+    "ruOnly": false,
+    "author": "GodschildGaming"
+  },
+  {
+    "id": "krinikoblivioncharactersaver",
+    "name": "KrinikOblivionCharacterSaver",
+    "category": "Interface and camera",
+    "ru": "На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа.",
+    "en": "The Presets tab lets you export a face and use it for another character.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCharacterSaver",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionrussiannames",
+    "name": "KrinikOblivionRussianNames",
+    "category": "Interface and camera",
+    "ru": "В редакторе можно ввести имя по-русски, с пробелами и буквой «ё».",
+    "en": "The character editor accepts Russian names, including spaces and the letter ё.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianNames",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "4400",
+    "name": "House Basements · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В шести домах героя появились подвалы. Спутники могут остаться у входа.",
+    "en": "Six player homes have basements. Followers may stay at the entrance.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4400",
+    "ruOnly": false,
+    "author": "El Ha"
+  },
+  {
+    "id": "2471",
+    "name": "Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага.",
+    "en": "Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2471",
+    "ruOnly": false,
+    "author": "ContextMaker"
+  },
+  {
+    "id": "2457",
+    "name": "Unlimited Rings Redux · Krinik Modified",
+    "category": "Combat and equipment",
+    "ru": "Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх.",
+    "en": "You can wear four rings. Take one off before putting on a different one.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2457",
+    "ruOnly": false,
+    "author": "Mandrasath"
+  },
+  {
+    "id": "3200",
+    "name": "Unlimited Shop Investments · Krinik Modified",
+    "category": "Skills and gathering",
+    "ru": "При навыке торговли 75 можно несколько раз вложить по 500 золотых в одну лавку. Вложения останутся в сохранении после удаления мода.",
+    "en": "At Mercantile 75 you can invest 500 gold in the same shop more than once. Investments remain in your save if you remove the mod.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3200",
+    "ruOnly": false,
+    "author": "TheDaveNexus"
   }
 ]

@@ -30,7 +30,7 @@ sealed class SetupDialog : PaperDialog
     static string ReadSnapshotScreen()
     {
         var parts = (Environment.GetEnvironmentVariable("KRINIK_LAUNCHER_SNAPSHOT") ?? "").Split(';');
-        return parts.Length > 2 && new[] { "setup", "setup-list", "settings", "settings-list", "remove", "about" }.Contains(parts[2]) ? parts[2] : null;
+        return parts.Length > 2 && new[] { "setup", "setup-list", "settings", "settings-list", "remove", "about", "language" }.Contains(parts[2]) ? parts[2] : null;
     }
 
     // Варианты и языки — в порядке листа: исправленная ваниль, полная сборка; русский, английский.
@@ -54,7 +54,7 @@ sealed class SetupDialog : PaperDialog
     public string Language { get; private set; } = "ru";
     public bool Installing => installing;   // окно открыто как «Установка сборки» (иначе — «Настройки сборки»)
     public event Action<SetupChoice> Submitted;
-    public event Action RemoveRequested;
+    public event Action<string> RemoveRequested;
     // Выбор папки Windows: возвращает папку игры или null (игрок закрыл окно выбора). Проверку «это игра» делает лаунчер.
     public Func<string, string> Browse;
 
@@ -78,7 +78,7 @@ sealed class SetupDialog : PaperDialog
             var picked = Browse?.Invoke(folder.Text);
             if (picked != null) { folder.Text = picked; folder.Invalidate(); MetalWindow.Log("окно «" + Title + "»: выбрана папка игры " + picked); }
         };
-        remove.Click += (s, e) => { Close(); RemoveRequested?.Invoke(); };
+        remove.Click += (s, e) => { string selected = folder.Text; Close(); RemoveRequested?.Invoke(selected); };
         primary.Click += (s, e) =>
         {
             var choice = new SetupChoice(folder.Text, Target, Language);

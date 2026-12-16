@@ -5,13 +5,13 @@ import os
 import shutil
 import subprocess
 import tempfile
-import xml.etree.ElementTree as ET
+import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "KrinikOblivionManager"
 
 
-def build(destination):
+def build(destination, pack_version=None):
     dest = destination.resolve()
     if dest.exists():
         raise FileExistsError(dest)
@@ -26,7 +26,10 @@ def build(destination):
         (mod / "Feedback").mkdir()
         shutil.copyfile(ROOT / "feedback/KrinikOblivionFeedback.exe.config",
                         mod / "Feedback/KrinikOblivionFeedback.exe.config")
-        version = ET.parse(ROOT / "launcher/Komp.Launcher.csproj").findtext(".//Version")
+        read_version = runpy.run_path(str(ROOT / "KrinikOblivionLauncher/build.py"))["version"]
+        version = read_version()
+        label = runpy.run_path(str(ROOT / "pack/version_label.py"))["for_release"]
+        (mod / "version.png").write_bytes(label(pack_version or read_version("PackVersion")))
         info = Path(temp) / "Version.cs"
         info.write_text('using System.Reflection;\n[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]\n'
                         '[assembly: AssemblyVersion("' + version + '.0")]\n'

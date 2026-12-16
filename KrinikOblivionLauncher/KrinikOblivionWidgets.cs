@@ -622,12 +622,12 @@ sealed class LangSwitch : Control
     }
 }
 
-// Раскрытый список языков (.langlist): 176 px, кант тем же металлом, что у табличек, тёмное лицо, строки 8 · 14 px. Строки — отдельные элементы с
+// Раскрытый список языков (.langlist): 144 px, кант тем же металлом, что у табличек, тёмное лицо, строки 8 · 14 px. Строки — отдельные элементы с
 // именем языка: так их находит и нажимает стенд (click.ps1 по имени), как кнопки окна. Тень drop-shadow макета не перенесена: прозрачный край
 // элемента WinForms показывает только картину окна, а не соседние части, и тень резала бы плашку версии лаунчера (KUMM HOUSE_RULES правило 23).
 sealed class LangList : Control
 {
-    public const float W = 176f, RIM = 2.5f, CUT = 6f, PAD_Y = 4f, ITEM_PAD_Y = 8f, ITEM_PAD_X = 14f, NAME_PX = 14f, CODE_PX = 12f, LINE = 1.25f;
+    public const float W = 144f, RIM = 2.5f, CUT = 6f, PAD_Y = 4f, ITEM_PAD_Y = 8f, ITEM_PAD_X = 20f, NAME_PX = 16f, LINE = 1.25f;
     readonly LangSwitch owner;
     readonly List<LangItem> items = new List<LangItem>();
     float scale = 1f;
@@ -643,7 +643,7 @@ sealed class LangList : Control
         Visible = false;
     }
 
-    internal float Scale => scale;
+    internal float ListScale => scale;
     internal void Pick(Ui.Lang lang) => owner.Pick(lang);
 
     // У самого списка имени нет: имя «Язык окна» носит поле, и стенд (click.ps1 по имени, слева направо) нажимал бы список вместо поля.
@@ -679,13 +679,12 @@ sealed class LangList : Control
             g.FillPath(brush, path);
         var face = RectangleF.Inflate(outer, -RIM * s, -RIM * s);
         using (var path = Metal.Chamfer(face, Math.Max(1f, 4.5f * s)))
-        using (var brush = new LinearGradientBrush(RectangleF.Inflate(face, 0, 1), Metal.Html("#2c2218"), Metal.Html("#120d08"), 90f))
+        using (var brush = new LinearGradientBrush(RectangleF.Inflate(face, 0, 1), Metal.Html("#30271f"), Metal.Html("#191510"), 90f))
             g.FillPath(brush, path);
     }
 }
 
-// Строка списка: имя языка на нём самом слева, код справа; текущий язык — золотая полоса слева и светлый градиент (.item.on), под мышью — тот же
-// градиент слабее.
+// Stronghold L17. The current language gets a gold bar. Each row remains a separate accessible control.
 sealed class LangItem : Control
 {
     public readonly Ui.Lang Lang;
@@ -720,28 +719,20 @@ sealed class LangItem : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        float s = list.Scale;
+        float s = list.ListScale;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         bool on = Ui.Current == Lang;
-        if (on || hover)
-        {
-            double a0 = on ? .26 : .14, a1 = on ? .08 : .04;
-            using (var b = new LinearGradientBrush(new RectangleF(0, 0, Width, Height), Look.Rgba(242, 185, 90, a0), Look.Rgba(242, 185, 90, a1), 0f))
-                g.FillRectangle(b, 0, 0, Width, Height);
-        }
-        if (on) using (var b = new SolidBrush(Metal.Html("#f2b85a"))) g.FillRectangle(b, 0, 0, 3 * s, Height);
-        float npx = LangList.NAME_PX * s, cpx = LangList.CODE_PX * s, sp = SPACING_CODE * cpx;
-        float nameBase = (Height - npx * Look.LineHeight(Fonts.Body, FontStyle.Regular)) / 2 + npx * Look.Ascent(Fonts.Body, FontStyle.Regular);
-        using (var p = Look.Text(Text, Fonts.Body, FontStyle.Regular, npx, LangList.ITEM_PAD_X * s, nameBase))
-        using (var b = new SolidBrush(on ? Metal.Html("#f7ecd6") : Metal.Html("#e2d4ba"))) g.FillPath(b, p);
-        string code = Ui.Code(Lang).ToUpperInvariant();
-        float cw = Lettering.Width(code, Look.Serif, FontStyle.Bold, cpx, sp);
-        float codeBase = (Height - cpx * Look.LineHeight(Look.Serif, FontStyle.Bold)) / 2 + cpx * Look.Ascent(Look.Serif, FontStyle.Bold);
-        using (var p = Look.Text(code, Look.Serif, FontStyle.Bold, cpx, Width - LangList.ITEM_PAD_X * s - cw, codeBase, sp))
-        using (var b = new SolidBrush(Metal.Html("#b49a74"))) g.FillPath(b, p);
+        if (hover)
+            using (var b = new SolidBrush(Look.Rgba(242, 185, 90, .12))) g.FillRectangle(b, ClientRectangle);
+        if (on)
+            using (var b = new SolidBrush(Metal.Html("#e4b466"))) g.FillRectangle(b, 9 * s, (Height - 17 * s) / 2, 3 * s, 17 * s);
+        float px = LangList.NAME_PX * s;
+        float baseline = (Height - px * Look.LineHeight(NameFont, FontStyle.Bold)) / 2 + px * Look.Ascent(NameFont, FontStyle.Bold);
+        using (var p = Look.Text(Text, NameFont, FontStyle.Bold, px, LangList.ITEM_PAD_X * s, baseline))
+        using (var b = new SolidBrush(Metal.Html(on ? "#ffda8b" : "#ffedc5"))) g.FillPath(b, p);
     }
 
-    const float SPACING_CODE = .04f;
+    static readonly FontFamily NameFont = Look.Family("Georgia", "Cambria");
 }
 
 // Выбор копии игры (.modal): поверх лаунчера — затемнение и табличка 640 px со списком копий; копий может быть сколько угодно, список прокручивается

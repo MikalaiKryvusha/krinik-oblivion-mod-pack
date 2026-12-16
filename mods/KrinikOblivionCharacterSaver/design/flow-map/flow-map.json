@@ -1,0 +1,228 @@
+{
+ "kuips": "1.0",
+ "project": "KrinikOblivionCharacterSaver",
+ "description": "Редактор героя Oblivion Remastered. Выбор облика, импорт, экспорт и удаление файлов.",
+ "title": "Облики · редактор героя",
+ "subtitle": "Нажмите на имя в списке, чтобы увидеть героя. Повторное нажатие скроет карточку.",
+ "cover": "design/flow-map/screens/selected.webp",
+ "lang": "ru",
+ "screen": {
+  "width": 1280,
+  "height": 720
+ },
+ "shoot": {
+  "base": "design/character.html",
+  "format": "webp",
+  "scale": 2,
+  "details": false,
+  "out": "design/flow-map/screens",
+  "pause": 680
+ },
+ "screens": [
+  {
+   "id": "list",
+   "name": "Список героев",
+   "note": "Импорт и удаление доступны после выбора. Экспорт доступен всегда.",
+   "address": "?state=list",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/list.webp",
+   "x": 380,
+   "y": 260
+  },
+  {
+   "id": "selected",
+   "name": "Выбранный герой",
+   "note": "Повторный щелчок скрывает отдельную карточку с портретом.",
+   "address": "?state=selected",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/selected.webp",
+   "x": 1890,
+   "y": 260
+  },
+  {
+   "id": "import",
+   "name": "Загрузка героя",
+   "note": "Изменения вступят в силу после подтверждения.",
+   "address": "?state=import",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/import.webp",
+   "x": 3400,
+   "y": 260
+  },
+  {
+   "id": "loaded",
+   "name": "Герой загружен",
+   "note": "Редактор показывает выбранного героя.",
+   "address": "?state=loaded",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/loaded.webp",
+   "x": 4910,
+   "y": 260
+  },
+  {
+   "id": "export",
+   "name": "Сохранение героя",
+   "note": "«Нет» закрывает окно без записи.",
+   "address": "?state=export",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/export.webp",
+   "x": 380,
+   "y": 1848
+  },
+  {
+   "id": "name",
+   "name": "Имя файла",
+   "note": "Допустимы русские и английские буквы. Расширение добавляется автоматически.",
+   "address": "?state=name",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/name.webp",
+   "x": 1890,
+   "y": 1848
+  },
+  {
+   "id": "saved",
+   "name": "Герой сохранен",
+   "note": "Один файл содержит параметры и портрет.",
+   "address": "?state=saved",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/saved.webp",
+   "x": 3400,
+   "y": 1848
+  },
+  {
+   "id": "delete",
+   "name": "Удаление файла",
+   "note": "Перед удалением проверьте имя в кавычках.",
+   "address": "?state=delete",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/delete.webp",
+   "x": 380,
+   "y": 3436
+  },
+  {
+   "id": "deleted",
+   "name": "Файл удалён",
+   "note": "Карточка закрыта, выбор снят.",
+   "address": "?state=deleted",
+   "wait": "#frame",
+   "file": "design/flow-map/screens/deleted.webp",
+   "x": 1890,
+   "y": 3436
+  }
+ ],
+ "links": [
+  {
+   "from": "list",
+   "to": "selected",
+   "label": "Выбрать героя"
+  },
+  {
+   "from": "selected",
+   "to": "import",
+   "label": "Импорт"
+  },
+  {
+   "from": "import",
+   "to": "loaded",
+   "label": "Да"
+  },
+  {
+   "from": "export",
+   "to": "name",
+   "label": "Да"
+  },
+  {
+   "from": "name",
+   "to": "saved",
+   "label": "Сохранить"
+  },
+  {
+   "from": "delete",
+   "to": "deleted",
+   "label": "Да"
+  }
+ ],
+ "layout": [
+  {
+   "name": "Выбор и импорт",
+   "places": [
+    [
+     "list",
+     0,
+     0
+    ],
+    [
+     "selected",
+     1,
+     0
+    ],
+    [
+     "import",
+     2,
+     0
+    ],
+    [
+     "loaded",
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Экспорт",
+   "places": [
+    [
+     "export",
+     0,
+     0
+    ],
+    [
+     "name",
+     1,
+     0
+    ],
+    [
+     "saved",
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Удаление",
+   "places": [
+    [
+     "delete",
+     0,
+     0
+    ],
+    [
+     "deleted",
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "name": "Выбор и импорт",
+   "y": 260,
+   "height": 1208
+  },
+  {
+   "name": "Экспорт",
+   "y": 1848,
+   "height": 1208
+  },
+  {
+   "name": "Удаление",
+   "y": 3436,
+   "height": 1208
+  }
+ ],
+ "sheet": {
+  "width": 6540,
+  "height": 5144
+ }
+}

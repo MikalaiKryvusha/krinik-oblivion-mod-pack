@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -25,7 +25,7 @@
         },
         {
           "title": "Моды сообщества",
-          "text": "В полной сборке на русском языке 95 модов сообщества, на английском их 88, и к ним добавляются моды Криника."
+          "text": "В полной сборке на русском языке 120 модов сообщества, на английском их 112, и к ним добавляются моды Криника."
         },
         {
           "title": "Установка и обновление",
@@ -58,7 +58,7 @@
         },
         {
           "title": "Community mods",
-          "text": "The Full edition has 95 community mods in Russian and 88 in English, and Krinik's own mods come on top of them."
+          "text": "The Full edition has 120 community mods in Russian and 112 in English, and Krinik's own mods come on top of them."
         },
         {
           "title": "Install and update",
@@ -95,18 +95,33 @@
           {
             "title": "Что выбрать в лаунчере",
             "rows": [
-              ["Вариант и язык", "Что вы получите"],
-              ["«Исправленная ваниль» на русском языке", "Исправленную игру, переведённую на русский, с русскими голосами героев."],
-              ["«Исправленная ваниль» на английском языке", "Исправленную игру со всеми языками оригинала, в которой по умолчанию включён английский."],
-              ["Полная сборка на русском языке", "«Исправленную ваниль», 95 модов сообщества и моды Криника. Вся игра переведена на русский, а герои говорят русскими голосами."],
-              ["Полная сборка на английском языке", "«Исправленную ваниль», 88 модов сообщества и моды Криника. Доступны все языки оригинала, а по умолчанию включён английский."]
+              [
+                "Вариант и язык",
+                "Что вы получите"
+              ],
+              [
+                "«Исправленная ваниль» на русском языке",
+                "Исправленную игру, переведённую на русский, с русскими голосами героев."
+              ],
+              [
+                "«Исправленная ваниль» на английском языке",
+                "Исправленную игру со всеми языками оригинала, в которой по умолчанию включён английский."
+              ],
+              [
+                "Полная сборка на русском языке",
+                "«Исправленную ваниль», 120 модов сообщества и моды Криника. Вся игра переведена на русский, а герои говорят русскими голосами."
+              ],
+              [
+                "Полная сборка на английском языке",
+                "«Исправленную ваниль», 112 модов сообщества и моды Криника. Доступны все языки оригинала, а по умолчанию включён английский."
+              ]
             ]
           }
         ]
       },
       {
         "title": "Установка",
-        "intro": "Сборку устанавливает лаунчер Krinik Oblivion Mod Pack. Вы выбираете вариант и язык сборки, а лаунчер сам находит игру, скачивает файлы сборки с GitHub и устанавливает их.",
+        "intro": "Перед обновлением закройте игру и скопируйте папку сохранений в другое место. Для полной сборки 0.4.0 рекомендуем начать новую игру. Совместимость с сохранениями 0.3.0 мы не проверяли.\nСборку устанавливает лаунчер Krinik Oblivion Mod Pack. Вы выбираете вариант и язык сборки, а лаунчер сам находит игру, скачивает файлы сборки с GitHub и устанавливает их.",
         "sections": [
           {
             "title": "Что нужно для игры",
@@ -115,7 +130,7 @@
           {
             "title": "Как установить сборку",
             "steps": [
-              "Скачайте лаунчер [KrinikOblivionLauncher_0.3.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.3.0.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
+              "Скачайте лаунчер [KrinikOblivionLauncher_0.4.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
               "Запустите файл, и лаунчер сам найдёт Oblivion Remastered на компьютере.",
               "Нажмите «Установить сборку» и выберите вариант сборки и язык.",
               "Дождитесь, пока лаунчер скачает файлы сборки с GitHub и установит их.",
@@ -142,11 +157,40 @@
       },
       {
         "title": "Начало игры",
-        "intro": "Нажмите «Играть» в лаунчере, и Oblivion Remastered запустится вместе со сборкой. В главном меню нажмите «Новая игра», чтобы начать новое приключение, или «Загрузить», чтобы продолжить сохранённое.",
+        "intro": "Нажмите «Играть» в лаунчере. Выберите «Новая игра», чтобы создать героя, или «Продолжить», чтобы вернуться к последнему сохранению.",
         "sections": [
           {
             "title": "Язык текста",
             "body": "Чтобы играть на русском языке, в главном меню откройте «Настройки», затем вкладку «Интерфейс» и в пункте «Язык текста» выберите «Русский (v1.0.1)». Во время игры эти же настройки находятся на вкладке «Настройки» в верхней части меню."
+          }
+        ]
+      },
+      {
+        "title": "Что изменилось в полной сборке 0.4.0",
+        "sections": [
+          {
+            "title": "Как перенести внешность героя",
+            "body": "Откройте «Облики», нажмите «Экспорт» и подтвердите выбор кнопкой «Да». Введите имя файла и нажмите «Сохранить». Создавая другого героя, выберите расу и пол, указанные в карточке облика. На вкладке «Облики» выберите файл, нажмите «Импорт» и подтвердите выбор."
+          },
+          {
+            "title": "Как сменить кольцо",
+            "body": "Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх. Если вы уже выбрали пятое, прежние четыре останутся на герое. Откройте «Инвентарь», перейдите в «Снаряжение» и выберите кольцо, которое хотите снять."
+          },
+          {
+            "title": "Как растёт навык магии",
+            "body": "Опыт начисляется один раз за заклинание, даже если вы промахнулись. Если магии не хватило и герой не смог сотворить заклинание, опыта он не получит."
+          },
+          {
+            "title": "Как вложить деньги в лавку",
+            "body": "Доведите навык торговли до 75. В разговоре с торговцем выберите «Вложить 500 золотых в магазин». После двух взносов в одной лавке у торговца будет на 1 000 золотых больше. Вложения сохранятся, даже если вы удалите мод."
+          },
+          {
+            "title": "Где искать вход в подвал",
+            "body": "В домах Брумы, Бравила, Коррола, Лейавина и Чейдинхола ищите люк. В Портовом районе Имперского города спуститесь по лестнице со стороны набережной. Для входа нужен ключ от хижины. Спутники могут остаться снаружи."
+          },
+          {
+            "title": "Как получить ключ от Шпиля Фросткрег",
+            "body": "В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага."
           }
         ]
       },
@@ -157,12 +201,30 @@
           {
             "title": "Клавиши управления",
             "rows": [
-              ["Что сделать", "Как"],
-              ["Взять снаряжение из восьми дополнительных ячеек быстрого доступа", "Нажмите Z, X, V, G, H, Y, B или N"],
-              ["Подтвердить выбор в большинстве меню", "Нажмите E"],
-              ["Посмотреть локальную карту", "Откройте карту через M, когда герой в городе, здании или подземелье: автоматически откроется локальная карта"],
-              ["Закрыть карту и вернуться в игру", "Нажмите M ещё раз"],
-              ["Спрятать интерфейс для снимка экрана и вернуть его", "Нажмите Delete"]
+              [
+                "Что сделать",
+                "Как"
+              ],
+              [
+                "Взять снаряжение из восьми дополнительных ячеек быстрого доступа",
+                "Нажмите Z, X, V, G, H, Y, B или N"
+              ],
+              [
+                "Подтвердить выбор в большинстве меню",
+                "Нажмите E"
+              ],
+              [
+                "Посмотреть локальную карту",
+                "Откройте карту через M, когда герой в городе, здании или подземелье: автоматически откроется локальная карта"
+              ],
+              [
+                "Закрыть карту и вернуться в игру",
+                "Нажмите M ещё раз"
+              ],
+              [
+                "Спрятать интерфейс для снимка экрана и вернуть его",
+                "Нажмите Delete"
+              ]
             ],
             "keyboard": true,
             "caption": "Тёмные клавиши отвечают за восемь дополнительных ячеек быстрого доступа, а маленькая цифра на клавише показывает номер ячейки. Бронзовым цветом выделены клавиши E, M и Delete."
@@ -171,7 +233,7 @@
       },
       {
         "title": "Обновление и смена варианта",
-        "intro": "Новые версии сборки и лаунчера вы получаете через сам лаунчер. Перед обновлением и сменой варианта выйдите из игры.",
+        "intro": "Перед обновлением закройте игру и скопируйте папку сохранений в другое место. Для полной сборки 0.4.0 рекомендуем начать новую игру. Совместимость с сохранениями 0.3.0 мы не проверяли.\nОставьте копию папки SaveGames из «Документы/My Games/Oblivion Remastered/Saved» до тех пор, пока не убедитесь, что нужный герой загружается.",
         "sections": [
           {
             "title": "Обновление",
@@ -202,13 +264,34 @@
         "sections": [
           {
             "rows": [
-              ["Что случилось", "Что сделать"],
-              ["Лаунчер не нашёл игру", "Нажмите «Указать папку игры» и выберите папку, в которой установлен Oblivion Remastered."],
-              ["Лаунчер не предлагает сборку для вашей копии игры", "Проверьте версию игры: сборка рассчитана на Oblivion Remastered версии 1.512.105.0 (билд 237883)."],
-              ["Игра запущена, и лаунчер не начинает установку", "Закройте игру и нажмите кнопку в лаунчере ещё раз."],
-              ["Скачивание прервалось", "Повторите установку: лаунчер докачает только недостающие файлы."],
-              ["На диске не хватает места", "Освободите место на диске, где установлена игра, и повторите установку."],
-              ["Игра повела себя не так, как вы ждали, или вылетела", "Нажмите «Отзыв» в лаунчере и сообщите об ошибке или сбое."]
+              [
+                "Что случилось",
+                "Что сделать"
+              ],
+              [
+                "Лаунчер не нашёл игру",
+                "Нажмите «Указать папку игры» и выберите папку, в которой установлен Oblivion Remastered."
+              ],
+              [
+                "Лаунчер не предлагает сборку для вашей копии игры",
+                "Проверьте версию игры: сборка рассчитана на Oblivion Remastered версии 1.512.105.0 (билд 237883)."
+              ],
+              [
+                "Игра запущена, и лаунчер не начинает установку",
+                "Закройте игру и нажмите кнопку в лаунчере ещё раз."
+              ],
+              [
+                "Скачивание прервалось",
+                "Повторите установку: лаунчер докачает только недостающие файлы."
+              ],
+              [
+                "На диске не хватает места",
+                "Освободите место на диске, где установлена игра, и повторите установку."
+              ],
+              [
+                "Игра повела себя не так, как вы ждали, или вылетела",
+                "Нажмите «Отзыв» в лаунчере и сообщите об ошибке или сбое."
+              ]
             ]
           },
           {
@@ -228,13 +311,13 @@
         "sections": [
           {
             "title": "Где найти кнопку «Отзыв»",
-            "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Она есть в окне лаунчера, а в полной сборке такая же кнопка стоит под логотипом сборки в главном меню игры.",
+            "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Она есть в окне лаунчера, а в обеих редакциях такая же кнопка стоит под логотипом сборки в главном меню игры.",
             "caption": "Кнопка «Отзыв» в главном меню полной сборки.",
             "image": "art/storefront/feedback-menu.webp"
           },
           {
             "title": "Как сообщить об ошибке",
-            "body": "Если что-то сломалось, игра вылетела на рабочий стол, зависла или начала тормозить, очень важно запомнить, что вы делали перед этим, собрать отчёт с вашей копии игры и выслать отчёт об ошибке Кринику. В окне отзыва соберите журналы игры в архив и приложите его к письму автору или к сообщению в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues) на GitHub. В отчёте назовите вариант и язык сборки и опишите по порядку, где был герой и что вы делали перед ошибкой. По такому отчёту ошибку легче воспроизвести и исправить."
+            "body": "Если что-то сломалось, игра вылетела на рабочий стол, зависла или начала тормозить, очень важно запомнить, что вы делали перед этим, собрать отчёт с вашей копии игры и выслать отчёт об ошибке Кринику. Нажмите «Написать письмо». Программа сохранит архив с журналами игры на рабочем столе и откроет письмо Кринику. Если почтовая программа не прикрепит архив, приложите его к письму сами. В письме указано имя файла. Об ошибке можно также сообщить публично в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). В отчёте назовите вариант и язык сборки и опишите по порядку, где был герой и что вы делали перед ошибкой. По такому отчёту ошибку легче воспроизвести и исправить."
           },
           {
             "title": "Раздел Issues открыт для всех",
@@ -259,7 +342,7 @@
       },
       {
         "title": "Благодарности",
-        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык и команде SynthVoiceRu за русскую озвучку. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).",
+        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык и команде SynthVoiceRu за русскую озвучку. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.0 не входят.",
         "sections": []
       },
       {
@@ -282,10 +365,26 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "Полная сборка на русском языке включает 95 модов сообщества и моды Криника. На английском языке в неё входят 88 модов сообщества и моды Криника: семь модов с пометкой «только с русским языком» нужны лишь русской сборке.",
-      "columns": ["№", "Мод", "Автор", "Что меняется для игрока"],
+      "intro": "Полная сборка на русском языке включает 120 модов сообщества и моды Криника. На английском языке в неё входят 112 модов сообщества и моды Криника: девять модов с пометкой «только с русским языком» нужны лишь русской сборке.",
+      "columns": [
+        "№",
+        "Мод",
+        "Автор",
+        "Что меняется для игрока"
+      ],
       "russianOnly": "только с русским языком",
-      "categories": ["Интерфейс и камера", "Карта и путешествия", "Свет и погода", "Облик мира", "Бой и снаряжение", "Навыки и добыча", "Персонажи и доспехи", "Русский язык", "Исправления и загрузчики модов"]
+      "categories": [
+        "Интерфейс и камера",
+        "Карта и путешествия",
+        "Свет и погода",
+        "Облик мира",
+        "Задания и приключения",
+        "Бой и снаряжение",
+        "Навыки и добыча",
+        "Персонажи и доспехи",
+        "Русский язык",
+        "Исправления и загрузчики модов"
+      ]
     }
   },
   "en": {
@@ -312,18 +411,33 @@
           {
             "title": "What to choose in the launcher",
             "rows": [
-              ["Edition and language", "What you get"],
-              ["Fixed Vanilla in Russian", "The fixed game, translated into Russian, with Russian character voices."],
-              ["Fixed Vanilla in English", "The fixed game with every language of the original, English by default."],
-              ["The Full edition in Russian", "Fixed Vanilla, 95 community mods and Krinik's mods. The whole game is translated into Russian, and the characters speak with Russian voices."],
-              ["The Full edition in English", "Fixed Vanilla, 88 community mods and Krinik's mods. Every language of the original is available, with English as the default."]
+              [
+                "Edition and language",
+                "What you get"
+              ],
+              [
+                "Fixed Vanilla in Russian",
+                "The fixed game, translated into Russian, with Russian character voices."
+              ],
+              [
+                "Fixed Vanilla in English",
+                "The fixed game with every language of the original, English by default."
+              ],
+              [
+                "The Full edition in Russian",
+                "Fixed Vanilla, 120 community mods and Krinik's mods. The whole game is translated into Russian, and the characters speak with Russian voices."
+              ],
+              [
+                "The Full edition in English",
+                "Fixed Vanilla, 112 community mods and Krinik's mods. Every language of the original is available, with English as the default."
+              ]
             ]
           }
         ]
       },
       {
         "title": "Installation",
-        "intro": "The Krinik Oblivion Mod Pack launcher installs the pack. You choose the edition and the language, and the launcher finds the game, downloads the pack's files from GitHub and installs them.",
+        "intro": "Close the game and back up your saves before updating. We recommend starting a new game in Full 0.4.0. We have not tested saves from 0.3.0.\nThe Krinik Oblivion Mod Pack launcher installs the pack. You choose the edition and the language, and the launcher finds the game, downloads the pack's files from GitHub and installs them.",
         "sections": [
           {
             "title": "What you need",
@@ -332,7 +446,7 @@
           {
             "title": "How to install the pack",
             "steps": [
-              "Download the launcher, [KrinikOblivionLauncher_0.3.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/latest/download/KrinikOblivionLauncher_0.3.0.exe). It is best to put it in the game folder, but it runs from any other folder too.",
+              "Download the launcher, [KrinikOblivionLauncher_0.4.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe). It is best to put it in the game folder, but it runs from any other folder too.",
               "Run the file, and the launcher finds Oblivion Remastered on your computer by itself.",
               "Click “Install mod pack” and choose the edition and the language.",
               "Wait while the launcher downloads the pack's files from GitHub and installs them.",
@@ -359,11 +473,40 @@
       },
       {
         "title": "Starting the game",
-        "intro": "Click “Play” in the launcher, and Oblivion Remastered starts with the pack. In the main menu, click “New” to start a new adventure or “Load” to continue a saved one.",
+        "intro": "Click Play in the launcher. Choose New Game to create a character or Continue to return to your last save.",
         "sections": [
           {
             "title": "Text language",
             "body": "To play in English, open “Options” in the main menu, then the “Interface” tab, and check that “Text Language” is set to “English”. During play, the same settings are on the “System” tab at the top of the menu."
+          }
+        ]
+      },
+      {
+        "title": "What’s new in Full 0.4.0",
+        "sections": [
+          {
+            "title": "Reuse a character’s appearance",
+            "body": "Open Presets in the character editor. Choose Export, confirm with Yes, enter a file name and select Save. Match the new character’s race and sex to the saved preset. Select the file in Presets, choose Import and confirm."
+          },
+          {
+            "title": "Swap a ring",
+            "body": "You can wear four rings. Take one off before putting on a different one. Selecting a fifth leaves the current four in place. Open Inventory, go to Apparel and select the ring you want to take off."
+          },
+          {
+            "title": "Gain magic experience",
+            "body": "You earn experience once per cast, even on a miss. If you lack the magicka to cast the spell, you earn no experience."
+          },
+          {
+            "title": "Invest in a shop",
+            "body": "Reach Mercantile 75 and talk to a merchant. Choose the option to invest 500 gold. Two investments add 1,000 gold to the same merchant’s funds. The investment stays in your save even after removal."
+          },
+          {
+            "title": "Find a basement",
+            "body": "Look for a hatch inside your home in Bruma, Bravil, Chorrol, Leyawiin or Cheydinhal. In the Imperial City Waterfront, use the ladder by the water. You need the shack key. Followers may stay outside."
+          },
+          {
+            "title": "Get the key to Frostcrag Spire",
+            "body": "Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes."
           }
         ]
       },
@@ -374,12 +517,30 @@
           {
             "title": "Control keys",
             "rows": [
-              ["What to do", "How"],
-              ["Use gear from the eight extra quick slots", "Press Z, X, V, G, H, Y, B or N"],
-              ["Confirm a choice in most menus", "Press E"],
-              ["See the local map", "Open the map with M while your character is in a city, a building or a dungeon: the local map opens automatically"],
-              ["Close the map and return to the game", "Press M again"],
-              ["Hide the interface for a screenshot and bring it back", "Press Delete"]
+              [
+                "What to do",
+                "How"
+              ],
+              [
+                "Use gear from the eight extra quick slots",
+                "Press Z, X, V, G, H, Y, B or N"
+              ],
+              [
+                "Confirm a choice in most menus",
+                "Press E"
+              ],
+              [
+                "See the local map",
+                "Open the map with M while your character is in a city, a building or a dungeon: the local map opens automatically"
+              ],
+              [
+                "Close the map and return to the game",
+                "Press M again"
+              ],
+              [
+                "Hide the interface for a screenshot and bring it back",
+                "Press Delete"
+              ]
             ],
             "keyboard": true,
             "caption": "The dark keys are the eight extra quick slots, and the small number on each key shows its slot. E, M and Delete are marked in bronze."
@@ -388,7 +549,7 @@
       },
       {
         "title": "Updates and changing the edition",
-        "intro": "You get new versions of the pack and the launcher through the launcher itself. Exit the game before you update or change the edition.",
+        "intro": "Close the game and back up your saves before updating. We recommend starting a new game in Full 0.4.0. We have not tested saves from 0.3.0.\nKeep a copy of the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved until you have checked that your character loads.",
         "sections": [
           {
             "title": "Updates",
@@ -419,13 +580,34 @@
         "sections": [
           {
             "rows": [
-              ["What happened", "What to do"],
-              ["The launcher cannot find the game", "Click “Choose game folder” and select the folder where Oblivion Remastered is installed."],
-              ["The launcher offers no pack for your copy of the game", "Check your game version: the pack is made for Oblivion Remastered version 1.512.105.0 (build 237883)."],
-              ["The game is running and the launcher does not start the installation", "Close the game and click the launcher button again."],
-              ["The download stopped", "Start the installation again: the launcher downloads only the missing files."],
-              ["There is not enough disk space", "Free up space on the drive where the game is installed and start the installation again."],
-              ["The game behaved in a way you did not expect, or crashed", "Click “Feedback” in the launcher and report the bug or the crash."]
+              [
+                "What happened",
+                "What to do"
+              ],
+              [
+                "The launcher cannot find the game",
+                "Click “Choose game folder” and select the folder where Oblivion Remastered is installed."
+              ],
+              [
+                "The launcher offers no pack for your copy of the game",
+                "Check your game version: the pack is made for Oblivion Remastered version 1.512.105.0 (build 237883)."
+              ],
+              [
+                "The game is running and the launcher does not start the installation",
+                "Close the game and click the launcher button again."
+              ],
+              [
+                "The download stopped",
+                "Start the installation again: the launcher downloads only the missing files."
+              ],
+              [
+                "There is not enough disk space",
+                "Free up space on the drive where the game is installed and start the installation again."
+              ],
+              [
+                "The game behaved in a way you did not expect, or crashed",
+                "Click “Feedback” in the launcher and report the bug or the crash."
+              ]
             ]
           },
           {
@@ -445,13 +627,13 @@
         "sections": [
           {
             "title": "Where to find the Feedback button",
-            "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window, and in the Full edition the same button sits below the pack logo in the game's main menu.",
+            "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window, and in both editions the same button sits below the pack logo in the game's main menu.",
             "caption": "The Feedback button in the main menu of the Full edition.",
             "image": "art/storefront/feedback-menu-en.webp"
           },
           {
             "title": "How to report a bug",
-            "body": "If something breaks, or the game crashes to the desktop, freezes or starts to lag, it is very important to remember what you were doing just before, collect a report from your copy of the game and send the bug report to Krinik. In the feedback window, collect the game's logs into an archive and attach it to an email to the author or to a message in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues) on GitHub. In the report, name the edition and the language of the pack, and describe step by step where your character was and what you were doing before the bug. A report like this makes the bug easier to reproduce and fix."
+            "body": "If something breaks, or the game crashes to the desktop, freezes or starts to lag, it is very important to remember what you were doing just before, collect a report from your copy of the game and send the bug report to Krinik. Click “Write an email”. The feedback tool saves the game logs to a ZIP file on your desktop and opens a draft addressed to Krinik. If your mail app cannot attach the archive, attach the file named in the draft yourself. You can also report a bug publicly in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). In the report, name the edition and the language of the pack, and describe step by step where your character was and what you were doing before the bug. A report like this makes the bug easier to reproduce and fix."
           },
           {
             "title": "Issues are public",
@@ -476,7 +658,7 @@
       },
       {
         "title": "Thanks",
-        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game, and to the SynthVoiceRu team for the Russian voice-over. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).",
+        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game, and to the SynthVoiceRu team for the Russian voice-over. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.0.",
         "sections": []
       },
       {
@@ -499,10 +681,26 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "In Russian, the Full edition contains 95 community mods and Krinik's mods. In English it contains 88 community mods and Krinik's mods: the seven mods marked “Russian only” are needed only for the Russian install.",
-      "columns": ["#", "Mod", "Author", "What changes for you"],
+      "intro": "In Russian, the Full edition contains 120 community mods and Krinik's mods. In English it contains 112 community mods and Krinik's mods: the nine mods marked “Russian only” are needed only for the Russian install.",
+      "columns": [
+        "#",
+        "Mod",
+        "Author",
+        "What changes for you"
+      ],
       "russianOnly": "Russian only",
-      "categories": ["Interface and camera", "Maps and travel", "Light and weather", "World visuals", "Combat and gear", "Skills and gathering", "Characters and armor", "Russian language", "Fixes and mod loaders"]
+      "categories": [
+        "Interface and camera",
+        "Maps and travel",
+        "Light and weather",
+        "World visuals",
+        "Quests and adventures",
+        "Combat and gear",
+        "Skills and gathering",
+        "Characters and armor",
+        "Russian language",
+        "Fixes and mod loaders"
+      ]
     }
   }
 }

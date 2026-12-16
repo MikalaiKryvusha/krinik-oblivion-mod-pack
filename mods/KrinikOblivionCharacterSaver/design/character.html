@@ -1,0 +1,50 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Облики · KrinikOblivionCharacterSaver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#100f0e}
+main{width:800px;height:450px;position:relative;overflow:hidden;transform-origin:0 0}
+#frame{position:absolute;width:100%;height:100%}
+#portrait{position:absolute;left:489px;top:45px;width:218px;height:214px;object-fit:cover;mask-size:100% 100%;mask-repeat:no-repeat}
+.modal #portrait{filter:brightness(.34);clip-path:polygon(0 0,100% 0,100% 100%,49% 100%,49% 32.1%,0 32.1%)}
+button{position:absolute;border:0;background:transparent;cursor:pointer;padding:0}
+button:focus-visible{outline:1px solid #856847}
+</style>
+<main id="stage"><img id="frame" alt="Редактор героя"><img src="art/warm.png" id="portrait" alt="Николай"></main>
+<script>
+const $=id=>document.getElementById(id), stage=$('stage')
+function resize(){stage.style.transform='scale('+Math.min(innerWidth/800,innerHeight/450)+')'}resize();onresize=resize
+$('portrait').style.maskImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<filter id="tear" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".041 .067" numOctaves="5" seed="47" result="fibers"/>
+<feTurbulence type="fractalNoise" baseFrequency=".24 .33" numOctaves="4" seed="4" result="tooth"/>
+<feDisplacementMap in="SourceGraphic" in2="fibers" scale="31" xChannelSelector="R" yChannelSelector="B" result="shape"/>
+<feDisplacementMap in="shape" in2="tooth" scale="15" xChannelSelector="G" yChannelSelector="R" result="edge"/>
+<feGaussianBlur in="edge" stdDeviation="1.35" result="smooth"/>
+<feComposite in="edge" in2="smooth" operator="arithmetic" k2=".62" k3=".38"/>
+</filter>
+<path id="p" d="M37 39L52 22 107 27 130 24 133 32 146 25 216 27 248 21 269 25 323 19 350 22 370 17 371 24 413 25 460 21 485 36 479 65 487 108 480 136 470 142 483 148 477 188 487 225 482 263 489 281 485 342 471 350 484 352 489 375 481 401 484 439 458 476 427 477 385 489 347 481 306 488 268 480 243 485 215 478 200 483 189 470 185 481 146 486 135 480 79 486 42 478 27 462 32 423 21 378 32 332 23 288 29 258 26 233 39 230 26 218 31 182 24 152 33 115 24 100 31 64Z"/>
+</defs>
+<g filter="url(#tear)" fill="white"><use href="#p" opacity=".23" stroke="white" stroke-width="26"/><use href="#p" opacity=".43" stroke="white" stroke-width="12"/><use href="#p" stroke="white" stroke-width="1"/></g></svg>` )+'")'
+function jump(id){
+ const modal=['import','export','delete','name'].includes(id)
+ const has=!['list','deleted'].includes(id)
+ stage.classList.toggle('modal',modal)
+ $('frame').src='art/'+id+'.png'
+ $('portrait').hidden=!has
+ for(const b of document.querySelectorAll('button'))b.remove()
+ function area(x,y,w,h,title,to){
+  const b=document.createElement('button');b.setAttribute('aria-label',title);b.onclick=()=>jump(to)
+  b.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px'
+  stage.append(b)
+ }
+ if(modal){
+  area(242,274,147,35,id==='name'?'Сохранить':'Да',({name:'saved',export:'name',import:'loaded',delete:'deleted'})[id])
+  area(406,274,147,35,id==='name'?'Отмена':'Нет','selected')
+ }else{
+  area(67,83,300,27,has?'Снять выбор':'Николай',has?'list':'selected')
+  if(has){area(72,322,142,38,'Импорт','import');area(507,357,182,40,'Удалить','delete')}
+  area(237,322,137,38,'Экспорт','export')
+ }
+}
+jump(new URL(location.href).searchParams.get('state')||'selected')
+</script></html>

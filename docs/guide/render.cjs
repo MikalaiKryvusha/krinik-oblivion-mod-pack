@@ -18,7 +18,7 @@ const LANGS = ['ru', 'en']
 
 // mods.json names its categories in English; this order is the catalog order of both parts — the README's section order,
 // so the numbers match the README table (KrinikOblivionManager is No. 1; owner's coordinator 2026-12-11 21:05).
-const CATEGORY_KEYS = ['Interface and camera', 'Maps and travel', 'Light and weather', 'World visuals', 'Combat and equipment',
+const CATEGORY_KEYS = ['Interface and camera', 'Maps and travel', 'Light and weather', 'World visuals', 'Adventures', 'Combat and equipment',
   'Skills and gathering', 'Characters and armor', 'Russian language', 'Fixes and mod support']
 
 // The QWERTY rows of the key map and what each key does in the full pack (More Quick Keys slots, E, M, Delete).
