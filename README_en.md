@@ -21,12 +21,7 @@
 
 **Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-en.webp" width="275" alt="Download the Windows launcher"></a></p>
-
-<p align="center">
-  <a href="art/storefront/Cyrodiil.mp4"><img src="art/storefront/cyrodiil-film.webp" width="640" alt="Niben bridge at sunset"></a><br>
-  <a href="art/storefront/Cyrodiil.mp4">▶ Watch Cyrodiil in the Full edition</a> · 1:51 · 1080p · 44 MB
-</p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
 ## What’s new in 0.4.0
 

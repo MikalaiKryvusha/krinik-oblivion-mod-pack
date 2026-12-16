@@ -21,12 +21,7 @@
 
 **Krinik Oblivion Mod Pack расширяет и дополняет Oblivion Remastered. Живой и насыщенный мир Сиродила становится удобнее и захватывает надолго.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-ru.webp" width="275" alt="Скачать лаунчер для Windows"></a></p>
-
-<p align="center">
-  <a href="art/storefront/Cyrodiil.mp4"><img src="art/storefront/cyrodiil-film.webp" width="640" alt="Мост через Нибен на закате"></a><br>
-  <a href="art/storefront/Cyrodiil.mp4">▶ Посмотреть Сиродил в полной сборке</a> · 1:51 · 1080p · 44 МБ
-</p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
 ## Что нового в 0.4.0
 
