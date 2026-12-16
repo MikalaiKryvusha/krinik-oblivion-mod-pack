@@ -300,6 +300,18 @@ public:
         entries_.erase(it);
         return true;
     }
+    // This is a confirmed reset of a rejected group, not normal retirement.
+    // Selection may have succeeded before an unsupported profile was found.
+    bool resetRefusal(Ticket t) {
+        if (active_) return false;
+        auto it=entries_.find(t.point);
+        if (it==entries_.end()) return manager_.resetRefusal(t);
+        const auto status=it->second.status;
+        if ((status!=Status::invalid && status!=Status::overflow && status!=Status::capacity)
+            || !manager_.retire(t)) return false;
+        entries_.erase(it);
+        return true;
+    }
 };
 } // namespace birth
 } // namespace komp

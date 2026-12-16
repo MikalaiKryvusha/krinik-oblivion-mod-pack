@@ -224,6 +224,21 @@ public:
         it->second.decision.reset();
         return true;
     }
+    // The engine has reset a point that fell back to the stock path. Only
+    // terminal selection failures can be discarded. Pending ownership and
+    // missing restore data require reconciliation, never a new generation.
+    bool resetRefusal(Ticket t) {
+        if (active_ || restoreRequired_) return false;
+        auto it=points_.find(t.point);
+        if (it==points_.end() || it->second.closed || it->second.ticket!=t) return false;
+        auto& e=it->second;
+        if (e.status!=Status::invalid && e.status!=Status::capacity &&
+            e.status!=Status::overflow) return false;
+        e.closed=true;
+        e.decision.reset();
+        --pending_;
+        return true;
+    }
     bool hasUnfinishedWork() const { return active_ || restoreRequired_ || pending_ != 0; }
     std::size_t points() const { return points_.size(); }
     UID lastUID() const { return last_; }
