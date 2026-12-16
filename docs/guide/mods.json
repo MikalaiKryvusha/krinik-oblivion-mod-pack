@@ -71,7 +71,7 @@
   },
   {
     "id": "2998",
-    "name": "Player Camera – Stop Looking at My Back",
+    "name": "Player Camera – Stop Looking at My Back · Krinik Modified",
     "category": "Interface and camera",
     "ru": "С убранным оружием камеру можно свободно вращать вокруг героя.",
     "en": "With your weapon sheathed, you can turn the camera freely around your character.",
@@ -91,7 +91,7 @@
   },
   {
     "id": "3880",
-    "name": "More Quick Keys",
+    "name": "More Quick Keys · Krinik Modified",
     "category": "Interface and camera",
     "ru": "Под рукой больше снаряжения: для него есть восемь дополнительных клавиш Z, X, V, G, H, Y, B и N.",
     "en": "Eight extra quick keys, Z, X, V, G, H, Y, B and N, keep more of your gear within reach.",
@@ -153,8 +153,8 @@
     "id": "4370",
     "name": "Display Date Time Location",
     "category": "Interface and camera",
-    "ru": "В меню видны игровая дата, время и название места, где сейчас герой.",
-    "en": "The menu shows the in-game date, the time and where you are.",
+    "ru": "Мод добавляет в меню дату, время и название места. В этой версии панель может не появиться.",
+    "en": "Adds the date, time and location to the menu. The panel may be missing in this version.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4370",
     "ruOnly": false,
     "author": "yakuzadeso"
@@ -341,7 +341,7 @@
   },
   {
     "id": "3795",
-    "name": "Dynamic Fog Control",
+    "name": "Dynamic Fog Control · Krinik Modified",
     "category": "Light and weather",
     "ru": "В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается.",
     "en": "Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain.",
@@ -791,10 +791,10 @@
   },
   {
     "id": "3965",
-    "name": "Magic Skill Leveling Fixed",
+    "name": "Magic Skill Leveling Fixed · Krinik Modified",
     "category": "Skills and gathering",
-    "ru": "Герой получает верный опыт за заклинания, и магические навыки растут выше 100.",
-    "en": "Spells earn the right amount of experience, and magic skills keep growing past 100.",
+    "ru": "Герой получает опыт школы один раз за сотворённое заклинание, даже при промахе.",
+    "en": "Casting a spell grants experience in its school once, even if you miss.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/3965",
     "ruOnly": false,
     "author": "Maegfaer"
@@ -1041,7 +1041,7 @@
   },
   {
     "id": "invisibility-and-chameleon-visuals-fix",
-    "name": "Invisibility and Chameleon Visuals Fix",
+    "name": "Invisibility and Chameleon Visuals Fix · Krinik Modified",
     "category": "Characters and armor",
     "ru": "Невидимость и хамелеон действуют на всё снаряжение героя, а когда чары спадают, голова, руки, доспехи и оружие видны целиком.",
     "en": "Invisibility and Chameleon cover all of your gear, and once they wear off, your head, hands, armor and weapon are fully visible again.",
@@ -1179,5 +1179,65 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1272",
     "ruOnly": false,
     "author": "GodschildGaming"
+  },
+  {
+    "id": "krinikoblivioncharactersaver",
+    "name": "KrinikOblivionCharacterSaver",
+    "category": "Interface and camera",
+    "ru": "На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа.",
+    "en": "The Presets tab lets you export a face and use it for another character.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCharacterSaver",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionrussiannames",
+    "name": "KrinikOblivionRussianNames",
+    "category": "Interface and camera",
+    "ru": "В редакторе можно ввести имя по-русски, с пробелами и буквой «ё».",
+    "en": "The character editor accepts Russian names, including spaces and the letter ё.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianNames",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "4400",
+    "name": "House Basements · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В шести домах героя появились подвалы. Спутники могут остаться у входа.",
+    "en": "Six player homes have basements. Followers may stay at the entrance.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4400",
+    "ruOnly": false,
+    "author": "El Ha"
+  },
+  {
+    "id": "2471",
+    "name": "Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага.",
+    "en": "Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2471",
+    "ruOnly": false,
+    "author": "ContextMaker"
+  },
+  {
+    "id": "2457",
+    "name": "Unlimited Rings Redux · Krinik Modified",
+    "category": "Combat and equipment",
+    "ru": "Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх.",
+    "en": "You can wear four rings. Take one off before putting on a different one.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2457",
+    "ruOnly": false,
+    "author": "Mandrasath"
+  },
+  {
+    "id": "3200",
+    "name": "Unlimited Shop Investments · Krinik Modified",
+    "category": "Skills and gathering",
+    "ru": "При навыке торговли 75 можно несколько раз вложить по 500 золотых в одну лавку. Вложения останутся в сохранении после удаления мода.",
+    "en": "At Mercantile 75 you can invest 500 gold in the same shop more than once. Investments remain in your save if you remove the mod.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3200",
+    "ruOnly": false,
+    "author": "TheDaveNexus"
   }
 ]
