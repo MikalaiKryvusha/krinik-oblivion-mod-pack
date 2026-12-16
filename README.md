@@ -1,3 +1,5 @@
+<a id="english"></a>
+
 [![The Imperial City on Lake Rumare](art/storefront/komp-cover.webp)](design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp)
 
 # Krinik Oblivion Mod Pack
@@ -9,8 +11,6 @@
   &nbsp;
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
-
-## English
 
 [![Pack version 0.4.0](https://img.shields.io/badge/Pack_version-0.4.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
@@ -294,15 +294,19 @@ Thank you, and enjoy the game!
 
 ---
 
+<a id="русский"></a>
+
+[![Имперский город на озере Румаре](art/storefront/komp-cover.webp)](design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp)
+
+# Krinik Oblivion Mod Pack
+
+<h3 align="center"><em>Сборка модов для The Elder Scrolls IV: Oblivion Remastered</em></h3>
+
 <p align="center">
   <a href="#english"><img src="https://img.shields.io/badge/English-2C7BE5?style=for-the-badge" alt="English"></a>
   &nbsp;
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
-
-## Русский
-
-<h3 align="center"><em>Сборка модов для The Elder Scrolls IV: Oblivion Remastered</em></h3>
 
 [![Версия сборки 0.4.0](https://img.shields.io/badge/Версия_сборки-0.4.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
