@@ -43,6 +43,8 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 - When creating a character, you can use the "Appearances" tab to save your character’s look. This allows you to load it for a future playthrough without having to recall the original design or reconfigure everything from scratch. Character appearances are saved locally on your computer as .json text files, meaning you can easily share your character designs with friends.
 - The number of rings that can be worn simultaneously has been increased to four. This makes the late game—when your character has become powerful and you have accumulated a variety of high-quality rings—both more convenient and more engaging.
 - Casting any spell now grants experience in the corresponding school of magic. You will earn this experience regardless of whether the spell actually hits its target.
+- A multitude of quest lines across various guilds and factions throughout Cyrodiil. You can complete quests endlessly!
+- And much, much more!
 
 > **Before you install**
 >
@@ -355,6 +357,8 @@ Thank you, and enjoy the game!
 - При создании героя на вкладке «Облики» можно сохранить на будущее созданного героя, чтобы позже для нового прохождения в этой же вкладке его загрузить без необходимости вспоминать его внешность, и всё настраивать заново. Внешности героев сохраняются локально на вашем компьютере в текстовых файлах .json, так что вы можете обмениваться с друзьями обликами ваших героев. 
 - Увеличено число носимых колец до четырёх сразу. Так удобнее и интереснее в поздней игре, когда герой могущественный, и есть много хороших колец в инвентаре.  
 - Любой каст заклинания повышает опыт навыка в данной школе магии. Даже если заклинание пролетело мимо цели, то вы всё равно получите опыт за каст заклинания.
+- Множество квестовых линий в различных гильдиях и сообществах по всему Сиродилу. Выполнять квесты можно бесконечно!
+- И многое-многое другое!
 
 > **Сохранения**
 >
