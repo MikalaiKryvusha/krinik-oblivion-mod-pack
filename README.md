@@ -40,12 +40,13 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
 ## What’s new in 0.4.0
-
-Open Presets during character creation to save a face. Import it on a character of the same race and sex. In the game you can wear four rings at once. A spell that misses still earns experience in its school.
+- When creating a character, you can use the "Appearances" tab to save your character’s look. This allows you to load it for a future playthrough without having to recall the original design or reconfigure everything from scratch. Character appearances are saved locally on your computer as .json text files, meaning you can easily share your character designs with friends.
+- The number of rings that can be worn simultaneously has been increased to four. This makes the late game—when your character has become powerful and you have accumulated a variety of high-quality rings—both more convenient and more engaging.
+- Casting any spell now grants experience in the corresponding school of magic. You will earn this experience regardless of whether the spell actually hits its target.
 
 > **Before you install**
 >
-> Close the game and back up your saves before updating. We recommend starting a new game in Full 0.4.0. We have not tested saves from 0.3.0.
+> Close the game and back up your saves before updating. We recommend starting a new game in Full 0.4.0. Saves from 0.3.0 are not tested.
 
 [Release notes](docs/releases/0.4.0.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.0_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md)
 
@@ -53,11 +54,11 @@ Open Presets during character creation to save a face. Import it on a character 
 
 Krinik Oblivion Mod Pack comes in two editions.
 
-### Fixed Vanilla
+### 🍨 Fixed Vanilla
 
 This is the original Oblivion Remastered, finished properly. Community mods and patches fix the game's bugs, raise the frame rate and drastically cut lags and freezes by reworking the game's engine in depth, while the story, the rules and your character's progression stay just as the developers designed them. Fixed Vanilla lets you play Oblivion the way it should have shipped.
 
-### The Full Krinik Oblivion Mod Pack
+### 👑 The Full Krinik Oblivion Mod Pack
 
 The Full edition includes everything in Fixed Vanilla and takes the game much further. Cyrodiil looks brighter and more detailed, travel and combat are more comfortable, and your character's growth no longer stops at 100. It suits anyone who wants to settle back into Cyrodiil for a long stay and explore it at their own pace.
 
@@ -351,11 +352,13 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.0
 
-При создании героя откройте «Облики», чтобы сохранить внешность в файл. Загрузить облик можно для героя той же расы и пола. В игре можно носить четыре кольца сразу. Если заклинание пролетело мимо цели, вы всё равно получите опыт его школы.
+- При создании героя на вкладке «Облики» можно сохранить на будущее созданного героя, чтобы позже для нового прохождения в этой же вкладке его загрузить без необходимости вспоминать его внешность, и всё настраивать заново. Внешности героев сохраняются локально на вашем компьютере в текстовых файлах .json, так что вы можете обмениваться с друзьями обликами ваших героев. 
+- Увеличено число носимых колец до четырёх сразу. Так удобнее и интереснее в поздней игре, когда герой могущественный, и есть много хороших колец в инвентаре.  
+- Любой каст заклинания повышает опыт навыка в данной школе магии. Даже если заклинание пролетело мимо цели, то вы всё равно получите опыт за каст заклинания.
 
 > **Сохранения**
 >
-> Перед обновлением закройте игру и скопируйте папку сохранений в другое место. Для полной сборки 0.4.0 рекомендуем начать новую игру. Совместимость с сохранениями 0.3.0 мы не проверяли.
+> Перед обновлением закройте игру и скопируйте папку сохранений в другое место. Для полной сборки 0.4.0 рекомендуем начать новую игру. Совместимость с сохранениями 0.3.0 не проверена и не гарантируется.
 
 [Заметки к выпуску](docs/releases/0.4.0.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.0_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md)
 
@@ -363,11 +366,11 @@ Thank you, and enjoy the game!
 
 Сборка Krinik Oblivion Mod Pack поставляется в двух вариантах.
 
-### Исправленная ваниль
+### 🍨 Исправленная ваниль
 
 Это оригинальный Oblivion Remastered, доведённый до ума. Моды и патчи сообщества исправляют ошибки игры, повышают FPS и радикально уменьшают число лагов и фризов за счёт глубинной переработки движка игры. Сюжет, правила и развитие героя остаются такими, какими их задумали разработчики. В «Исправленной ванили» вы пройдёте Oblivion таким, каким он должен был выйти на релизе.
 
-### Полная сборка Krinik Oblivion Mod Pack
+### 👑 Полная сборка Krinik Oblivion Mod Pack
 
 Полная сборка включает всё, что есть в «Исправленной ванили», и заметно расширяет игру. Мир Сиродила становится ярче и подробнее, в дороге и в бою играть удобнее, а герой растёт без потолка в 100 очков. Полная сборка подойдёт тем, кто хочет надолго погрузиться в исследование захватывающего мира Сиродила.
 
