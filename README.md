@@ -39,16 +39,46 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-## What’s new in 0.4.0
-- When creating a character, you can use the "Appearances" tab to save your character’s look. This allows you to load it for a future playthrough without having to recall the original design or reconfigure everything from scratch. Character appearances are saved locally on your computer as .json text files, meaning you can easily share your character designs with friends.
-- The number of rings that can be worn simultaneously has been increased to four. This makes the late game—when your character has become powerful and you have accumulated a variety of high-quality rings—both more convenient and more engaging.
-- Casting any spell now grants experience in the corresponding school of magic. You will earn this experience regardless of whether the spell actually hits its target.
-- A multitude of quest lines across various guilds and factions throughout Cyrodiil. You can complete quests endlessly!
-- And much, much more!
+## What’s New in 0.4.0
 
-> **Before you install**
+### ✨ Character, Magic, and Combat Mechanics
+
+- **Four Rings at Once!** Your hero can now wear up to four rings, opening up more possibilities for combining enchantments and equipment.
+- **Character Appearance Presets.** An "Appearances" tab has been added to the character creator: save the heroes you’ve created, load their appearance for future playthroughs, and export or import presets. Appearances can be transferred between characters of the same race and gender.
+- **Magic Skill Progression.** Every spell you cast grants experience in its respective school of magic—even if it misses the target. Experience is awarded for every single cast.
+- **Russian Character Names.** You can now name your heroes using the Russian alphabet, including spaces and the letter "ё".
+- **New Combat Mechanic.** You can now interrupt an attack during the wind-up phase, allowing you to switch to a block and defend against an incoming strike.
+- **Expanded Trading Options.** Once your Mercantile skill reaches 75, you can invest 500 gold into a single shop multiple times. Each investment of 500 gold increases the merchant’s available gold by 1,000 coins.
+
+### 🗺️ New Quests and Locations to Explore
+
+- **The Never-Ending Arena!** Even after earning the title of Grand Champion, you can return to the Arena to continue fighting. You choose the number of opponents you face.
+- **Infinite Guild Contracts.** The Fighters Guild offers hunts for monsters and Daedra; the Mages Guild sends you on quests to recover ancient relics or track down necromancers; and the Thieves Guild tasks you with thefts and the forging of documents. - **New Dark Brotherhood Quests.** Additional contracts become available after completing the main questline.
+- **New Adventures for the Knights of the Nine.** Quests to locate sacred relics are now available at the Priory of the Nine.
+- **Assignments Across Cyrodiil.** You can now find work in taverns and castles; for instance, a castle may pay 100 gold as a reward for providing proof that a bandit leader has been killed.
+- **Over 100 New Locations!** Explore Cyrodiil to discover new places not marked on your map—such as the ruins of an old town near Fort Sutch.
+- **Six New Basements.** Underground areas have been added to the player-purchasable homes in Bruma, Bravil, Chorrol, Leyawiin, Cheydinhal, and the Imperial City Waterfront District.
+- **A Reward for the Arch-Mage.** Completing the final Mages Guild quest now grants you the key to Frostcrag Spire, along with the Arch-Mage’s Robes.
+- **Expanded Localization.** In the Russian version, quests, dialogue, and notes from ten different mods have been translated.
+
+### 🌦️ World, Weather, and Gameplay Improvements
+
+- **Dynamic Fog.** The density of the fog now varies based on the time of day and current weather conditions. On clear days, you can see distant mountains and the far shore of a lake.
+- **Faster Storm Dissipation.** When moving away from an Oblivion Gate, storms now clear three times faster—taking approximately 30 seconds at the default game-time speed.
+- **Reworked Potions and Poisons.** Healing potions now restore health gradually over the course of five seconds. Poisons function in the same way, dealing damage over time. - **Classic "Blackwood" aesthetic.** Armor and shields have been restored to the dark color scheme seen in the original *Oblivion*.
+- **Equipment display fixes.** Gauntlets and amulets no longer clip through robes when switching camera views or transitioning between locations.
+
+### 📦 Launcher and Usability
+
+- **Two build editions.** The launcher allows you to choose between the full *Krinik Oblivion Mod Pack* or *Fixed Vanilla*—a corrected version of the base game that preserves the original gameplay rules.
+- **Language selection.** Install the mod pack in either Russian or English.
+- **Integrated player guide.** A detailed guide in both Russian and English has been added to the launcher. Once the mod pack is installed, the guide can be accessed even without an internet connection.
+
+---
+
+>**Important: Before Updating**
 >
-> Close the game and back up your saves before updating. We recommend starting a new game in Full 0.4.0. Saves from 0.3.0 are not tested.
+>Please back up your save files. For the full 0.4.0 version, we recommend starting a new game; compatibility with saves from version 0.3.0 has not been tested and is not guaranteed.
 
 [Release notes](docs/releases/0.4.0.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.0_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md)
 
@@ -354,15 +384,47 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.0
 
-- При создании героя на вкладке «Облики» можно сохранить на будущее созданного героя, чтобы позже для нового прохождения в этой же вкладке его загрузить без необходимости вспоминать его внешность, и всё настраивать заново. Внешности героев сохраняются локально на вашем компьютере в текстовых файлах .json, так что вы можете обмениваться с друзьями обликами ваших героев. 
-- Увеличено число носимых колец до четырёх сразу. Так удобнее и интереснее в поздней игре, когда герой могущественный, и есть много хороших колец в инвентаре.  
-- Любой каст заклинания повышает опыт навыка в данной школе магии. Даже если заклинание пролетело мимо цели, то вы всё равно получите опыт за каст заклинания.
-- Множество квестовых линий в различных гильдиях и сообществах по всему Сиродилу. Выполнять квесты можно бесконечно!
-- И многое-многое другое!
+### ✨ Персонаж, магия и боевые механики
 
-> **Сохранения**
+- **Четыре кольца одновременно!** Теперь герой может носить до четырёх колец, открывая больше возможностей для комбинаций зачарований и экипировки.
+- **Сохранение внешности персонажа.** В редактор добавлена вкладка «Облики»: сохраняйте созданных героев, загружайте их внешность при следующих прохождениях, экспортируйте и импортируйте пресеты. Облики можно переносить между персонажами одной расы и пола.
+- **Развитие магических навыков.** Каждое сотворённое заклинание приносит опыт соответствующей школе магии, даже если оно не попало в цель. Опыт начисляется за каждый каст.
+- **Русские имена персонажей.** Теперь героям можно давать имена на русском языке, включая пробелы и букву «ё».
+- **Новая боевая механика.** Атаку теперь можно прервать во время замаха, чтобы вовремя поставить блок и защититься от удара противника.
+- **Больше возможностей для торговли.** При навыке торговли 75 можно неоднократно инвестировать по 500 золотых в одну лавку. Два вложения увеличат запас золота торговца на 1000 монет.
+
+### 🗺️ Новые задания и места для исследования
+
+- **Арена без конца!** Даже после получения титула Великого чемпиона можно возвращаться на Арену и продолжать сражения. Количество противников выбираете сами.
+- **Бесконечные контракты гильдий.** Гильдия бойцов предлагает охоту на чудовищ и даэдра, Гильдия магов отправляет на поиски древних реликвий и некромантов, а Гильдия воров поручает кражи и подделку документов.
+- **Новые задания Тёмного братства.** После завершения основной сюжетной линии появляются дополнительные контракты.
+- **Новые приключения рыцарей Девяти.** В Приорате Девяти появились задания на поиски священных реликвий.
+- **Поручения по всему Сиродилу.** Теперь работу можно найти в тавернах и замках. Например, за доказательство гибели главаря разбойников замок выплатит 100 золотых.
+- **Более 100 новых локаций!** Исследуйте Сиродил и находите новые места, не отмеченные на карте. В окрестностях форта Сатч теперь можно обнаружить руины старого города.
+- **Шесть новых подвалов.** Подземные помещения появились в приобретаемых домах Брумы, Бравила, Коррола, Лейавина, Чейдинхола и Портового района Имперского города.
+- **Награда для архимага.** За завершение последнего задания Гильдии магов теперь выдаётся ключ от Шпиля Фросткрег вместе с мантией архимага.
+- **Дополнительная локализация.** В русской версии переведены задания, диалоги и записки из десяти модификаций.
+
+### 🌦️ Мир, погода и игровые улучшения
+
+- **Динамический туман.** Его густота теперь зависит от времени суток и погоды. В ясные дни открываются дальние горы и противоположный берег озера.
+- **Более быстрое затихание бурь.** После удаления от врат Обливиона буря рассеивается втрое быстрее. При стандартной скорости игрового времени это занимает около 30 секунд.
+- **Переработанное действие зелий и ядов.** Лечебные зелья теперь постепенно восстанавливают здоровье в течение пяти секунд. Яды наносят урон по тому же принципу.
+- **Классический облик компании «Чёрный лес».** Доспехам и щитам возвращён тёмный цвет из оригинального Oblivion.
+- **Исправления отображения экипировки.** Перчатки и амулеты больше не просвечивают сквозь мантии при переключении камеры и переходах между локациями.
+
+### 📦 Лаунчер и удобство использования
+
+- **Две редакции сборки.** В лаунчере можно выбрать полную Krinik Oblivion Mod Pack или Fixed Vanilla — исправленную ванильную версию, сохраняющую оригинальные правила игры.
+- **Выбор языка.** Устанавливайте сборку на русском или английском языке.
+- **Встроенное руководство игрока.** В лаунчер добавлено подробное руководство на русском и английском языках. После установки сборки его можно открывать даже без подключения к интернету.
+
+---
+
+>**Важно перед обновлением** 
 >
-> Перед обновлением закройте игру и скопируйте папку сохранений в другое место. Для полной сборки 0.4.0 рекомендуем начать новую игру. Совместимость с сохранениями 0.3.0 не проверена и не гарантируется.
+>Сделайте резервную копию сохранений. Для полной версии 0.4.0 рекомендуем начать новую игру — совместимость сохранений от 0.3.0
+>не проверялась и не гарантируется.
 
 [Заметки к выпуску](docs/releases/0.4.0.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.0_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md)
 
