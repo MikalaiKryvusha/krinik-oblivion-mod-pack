@@ -44,7 +44,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 ### ✨ Character, Magic, and Combat Mechanics
 
 - **Four Rings at Once!** Your hero can now wear up to four rings, opening up more possibilities for combining enchantments and equipment.
-- **Character Appearance Presets.** An "Appearances" tab has been added to the character creator: save the heroes you’ve created, load their appearance for future playthroughs, and export or import presets. Appearances can be transferred between characters of the same race and gender.
+- **Character Appearance Presets.** An "Appearances" tab has been added to the character creator: save the heroes you’ve created, load their appearance for future playthroughs, and export or import presets. Appearances are saved on your computer as .json text files, so you can share the appearances for your favorite characters with your friends!
 - **Magic Skill Progression.** Every spell you cast grants experience in its respective school of magic—even if it misses the target. Experience is awarded for every single cast.
 - **Russian Character Names.** You can now name your heroes using the Russian alphabet, including spaces and the letter "ё".
 - **New Combat Mechanic.** You can now interrupt an attack during the wind-up phase, allowing you to switch to a block and defend against an incoming strike.
@@ -387,7 +387,7 @@ Thank you, and enjoy the game!
 ### ✨ Персонаж, магия и боевые механики
 
 - **Четыре кольца одновременно!** Теперь герой может носить до четырёх колец, открывая больше возможностей для комбинаций зачарований и экипировки.
-- **Сохранение внешности персонажа.** В редактор добавлена вкладка «Облики»: сохраняйте созданных героев, загружайте их внешность при следующих прохождениях, экспортируйте и импортируйте пресеты. Облики можно переносить между персонажами одной расы и пола.
+- **Сохранение внешности персонажа.** В редактор добавлена вкладка «Облики»: сохраняйте созданных героев, загружайте их внешность при следующих прохождениях, экспортируйте и импортируйте пресеты. Облики сохраняются на вашем компьютере в текстовые файлы .json, так что вы можете обмениваться обликами ваших любимых героев с вашими друзьями!
 - **Развитие магических навыков.** Каждое сотворённое заклинание приносит опыт соответствующей школе магии, даже если оно не попало в цель. Опыт начисляется за каждый каст.
 - **Русские имена персонажей.** Теперь героям можно давать имена на русском языке, включая пробелы и букву «ё».
 - **Новая боевая механика.** Атаку теперь можно прервать во время замаха, чтобы вовремя поставить блок и защититься от удара противника.
