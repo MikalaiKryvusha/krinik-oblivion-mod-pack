@@ -21,7 +21,21 @@
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
 </p>
 
-**Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
+**Krinik Oblivion Mod Pack** is a comprehensive overhaul and expansion of *Oblivion Remastered*, making Cyrodiil an even richer, more immersive, and more enjoyable world to explore.
+
+The pack introduces numerous new locations and points of interest throughout the game world, expands exploration opportunities, adds quality-of-life improvements, and enhances graphics, sound, and the user interface — all while carefully preserving the atmosphere, spirit, and lore of the original game.
+
+Special attention has been given to performance and stability. The pack includes the phenomenal **Oblivion Remastered Performance Fix** by LTSharpe, a mod that significantly improves the interaction between the Gamebryo and Unreal Engine 5 components. It tackles stuttering, FPS drops, performance bottlenecks, and other technical issues.
+
+Another essential component is the **Unofficial Oblivion Remastered Patch (UORP)**, a comprehensive community patch that fixes numerous bugs and shortcomings, including issues with game mechanics, quest logic, and the world itself.
+
+Let's face it: you want to explore Cyrodiil, uncover its secrets, and save the Empire from the Oblivion Crisis — not spend your time dealing with stuttering, crashes, terrible optimization, and broken quests!
+
+**Krinik Oblivion Mod Pack** delivers a true *"Install and Play"* experience. No more wrestling with dozens of individual mods, endlessly searching for fixes, or spending hours tweaking settings. Just install, launch the game, and enjoy the adventure.
+
+Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to explore. Countless hours of adventure, discovery, and unforgettable stories lie ahead.
+
+**SHUT THE GATES OF OBLIVION!**
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
@@ -317,7 +331,21 @@ Thank you, and enjoy the game!
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
 </p>
 
-**Krinik Oblivion Mod Pack расширяет и дополняет Oblivion Remastered. Живой и насыщенный мир Сиродила становится удобнее и захватывает надолго.**
+**Krinik Oblivion Mod Pack** — масштабное дополнение к *Oblivion Remastered*, которое делает Сиродил ещё более насыщенным, интересным и комфортным для исследования.
+
+Сборка добавляет в игровой мир множество новых локаций и интересных мест, расширяет возможности исследования, привносит полезные игровые улучшения, а также совершенствует графику, звук и пользовательский интерфейс. Всё это — с бережным отношением к атмосфере, духу и лору оригинальной игры.
+
+Особое внимание уделено технической стороне. В сборку включён феноменальный **Oblivion Remastered Performance Fix** от LTSharpe — модификация, существенно оптимизирующая взаимодействие Gamebryo и Unreal Engine 5. Она помогает бороться с фризами, просадками FPS, задержками и другими проблемами производительности.
+
+Не менее важная составляющая — **Unofficial Oblivion Remastered Patch (UORP)**, масштабный неофициальный патч, исправляющий многочисленные ошибки и недоработки игры, включая проблемы игровой логики, квестов и окружающего мира.
+
+В конце концов, вы ведь хотите отправиться в Сиродил, исследовать его бескрайние просторы и спасти Империю от Кризиса Обливиона, а не бороться с фризами, вылетами, отвратительной оптимизацией и сломанными квестами?!
+
+**Krinik Oblivion Mod Pack** — это принцип «Установил и играй». Никакой возни с десятками модификаций, бесконечных поисков исправлений и самостоятельной настройки. Просто запускайте игру и наслаждайтесь приключением.
+
+Сиродил ждёт. Его мир стал ещё более насыщенным, живым и удобным для исследования. Впереди — десятки часов приключений, открытий и незабываемых историй.
+
+**ЗАХЛОПНИ ПАСТЬ ОБЛИВИОНА!**
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
