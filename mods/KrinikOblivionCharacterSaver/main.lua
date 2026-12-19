@@ -284,6 +284,19 @@ local function subsystem()
     local sub=FindFirstOf("EnhancedInputLocalPlayerSubsystem")
     return valid(sub) and sub or nil
 end
+-- The game's Accept action as its own keyboard map holds it (IMC_UI_Generic_BasicNavigation: E → IA_UI_Generic_Accept, probe kcskeys).
+-- Called once, when the «Pages» layer is first built (the layer is kept), so one pass over the loaded contexts per session.
+local function gameAccept()
+    for _,ctx in ipairs(FindAllOf("InputMappingContext") or {}) do
+        if valid(ctx) and ctx:GetFName():ToString()=="IMC_UI_Generic_BasicNavigation" then
+            local maps=ctx.Mappings
+            for i=1,#maps do
+                local a=maps[i].Action
+                if valid(a) and a:GetFName():ToString()=="IA_UI_Generic_Accept" then return a end
+            end
+        end
+    end
+end
 local function layer(sub,name,keys)
     if valid(layers[name]) then return layers[name] end
     local ctx=StaticConstructObject(StaticFindObject("/Script/EnhancedInput.InputMappingContext"),sub,FName("KCS_"..name))
@@ -299,7 +312,17 @@ local function setInput(mode)
     inputMode=mode
     if mode=="pages" then
         local nextPage=StaticFindObject(NEXT_PAGE)
-        if valid(nextPage) then sub:AddMappingContext(layer(sub,"Pages",{E=nextPage}),10000,{}) end
+        if valid(nextPage) then
+            local keys={E=nextPage}
+            -- «Выбрать» keeps a keyboard key while E turns pages: Enter → the game's own Accept action (Nikolai, 19 December 23:29:
+            -- Enter for «Выбрать», only in the editor; the empty footer icon of run 30). Other menus keep E: the layer lives only
+            -- while the editor is open. [NOT-TESTED]
+            if not valid(layers.Pages) then
+                local accept=gameAccept()
+                if accept then keys.Enter=accept else log("no game Accept action: Enter left unmapped") end
+            end
+            sub:AddMappingContext(layer(sub,"Pages",keys),10000,{})
+        end
     elseif mode=="typing" then
         if not valid(idleAction) then
             idleAction=StaticConstructObject(StaticFindObject("/Script/EnhancedInput.InputAction"),sub,FName("KCS_Idle"))
