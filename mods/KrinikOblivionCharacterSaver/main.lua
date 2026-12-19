@@ -40,21 +40,15 @@ local function modal(s,mode)
         s.input:SetKeyboardFocus()
     end
 end
--- «Облики» is the header's own sixth tab, created by its CreateButton in attach (research 199): the game bounds E/Q, lights
--- the header and switches the tab itself. The mod only shows its page while the header's current index is the tab's index
--- (sync below). [NOT-TESTED]
+-- «Облики» is the editor's own sixth tab and page (research 199): a sixth label in every race's HeaderLabes makes the header
+-- build the button (OnRaceChange → Populate) and the menu's GetMaxTabValue let E/Q and the bumpers reach it; the page is the
+-- sixth child of the page switcher's WidgetSwitcher, so the menu's SwitchPage → NavigateToIndex(5) shows and hides it.
+-- The mod draws nothing over the editor and only notes whether its page is open. [NOT-TESTED]
 local PRESETS_INDEX=5
 local function show(s,on)
     if on==s.open then return end
-    local m=s.menu
     modal(s,nil)
-    if on then
-        local v=m.PageSwitcher:GetVisibility()
-        if v~=2 then s.visibility=v end
-    end
     s.open=on
-    s.panel:SetVisibility(on and 4 or 1)
-    m.PageSwitcher:SetVisibility(on and 2 or s.visibility)
 end
 local created=require("created")
 local function paint(s,message)
@@ -326,35 +320,52 @@ syncInput=function()
     local ok,on=pcall(function() return box and box:GetIsEditing() end)
     setInput((s.mode or (ok and on)) and "typing" or "pages")
 end
--- The sixth tab through the header's own CreateButton (label, index), so the header binds it and counts it. [NOT-TESTED]
+-- The sixth tab is data: one more label in HeaderLabes of every race in the editor's view model, once (a race that already has
+-- it is left alone), then the header's own OnRaceChange rebuilds its buttons from the labels. The log line is the check that
+-- the game reads the same rows: the current race must report six labels. [NOT-TESTED]
 local function addTab(s)
-    local h=s.menu.Header
-    if h.ButtonsBox:GetChildrenCount()<=PRESETS_INDEX then
-        h:CreateButton(FText(s.ru and "Облики" or "Presets"),PRESETS_INDEX)
-    end
-    s.tab=h.ButtonsBox:GetChildAt(PRESETS_INDEX)
+    local m=s.menu
+    local vm=m.VRaceSexMenuViewModel
+    local race=vm:GetCurrentRace():ToString()
+    local extended,added=pcall(function()
+        local rows,n=vm.RaceModificationProperties,0
+        for i=1,#rows do
+            local labels=rows[i].HeaderLabes
+            if #labels==PRESETS_INDEX then
+                labels[PRESETS_INDEX+1]=FText(s.ru and "Облики" or "Presets")
+                n=n+1
+            end
+        end
+        return string.format("%d of %d races extended",n,#rows)
+    end)
+    local ok,seen=pcall(function() return #vm:GetRaceModificationProperties(race).HeaderLabes end)
+    m.Header:OnRaceChange(race)
+    s.tab=m.Header.ButtonsBox:GetChildAt(PRESETS_INDEX)
+    log(string.format("tab labels: %s; race %s sees %s labels; header buttons %d",extended and added or ("error "..tostring(added)),
+        race,ok and tostring(seen) or ("error "..tostring(seen)),m.Header.ButtonsBox:GetChildrenCount()))
 end
 local function attach(m)
     if not valid(m) or not valid(m.Header) or not valid(m.PageSwitcher) or not valid(m.PageSwitcher.RacePage) then return false end
     local h=m.Header
     if current and valid(current.menu) and current.menu:GetAddress()==m:GetAddress() and valid(current.tab) then return true end
     local box=h.ButtonsBox
-    if not valid(box) or box:GetChildrenCount()~=5 or not valid(m.PageSwitcher:GetParent()) then return false end
+    -- five stock buttons, or six when the view model already carries the sixth label from an earlier opening
+    local buttons=valid(box) and box:GetChildrenCount() or 0
+    if buttons~=PRESETS_INDEX and buttons~=PRESETS_INDEX+1 or not valid(m.PageSwitcher:GetParent()) then return false end
+    local pages=m.PageSwitcher:GetSwitcher()
+    if not valid(pages) or pages:GetChildrenCount()~=PRESETS_INDEX then return false end
     local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
     local locale=StaticFindObject("/Script/Engine.Default__KismetInternationalizationLibrary")
     local ru=locale:GetCurrentLanguage():ToString():sub(1,2)=="ru"
     local s={menu=m,ru=ru,rows={},page=1,buttons={},open=false,event=tabEvent,index=h.CurrentIndex}
-    local shown=m.PageSwitcher:GetVisibility()
-    if shown~=2 then s.visibility=shown end
     local frame=m.PageSwitcher:GetParent()
-    local panel=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),frame:GetOuter(),FName("KrinikPresetsPage"))
+    local tree=frame:GetOuter()
+    -- The page is the switcher's sixth child: NavigateToIndex(5) shows it, every other index hides it. [NOT-TESTED]
+    local panel=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),tree,FName("KrinikPresetsPage"))
     assert(valid(panel),"Canvas unavailable")
     s.panel=panel
-    panel:SetVisibility(1)
-    local slot=frame:GetParent():AddChildToCanvas(panel)
-    slot:SetLayout(frame.Slot:GetLayout())
-    slot:SetZOrder(frame.Slot:GetZOrder()+1)
-    local tree=frame:GetOuter()
+    panel:SetVisibility(4)
+    pages:AddChild(panel)
     local function raw(cls,n)
         return StaticConstructObject(StaticFindObject("/Script/UMG."..cls),tree,FName("KCS"..n))
     end
@@ -539,15 +550,11 @@ local function attach(m)
                 syncInput()
             end)
         end)
-        -- The header changes its index on a press, E/Q and the controller bumpers; the mod follows it. Populate rebuilds the
-        -- buttons from the menu's five labels and deletes extras, so the sixth tab is added again after it. [NOT-TESTED]
+        -- The header changes its index on a press, E/Q and the controller bumpers; the mod notes whether its page is open.
+        -- Populate now builds the sixth button from the labels itself, so nothing is re-added after it. [NOT-TESTED]
         local header="/Game/UI/Modern/GameMenuLayer/CharacterCreation/Common/WBP_Modern_CharacterCreation_Header.WBP_Modern_CharacterCreation_Header_C"
         RegisterHook(header..":SetButtonIndex",function() sync(current) end)
         RegisterHook(menuPath..":SwitchPage",function() sync(current) end)
-        RegisterHook(header..":Populate",function(ctx)
-            local s=current
-            if s and valid(s.menu) and valid(ctx:get()) and ctx:get():GetAddress()==s.menu.Header:GetAddress() then addTab(s) end
-        end)
         local function follow() ExecuteInGameThreadAfterFrames(1,function() syncInput() end) end
         for _,fn in ipairs({"/Game/UI/Modern/Prefabs/WBP_ModernPrefab_EditableText.WBP_ModernPrefab_EditableText_C:BndEvt__WBP_LegacyPrefab_EditableText_EditableText_K2Node_ComponentBoundEvent_1_VOnFocusEvent__DelegateSignature",
             "/Script/Altar.VAltarNavigableEditableText:StartEditText","/Script/Altar.VAltarNavigableEditableText:StopEditText"}) do
