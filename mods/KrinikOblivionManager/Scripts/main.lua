@@ -86,9 +86,35 @@ local function place(root,widget,w,h,x,y)
     slot:SetSize({X=w,Y=h})
     slot:SetZOrder(70)
 end
+-- The KOMP logo stands beside the game's own title from the "Press any key"
+-- screen on (owner, 19 December 2026). On that screen the stock Logo is hidden
+-- at every start and the onboarding title page fades the title in through its
+-- ColorAndOpacity.A (fades122, EXP-0669); after the press the stock Logo is
+-- shown. Follow whichever of the two is visible. The page class is checked
+-- once per page object, not every tick.
+-- [TESTED: 2026-12-19 · title page, key press, Settings, Mods, exit dialog in game · KUMM testcases/reports/2026-12-19_komp_logo050.md]
+local function logoOpacity(owner,onboarding)
+    local source=owner.Logo
+    if not valid(source) or not source:IsVisible() then
+        if not valid(onboarding) or not onboarding:IsVisible() then return 0 end
+        source=onboarding:GetCurrentPage()
+        if not valid(source) or not source:IsVisible() then return 0 end
+        local page=source:GetAddress()
+        if active.titlePage~=page then
+            active.titlePage=page
+            active.isTitle=source:GetClass():GetFName():ToString()=="WBP_Modern_Onboarding_TitleScreen_C"
+        end
+        if not active.isTitle then return 0 end
+    end
+    local alpha=source.ColorAndOpacity.A
+    if type(alpha)~="number" then alpha=alpha:get() end
+    return math.max(0,math.min(1,alpha*source:GetRenderOpacity()))
+end
+
 -- Both the stock logo and the native button row are children of ButtonPanel.
 -- Attach a single group to that same panel. It inherits the engine's fades,
 -- visibility and clipping, including the New Game transition into Bink.
+-- Child 0 is the logo, child 1 the version line, child 2 the feedback button.
 local function addImage(tree,parent,owner,name,file,w,h,x,y)
     local render=StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
     local texture=render:ImportFileAsTexture2D(owner,mod.."\\"..file)
@@ -119,16 +145,19 @@ local function attach(owner,panel)
     if not group then
         group=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),tree,FName("KrinikManagerPanel"))
         group:SetVisibility(1)
-        group:SetRenderOpacity(0)
         addImage(tree,group,owner,"KrinikManagerLogo","logo.png",380,168,0,0)
         addImage(tree,group,owner,"KrinikManagerVersion","version.png",160,36,110,167)
         local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
         local button=ui:Create(owner,cls,owner:GetOwningPlayer())
         if not valid(button) then error("Cannot create feedback button") end
         place(group,button,190,42,95,206)
+        -- Each part fades on its own; the group itself stays opaque.
+        for i=0,2 do group:GetChildAt(i):SetRenderOpacity(0) end
         place(panel,group,380,250,42,38)
         index=panel:GetChildrenCount()-1
     end
+    -- A group reused after a mod restart may still carry the old whole-group fade.
+    group:SetRenderOpacity(1)
     local button=group:GetChildAt(2)
     button:SetButtonText(FText(label(english())))
     active={panel=panel:GetAddress(),index=index,button=button:GetAddress(),refresh=true}
@@ -192,17 +221,33 @@ local function sync(owner)
     local onboarding=owner.OnboardingMenu
     local shown=owner.MainMenuStarted and panel:IsVisible()
         and valid(row) and row:IsVisible() and not (valid(onboarding) and onboarding:IsVisible())
+    -- The version line and the button fade in with the native row after a key
+    -- press; the logo follows the game's logo, also before the press.
     local opacity=shown and row:GetRenderOpacity() or 0
+    -- A failure in the logo source must not stop the version and the button.
+    local ok,logo=pcall(logoOpacity,owner,onboarding)
+    if not ok then
+        if active.logoError~=tostring(logo) then active.logoError=tostring(logo);log(active.logoError) end
+        logo=0
+    end
     local blur=owner.BG_Blur_BlockMouseInputWhileInAnotherMenu
     local blocked=valid(blur) and blur:IsVisible() or false
     local visible=opacity>0
-    if active.opacity==opacity and not active.refresh and active.blocked==blocked then return end
+    if active.opacity==opacity and active.logo==logo and not active.refresh and active.blocked==blocked then return end
     local group=panel:GetChildAt(active.index)
     if not valid(group) or group:GetFName():ToString()~="KrinikManagerPanel" then active=nil;return end
-    if active.opacity~=opacity then group:SetRenderOpacity(opacity);active.opacity=opacity end
-    if active.shown~=visible or active.blocked~=blocked then
-        group:SetVisibility(visible and (blocked and 3 or 4) or 1)
+    if active.logo~=logo then group:GetChildAt(0):SetRenderOpacity(logo);active.logo=logo end
+    if active.opacity~=opacity then
+        group:GetChildAt(1):SetRenderOpacity(opacity)
+        group:GetChildAt(2):SetRenderOpacity(opacity)
+        active.opacity=opacity
+    end
+    local any=visible or logo>0
+    if active.shown~=visible or active.any~=any or active.blocked~=blocked then
+        -- Only the logo on screen: nothing in the group takes the mouse.
+        group:SetVisibility(any and ((blocked or not visible) and 3 or 4) or 1)
         active.shown=visible
+        active.any=any
         active.blocked=blocked
         active.refresh=visible
     end
