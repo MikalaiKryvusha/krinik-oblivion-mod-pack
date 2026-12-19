@@ -309,9 +309,10 @@ local function nameBox(s)
     local ok,box=pcall(function() return s.menu.PageSwitcher.OverviewPage.PlayerNameEditableText end)
     return ok and valid(box) and box or nil
 end
+-- The layer lives while the editor exists; its close event removes it (visibility is false while it fades in).
 syncInput=function()
     local s=current
-    if not s or not valid(s.menu) or not s.menu:IsVisible() then return setInput(nil) end
+    if not s or not valid(s.menu) then return setInput(nil) end
     local box=nameBox(s)
     local ok,on=pcall(function() return box and box:GetIsEditing() end)
     setInput((s.mode or (ok and on)) and "typing" or "pages")
@@ -523,21 +524,24 @@ local function attach(m)
             end)
         end)
         -- E past «Обзор» opens «Облики»; Q from «Облики» returns to «Обзор» (the game stops at its own last page).
+        -- The game skips SwitchPage at its last page (run 17), so follow the menu's own Next/Previous page input events.
         local before,presetsOpen
-        RegisterHook(menuPath..":SwitchPage",function(ctx)
+        local function remember()
             local s=current
             if s and valid(s.menu) then before,presetsOpen=s.menu.Header.CurrentIndex,s.open end
-        end,function(ctx,offset,absolute)
+        end
+        local function turned(step)
             local s=current
-            if not s or not valid(s.menu) or s.mode or absolute:get() then return end
-            local step=offset:get()
+            if not s or not valid(s.menu) or s.mode then return end
             if step==1 and before==4 and not presetsOpen then
                 press(s,"tab")
             elseif step==-1 and presetsOpen then
                 local overview=s.menu.Header.ButtonsBox:GetChildAt(4)
                 overview[tabEvent](overview)
             end
-        end)
+        end
+        RegisterHook(menuPath..":InpActEvt_IA_UI_Specific_Common_NextMenu_K2Node_EnhancedInputActionEvent_0",remember,function() turned(1) end)
+        RegisterHook(menuPath..":InpActEvt_IA_UI_Specific_Common_PreviousMenu_K2Node_EnhancedInputActionEvent_1",remember,function() turned(-1) end)
         local function follow() ExecuteInGameThreadAfterFrames(1,function() syncInput() end) end
         for _,fn in ipairs({"/Game/UI/Modern/Prefabs/WBP_ModernPrefab_EditableText.WBP_ModernPrefab_EditableText_C:BndEvt__WBP_LegacyPrefab_EditableText_EditableText_K2Node_ComponentBoundEvent_1_VOnFocusEvent__DelegateSignature",
             "/Script/Altar.VAltarNavigableEditableText:StartEditText","/Script/Altar.VAltarNavigableEditableText:StopEditText"}) do
@@ -548,7 +552,12 @@ local function attach(m)
             if current and valid(current.menu) and valid(ctx:get()) and ctx:get():GetAddress()==current.menu:GetAddress() then setInput(nil) end
         end)
         -- Safety: in the world E is «Активировать»; any finished load drops the editor layers if the editor is gone.
-        RegisterHook("/Script/Altar.VEnhancedAltarPlayerController:OnLoadFinished",function() syncInput() end)
+        -- The cell load also finishes while the editor fades in (run 16), so ask whether the menu is activated, not visible.
+        RegisterHook("/Script/Altar.VEnhancedAltarPlayerController:OnLoadFinished",function()
+            local s=current
+            local ok,active=pcall(function() return s.menu:IsActivated() end)
+            if not s or not valid(s.menu) or (ok and not active) then setInput(nil) end
+        end)
         hooked=true
     end
     s.buttons.import:SetIsEnabled(false)
