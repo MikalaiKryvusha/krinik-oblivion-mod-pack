@@ -40,15 +40,21 @@ local function modal(s,mode)
         s.input:SetKeyboardFocus()
     end
 end
-local function switch(s,on)
+-- «Облики» is the header's own sixth tab, created by its CreateButton in attach (research 199): the game bounds E/Q, lights
+-- the header and switches the tab itself. The mod only shows its page while the header's current index is the tab's index
+-- (sync below). [NOT-TESTED]
+local PRESETS_INDEX=5
+local function show(s,on)
+    if on==s.open then return end
     local m=s.menu
     modal(s,nil)
+    if on then
+        local v=m.PageSwitcher:GetVisibility()
+        if v~=2 then s.visibility=v end
+    end
     s.open=on
     s.panel:SetVisibility(on and 4 or 1)
     m.PageSwitcher:SetVisibility(on and 2 or s.visibility)
-    s.tab:SetIsSelected(on)
-    local index=m.Header.CurrentIndex
-    if index>=0 and index<5 then m.Header.ButtonsBox:GetChildAt(index):SetIsSelected(not on) end
 end
 local created=require("created")
 local function paint(s,message)
@@ -84,6 +90,15 @@ local function refresh(s,notice)
         if s.slot==name then s.scroll:ScrollWidgetIntoView(button,false,0,0) end
     end
     paint(s,notice)
+end
+-- The header's index is the one source: index 5 shows «Облики», any other index the stock page it names. [NOT-TESTED]
+local function sync(s)
+    if not s or not valid(s.menu) then return end
+    local i=s.menu.Header.CurrentIndex
+    if i~=PRESETS_INDEX then s.last=i end
+    local on=i==PRESETS_INDEX
+    if on and not s.open then s.slot=nil;refresh(s) end
+    show(s,on)
 end
 local function startExport(s,file)
     if s.request then return end
@@ -213,13 +228,12 @@ local function press(s,k)
         log(mode.." completed")
         return
     end
-    if k=="tab" then
-        if not s.open then s.visibility=s.menu.PageSwitcher:GetVisibility();s.slot=nil;refresh(s) end
-        switch(s,not s.open)
+    if not s.open then return end
+    if k=="back" then
+        local b=s.menu.Header.ButtonsBox:GetChildAt(s.last or 4)
+        if valid(b) then b[tabEvent](b) end
         return
     end
-    if not s.open then return end
-    if k=="back" then switch(s,false);return end
     if type(k)=="number" then
         if s.files[k]==s.slot then s.slot=nil else s.slot=s.files[k] end
         paint(s)
@@ -230,12 +244,7 @@ end
 local function handle(obj,k)
     local s=current
     if not s or not valid(s.menu) or not valid(obj) then return end
-    if k=="tab" then
-        if not valid(s.tab) or obj:GetAddress()~=s.tab:GetAddress() then
-            if s.open then switch(s,false) end
-            return
-        end
-    elseif k=="item" then
+    if k=="item" then
         k=nil
         for key,b in pairs(s.buttons) do
             if valid(b) and obj:GetAddress()==b:GetAddress() then k=key;break end
@@ -317,6 +326,14 @@ syncInput=function()
     local ok,on=pcall(function() return box and box:GetIsEditing() end)
     setInput((s.mode or (ok and on)) and "typing" or "pages")
 end
+-- The sixth tab through the header's own CreateButton (label, index), so the header binds it and counts it. [NOT-TESTED]
+local function addTab(s)
+    local h=s.menu.Header
+    if h.ButtonsBox:GetChildrenCount()<=PRESETS_INDEX then
+        h:CreateButton(FText(s.ru and "Облики" or "Presets"),PRESETS_INDEX)
+    end
+    s.tab=h.ButtonsBox:GetChildAt(PRESETS_INDEX)
+end
 local function attach(m)
     if not valid(m) or not valid(m.Header) or not valid(m.PageSwitcher) or not valid(m.PageSwitcher.RacePage) then return false end
     local h=m.Header
@@ -326,7 +343,9 @@ local function attach(m)
     local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
     local locale=StaticFindObject("/Script/Engine.Default__KismetInternationalizationLibrary")
     local ru=locale:GetCurrentLanguage():ToString():sub(1,2)=="ru"
-    local s={menu=m,ru=ru,rows={},page=1,buttons={},open=false,event=tabEvent}
+    local s={menu=m,ru=ru,rows={},page=1,buttons={},open=false,event=tabEvent,index=h.CurrentIndex}
+    local shown=m.PageSwitcher:GetVisibility()
+    if shown~=2 then s.visibility=shown end
     local frame=m.PageSwitcher:GetParent()
     local panel=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),frame:GetOuter(),FName("KrinikPresetsPage"))
     assert(valid(panel),"Canvas unavailable")
@@ -486,7 +505,6 @@ local function attach(m)
             local target=obj:GetClass():GetFullName():match("^[^ ]+ (.+)$")
             RegisterHook(target..":"..ev,function(ctx) handle(ctx:get(),key) end)
         end
-        hook(box:GetChildAt(0),tabEvent,"tab")
         hook(s.buttons.import,"BP_OnClicked","item")
         hook(s.footer,footerEvent,"back")
         hook(s.footer,"LeftButtonClick","prev")
@@ -510,9 +528,7 @@ local function attach(m)
         RegisterHook(hintClass..":SetInputBrush",refreshHint)
         RegisterHook(menuPath..":GoToPage",function(ctx)
             local s=current
-            if s and s.open and not s.mode and valid(s.menu) and valid(ctx:get()) and ctx:get():GetAddress()==s.menu:GetAddress() then
-                switch(s,false)
-            end
+            if s and valid(s.menu) and valid(ctx:get()) and ctx:get():GetAddress()==s.menu:GetAddress() then sync(s) end
             -- «Обзор» puts the name field into editing on its own and E typed «у» (19 December): leave it unfocused,
             -- the player clicks the field to type. Then the keyboard layer follows the field.
             ExecuteInGameThreadAfterFrames(2,function()
@@ -523,25 +539,15 @@ local function attach(m)
                 syncInput()
             end)
         end)
-        -- E past «Обзор» opens «Облики»; Q from «Облики» returns to «Обзор» (the game stops at its own last page).
-        -- The game skips SwitchPage at its last page (run 17), so follow the menu's own Next/Previous page input events.
-        local before,presetsOpen
-        local function remember()
+        -- The header changes its index on a press, E/Q and the controller bumpers; the mod follows it. Populate rebuilds the
+        -- buttons from the menu's five labels and deletes extras, so the sixth tab is added again after it. [NOT-TESTED]
+        local header="/Game/UI/Modern/GameMenuLayer/CharacterCreation/Common/WBP_Modern_CharacterCreation_Header.WBP_Modern_CharacterCreation_Header_C"
+        RegisterHook(header..":SetButtonIndex",function() sync(current) end)
+        RegisterHook(menuPath..":SwitchPage",function() sync(current) end)
+        RegisterHook(header..":Populate",function(ctx)
             local s=current
-            if s and valid(s.menu) then before,presetsOpen=s.menu.Header.CurrentIndex,s.open end
-        end
-        local function turned(step)
-            local s=current
-            if not s or not valid(s.menu) or s.mode then return end
-            if step==1 and before==4 and not presetsOpen then
-                press(s,"tab")
-            elseif step==-1 and presetsOpen then
-                local overview=s.menu.Header.ButtonsBox:GetChildAt(4)
-                overview[tabEvent](overview)
-            end
-        end
-        RegisterHook(menuPath..":InpActEvt_IA_UI_Specific_Common_NextMenu_K2Node_EnhancedInputActionEvent_0",remember,function() turned(1) end)
-        RegisterHook(menuPath..":InpActEvt_IA_UI_Specific_Common_PreviousMenu_K2Node_EnhancedInputActionEvent_1",remember,function() turned(-1) end)
+            if s and valid(s.menu) and valid(ctx:get()) and ctx:get():GetAddress()==s.menu.Header:GetAddress() then addTab(s) end
+        end)
         local function follow() ExecuteInGameThreadAfterFrames(1,function() syncInput() end) end
         for _,fn in ipairs({"/Game/UI/Modern/Prefabs/WBP_ModernPrefab_EditableText.WBP_ModernPrefab_EditableText_C:BndEvt__WBP_LegacyPrefab_EditableText_EditableText_K2Node_ComponentBoundEvent_1_VOnFocusEvent__DelegateSignature",
             "/Script/Altar.VAltarNavigableEditableText:StartEditText","/Script/Altar.VAltarNavigableEditableText:StopEditText"}) do
@@ -562,11 +568,7 @@ local function attach(m)
     end
     s.buttons.import:SetIsEnabled(false)
     s.buttons.delete:SetIsEnabled(false)
-    s.tab=ui:Create(m,box:GetChildAt(0):GetClass(),m:GetOwningPlayer())
-    box:AddChildToHorizontalBox(s.tab):SetPadding(h.ButtonPadding)
-    s.tab:UpdateText(FText(ru and "Облики" or "Presets"))
-    -- A new header button starts lit; only the open page is lit (owner, 19 December 20:44).
-    s.tab:SetIsSelected(false)
+    addTab(s)
     current=s
     -- The editor is still fading in (not visible yet): take the page layer now, so the game draws E from the first
     -- frame instead of None (owner saw None at the start, 19 December 20:56); re-check once it shows.

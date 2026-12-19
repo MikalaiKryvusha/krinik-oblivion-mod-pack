@@ -187,9 +187,17 @@ function M.load(n,menu,original)
         local target=data[field]
         if target and target~=old[field] then
             assert(type(target)=="string" and target:match("^/Game/[%w_/]+%.[%w_]+$"),"Invalid asset")
-            trace("load "..field.." "..target)
-            local obj=LoadAsset(target)
-            trace("loaded "..field)
+            -- An asset the game already holds is taken as it is; only a missing one is loaded, on this later game-thread
+            -- pass (bug 199: LoadAsset inside the click hung the game; EXP-0059: a failed synchronous load can abort later).
+            -- [NOT-TESTED]
+            local obj=StaticFindObject(target)
+            if valid(obj) then
+                trace("found "..field.." "..target)
+            else
+                trace("load "..field.." "..target)
+                obj=LoadAsset(target)
+                trace("loaded "..field)
+            end
             -- After a race change a slot can be empty (eyes in bug 199, run 9): then check against the slot's base class.
             local cls=valid(p[field]) and p[field]:GetClass() or (base[field] and StaticFindObject(base[field]))
                 or (valid(p.Hair) and p.Hair:GetClass())
@@ -215,6 +223,9 @@ function M.load(n,menu,original)
         local page=menu.PageSwitcher.OverviewPage
         local box=page.PlayerNameEditableText
         box:SetUserInputText(FText(data.Name))
+        -- An empty name reaches the model («Имя не может быть пустым») but the field kept showing the old name (bug 199,
+        -- run 19); clearing the inner text box shows the hint, as when the player erases the name. [NOT-TESTED]
+        box:GetEditableText():SetText(FText(data.Name))
         if data.Name=="" or box.VAltarEditableTextViewModel:GetUserInputTextValidityCode()==0 then
             page:BndEvt__WBP_Modern_CharacterCreation_OverviewPage_PlayerNameEditableText_K2Node_ComponentBoundEvent_0_OnValueCommittedDelegate__DelegateSignature(FText(data.Name))
         end
