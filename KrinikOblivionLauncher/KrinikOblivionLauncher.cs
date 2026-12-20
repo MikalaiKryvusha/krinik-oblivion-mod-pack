@@ -612,7 +612,7 @@ sealed class Launcher
         // Нижний ряд слева: «О сборке» · «Руководство» · «Отзыв» (Николай 2026-12-11 22:17–22:21; лист S2).
         var low = new List<MetalButton> { about, guide, feedback };
         mainAction = null;
-        string plateBuild = null, plateBuildNo = null, plateLauncher = null;
+        Feed.Release plateBuild = null, plateLauncher = null;
 
         if (job != null) id = JobScreen(rows, out what, out percent, mid);
         else if (searching)
@@ -661,14 +661,14 @@ sealed class Launcher
             // Сборка в запретной папке (never.txt): «Играть» и «Удалить сборку» остаются, плашки обновления нет — каждое «Обновить сборку» кончалось бы
             // отказом u.never (судья 2026-11-20, круг 3, находка 4). [NOT-TESTED]
             if (Games.Never(game.Dir)) r = null;
-            if (r != null && Feed.Newer(r.Number, installed)) { id = "update"; plateBuild = Ui.T("plate.build").Replace("{1}", r.GameVersion ?? GameShown()); plateBuildNo = r.Number.ToString(); }
+            if (r != null && Feed.Newer(r.Number, installed)) { id = "update"; plateBuild = r; }
         }
         else id = FoundScreen(rows, ref gold, ref goldOn);
 
         // Вышел лаунчер новее — строка и кнопка на плашке, пока не идёт другое дело и не открыт выбор копии.
         if (job == null && !searching && !chooser.Visible && feed?.Launcher != null && Feed.Newer(feed.Launcher.Number, BuildInfo.LauncherVersion))
-            plateLauncher = Ui.T("plate.launcher");
-        plate.Set(plateBuild, plateBuildNo, plateLauncher, feed?.Launcher?.Number?.ToString());
+            plateLauncher = feed.Launcher;
+        plate.Set(plateBuild, plateLauncher);
 
         // Плашка сведений листа начинается названием игры (stronghold-home: «Oblivion Remastered»), когда игра найдена и никакое дело не идёт.
         panel.Title = Skin.On && job == null && !searching && game != null ? "Oblivion Remastered" : null;
@@ -2823,7 +2823,7 @@ sealed class MetalWindow : Form
             {
                 // Вид Обливиона (план 84, шаг 5а; макет round-two.css × 0.75 = окно 960×540): «Играть» внизу справа (справа 35, снизу 40, 285×76, 28 px),
                 // над ней по центру кнопки середины (224×51, 16 px) и панель состояния; снизу слева ряд «Руководство», «Отзыв» (слева 35, шаг 190,
-                // 176×44, 18 px; Николай 22:17–22:21). Ссылки и «Что нового» на главном экране не показываются: их место — окно «О сборке». [NOT-TESTED]
+                // 176×44, 18 px; Николай 22:17–22:21). У каждой плашки своя кнопка заметок о выпуске. [NOT-TESTED]
                 const float K = .75f;
                 // Лист: ряд домашнего экрана (.rail) — 382 px, «Установить сборку» во всю его ширину, 28 px; меню установленной сборки (.menu-conan,
                 // «Играть» и «Настройки сборки» над ней) — 285 px. Признак меню — кнопка середины. [NOT-TESTED]

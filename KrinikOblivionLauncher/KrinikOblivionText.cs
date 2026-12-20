@@ -36,7 +36,7 @@ static class Ui
         S("lang.name.ru", "Русский", "Русский");
         S("lang.name.en", "English", "English");
         S("launcher.version", "Лаунчер {0}", "Launcher {0}");   // без двоеточия, как плашка макета KUIPS (TC L4)
-        S("notes", "Что нового", "What's new");
+        S("notes", "Что нового", "What’s new");
         S("link.Почта", "Почта", "Email");
         // --- кнопки столбика
         S("btn.play", "Играть", "Play");
@@ -126,8 +126,8 @@ static class Ui
         S("p.update", "Обновление сборки до {0}", "Updating the mod pack to {0}");
         S("p.launcher", "Обновление лаунчера до {0}", "Updating the launcher to {0}");
         // --- плашка обновлений
-        S("plate.build", "Вышла сборка {0} для игры {1}", "Mod pack {0} for game {1} is out");
-        S("plate.launcher", "Вышел лаунчер {0}", "Launcher {0} is out");
+        S("plate.build", "Новая версия сборки {0}", "New mod pack version {0}");
+        S("plate.launcher", "Новая версия лаунчера {0}", "New launcher version {0}");
         // --- выбор копии игры
         S("m.title", "Найдено копий игры: {0}", "Game copies found: {0}");
         S("m.text", "Выберите, в какую копию игры установить сборку. Лаунчер подберёт последнюю сборку для версии игры в выбранной копии.",

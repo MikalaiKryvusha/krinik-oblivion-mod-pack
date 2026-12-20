@@ -108,6 +108,16 @@ static class Feed
     const string FEED_VARIABLE = "KRINIK_LAUNCHER_FEED";
     public const string AGENT = "KrinikOblivionLauncher";
 
+    // Plan 147. Preserve the exact compatible tag, including RC spelling.
+    // GitHub release headings can lack IDs. The text fragment targets the visible heading.
+    public static string NotesUrl(Release release)
+    {
+        if (string.IsNullOrWhiteSpace(release?.Tag)) return null;
+        var heading = Ui.Current == Ui.Lang.Ru ? "Русский" : "English";
+        return "https://github.com/" + BuildInfo.FeedRepo + "/releases/tag/" + Uri.EscapeDataString(release.Tag)
+             + "#" + Uri.EscapeDataString(heading.ToLowerInvariant()) + ":~:text=" + Uri.EscapeDataString(heading);
+    }
+
     public static string Url
     {
         get
