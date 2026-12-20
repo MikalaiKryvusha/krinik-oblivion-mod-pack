@@ -180,6 +180,8 @@ In Russian, the full pack includes 120 community mods and Krinik's mods. In Engl
 
 ### Combat and gear
 
+In Full 0.4.1, [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/) slows time to 10% for 0.7 seconds when you kill a target or knock it unconscious, including with a touch spell. Version 1.0.0, build 2, built 20 December 2026 at 14:37:15 UTC+3.
+
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
 | 64 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
@@ -475,6 +477,8 @@ Thank you, and enjoy the game!
 | 63 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага. |
 
 ### Бой и снаряжение
+
+В полной сборке 0.4.1 мод [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/) замедляет время в десять раз на 0,7 секунды, когда вы убиваете цель или лишаете её сознания. Эффект срабатывает и при касании заклинанием. Версия 1.0.0, сборка 2 от 20 декабря 2026 года, 14:37:15 UTC+3.
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
