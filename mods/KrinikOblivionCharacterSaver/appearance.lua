@@ -4,7 +4,10 @@ local M={}
 local base64=require("character64")
 local assets={"FaceBaseMesh","Hair","Beard","Mustache","EyeMaterial","Eyebrows"}
 local maps={"FaceMorphValuesMap","SkinParametersMap","SkinColorsMapL"}
+local base={FaceBaseMesh="/Script/Engine.SkeletalMesh",EyeMaterial="/Script/Engine.MaterialInterface"}
 local function valid(o) return o and o:IsValid() end
+-- One line per import step: the last line before a stall names the step (bug 199).
+local function trace(text) print("[KrinikOblivionCharacterSaver] import: "..text.."\n") end
 local function actor()
     local a=FindFirstOf("BP_OblivionPlayerCharacter_C")
     assert(valid(a) and valid(a.Race) and valid(a.PhenotypeData),"No player phenotype")
@@ -142,6 +145,18 @@ local function number(v)
     assert(type(v)=="number" and math.abs(v)<=10000,"Invalid slider")
     return v
 end
+-- The hero's race (full name, as saved in presets) and sex.
+function M.current()
+    local a=actor()
+    return a.Race:GetFullName(),a.Sex
+end
+-- True while the hero's race or sex still differs from the selected file (the editor rebuilds the hero first).
+function M.mismatch(n,original)
+    local data,raw=M.data(n)
+    assert(raw==original,"Selected file has changed")
+    local race,sex=M.current()
+    return data.Race~=race or data.Sex~=sex
+end
 function M.load(n,menu,original)
     local data,raw=M.data(n)
     assert(raw==original,"Selected file has changed")
@@ -166,35 +181,58 @@ function M.load(n,menu,original)
             end
         end
     end
+    trace(("%s: %d value changes"):format(n,#changes))
     local look={}
     for _,field in ipairs(assets) do
         local target=data[field]
         if target and target~=old[field] then
             assert(type(target)=="string" and target:match("^/Game/[%w_/]+%.[%w_]+$"),"Invalid asset")
-            local obj=LoadAsset(target)
-            assert(valid(obj) and valid(p[field]) and obj:IsA(p[field]:GetClass()),"Incompatible "..field)
+            -- An asset the game already holds is taken as it is; only a missing one is loaded, on this later game-thread
+            -- pass (bug 199: LoadAsset inside the click hung the game; EXP-0059: a failed synchronous load can abort later).
+            -- [NOT-TESTED]
+            local obj=StaticFindObject(target)
+            if valid(obj) then
+                trace("found "..field.." "..target)
+            else
+                trace("load "..field.." "..target)
+                obj=LoadAsset(target)
+                trace("loaded "..field)
+            end
+            -- After a race change a slot can be empty (eyes in bug 199, run 9): then check against the slot's base class.
+            local cls=valid(p[field]) and p[field]:GetClass() or (base[field] and StaticFindObject(base[field]))
+                or (valid(p.Hair) and p.Hair:GetClass())
+            assert(valid(obj) and valid(cls) and obj:IsA(cls),"Incompatible "..field)
             look[field]=obj
         end
     end
     local age=number(data.SenescenceLevel)
     assert(age>=0 and age<=100,"Age outside range")
     -- All engine writes occur together, on the UI event's game thread.
+    trace("write assets and values")
     for field,obj in pairs(look) do p[field]=obj end
     for _,change in ipairs(changes) do p[change[1]]:Add(FName(change[2]),change[3]) end
     p.SenescenceLevel=age
     if data.OriginIndex==0 or data.OriginIndex==1 then
         local vm=menu.VRaceSexMenuViewModel
+        trace("origin "..tostring(data.OriginIndex))
         if data.OriginIndex~=vm:GetCurrentArchetype() then vm:UpdateArchetype(data.OriginIndex) end
     end
-    if type(data.Name)=="string" and data.Name~="" and utf8.len(data.Name)<=30 then
+    -- The name comes from the file as it is: an empty name clears the field (owner, 19 December 20:38).
+    if type(data.Name)=="string" and (utf8.len(data.Name) or 31)<=30 then
+        trace("name ["..data.Name.."]")
         local page=menu.PageSwitcher.OverviewPage
         local box=page.PlayerNameEditableText
         box:SetUserInputText(FText(data.Name))
-        if box.VAltarEditableTextViewModel:GetUserInputTextValidityCode()==0 then
+        -- An empty name reaches the model («Имя не может быть пустым») but the field kept showing the old name (bug 199,
+        -- run 19); clearing the inner text box shows the hint, as when the player erases the name. [NOT-TESTED]
+        box:GetEditableText():SetText(FText(data.Name))
+        if data.Name=="" or box.VAltarEditableTextViewModel:GetUserInputTextValidityCode()==0 then
             page:BndEvt__WBP_Modern_CharacterCreation_OverviewPage_PlayerNameEditableText_K2Node_ComponentBoundEvent_0_OnValueCommittedDelegate__DelegateSignature(FText(data.Name))
         end
     end
+    trace("refresh")
     a:RefreshAppearance(15)
+    trace("done")
     return true
 end
 return M

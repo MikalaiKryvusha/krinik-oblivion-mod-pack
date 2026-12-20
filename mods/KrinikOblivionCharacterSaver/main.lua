@@ -10,8 +10,10 @@ local footerEvent="BndEvt__WBP_Modern_CharacterCreation_PageFooter_FooterButton_
 local function valid(w) return w and w:IsValid() end
 local function log(text) print("[KrinikOblivionCharacterSaver] "..tostring(text).."\n") end
 local current,hooked
+local syncInput
 local function modal(s,mode)
     s.mode=mode
+    if syncInput then ExecuteInGameThreadAfterFrames(1,function() syncInput() end) end
     s.menu.Header:SetIsEnabled(not mode)
     s.content:SetVisibility(mode and 3 or 4)
     s.cover:SetVisibility(mode and 0 or 1)
@@ -38,15 +40,15 @@ local function modal(s,mode)
         s.input:SetKeyboardFocus()
     end
 end
-local function switch(s,on)
-    local m=s.menu
+-- «Облики» is the editor's own sixth tab and page (research 199): a sixth label in every race's HeaderLabes makes the header
+-- build the button (OnRaceChange → Populate) and the menu's GetMaxTabValue let E/Q and the bumpers reach it; the page is the
+-- sixth child of the page switcher's WidgetSwitcher, so the menu's SwitchPage → NavigateToIndex(5) shows and hides it.
+-- The mod draws nothing over the editor and only notes whether its page is open. [NOT-TESTED]
+local PRESETS_INDEX=5
+local function show(s,on)
+    if on==s.open then return end
     modal(s,nil)
     s.open=on
-    s.panel:SetVisibility(on and 4 or 1)
-    m.PageSwitcher:SetVisibility(on and 2 or s.visibility)
-    s.tab:SetIsSelected(on)
-    local index=m.Header.CurrentIndex
-    if index>=0 and index<5 then m.Header.ButtonsBox:GetChildAt(index):SetIsSelected(not on) end
 end
 local created=require("created")
 local function paint(s,message)
@@ -82,6 +84,15 @@ local function refresh(s,notice)
         if s.slot==name then s.scroll:ScrollWidgetIntoView(button,false,0,0) end
     end
     paint(s,notice)
+end
+-- The header's index is the one source: index 5 shows «Облики», any other index the stock page it names. [NOT-TESTED]
+local function sync(s)
+    if not s or not valid(s.menu) then return end
+    local i=s.menu.Header.CurrentIndex
+    if i~=PRESETS_INDEX then s.last=i end
+    local on=i==PRESETS_INDEX
+    if on and not s.open then s.slot=nil;refresh(s) end
+    show(s,on)
 end
 local function startExport(s,file)
     if s.request then return end
@@ -120,6 +131,66 @@ local function startExport(s,file)
     if not ok then fail(err) end
 end
 
+-- LoadAsset inside a UI click hook stalls the game (bug 199, run 7), so the import runs on later game-thread passes:
+-- race and sex first, through the editor's own race list and body buttons, then face, hair and name, then «Обзор».
+local sexEvent="BndEvt__WBP_Modern_CharacterCreation_IdentityPage_BodyButtonWrapper_%s_K2Node_ComponentBoundEvent_%d_OnIDClicked__DelegateSignature"
+local function raceItem(menu,race)
+    local want=tostring(race):match("/([%w_]+)%.[%w_]+$")
+    local view=menu.PageSwitcher.RacePage.RacePortraitTileView
+    for i=0,view.TileView:GetNumItems()-1 do
+        local item=view.TileView:GetItemAt(i)
+        if item:GetName():ToString():gsub(" ","")==want then return view,item end
+    end
+    error("Unknown race "..tostring(want))
+end
+local function importLater(s,slot,original)
+    s.info:SetText(FText(s.ru and "Загрузка героя…" or "Loading the character…"))
+    local tries=0
+    local function finish(ok,why)
+        if not valid(s.menu) then return end
+        if ok==true then
+            s.info:SetText(FText(s.ru and "Герой загружен" or "Character loaded"))
+            log("import completed "..slot)
+            -- Press the «Обзор» header button like the player: the page and the header selection change together.
+            local overview=s.menu.Header.ButtonsBox:GetChildAt(4)
+            overview[tabEvent](overview)
+        else
+            s.info:SetText(FText(s.ru and "Не удалось загрузить героя" or "Could not load the character"))
+            log("import failed "..slot..": "..tostring(why))
+        end
+    end
+    local function apply()
+        if not valid(s.menu) then return end
+        local ok,res=pcall(function()
+            if preset.mismatch(slot,original) and tries<30 then
+                tries=tries+1
+                ExecuteInGameThreadAfterFrames(2,apply)
+                return "wait"
+            end
+            return preset.load(slot,s.menu,original)
+        end)
+        if ok and res=="wait" then return end
+        finish(ok and res,res)
+    end
+    ExecuteInGameThreadAfterFrames(1,function()
+        if not valid(s.menu) then return end
+        local ok,err=pcall(function()
+            local data=preset.data(slot)
+            local race,sex=preset.current()
+            if data.Race~=race then
+                local view,item=raceItem(s.menu,data.Race)
+                view:BP_OnItemClicked(item)
+            end
+            if data.Sex~=sex then
+                local page=s.menu.PageSwitcher.IdentityPage
+                local female=data.Sex==1
+                page[sexEvent:format(female and "B" or "A",female and 1 or 0)](page,female and 1 or 0)
+            end
+        end)
+        if not ok then return finish(false,err) end
+        ExecuteInGameThreadAfterFrames(2,apply)
+    end)
+end
 local function press(s,k)
     if not valid(s.menu) or not valid(s.panel) then return end
     if s.mode then
@@ -139,10 +210,9 @@ local function press(s,k)
             end
             return startExport(s,file)
         elseif mode=="import" then
-            local ok=preset.load(s.slot,s.menu,s.original)
             modal(s,nil)
-            if ok then s.info:SetText(FText(s.ru and "Герой загружен" or "Character loaded"))
-            else s.info:SetText(FText(s.ru and "Выберите ту же расу и пол" or "Match the race and sex")) end
+            importLater(s,s.slot,s.original)
+            return
         elseif mode=="delete" then
             preset.remove(s.slot,s.original)
             s.slot=nil
@@ -152,13 +222,12 @@ local function press(s,k)
         log(mode.." completed")
         return
     end
-    if k=="tab" then
-        if not s.open then s.visibility=s.menu.PageSwitcher:GetVisibility();s.slot=nil;refresh(s) end
-        switch(s,not s.open)
+    if not s.open then return end
+    if k=="back" then
+        local b=s.menu.Header.ButtonsBox:GetChildAt(s.last or 4)
+        if valid(b) then b[tabEvent](b) end
         return
     end
-    if not s.open then return end
-    if k=="back" then switch(s,false);return end
     if type(k)=="number" then
         if s.files[k]==s.slot then s.slot=nil else s.slot=s.files[k] end
         paint(s)
@@ -169,12 +238,7 @@ end
 local function handle(obj,k)
     local s=current
     if not s or not valid(s.menu) or not valid(obj) then return end
-    if k=="tab" then
-        if not valid(s.tab) or obj:GetAddress()~=s.tab:GetAddress() then
-            if s.open then switch(s,false) end
-            return
-        end
-    elseif k=="item" then
+    if k=="item" then
         k=nil
         for key,b in pairs(s.buttons) do
             if valid(b) and obj:GetAddress()==b:GetAddress() then k=key;break end
@@ -188,9 +252,9 @@ local function handle(obj,k)
         field:SetText(FText(s.ru and "Ошибка файла героя" or "Character file error"))
     end
 end
--- The active keyboard map may contain only None and a shoulder button.
--- Leave mapped keys, controller hints and bindings alone. Keep the space
--- so the page titles do not move on an input method change.
+-- The stock keyboard map gives the next page no key: the right hint reads None and E is «Выбрать» (bug 199, run 8).
+-- This mod binds E to the next page, so the right hint shows E to the right of all tabs. Another hint that reads None
+-- is hidden. Controller hints and the stock bindings stay as they are; the space is kept so titles do not move.
 local function syncHints(header)
     if not valid(header) or not valid(header.HorizontalBox) then return end
     local bar=header.HorizontalBox
@@ -203,31 +267,128 @@ local function syncHints(header)
                 local label=hint.InputKeyText
                 if valid(box) and box:IsVisible() and valid(label) and valid(label.text_block)
                     and label.text_block:GetText():ToString()=="None" then
-                    box:SetVisibility(2)
+                    if name=="TabButton_Right" then label.text_block:SetText(FText("E")) else box:SetVisibility(2) end
                 end
             end
         end
     end
+end
+-- Keyboard pages (bug 199; owner 19 December 20:50: E and Q turn pages unless a name is being typed, then they type).
+-- The game maps E to the next page in IMC_UI_Specific_Common_SwitchTab, but IMC_UI_Generic_BasicNavigation maps E to
+-- «Выбрать» above it: E pressed whatever had focus (it changed the hero's sex on «Тело») and the hint read None.
+-- Two small layers go above both while the editor is open: «Pages» E -> next page; «Typing» E and Q -> an empty action,
+-- so the letters reach the text field and no page turns. Trigger: editor ready, page change, name field focus, dialog.
+local NEXT_PAGE="/Game/Dev/Input/UserInterface/InputActions/Specific/Common/IA_UI_Specific_Common_NextMenu.IA_UI_Specific_Common_NextMenu"
+local layers,idleAction,inputMode={},nil,nil
+local function subsystem()
+    local sub=FindFirstOf("EnhancedInputLocalPlayerSubsystem")
+    return valid(sub) and sub or nil
+end
+-- The game's Accept action as its own keyboard map holds it (IMC_UI_Generic_BasicNavigation: E → IA_UI_Generic_Accept, probe kcskeys).
+-- Called once, when the «Pages» layer is first built (the layer is kept), so one pass over the loaded contexts per session.
+local function gameAccept()
+    for _,ctx in ipairs(FindAllOf("InputMappingContext") or {}) do
+        if valid(ctx) and ctx:GetFName():ToString()=="IMC_UI_Generic_BasicNavigation" then
+            local maps=ctx.Mappings
+            for i=1,#maps do
+                local a=maps[i].Action
+                if valid(a) and a:GetFName():ToString()=="IA_UI_Generic_Accept" then return a end
+            end
+        end
+    end
+end
+local function layer(sub,name,keys)
+    if valid(layers[name]) then return layers[name] end
+    local ctx=StaticConstructObject(StaticFindObject("/Script/EnhancedInput.InputMappingContext"),sub,FName("KCS_"..name))
+    for key,action in pairs(keys) do ctx:MapKey(action,{KeyName=FName(key)}) end
+    layers[name]=ctx
+    return ctx
+end
+local function setInput(mode)
+    if mode==inputMode then return end
+    local sub=subsystem()
+    if not sub then return end
+    for _,ctx in pairs(layers) do if valid(ctx) then sub:RemoveMappingContext(ctx,{}) end end
+    inputMode=mode
+    if mode=="pages" then
+        local nextPage=StaticFindObject(NEXT_PAGE)
+        if valid(nextPage) then
+            local keys={E=nextPage}
+            -- «Выбрать» keeps a keyboard key while E turns pages: Enter → the game's own Accept action (Nikolai, 19 December 23:29:
+            -- Enter for «Выбрать», only in the editor; the empty footer icon of run 30). Other menus keep E: the layer lives only
+            -- while the editor is open. [NOT-TESTED]
+            if not valid(layers.Pages) then
+                local accept=gameAccept()
+                if accept then keys.Enter=accept else log("no game Accept action: Enter left unmapped") end
+            end
+            sub:AddMappingContext(layer(sub,"Pages",keys),10000,{})
+        end
+    elseif mode=="typing" then
+        if not valid(idleAction) then
+            idleAction=StaticConstructObject(StaticFindObject("/Script/EnhancedInput.InputAction"),sub,FName("KCS_Idle"))
+        end
+        sub:AddMappingContext(layer(sub,"Typing",{E=idleAction,Q=idleAction}),10000,{})
+    end
+    log("keyboard "..tostring(mode))
+end
+local function nameBox(s)
+    local ok,box=pcall(function() return s.menu.PageSwitcher.OverviewPage.PlayerNameEditableText end)
+    return ok and valid(box) and box or nil
+end
+-- The layer lives while the editor exists; its close event removes it (visibility is false while it fades in).
+syncInput=function()
+    local s=current
+    if not s or not valid(s.menu) then return setInput(nil) end
+    local box=nameBox(s)
+    local ok,on=pcall(function() return box and box:GetIsEditing() end)
+    setInput((s.mode or (ok and on)) and "typing" or "pages")
+end
+-- The sixth tab is data: one more label in HeaderLabes of every race in the editor's view model, once (a race that already has
+-- it is left alone), then the header's own OnRaceChange rebuilds its buttons from the labels. The log line is the check that
+-- the game reads the same rows: the current race must report six labels. [NOT-TESTED]
+local function addTab(s)
+    local m=s.menu
+    local vm=m.VRaceSexMenuViewModel
+    local race=vm:GetCurrentRace():ToString()
+    local extended,added=pcall(function()
+        local rows,n=vm.RaceModificationProperties,0
+        for i=1,#rows do
+            local labels=rows[i].HeaderLabes
+            if #labels==PRESETS_INDEX then
+                labels[PRESETS_INDEX+1]=FText(s.ru and "Облики" or "Presets")
+                n=n+1
+            end
+        end
+        return string.format("%d of %d races extended",n,#rows)
+    end)
+    local ok,seen=pcall(function() return #vm:GetRaceModificationProperties(race).HeaderLabes end)
+    m.Header:OnRaceChange(race)
+    s.tab=m.Header.ButtonsBox:GetChildAt(PRESETS_INDEX)
+    log(string.format("tab labels: %s; race %s sees %s labels; header buttons %d",extended and added or ("error "..tostring(added)),
+        race,ok and tostring(seen) or ("error "..tostring(seen)),m.Header.ButtonsBox:GetChildrenCount()))
 end
 local function attach(m)
     if not valid(m) or not valid(m.Header) or not valid(m.PageSwitcher) or not valid(m.PageSwitcher.RacePage) then return false end
     local h=m.Header
     if current and valid(current.menu) and current.menu:GetAddress()==m:GetAddress() and valid(current.tab) then return true end
     local box=h.ButtonsBox
-    if not valid(box) or box:GetChildrenCount()~=5 or not valid(m.PageSwitcher:GetParent()) then return false end
+    -- five stock buttons, or six when the view model already carries the sixth label from an earlier opening
+    local buttons=valid(box) and box:GetChildrenCount() or 0
+    if buttons~=PRESETS_INDEX and buttons~=PRESETS_INDEX+1 or not valid(m.PageSwitcher:GetParent()) then return false end
+    local pages=m.PageSwitcher:GetSwitcher()
+    if not valid(pages) or pages:GetChildrenCount()~=PRESETS_INDEX then return false end
     local ui=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
     local locale=StaticFindObject("/Script/Engine.Default__KismetInternationalizationLibrary")
     local ru=locale:GetCurrentLanguage():ToString():sub(1,2)=="ru"
-    local s={menu=m,ru=ru,rows={},page=1,buttons={},open=false,event=tabEvent}
+    local s={menu=m,ru=ru,rows={},page=1,buttons={},open=false,event=tabEvent,index=h.CurrentIndex}
     local frame=m.PageSwitcher:GetParent()
-    local panel=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),frame:GetOuter(),FName("KrinikPresetsPage"))
+    local tree=frame:GetOuter()
+    -- The page is the switcher's sixth child: NavigateToIndex(5) shows it, every other index hides it. [NOT-TESTED]
+    local panel=StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"),tree,FName("KrinikPresetsPage"))
     assert(valid(panel),"Canvas unavailable")
     s.panel=panel
-    panel:SetVisibility(1)
-    local slot=frame:GetParent():AddChildToCanvas(panel)
-    slot:SetLayout(frame.Slot:GetLayout())
-    slot:SetZOrder(frame.Slot:GetZOrder()+1)
-    local tree=frame:GetOuter()
+    panel:SetVisibility(4)
+    pages:AddChild(panel)
     local function raw(cls,n)
         return StaticConstructObject(StaticFindObject("/Script/UMG."..cls),tree,FName("KCS"..n))
     end
@@ -378,7 +539,6 @@ local function attach(m)
             local target=obj:GetClass():GetFullName():match("^[^ ]+ (.+)$")
             RegisterHook(target..":"..ev,function(ctx) handle(ctx:get(),key) end)
         end
-        hook(box:GetChildAt(0),tabEvent,"tab")
         hook(s.buttons.import,"BP_OnClicked","item")
         hook(s.footer,footerEvent,"back")
         hook(s.footer,"LeftButtonClick","prev")
@@ -389,6 +549,8 @@ local function attach(m)
             local hint=ctx:get()
             if not valid(hint) or not valid(hint:GetParent())
                 or hint:GetParent():GetAddress()~=current.menu.Header.HorizontalBox:GetAddress() then return end
+            -- Same frame first, so the hint never shows None for a frame (flicker the owner saw on E, 19 December).
+            syncHints(current.menu.Header)
             pendingHint=true
             ExecuteInGameThreadAfterFrames(1,function()
                 pendingHint=false
@@ -400,19 +562,49 @@ local function attach(m)
         RegisterHook(hintClass..":SetInputBrush",refreshHint)
         RegisterHook(menuPath..":GoToPage",function(ctx)
             local s=current
-            if s and s.open and not s.mode and valid(s.menu) and valid(ctx:get()) and ctx:get():GetAddress()==s.menu:GetAddress() then
-                switch(s,false)
-            end
+            if s and valid(s.menu) and valid(ctx:get()) and ctx:get():GetAddress()==s.menu:GetAddress() then sync(s) end
+            -- «Обзор» puts the name field into editing on its own and E typed «у» (19 December): leave it unfocused,
+            -- the player clicks the field to type. Then the keyboard layer follows the field.
+            ExecuteInGameThreadAfterFrames(2,function()
+                local t=current
+                if not t or not valid(t.menu) then return end
+                local box=nameBox(t)
+                if t.menu.Header.CurrentIndex==4 and box and box:GetIsEditing() then box:StopEditText() end
+                syncInput()
+            end)
+        end)
+        -- The header changes its index on a press, E/Q and the controller bumpers; the mod notes whether its page is open.
+        -- Populate now builds the sixth button from the labels itself, so nothing is re-added after it. [NOT-TESTED]
+        local header="/Game/UI/Modern/GameMenuLayer/CharacterCreation/Common/WBP_Modern_CharacterCreation_Header.WBP_Modern_CharacterCreation_Header_C"
+        RegisterHook(header..":SetButtonIndex",function() sync(current) end)
+        RegisterHook(menuPath..":SwitchPage",function() sync(current) end)
+        local function follow() ExecuteInGameThreadAfterFrames(1,function() syncInput() end) end
+        for _,fn in ipairs({"/Game/UI/Modern/Prefabs/WBP_ModernPrefab_EditableText.WBP_ModernPrefab_EditableText_C:BndEvt__WBP_LegacyPrefab_EditableText_EditableText_K2Node_ComponentBoundEvent_1_VOnFocusEvent__DelegateSignature",
+            "/Script/Altar.VAltarNavigableEditableText:StartEditText","/Script/Altar.VAltarNavigableEditableText:StopEditText"}) do
+            local ok,err=pcall(RegisterHook,fn,follow)
+            if not ok then log("no hook "..fn..": "..tostring(err)) end
+        end
+        RegisterHook(menuPath..":BP_OnDeactivated",function(ctx)
+            if current and valid(current.menu) and valid(ctx:get()) and ctx:get():GetAddress()==current.menu:GetAddress() then setInput(nil) end
+        end)
+        -- Safety: in the world E is «Активировать»; any finished load drops the editor layers if the editor is gone.
+        -- The cell load also finishes while the editor fades in (run 16), so ask whether the menu is activated, not visible.
+        RegisterHook("/Script/Altar.VEnhancedAltarPlayerController:OnLoadFinished",function()
+            local s=current
+            local ok,active=pcall(function() return s.menu:IsActivated() end)
+            if not s or not valid(s.menu) or (ok and not active) then setInput(nil) end
         end)
         hooked=true
     end
     s.buttons.import:SetIsEnabled(false)
     s.buttons.delete:SetIsEnabled(false)
-    s.tab=ui:Create(m,box:GetChildAt(0):GetClass(),m:GetOwningPlayer())
-    box:AddChildToHorizontalBox(s.tab):SetPadding(h.ButtonPadding)
-    s.tab:UpdateText(FText(ru and "Облики" or "Presets"))
+    addTab(s)
     current=s
+    -- The editor is still fading in (not visible yet): take the page layer now, so the game draws E from the first
+    -- frame instead of None (owner saw None at the start, 19 December 20:56); re-check once it shows.
+    setInput("pages")
     syncHints(h)
+    ExecuteInGameThreadAfterFrames(45,function() syncInput() end)
     log("Character editor ready")
     return true
 end
