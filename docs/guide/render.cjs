@@ -21,9 +21,8 @@ const LANGS = ['ru', 'en']
 const CATEGORY_KEYS = ['Interface and camera', 'Maps and travel', 'Light and weather', 'World visuals', 'Adventures', 'Combat and equipment',
   'Skills and gathering', 'Characters and armor', 'Russian language', 'Fixes and mod support']
 
-// The QWERTY rows of the key map and what each key does in the full pack (More Quick Keys slots, E, M, Delete).
+// Only bindings retained in the current Full profile receive an accent.
 const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
-const SLOT_KEYS = { Z: 1, X: 2, V: 3, G: 4, H: 5, Y: 6, B: 7, N: 8 }
 const ACCENT_KEYS = new Set(['E', 'M', 'Delete'])
 
 function escapeHtml(text) {
@@ -61,9 +60,8 @@ function imageData(relativePath) {
 
 function keyboardHtml() {
   const key = k => {
-    const slot = SLOT_KEYS[k]
-    const cls = slot ? 'key slot' : ACCENT_KEYS.has(k) ? 'key accent' : 'key'
-    return '<span class="' + cls + '">' + k + (slot ? '<sup>' + slot + '</sup>' : '') + '</span>'
+    const cls = ACCENT_KEYS.has(k) ? 'key accent' : 'key'
+    return '<span class="' + cls + '">' + k + '</span>'
   }
   const rows = KEY_ROWS.map((row, i) => {
     let keys = [...row].map(key).join('')
@@ -153,21 +151,19 @@ ul.links {padding-left: 6mm; margin-bottom: 2.2mm;}
 table {width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; font-size: 9.5pt;}
 th,td {padding: 1.8mm 2mm; text-align: left; vertical-align: top; border-bottom: .45pt solid #c7bba9; overflow-wrap: break-word; hyphens: auto;}
 th {background: #ece3d1; font-weight: 600; color: #463726;}
-thead {display: table-header-group;} tr {break-inside: avoid;}
+thead {display: table-header-group;} tr, table:not(.mods) {break-inside: avoid;}
 figure {break-inside: avoid; margin: 3mm 0;}
 figure img {display: block; max-width: 100%; width: auto; height: auto; max-height: 92mm; margin: 0 auto; border: .6pt solid #a89780;}
 .feedback-window img {max-height: 105mm;}
 figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: center;}
 
-/* Key map drawn in HTML: dark keys are the quick slots, light bronze keys are E, M and Delete. */
+/* Key map for the documented controls. */
 .keyboard {display: flex; flex-direction: column; gap: 1.4mm; align-items: flex-start; margin: 0 auto; width: max-content;}
 .krow {display: flex; gap: 1.4mm;} .krow.r1 {margin-left: 4mm;} .krow.r2 {margin-left: 9mm;}
 .key {position: relative; width: 9.5mm; height: 8.5mm; border: .6pt solid #b9ad9a; border-radius: 1.2mm; background: #ece5d6;
   color: #8a7d6b; font: 600 9pt/8.5mm "Segoe UI",sans-serif; text-align: center;}
-.key.slot {background: #4a3f30; border-color: #2e261b; color: #fff8e8;}
 .key.accent {background: #a77b35; border-color: #7a5520; color: #fff8e8;}
 .key.wide {width: 17mm;} .gap {width: 4mm;}
-.key sup {position: absolute; top: .3mm; right: .9mm; font-size: 6pt; line-height: 1; color: #f0d9a8;}
 
 /* Catalog: one table per theme, one row per mod. */
 .categories {margin: 2.5mm 0 3mm; line-height: 1.65; font-size: 9.6pt;}
@@ -211,7 +207,8 @@ function catalogHtml(part, mods, lang) {
     const rows = mods.filter(m => m.category === key).map(m => {
       number += 1
       const name = m.url ? '<a href="' + escapeHtml(m.url) + '">' + escapeHtml(m.name) + '</a>' : escapeHtml(m.name)
-      const mark = m.ruOnly ? '<span class="locale">' + escapeHtml(c.russianOnly) + '</span>' : ''
+      const label = m.voiceOnly ? c.russianVoice : m.ruOnly ? c.russianOnly : ''
+      const mark = label ? '<span class="locale">' + escapeHtml(label) + '</span>' : ''
       return '<tr><td class="n">' + number + '</td><td class="name">' + name + mark + '</td><td>' + escapeHtml(m.author || '') +
         '</td><td>' + inline(m[lang]) + '</td></tr>'
     }).join('')

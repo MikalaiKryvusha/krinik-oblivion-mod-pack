@@ -1,6 +1,6 @@
 # Plans for Krinik Oblivion Mod Pack 0.5.0
 
-These plans concern the Full edition after 0.4.0. The order may change and there is no release date yet.
+These plans concern the Full edition after 0.4.1. The order may change and there is no release date yet.
 
 ## 1. Enemy levels and strength
 
@@ -23,4 +23,4 @@ We’ll check new buildings against NPC routines and quests, check house purchas
 
 We want the launcher to flag possible save issues before an update. Each release will explain when we recommend a new game.
 
-[Available in 0.4.0](0.4.0.en.md) · [Русский](roadmap-0.5.0.ru.md)
+[Available in 0.4.1](0.4.1.en.md) · [Русский](roadmap-0.5.0.ru.md)

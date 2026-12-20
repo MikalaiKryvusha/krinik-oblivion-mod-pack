@@ -1,6 +1,5 @@
-﻿// Сведения о сборке и лаунчере Krinik Oblivion Mod Pack 0.4.0 (план 84). У Conan этот файл пишет build-docs.py из modpack.json и author_links.txt;
-// у KOMP генератора пока нет — файл правится руками вместе с номером выпуска. Адреса автора — те же, что в окне «О сборке» KOMP (кадр KUIPS
-// stronghold-about). [NOT-TESTED]
+﻿// The launcher version names the EXE. The pack version selects the embedded guide
+// and is the fallback when the selected installation has no catalogue.
 [assembly: System.Reflection.AssemblyVersion(BuildInfo.LauncherVersion + ".0")]
 [assembly: System.Reflection.AssemblyFileVersion(BuildInfo.LauncherVersion + ".0")]
 [assembly: System.Reflection.AssemblyInformationalVersion(BuildInfo.LauncherVersion)]
@@ -8,7 +7,7 @@
 [assembly: System.Reflection.AssemblyProduct("Krinik Oblivion Mod Pack")]
 static class BuildInfo
 {
-    public const string PackVersion = "0.4.0";
+    public const string PackVersion = "0.4.1";
     public const string LauncherVersion = "1.1.0";
     public const string GameVersion = "1.512.105.0";
     public const string GameNotes = "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases";

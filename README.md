@@ -12,10 +12,10 @@
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
 
-[![Pack version 0.4.0](https://img.shields.io/badge/Pack_version-0.4.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
+[![Pack version 0.4.1](https://img.shields.io/badge/Pack_version-0.4.1-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Mods in Russian 7 + 119](https://img.shields.io/badge/Mods_in_Russian-7_%2B_119-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![Mods in English 6 + 111](https://img.shields.io/badge/Mods_in_English-6_%2B_111-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 7 + 119](https://img.shields.io/badge/Russian_text_and_voices-7_%2B_119-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 6 + 111](https://img.shields.io/badge/English_text_and_voices-6_%2B_111-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -23,17 +23,19 @@
 
 **Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v1.1.0/KrinikOblivionLauncher_1.1.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-## What’s new in 0.4.0
+<!-- launcher-digest --> `KrinikOblivionLauncher_1.1.0.exe` · SHA-256 `ed2babe9a43bbdb5b38820819cd716de63abf64629ccf09cc3235a7589824a7d`
 
-Open Presets during character creation to save a face. Importing the preset also selects the saved race and sex. In the game you can wear four rings at once. A spell that misses still earns experience in its school.
+## What’s new in 0.4.1
+
+Choose text and voices separately. In Full, spells light up your surroundings and time slows briefly when you kill an enemy or knock them unconscious.
 
 > **Before you install**
 >
-> Close the game and back up your saves before updating. We recommend starting a new game in Full 0.4.0. We have not tested saves from 0.3.0.
+> Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.1.
 
-[Release notes](docs/releases/0.4.0.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.0_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md)
+[Release notes](docs/releases/0.4.1.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 1.1.0](docs/releases/launcher-1.1.0.md#english)
 
 ## Two editions
 
@@ -49,7 +51,7 @@ The Full edition includes everything in Fixed Vanilla and takes the game much fu
 
 ### Language
 
-You can install either edition in Russian or in English. In the Russian install the whole game is translated into Russian, and characters speak with Russian voices from the 1C dub of the original 2006 Oblivion. Unfortunately, not every line is voiced in Russian: some are still heard in English. In the English install the game's language stays as it was: all the original languages are available, with English selected by default.
+In either edition, you can choose text and voices separately. For example, keep the original English dialogue and read the menus, subtitles and quest journal in Russian. SynthVoiceRu uses the 1C dub of the original 2006 game. Some lines remain in English.
 
 ## What the full Krinik Oblivion Mod Pack brings
 
@@ -71,12 +73,18 @@ The full pack radically expands and enriches the original game, from the road at
 
 You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. If the game is running, close it first.
 
-1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_0.4.0.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
-2. Click “Install mod pack” and choose the edition and the language.
-3. Wait while the launcher downloads the pack's files from GitHub and installs them.
+1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_1.1.0.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
+2. Click “Install mod pack”. Choose the edition, text language and voices.
+3. Check the download size and required disk space. Confirm the installation and wait for it to finish.
 4. Click “Play”.
 
 If the launcher cannot find the game, click “Choose game folder” and select the folder where Oblivion Remastered is installed.
+
+If both updates are available, click “Update launcher” first. After it restarts, select “Update mod pack”. Click “What’s new” under either update to read the corresponding release notes in the language of the launcher.
+
+Close the game and open “Mod pack settings”. To change just the voices, leave the text language as it is, choose the voices you want and click “Apply”. The launcher checks local files and shows the download size and free space required.
+
+You can skip releases. The launcher checks local files and downloads what is missing. If a file is part of a shared archive, the launcher downloads the entire archive.
 
 ## Removal
 
@@ -88,7 +96,7 @@ Click “Feedback” in the launcher window. In both editions, the same button s
 
 ## Krinik Oblivion Mod Pack contents
 
-The tables list the mods in the Full pack. Nine entries marked “Russian only” are specific to the Russian edition.
+The tables list 126 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 117 mods. The badges count entries credited to Krinik first and the other authors’ entries second. The build table also includes KrinikCast, KrinikFourRings and KrinikQuestCompatibility, which ship as part of other features.
 
 <!-- krinik-builds-en -->
 ### Krinik mods in the Full pack
@@ -137,23 +145,23 @@ The tables list the mods in the Full pack. Nine entries marked “Russian only�
 |---:|---|---|---|
 | 20 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | Player homes, shrines, standing stones and Ayleid wells appear on the map. |
 | 21 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | Every new map marker has its own name, so similar places are easy to tell apart. |
-| 22 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
-| 23 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
+| 22 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian text only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
+| 23 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
 | 24 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | The map page of your journal gets a new layout. |
 | 25 | [Auto Local Map](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | In a town or indoors, the map opens on a local plan centered on your character. |
 | 26 | [M To Close Map](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Press M again to close the map and get back to the game. |
 | 27 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Whistle to call your horse. |
 | 28 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | Shadowmere has a black saddle and a brown bridle. Other horses keep their original saddles. |
-| 29 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · Russian only | Lavallet | The prompts for calling your horse appear in Russian. |
+| 29 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · Russian text only | Lavallet | The prompts for calling your horse appear in Russian. |
 | 30 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Quest companions can run, so you spend less time waiting for them. |
-| 31 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
-| 32 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | Ten minutes pass in Cyrodiil for every minute you play, so the days last longer. |
-| 33 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | The hours go by faster while you sleep or wait. |
+| 31 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | Ten minutes pass in Cyrodiil for every minute you play, so the days last longer. |
+| 32 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | The hours go by faster while you sleep or wait. |
 
 ### Light and weather
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
+| 33 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
 | 34 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Some kinds of weather come to Cyrodiil more often, others less often. |
 | 35 | [Enhanced Light Radius](https://www.nexusmods.com/oblivionremastered/mods/1971) | Tewix | Campfires, Ayleid wells and other fixed lights can be seen three times as far away. |
 | 36 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
@@ -192,7 +200,7 @@ The tables list the mods in the Full pack. Nine entries marked “Russian only�
 | 59 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | Inns and castles offer paid work in the surrounding county. |
 | 60 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | Castles pay a hundred gold for proof of a bandit leader’s death. |
 | 61 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | Over a hundred unmarked locations await outside the cities. |
-| 62 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · Russian only | Lavallet | Translates Little Locations into Russian. |
+| 62 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · Russian text only | Lavallet | Translates Little Locations into Russian. |
 | 63 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | Six player homes have basements. Followers may stay at the entrance. |
 | 64 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes. |
 
@@ -264,16 +272,16 @@ The tables list the mods in the Full pack. Nine entries marked “Russian only�
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 114 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · Russian only | Анна Сегнет (Segnetofaza) | Dialogue, game text and lettering on textures are translated into Russian. |
-| 115 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · Russian only | SynthVoiceRu | Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion, though some lines remain in English. |
-| 116 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · Russian only | Anduric | Characters get back their voices from the original Oblivion, which the Russian voice port builds on. |
-| 117 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · Russian only | The Unofficial Patch Project Team | Lines changed by the unofficial patch are translated into Russian. |
+| 114 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · Russian text only | Анна Сегнет (Segnetofaza) | Dialogue, game text and lettering on textures are translated into Russian. |
+| 115 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · Russian voices only | SynthVoiceRu | Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion, though some lines remain in English. |
+| 116 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · Russian voices only | Anduric | Characters get back their voices from the original Oblivion, which the Russian voice port builds on. |
+| 117 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · Russian text only | The Unofficial Patch Project Team | Lines changed by the unofficial patch are translated into Russian. |
 
 ### Fixes and mod loaders
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 118 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · Russian only | Krinik | Provides Russian quest, dialogue, item and notice text for ten mods, with a separate table for each one. |
+| 118 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · Russian text only | Krinik | Provides Russian quest, dialogue, item and notice text for ten mods, with a separate table for each one. |
 | 119 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
 | 120 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
 | 121 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
@@ -295,7 +303,7 @@ Krinik Oblivion Mod Pack is made by Krinik.
 
 ## Thanks
 
-The four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.0.
+The four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.1.
 
 Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game, and to the SynthVoiceRu team for the Russian voice-over. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#krinik-oblivion-mod-pack-contents).
 
@@ -327,10 +335,10 @@ Thank you, and enjoy the game!
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
 
-[![Версия сборки 0.4.0](https://img.shields.io/badge/Версия_сборки-0.4.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
+[![Версия сборки 0.4.1](https://img.shields.io/badge/Версия_сборки-0.4.1-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Модов на русском 7 + 119](https://img.shields.io/badge/Модов_на_русском-7_%2B_119-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Модов на английском 6 + 111](https://img.shields.io/badge/Модов_на_английском-6_%2B_111-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 7 + 119](https://img.shields.io/badge/Русский_текст_и_озвучка-7_%2B_119-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 6 + 111](https://img.shields.io/badge/Английский_текст_и_озвучка-6_%2B_111-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -338,17 +346,19 @@ Thank you, and enjoy the game!
 
 **Krinik Oblivion Mod Pack расширяет и дополняет Oblivion Remastered. Живой и насыщенный мир Сиродила становится удобнее и захватывает надолго.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.0/KrinikOblivionLauncher_0.4.0.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v1.1.0/KrinikOblivionLauncher_1.1.0.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-## Что нового в 0.4.0
+<!-- launcher-digest --> `KrinikOblivionLauncher_1.1.0.exe` · SHA-256 `ed2babe9a43bbdb5b38820819cd716de63abf64629ccf09cc3235a7589824a7d`
 
-При создании героя откройте «Облики», чтобы сохранить внешность в файл. При импорте раса и пол героя изменятся на указанные в облике. В игре можно носить четыре кольца сразу. Если заклинание пролетело мимо цели, вы всё равно получите опыт его школы.
+## Что нового в 0.4.1
+
+Теперь вы можете выбирать язык текста и озвучку по отдельности. В полной сборке заклинания освещают стены и героя, а когда вы убиваете противника или лишаете его сознания, время ненадолго замедляется.
 
 > **Сохранения**
 >
-> Перед обновлением закройте игру и скопируйте папку сохранений в другое место. Для полной сборки 0.4.0 рекомендуем начать новую игру. Совместимость с сохранениями 0.3.0 мы не проверяли.
+> Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.1 не проверена.
 
-[Заметки к выпуску](docs/releases/0.4.0.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.0_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md)
+[Заметки к выпуску](docs/releases/0.4.1.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 1.1.0](docs/releases/launcher-1.1.0.md#русский)
 
 ## Два варианта сборки
 
@@ -364,7 +374,7 @@ Thank you, and enjoy the game!
 
 ### Язык сборки
 
-Каждый вариант доступен на русском и на английском языке. В русской сборке вся игра переведена на русский, а герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года. К сожалению, русским голосом озвучены не все реплики: часть из них звучит по-английски. В английской сборке язык игры остаётся прежним: доступны все языки оригинала, а по умолчанию включён английский.
+В обеих редакциях язык текста и озвучку можно выбрать отдельно. Например, оставьте диалоги на английском, а для меню, субтитров и дневника заданий выберите русский текст. В озвучке SynthVoiceRu использованы голоса из перевода 1С для оригинальной игры 2006 года. Часть реплик звучит по-английски.
 
 ## Что даёт полная сборка Krinik Oblivion Mod Pack
 
@@ -386,12 +396,18 @@ Thank you, and enjoy the game!
 
 Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Если игра запущена, закройте её.
 
-1. Скачайте лаунчер кнопкой «Скачать» в начале страницы. Файл `KrinikOblivionLauncher_0.4.0.exe` лучше положить в папку с игрой, но он запустится и из любой другой папки. Запустите его, и лаунчер сам найдёт Oblivion Remastered на компьютере.
-2. Нажмите «Установить сборку» и выберите вариант сборки и язык.
-3. Дождитесь, пока лаунчер скачает файлы сборки с GitHub и установит их.
+1. Скачайте лаунчер кнопкой «Скачать» в начале страницы. Файл `KrinikOblivionLauncher_1.1.0.exe` лучше положить в папку с игрой, но он запустится и из любой другой папки. Запустите его, и лаунчер сам найдёт Oblivion Remastered на компьютере.
+2. Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.
+3. Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.
 4. Нажмите «Играть».
 
 Если лаунчер не нашёл игру, нажмите «Указать папку игры» и выберите папку, в которой установлен Oblivion Remastered.
+
+Если доступны оба обновления, сначала нажмите «Обновить лаунчер», а после перезапуска выберите «Обновить сборку». Кнопка «Что нового» под каждым предложением открывает описание соответствующего выпуска на языке лаунчера.
+
+Закройте игру и откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит местные файлы и покажет, сколько нужно скачать и сколько места потребуется на диске.
+
+Можно пропустить несколько выпусков. Лаунчер проверит местные файлы и скачает недостающие. Если файл входит в общий архив, лаунчер скачает этот архив целиком.
 
 ## Удаление
 
@@ -403,7 +419,7 @@ Thank you, and enjoy the game!
 
 ## Состав сборки Krinik Oblivion Mod Pack
 
-В таблицах перечислены моды полной сборки. Пометкой «только с русским языком» отмечены девять модов русской версии.
+В таблицах перечислены 126 модов полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 117 модов. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
 
 <!-- krinik-builds-ru -->
 ### Моды Krinik в полной сборке
@@ -452,23 +468,23 @@ Thank you, and enjoy the game!
 |---:|---|---|---|
 | 20 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | На карте отмечены дома героя, святилища, особые камни и айлейдские колодцы. |
 | 21 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | У каждой новой отметки на карте своё название, и похожие места легко различить. |
-| 22 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским языком | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
-| 23 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским языком | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
+| 22 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским текстом | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
+| 23 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
 | 24 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | Страница карты в журнале героя получает новое оформление. |
 | 25 | [Auto Local Map](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
 | 26 | [M To Close Map](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
 | 27 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Своего коня можно подозвать свистом. |
 | 28 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет. |
-| 29 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским языком | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
+| 29 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским текстом | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
 | 30 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
-| 31 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
-| 32 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
-| 33 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
+| 31 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
+| 32 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
 
 ### Свет и погода
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
+| 33 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
 | 34 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Одни виды погоды в Сиродиле выпадают чаще, другие реже. |
 | 35 | [Enhanced Light Radius](https://www.nexusmods.com/oblivionremastered/mods/1971) | Tewix | Свет костров, айлейдских колодцев и других огней виден втрое дальше. |
 | 36 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
@@ -507,7 +523,7 @@ Thank you, and enjoy the game!
 | 59 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | В тавернах и замках можно брать поручения местных жителей за награду. |
 | 60 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | За доказательство гибели главаря разбойников в замке можно получить сто золотых. |
 | 61 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | За пределами городов можно найти больше сотни новых мест без отметок на карте. |
-| 62 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · только с русским языком | Lavallet | Переводит на русский язык тексты Little Locations. |
+| 62 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · только с русским текстом | Lavallet | Переводит на русский язык тексты Little Locations. |
 | 63 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | В шести домах героя появились подвалы. Спутники могут остаться у входа. |
 | 64 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага. |
 
@@ -579,16 +595,16 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 114 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · только с русским языком | Анна Сегнет (Segnetofaza) | Диалоги, тексты игры и надписи на текстурах переведены на русский язык. |
-| 115 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · только с русским языком | SynthVoiceRu | Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года, но часть реплик звучит по-английски. |
-| 116 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · только с русским языком | Anduric | Героям возвращаются голоса из оригинального Oblivion, и на них опирается русская озвучка. |
-| 117 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · только с русским языком | The Unofficial Patch Project Team | Строки, исправленные неофициальным патчем, переведены на русский язык. |
+| 114 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · только с русским текстом | Анна Сегнет (Segnetofaza) | Диалоги, тексты игры и надписи на текстурах переведены на русский язык. |
+| 115 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · только с русской озвучкой | SynthVoiceRu | Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года, но часть реплик звучит по-английски. |
+| 116 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · только с русской озвучкой | Anduric | Героям возвращаются голоса из оригинального Oblivion, и на них опирается русская озвучка. |
+| 117 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · только с русским текстом | The Unofficial Patch Project Team | Строки, исправленные неофициальным патчем, переведены на русский язык. |
 
 ### Исправления и загрузчики модов
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 118 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · только с русским языком | Krinik | Добавляет русский перевод заданий, диалогов, предметов и объявлений для десяти модов. Для каждого мода используется своя таблица. |
+| 118 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · только с русским текстом | Krinik | Добавляет русский перевод заданий, диалогов, предметов и объявлений для десяти модов. Для каждого мода используется своя таблица. |
 | 119 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
 | 120 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
 | 121 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
@@ -610,7 +626,7 @@ Thank you, and enjoy the game!
 
 ## Благодарности
 
-Для работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.0 не входят.
+Для работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.1 не входят.
 
 Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык и команде SynthVoiceRu за русскую озвучку. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#состав-сборки-krinik-oblivion-mod-pack).
 
