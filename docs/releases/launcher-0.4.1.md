@@ -1,8 +1,8 @@
-# Krinik Oblivion Launcher 1.1.0
+# Krinik Oblivion Launcher 0.4.1
 
 ## Русский
 
-[Скачать лаунчер 1.1.0](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v1.1.0/KrinikOblivionLauncher_1.1.0.exe) · [Руководство в PDF](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf)
+[Скачать лаунчер 0.4.1](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe) · [Руководство в PDF](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf)
 
 ### Что нового
 
@@ -17,7 +17,7 @@
 
 ## English
 
-[Download Launcher 1.1.0](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v1.1.0/KrinikOblivionLauncher_1.1.0.exe) · [PDF guide](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf)
+[Download Launcher 0.4.1](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe) · [PDF guide](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf)
 
 ### What’s new
 

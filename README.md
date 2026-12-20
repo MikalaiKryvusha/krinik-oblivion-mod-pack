@@ -23,9 +23,9 @@
 
 **Krinik Oblivion Mod Pack widens and deepens Oblivion Remastered. The rich, living world of Cyrodiil becomes more comfortable to explore and much harder to put down.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v1.1.0/KrinikOblivionLauncher_1.1.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-<!-- launcher-digest --> `KrinikOblivionLauncher_1.1.0.exe` · SHA-256 `0add923bd069949cf809ad7eca6eafdab5fbfbf0a32b2e31c3e8f752fb486092`
+<!-- launcher-digest --> `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
 ## What’s new in 0.4.1
 
@@ -35,7 +35,7 @@ Choose text and voices separately. In Full, spells light up your surroundings an
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.1.
 
-[Release notes](docs/releases/0.4.1.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 1.1.0](docs/releases/launcher-1.1.0.md#english)
+[Release notes](docs/releases/0.4.1.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.4.1](docs/releases/launcher-0.4.1.md#english)
 
 ## Two editions
 
@@ -73,7 +73,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. If the game is running, close it first.
 
-1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_1.1.0.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
+1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_0.4.1.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
 2. Click “Install mod pack”. Choose the edition, text language and voices.
 3. Check the download size and required disk space. Confirm the installation and wait for it to finish.
 4. Click “Play”.
@@ -348,9 +348,9 @@ Thank you, and enjoy the game!
 
 **Krinik Oblivion Mod Pack расширяет и дополняет Oblivion Remastered. Живой и насыщенный мир Сиродила становится удобнее и захватывает надолго.**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v1.1.0/KrinikOblivionLauncher_1.1.0.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-<!-- launcher-digest --> `KrinikOblivionLauncher_1.1.0.exe` · SHA-256 `0add923bd069949cf809ad7eca6eafdab5fbfbf0a32b2e31c3e8f752fb486092`
+<!-- launcher-digest --> `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
 ## Что нового в 0.4.1
 
@@ -360,7 +360,7 @@ Thank you, and enjoy the game!
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.1 не проверена.
 
-[Заметки к выпуску](docs/releases/0.4.1.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 1.1.0](docs/releases/launcher-1.1.0.md#русский)
+[Заметки к выпуску](docs/releases/0.4.1.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.4.1](docs/releases/launcher-0.4.1.md#русский)
 
 ## Два варианта сборки
 
@@ -398,7 +398,7 @@ Thank you, and enjoy the game!
 
 Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Если игра запущена, закройте её.
 
-1. Скачайте лаунчер кнопкой «Скачать» в начале страницы. Файл `KrinikOblivionLauncher_1.1.0.exe` лучше положить в папку с игрой, но он запустится и из любой другой папки. Запустите его, и лаунчер сам найдёт Oblivion Remastered на компьютере.
+1. Скачайте лаунчер кнопкой «Скачать» в начале страницы. Файл `KrinikOblivionLauncher_0.4.1.exe` лучше положить в папку с игрой, но он запустится и из любой другой папки. Запустите его, и лаунчер сам найдёт Oblivion Remastered на компьютере.
 2. Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.
 3. Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.
 4. Нажмите «Играть».

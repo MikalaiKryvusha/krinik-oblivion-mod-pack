@@ -1,4 +1,4 @@
-﻿// The launcher version names the EXE. The pack version selects the embedded guide
+// The launcher version names the EXE. The pack version selects the embedded guide
 // and is the fallback when the selected installation has no catalogue.
 [assembly: System.Reflection.AssemblyVersion(BuildInfo.LauncherVersion + ".0")]
 [assembly: System.Reflection.AssemblyFileVersion(BuildInfo.LauncherVersion + ".0")]
@@ -8,7 +8,7 @@
 static class BuildInfo
 {
     public const string PackVersion = "0.4.1";
-    public const string LauncherVersion = "1.1.0";
+    public const string LauncherVersion = "0.4.1";
     public const string GameVersion = "1.512.105.0";
     public const string GameNotes = "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases";
     public const string FeedRepo = "MikalaiKryvusha/krinik-oblivion-mod-pack";
