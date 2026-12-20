@@ -9,7 +9,7 @@
 #                           export's volume: no second 13.7 GB on disk)
 #   <hash16>-<name>.pN      the parts of a file of PART bytes and more (PART = the volume part size of make_release.sh, below GitHub's 2 GiB per asset)
 #                           — real copies, each read back and hashed after writing; the joined parts must give the file's SHA-256
-#   small-<hash16>.zip      every file under 1 MiB in one stored zip: sorted entries, fixed time, attributes and system — the same files give the same bytes
+#   small-<hash16>.zip      small files grouped by consumer set and reuse: sorted entries, fixed time, attributes and system — the same files give the same bytes
 # THE CONTRACT for the launcher: every manifest path and every group entry is relative to the bundle root `<GameDir>/<root>` (no root prefix, «/» as the
 # separator, no «./»); paths compare case-insensitively (OrdinalIgnoreCase — NTFS); an asset name is the first 16 hex of the file's SHA-256 + its basename
 # reduced to [A-Za-z0-9._-] (GitHub renames other characters); the full SHA-256 in the manifest is the truth. Two files with the same bytes and basename
@@ -206,6 +206,33 @@ def read_rules(path):
     return rules
 
 
+def group_small(export, small, previous):
+    """Keep the catalog independently retrievable. An upgrade from the previous
+    release should never fetch unchanged small objects with new payloads."""
+    catalog = os.path.join(export, "catalog.json")
+    if not os.path.isfile(catalog):
+        return [small]  # legacy exports without a KOMP catalog
+    data = load(catalog)
+    if not isinstance(data, dict) or not data.get("profiles") or not data.get("artifacts"):
+        raise ValueError("Invalid catalog for release grouping")
+    consumers = {}
+    for p in data["profiles"]:
+        key = (p["id"], p["language"], p.get("voice", "original"))
+        for ref in p["artifacts"]:
+            consumers.setdefault(data["artifacts"][ref]["source"], set()).add(key)
+    reused = {e["sha256"] for e in previous["files"]} if previous else set()
+    grouped = {}
+    for rel, path, sha in small:
+        if rel == "catalog.json":
+            bucket = ("catalog",)
+        else:
+            if rel.startswith("payload/") and rel not in consumers:
+                raise ValueError("Unreferenced release object " + rel)
+            bucket = ("payload", tuple(sorted(consumers.get(rel, ()))), sha in reused)
+        grouped.setdefault(bucket, []).append((rel, path, sha))
+    return list(grouped.values())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("export")
@@ -270,12 +297,18 @@ def main():
                 e["parts"] = written_parts[stem]
             else:
                 e["parts"] = [{"asset": "%s.p%d" % (stem, i + 1), "size": min(PART, e["size"] - i * PART), "sha256": ""} for i in range(-(-e["size"] // PART))]
+    prev_path = a.previous or (pick_previous(a.previous_from, a.version) if a.previous_from else None)
+    prev = load(prev_path) if prev_path else None
     if small:
-        g = write_group(small, target)                              # in --check-only into the temp folder: its real size for the estimate
-        groups.append(g)
+        by_path = {}
+        for members in group_small(a.export, small, prev):
+            group = write_group(members, target)
+            groups.append(group)
+            for rel, _, _ in members:
+                by_path[rel] = group["asset"]
         for e in files:
             if "group" in e:
-                e["group"] = g["asset"]
+                e["group"] = by_path[e["path"]]
     for e in files:
         e.pop("_src")
     man = {"format": FORMAT, "version": a.version, "tag": a.tag, "root": os.path.basename(os.path.normpath(a.export)), "files": files, "groups": groups}
@@ -288,15 +321,13 @@ def main():
                 os.remove(os.path.join(out, n))
                 removed += 1
                 print("removed stale asset %s" % n)
-        print("assets: %d files (%d hardlinks, %d kept from before, %d split files in %d parts, the group %s of %d small files)%s" % (
+        print("assets: %d files (%d hardlinks, %d kept from before, %d split files in %d parts, %d groups of %d small files)%s" % (
             len(every), counts["link"], counts["kept"], len(written_parts), sum(len(v) for v in written_parts.values()),
-            groups[0]["asset"] if groups else "-", len(small), ", %d stale removed" % removed if removed else ""))
-    prev_path = a.previous or (pick_previous(a.previous_from, a.version) if a.previous_from else None)
+            len(groups), len(small), ", %d stale removed" % removed if removed else ""))
     if a.previous_from:
         print("previous manifest: %s" % (prev_path or "none (no kept release below %s)" % a.version))
     bad = []
     if prev_path:
-        prev = load(prev_path)
         added, removed, changed, dl = diff(prev, man)
         print("changed vs %s: %d files, %.1f MB to download (%d B; added %d, changed %d, removed %d)" % (
             prev.get("version", "?"), len(added) + len(changed), dl / 1e6, dl, len(added), len(changed), len(removed)))

@@ -59,6 +59,7 @@ static class Ui
         S("feedback.error", "Не удалось открыть окно отзыва.", "Could not open the feedback window.");
         S("btn.feedback", "Отзыв", "Feedback");
         S("btn.uninstall", "Удалить сборку", "Remove mod pack");
+        S("i.settings.invalid", "Проверьте правила обновления и файл настроек Quickbar. Изменения не применены.", "Check the update rules and the Quickbar settings file. No changes were applied.");
         S("btn.update", "Обновить сборку", "Update mod pack");
         S("btn.update.launcher", "Обновить лаунчер", "Update launcher");
         // --- список состояния: подписи (макеты design/mockups.html, коммит пака 95f8b52 — русский переписан по методичкам ядра, 2026-11-18 15:15)

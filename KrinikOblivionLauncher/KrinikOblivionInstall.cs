@@ -34,6 +34,7 @@ sealed class KompCatalog
     public string[] StockPlugins = new string[0], RequiredFiles = new string[0];
     public readonly Dictionary<string, KompArtifact> Artifacts = new Dictionary<string, KompArtifact>(StringComparer.Ordinal);
     public KompProfile[] Profiles = new KompProfile[0];
+    public SettingsEdit[] Edits = new SettingsEdit[0];
 }
 sealed class KompInstalledFile
 {
@@ -41,7 +42,7 @@ sealed class KompInstalledFile
     public KompInstalledFile Copy() => (KompInstalledFile)MemberwiseClone();
 }
 sealed class KompLaunch { public string Entry, Fingerprint; public long ShippingSize, ShippingWriteTime; }
-sealed class KompInstalled { public string Profile, Language, Version, RecipeId; public KompInstalledFile[] Files = new KompInstalledFile[0]; public KompLaunch Launch; }
+sealed class KompInstalled { public string[] AppliedEdits = new string[0]; public string Profile, Language, Version, RecipeId; public KompInstalledFile[] Files = new KompInstalledFile[0]; public KompLaunch Launch; }
 // Состояние копии игры: unselected · invalid · unsupported · catalog-missing · interrupted · ready · outdated · incomplete · installed.
 sealed class KompGame { public string Status, Root, Version, Build, Fingerprint; public KompInstalled Installed; }
 sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason; public long Bytes; }
@@ -195,6 +196,7 @@ static class Komp
         var d = KompJson.Object(text);
         var c = new KompCatalog
         {
+            Edits = SettingsEdit.Read(d),
             Release = KompJson.Str(d, "release"), ExecutableSha256 = KompJson.Str(d, "executableSha256"),
             GameVersion = KompJson.Str(d, "gameVersion"), GameBuild = KompJson.Str(d, "gameBuild"),
             StockPlugins = KompJson.Strings(d, "stockPlugins"), RequiredFiles = KompJson.Strings(d, "requiredFiles")
@@ -224,6 +226,7 @@ static class Komp
         return new KompInstalled
         {
             Profile = KompJson.Str(d, "profile"), Language = KompJson.Str(d, "language"), Version = KompJson.Str(d, "version"),
+            AppliedEdits = SettingsEdit.History(d),
             RecipeId = KompJson.Str(d, "recipeId"),
             Files = KompJson.Arr(d, "files").Select(f => f as Dictionary<string, object> ?? throw new InvalidDataException("Запись об установке повреждена."))
                 .Select(f => new KompInstalledFile
@@ -250,6 +253,7 @@ static class Komp
             return (object)o;
         }).ToArray();
         var d = new Dictionary<string, object> { ["profile"] = i.Profile, ["language"] = i.Language, ["version"] = i.Version, ["files"] = files };
+        if (i.AppliedEdits.Length > 0) d["appliedConfigEdits"] = i.AppliedEdits;
         if (i.Launch != null)
             d["launch"] = new Dictionary<string, object>
             {
@@ -267,6 +271,7 @@ sealed class KompPlanner
     readonly KompCatalog catalog;
     public readonly string BundleDir;   // папка сборки: catalog.json и файлы payload/
     public string RecipeId { get; }
+    public IEnumerable<SettingsEdit> SettingsChanges => catalog.Edits;
 
     KompPlanner(KompCatalog c, string bundleDir, string recipeId)
     {
@@ -279,6 +284,8 @@ sealed class KompPlanner
             if (a == null || string.IsNullOrEmpty(a.Source) || a.Size < 0 || !Komp.IsDigest(a.Sha256) || a.Original != null && !Komp.IsDigest(a.Original))
                 throw new InvalidDataException("Проверьте описание файла сборки.");
             Komp.CheckArtifactPath(a.Path);
+            if (Komp.Matches(a.Path.Replace('\\', '/'), SettingsEdit.Target))
+                throw new InvalidDataException(Ui.T("i.settings.invalid"));
             Komp.At(bundleDir ?? "C:\\", a.Source);
         }
         var choices = new HashSet<string>(StringComparer.Ordinal);
@@ -540,6 +547,7 @@ sealed class KompInstall
                         var c = f.Copy(); c.Bytes = info.Length; c.WriteTime = info.LastWriteTimeUtc.Ticks; return c;
                     }).ToArray();
                 }
+                if (next != null) StageSettings(changes, root, work, prior, next);
                 var journal = Komp.At(root, Komp.Journal);
                 if (prior == null) RequireHash(journal, null);
                 else if (Komp.WriteInstalled(KompPlanner.ReadJournal(root)) != Komp.WriteInstalled(prior)) throw new InvalidOperationException(Ui.T("i.changed"));
@@ -597,6 +605,32 @@ sealed class KompInstall
             }
         }
         return planner.Inspect(root);
+    }
+
+    // The edit and the updated receipt are part of the same undo record. A user's
+    // mutable settings are never tracked as immutable mod files. Keep history across edition switches.
+    void StageSettings(List<Change> changes, string root, string work, KompInstalled prior, KompInstalled next)
+    {
+        next.AppliedEdits = prior?.AppliedEdits ?? new string[0];
+        if (next.Profile != "full") return;
+        var pending = planner.SettingsChanges.Where(edit => !next.AppliedEdits.Contains(edit.Id)).ToArray();
+        if (pending.Length == 0) return;
+        if (!next.Files.Any(f => Komp.Matches(f.Path, SettingsEdit.Plugin)))
+            throw new InvalidDataException(Ui.T("i.settings.invalid"));
+        string path = Komp.At(root, SettingsEdit.Target);
+        if (Directory.Exists(path) || (File.Exists(path) && new FileInfo(path).Length > 1024 * 1024))
+            throw new InvalidDataException(Ui.T("i.settings.invalid"));
+        byte[] raw = File.Exists(path) ? File.ReadAllBytes(path) : null;
+        byte[] updated = raw ?? new byte[0];
+        foreach (var edit in pending) updated = edit.Apply(updated);
+        if (raw == null || !raw.SequenceEqual(updated))
+        {
+            string prepared = Path.Combine(work, "settings.bin");
+            File.WriteAllBytes(prepared, updated);
+            Stage(changes, work, root, SettingsEdit.Target, raw == null ? null : Komp.HashBytes(raw),
+                  prepared, Komp.HashBytes(updated));
+        }
+        next.AppliedEdits = next.AppliedEdits.Concat(pending.Select(e => e.Id)).ToArray();
     }
 
     void Stage(List<Change> changes, string work, string root, string relative, string before, string source, string after)
