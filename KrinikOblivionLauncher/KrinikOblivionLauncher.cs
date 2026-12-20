@@ -1163,6 +1163,7 @@ sealed class Launcher
         {
             u.Target = choice.Target;
             u.Language = choice.Language;
+            u.Voice = choice.Voice;
             MetalWindow.Log($"установка сборки {r.Number}: вариант {choice.Target}, язык {choice.Language}, папка игры {game.Dir}");
         }
         RunJob(u, update);
@@ -1186,21 +1187,21 @@ sealed class Launcher
         return list;
     }
 
-    (string target, string lang) Remembered()
+    (string target, string lang, string voice) Remembered()
     {
         var saved = (State.Read(SETUP_FILE) ?? "").Split('|');
-        string t = saved.Length == 2 && Array.IndexOf(SetupDialog.Targets, saved[0]) >= 0 ? saved[0] : "full";
-        string l = saved.Length == 2 && Array.IndexOf(SetupDialog.Languages, saved[1]) >= 0 ? saved[1] : Ui.Code(Ui.Current);
-        return (t, l);
+        string t = saved.Length >= 2 && Array.IndexOf(SetupDialog.Targets, saved[0]) >= 0 ? saved[0] : "full";
+        string l = saved.Length >= 2 && Array.IndexOf(SetupDialog.Languages, saved[1]) >= 0 ? saved[1] : Ui.Code(Ui.Current);
+        return (t, l, saved.Length == 3 ? saved[2] : null);
     }
 
     void OpenSetup(Feed.Release r)
     {
         if (game == null || job != null) return;
-        var (t, l) = Remembered();
+        var (t, l, v) = Remembered();
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
-        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle));
+        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
     }
 
     // Настройки поставленной сборки: вариант и язык — из журнала раскладки, пары — из карты папки сборки в игре.
@@ -1211,8 +1212,9 @@ sealed class Launcher
         try { now = KompPlanner.ReadJournal(game.Dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        var (t, l) = Remembered();
-        setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l, Choices(BundleMap()));
+        var (t, l, v) = Remembered();
+        setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l,
+                       Choices(BundleMap()), now == null ? v : now.Voice);
     }
 
     // «Обзор…»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова (как «Указать папку игры»). Стенд кадров окно не
@@ -1253,7 +1255,7 @@ sealed class Launcher
     // экран предлагает установку (сборка для её версии вышла и ещё не стоит); иначе игрок читает экран этой копии.
     void SetupInstall(SetupChoice c)
     {
-        State.Write(SETUP_FILE, c.Target + "|" + c.Language);
+        State.Write(SETUP_FILE, c.Target + "|" + c.Language + "|" + c.Voice);
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
         if (installingLocal)
         {
@@ -1261,7 +1263,7 @@ sealed class Launcher
             if (BuildUpdate.LocalBundle(here) == null || Bundle.GameVersion(here) != game.Version)
             { MessageBox.Show(Form, Ui.T("u.unsupported"), Ui.T("box.install")); return; }
             BuildUpdate local;
-            try { local = BuildUpdate.PrepareLocal(game.Dir, here, c.Target, c.Language); }
+            try { local = BuildUpdate.PrepareLocalVoice(game.Dir, here, c.Target, c.Language, c.Voice); }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
                                         ex is InvalidOperationException || ex is ArgumentException || ex is OverflowException)
             { MessageBox.Show(Form, Ui.T("setup.no.map"), Ui.T("box.install")); return; }
@@ -1280,14 +1282,14 @@ sealed class Launcher
     // вариантов, один раз; постоянного нет; бюджет — фоновое дело; замер — строка журнала лаунчера с временем и числом операций. [NOT-TESTED]
     void ApplySettings(SetupChoice c)
     {
-        State.Write(SETUP_FILE, c.Target + "|" + c.Language);
+        State.Write(SETUP_FILE, c.Target + "|" + c.Language + "|" + c.Voice);
         if (!SameFolder(c.Folder, game.Dir) && (!SwitchGame(c.Folder) || game.Kind != CopyKind.Krinik)) return;
         if (job != null) return;
         KompInstalled now = null;
         try { now = KompPlanner.ReadJournal(game.Dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        if (now != null && now.Profile == c.Target && now.Language == c.Language) { MetalWindow.Log("настройки сборки: вариант и язык прежние, раскладка не нужна"); return; }
+        if (now != null && now.Profile == c.Target && now.Language == c.Language && (c.Voice == null || c.Voice == now.Voice)) { MetalWindow.Log("настройки сборки: вариант и язык прежние, раскладка не нужна"); return; }
         string title = Ui.T("setup.title.settings"), map = BundleMap();
         MetalWindow.Log($"настройки сборки: {now?.Profile ?? "?"} {now?.Language ?? "?"} → {c.Target} {c.Language}, карта {map ?? "не найдена"}");
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("setup.apply")), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -1313,7 +1315,7 @@ sealed class Launcher
                 else if (state.Status == "incomplete") error = Ui.T("u.incomplete");
                 else
                 {
-                    var plan = planner.Plan(state, "install", c.Target, c.Language);
+                    var plan = planner.PlanVoice(state, "install", c.Target, c.Language, c.Voice);
                     if (!plan.Applicable) { var x = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict", x.Path, x.Reason); }
                     else
                     {

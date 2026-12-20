@@ -80,7 +80,7 @@ static class Feed
     // GameVersion / GameCl — для какой игры собрана сборка: строка-метка в тексте выпуска (комментарий HTML, на странице выпуска не видна)
     // «<!-- krinik-game: 3.1.1 CL-383549 -->» (разведка §3: список выпусков уже несёт текст, лишнего запроса нет). Выпуск без метки ни к одной игре
     // не подходит. [NOT-TESTED]
-    public sealed class Release { public string Tag, Page, GameVersion, GameFingerprint; public ReleaseNumber Number; public readonly List<Asset> Assets = new List<Asset>(); }
+    public sealed class Release { public bool VoiceChoices; public string Tag, Page, GameVersion, GameFingerprint; public ReleaseNumber Number; public readonly List<Asset> Assets = new List<Asset>(); }
     public sealed class Answer
     {
         public Release Build, Launcher;
@@ -198,6 +198,9 @@ static class Feed
             var version = ParseVersion(number);
             if (version == null) continue;
             var release = new Release { Tag = tag, Page = Str(d, "html_url"), Number = version };
+            // The release can advertise the selector before the first download.
+            // Only the verified catalog may actually select and install a variant.
+            release.VoiceChoices = Str(d, "body").Contains("<!-- krinik-voice: independent -->");
             var mark = GAME_MARK.Match(Str(d, "body"));
             if (mark.Success)
             {
@@ -692,7 +695,7 @@ sealed class BuildUpdate
     // Сборка стоит, пока в игре журнал раскладки KOMP (.komp\installation.json). Вариант и язык, которые выбрал игрок (окно установки); при обновлении
     // null — берутся из журнала поставленной сборки. [NOT-TESTED]
     public bool Installed => File.Exists(Games.JournalOf(GameDir));
-    public string Target, Language;
+    public string Target, Language, Voice;
     // Чем кончилась остановка: «net» — оборвалась связь (окно предлагает «Продолжить скачивание»), «user» — игрок нажал «Отменить».
     public string Stop;
     // Дело прошло отказы до начала (игра запущена, окно установки открыто, запретная папка): только тогда ошибка пишет метку «error» в папку частей.
@@ -747,12 +750,15 @@ sealed class BuildUpdate
     public static string LocalBundle(string here) =>
         Directory.Exists(Path.Combine(here, "payload")) && File.Exists(Path.Combine(here, "catalog.json")) && Feed.ParseVersion(Bundle.PackVersionIn(here)) != null ? Path.GetFullPath(here).TrimEnd('\\') : null;
 
-    public static BuildUpdate PrepareLocal(string gameDir, string here, string target, string language)
+    public static BuildUpdate PrepareLocal(string gameDir, string here, string target, string language) =>
+        PrepareLocalVoice(gameDir, here, target, language, null);
+
+    public static BuildUpdate PrepareLocalVoice(string gameDir, string here, string target, string language, string voice)
     {
         var local = LocalBundle(here) ?? throw new InvalidDataException(Ui.T("setup.no.map"));
-        var u = new BuildUpdate { GameDir = gameDir, Local = local, BundleDir = local, Target = target, Language = language };
+        var u = new BuildUpdate { GameDir = gameDir, Local = local, BundleDir = local, Target = target, Language = language, Voice = voice };
         // The player already has the payload. Only the files of the selected edition need new space.
-        u.LocalSize = KompPlanner.Load(local).ProfileBytes(target, language);
+        u.LocalSize = KompPlanner.Load(local).ProfileBytes(target, language, voice);
         u.ReadFree();
         return u;
     }
@@ -947,7 +953,7 @@ sealed class BuildUpdate
             if (state.Status == "unsupported") return Ui.T("u.unsupported");
             if (state.Status == "incomplete") return Ui.T("u.incomplete");
             string target = Target ?? state.Installed?.Profile ?? "full", lang = Language ?? state.Installed?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
-            var plan = planner.Plan(state, "install", target, lang);
+            var plan = planner.PlanVoice(state, "install", target, lang, Voice ?? state.Installed?.Voice);
             if (!plan.Applicable)
             {
                 var c = plan.Operations.First(o => o.Kind == "conflict");

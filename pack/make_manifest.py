@@ -216,7 +216,7 @@ def group_small(export, small, previous):
     if not isinstance(data, dict) or not data.get("profiles") or not data.get("artifacts"):
         raise ValueError("Invalid catalog for release grouping")
     consumers = {}
-    for p in data["profiles"]:
+    for p in data["profiles"] + data.get("voiceVariants", []):
         key = (p["id"], p["language"], p.get("voice", "original"))
         for ref in p["artifacts"]:
             consumers.setdefault(data["artifacts"][ref]["source"], set()).add(key)

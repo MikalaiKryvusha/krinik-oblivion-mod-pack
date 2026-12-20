@@ -309,16 +309,20 @@ static class Ui
         S("setup.title.settings", "Настройки сборки", "Mod pack settings");
         S("setup.folder", "Папка игры", "Game folder");
         S("setup.browse", "Обзор…", "Browse…");
+        S("setup.text", "Язык текста", "Text language");
+        S("setup.voice", "Озвучка", "Voices");
+        S("setup.voice.ru", "Русская (SynthVoiceRu)", "Russian (SynthVoiceRu)");
+        S("setup.voice.en", "Английская (оригинал)", "English (original)");
         S("setup.language", "Язык сборки", "Mod pack language");
         S("setup.lang.ru", "Русский", "Russian");
         S("setup.lang.en", "Английский", "English");
         S("setup.variant", "Вариант сборки", "Mod pack edition");
         S("setup.fixed", "Исправленная ваниль", "Fixed Vanilla");
-        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.1.",
-                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.1.");
+        S("setup.fixed.note", "Исправляет ошибки игры и дополнений, сохраняя привычный игровой процесс.",
+                              "Fixes bugs in the game and its expansions while keeping the original gameplay.");
         S("setup.full", "Полная сборка Krinik Oblivion Mod Pack", "Full Krinik Oblivion Mod Pack");
         S("setup.full.note", "Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.",
-                             "Changes the gameplay, makes the game more comfortable and gives more reasons to explore the living world of Cyrodiil.");
+                             "Expands gameplay and gives you more freedom to explore Cyrodiil.");
         S("setup.apply", "Применить", "Apply");
         S("setup.remove.title", "Удаление сборки", "Remove the mod pack");
         S("setup.remove.ask", "Удалить сборку из этой папки и восстановить игру?\n{0}\nСохранения останутся на месте. Перед удалением закройте игру.",
