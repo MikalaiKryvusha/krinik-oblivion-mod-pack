@@ -270,6 +270,11 @@ static class Ui
                            "Остальные файлы лаунчер возьмёт из прежней сборки.{4}\nИгру на время обновления закройте.",
                            "Update the mod pack from {3} to {0}?\n\nThe launcher compared the files of the previous mod pack with the file list of the new release. " +
                            "It needs to download {1} ({2} files). The launcher takes the other files from the previous mod pack.{4}\nClose the game for the time of the update.");
+        S("box.delta.setup", "Установить сборку {0}?", "Install mod pack {0}?");
+        S("box.delta.upgrade", "Обновить сборку с {1} до {0}?", "Update the mod pack from {1} to {0}?");
+        S("box.delta.settings", "Применить настройки сборки?", "Apply mod pack settings?");
+        S("box.delta.cache", "\nНа диске {0} для файлов сборки потребуется ещё {1}.", "\nMod pack files also need {1} on drive {0}.");
+        S("box.delta.sizes", "\n\nНужно скачать {0}. На диске потребуется {1} свободного места.", "\n\nDownload size: {0}. Free disk space required: {1}.");
         S("u.delta.missing", "В выпуске {0} нет файла {1}, который назван в списке файлов этого выпуска. Скачайте сборку со страницы выпуска.",
                              "Release {0} lacks the file {1} named in the file list of this release. Download the mod pack from the release page.");
         S("u.delta.differs", "В выпуске {0} файл {1} не совпадает со своей записью в списке файлов. Скачайте сборку со страницы выпуска.",
@@ -357,6 +362,8 @@ static class Ui
     public static string Size(long bytes)
     {
         bool ru = Current == Lang.Ru;
+        if (bytes < 1024) return bytes.ToString(Culture) + (ru ? " Б" : " B");
+        if (bytes < MB / 10) return (bytes / 1024.0).ToString("0.0", Culture) + (ru ? " КБ" : " KB");
         return bytes >= GB ? (bytes / GB).ToString("0.0", Culture) + (ru ? " ГБ" : " GB") : Math.Max(0.1, bytes / MB).ToString("0.0", Culture) + (ru ? " МБ" : " MB");
     }
 

@@ -1,6 +1,7 @@
-// KrinikOblivionInstall.cs — раскладка собранной сборки в игру (план 84, шаг 2). У Conan этот шаг делает установщик PowerShell внутри папки сборки;
-// у Oblivion четыре варианта (Fixed/Full × RU/EN), запуск через OBSE у полной сборки и свой Plugins.txt, поэтому шаг свой. Перенесено с .NET 10
-// из лаунчера KOMP 0.2.0 (`github/launcher/Planning.cs`, `github/launcher/InstallTransaction.cs`) на .NET Framework 4.x и упрощено по слову Николая
+// KOMP installs a catalogue profile through a journalled transaction (plan 84).
+// Older catalogues provide four paired profiles. The optional voiceVariants array adds
+// four more combinations. The profile selects the sources, including localized files.
+// Based on KOMP 0.2.0 Planning.cs and InstallTransaction.cs, adapted to .NET Framework 4.x.
 // 2026-12-11 19:51 «не архивы на гигабайты»: каждый файл варианта лежит в папке сборки сам (payload/<sha256>), распаковки архивов авторов и подготовки
 // перевода у игрока нет.
 //
@@ -12,10 +13,9 @@
 // Журнал установки — <игра>/.komp/installation.json; заменённые файлы чистой игры — <игра>/.komp/originals/<path>; незавершённая раскладка —
 // <игра>/.komp/transaction/undo.json (по нему лаунчер откатывает прерванное).
 //
-// Шесть ответов EFFICIENT_CODE: событие — нажатие «Установить», «Обновить», «Удалить» и показ окна (Inspect); входы — каталог, журнал, файлы игры по
-// путям варианта; N — файлы одного варианта (сотни), каждый раз один проход; постоянное — каталог читается один раз на папку сборки; бюджет — Inspect при
-// запуске без чтения байтов (размер и время записи из журнала), полная сверка хешей — только перед раскладкой; замер — время Inspect и Apply в журнале.
-// [NOT-TESTED]
+// Startup can reuse receipt metadata. Installation inspects the game again and stages
+// verified copies before committing the journal. Tests cover rollback and removal.
+// [TESTED: 2026-12-20 · komp110_settings.py and komp110_extension.py]
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -341,11 +341,40 @@ sealed class KompPlanner
     // historical pair. A requested voice must never silently fall back.
     public KompProfile Profile(string id, string language, string voice = null) =>
         Profiles.FirstOrDefault(p => p.Id == id && p.Language == language && (voice == null || p.Voice == voice));
-    public long ProfileBytes(string id, string language, string voice = null)
+    public IEnumerable<KompArtifact> Payload(string id, string language, string voice)
     {
         var profile = Profile(id, language, voice) ?? throw new InvalidDataException(Ui.T("i.no.profile"));
-        return profile.Artifacts.Sum(key => catalog.Artifacts[key].Size);
+        return profile.Artifacts.Select(key => catalog.Artifacts[key]);
     }
+    public long ProfileBytes(string id, string language, string voice = null) =>
+        Payload(id, language, voice).Sum(a => a.Size);
+    // Switching speech requires room for original BSA backups in addition to the selected files.
+    // [TESTED: 2026-12-20 · komp040_transfer.py --cycle, voice change and restore]
+    public static long StagingBytes(string root, IEnumerable<KompArtifact> payload, KompInstalled saved, HashSet<string> verify)
+    {
+        var prior = (saved?.Files ?? Array.Empty<KompInstalledFile>()).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+        long bytes = 0;
+        long Existing(string path)
+        {
+            var f = new FileInfo(Komp.At(root, path));
+            return f.Exists ? f.Length : 0;
+        }
+        foreach (var a in payload)
+        {
+            if (prior.TryGetValue(a.Path, out var item))
+            {
+                prior.Remove(a.Path);
+                if (Komp.Matches(item.Sha256, a.Sha256)) continue;
+            }
+            else if (a.Original != null) bytes += Existing(a.Path);
+            verify.Add(a.Sha256);
+            bytes += a.Size;
+        }
+        foreach (var item in prior.Values)
+            if (item.Original != null) bytes += Existing(Komp.Originals + item.Path);
+        return bytes;
+    }
+
     public string SourceOf(KompOperation op) => Komp.At(BundleDir, op.Source);
 
     public KompInstalled Installation(KompPlan plan, string root)

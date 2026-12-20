@@ -243,7 +243,7 @@ static class Feed
     }
 
     // Скачивание с докачкой: часть файла уже есть — просим остаток (Range); сервер прислал файл целиком (200) — пишем заново.
-    public static void Download(string url, string file, long size, Action<long> progress, Func<bool> cancelled)
+    public static void Download(string url, string file, long size, Action<long> progress, Func<bool> cancelled, Action<long> restart = null)
     {
         long have = File.Exists(file) ? new FileInfo(file).Length : 0;
         if (have > size) { File.Delete(file); have = 0; }
@@ -258,6 +258,7 @@ static class Feed
             // игрока из ошибки (судья 2026-11-18, круг 2, находка 8). Скачанная часть удаляется, файл качается целиком. [NOT-TESTED]
             bad.Close();
             MetalWindow.Log($"{Path.GetFileName(file)}: сервер не отдал остаток с байта {have} (416), часть удалена и скачивается целиком");
+            restart?.Invoke(have);
             File.Delete(file);
             Download(url, file, size, progress, cancelled);
             return;
@@ -267,6 +268,15 @@ static class Feed
         using (var resp = answer)
         {
             bool partial = resp.StatusCode == HttpStatusCode.PartialContent;
+            // A server returned a whole object as 206 for a one-byte remainder. Reject a
+            // mismatched range before opening the destination so the valid prefix survives.
+            string range = string.Format(CultureInfo.InvariantCulture, "bytes {0}-{1}/{2}", have, size - 1, size);
+            if (partial && !string.Equals(resp.Headers["Content-Range"], range, StringComparison.OrdinalIgnoreCase))
+                throw new WebException("Unexpected Content-Range: " + resp.Headers["Content-Range"]);
+            long expected = partial ? size - have : size;
+            if (resp.ContentLength >= 0 && resp.ContentLength != expected)
+                throw new WebException("Unexpected response length: " + resp.ContentLength);
+            if (!partial && have > 0) restart?.Invoke(have);
             long done = partial ? have : 0;
             using (var src = resp.GetResponseStream())
             using (var dst = new FileStream(file, partial ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, BUFFER))
@@ -277,7 +287,8 @@ static class Feed
                 {
                     // Сбой ЧТЕНИЯ — это сеть (обрыв, сброс соединения): WebException, окно предложит «Продолжить скачивание»; сбой ЗАПИСИ (полный диск)
                     // остаётся IOException и называется игроку как ошибка (plans/57, критерий 8). [NOT-TESTED]
-                    try { n = src.Read(buf, 0, buf.Length); }
+                    if (done == size) break;
+                    try { n = src.Read(buf, 0, (int)Math.Min(buf.Length, size - done)); }
                     catch (IOException ex) { throw new WebException("connection lost: " + ex.Message, ex); }   // в журнал; игрок видит v.net.stop
                     if (n <= 0) break;
                     if (cancelled()) throw new OperationCanceledException();
@@ -666,14 +677,11 @@ static class SelfUpdate
     public static int Percent(long done, long total) => total > 0 ? (int)(done * 100 / total) : 0;
 }
 
-/// «Установить сборку» и «Обновить сборку» (KUMM plan 54, epic 55 B, plans/57 phases 3–4). Три источника сборки:
-//   1) сборка уже распакована рядом с лаунчером (Local: catalog.json и payload в его папке) — ставится как есть;
-//   2) части архива выпуска (Krinik_Mod_Pack_X_Y_Z.zip.001 …) лежат рядом с лаунчером (Beside: игрок скачал их сам) — сверяются по SHA-256, не качаются
-//      и не удаляются (это файлы игрока);
-//   3) частей нет — скачиваются с GitHub в папку игры (<игра>\<архив>_parts) с докачкой, каждая сверяется по SHA-256.
-// Части 2–3 распаковываются в папку игры (<игра>\<архив>: так новый лаунчер сам найдёт игру, как советует руководство), прежняя сборка снимается
-// установщиком нового архива («-Upgrade») или своим деинсталлятором (архив старого вида), новая ставится своим install.ps1 — без окна консоли: строки
-// установщика читает лаунчер и считает поставленные моды для полосы прогресса (plans/57, критерий 7; движок печатает по строке [ok]/[warn]/[FAIL] на мод).
+// Pack installation and updates share KompInstall. Releases advertising independent
+// voices require a verified manifest. The launcher obtains the catalogue before planning
+// content and uses the installed receipt directly even when several releases were skipped.
+// A target catalogue must carry all applicable one-time configuration rules.
+// [TESTED: 2026-12-20 · komp110_extension.py, direct upgrades skipping 1–3 releases]
 sealed class BuildUpdate
 {
     // Запас на диске сверх частей и распакованной сборки: игра и Windows тоже пишут на этот диск.
@@ -703,17 +711,17 @@ sealed class BuildUpdate
     public bool Started;
     // Метка причины остановки в папке частей (net / user / error); её читает окно (Launcher.StopReason) и на следующем запуске.
     public const string STOP_MARK = ".krinik_stop";
-    // Архив этого выпуска уже распакован целиком (прошлая попытка встала после распаковки): скачивание и распаковка пропускаются (судья 2026-11-17,
-    // epic 55 B7 п. 2). «Целиком» держит метка pack\.krinik_unpacked, её пишет только Unpack и только последней.
+    // Ready applies to legacy full archives. A selected bundle can lack other profiles.
     public bool Ready;
-    // Выпуск со списком файлов (manifest.json, KUMM plans/57 фаза 6): обновление скачивает только то, чего нет в прежних сборках рядом с игрой
-    // (KrinikOblivionDelta.cs). Части рядом с лаунчером (Beside) и уже распакованный архив (Ready) идут прежним путём. [NOT-TESTED]
+    // Release metadata supplies the manifest URL and digest.
     public Feed.Asset ManifestAsset;
-    // Обновление поставленной сборки И первая установка (KUMM plan 57 фаза 6 шаг 6: ответ владельца C 2026-11-21 16:58, «один формат — файлы»; первая
-    // установка — тот же путь без прежних сборок, или с прежней сборкой, оставшейся в папке игры после удаления). Начатое скачивание частей (Have > 0)
-    // докачивается частями: у него есть экран остановки и «Продолжить скачивание» (судья 2026-11-21, дефект 1). [NOT-TESTED]
-    public bool ByManifest => ManifestAsset != null && !Beside && Local == null && Have == 0;
-    public string Here;                        // папка запущенного лаунчера: её сборку сверка читает первой
+    // Legacy downloads may resume archive parts. Selected delivery always uses the manifest.
+    public bool ByManifest => ManifestAsset != null && (Release.VoiceChoices || (!Beside && Local == null && Have == 0));
+    string expectedRecipe;
+    public bool Settings { get; private set; }
+    public bool Choice => Local != null && expectedRecipe != null;
+    public long RequiredSpace { get; private set; }
+    public string Here; // Additional source beside the running launcher, possibly outside the game.
     // Игрок ответил «Нет» на вопрос с настоящим размером скачивания: не ошибка и не остановка — окно просто возвращается к прежнему экрану.
     public const string DECLINED = "\u0001declined";
     // Список файлов выпуска негоден (не читается, другой корень, другая версия), а части архива в выпуске есть: обновление идёт частями (судья, R9).
@@ -746,9 +754,11 @@ sealed class BuildUpdate
         }
     }
 
-    // Сборка, распакованная рядом с лаунчером: в его папке catalog.json и payload с версией. null — рядом такой нет.
+    // A surviving download marker allows recovery after the payload directory was removed.
     public static string LocalBundle(string here) =>
-        Directory.Exists(Path.Combine(here, "payload")) && File.Exists(Path.Combine(here, "catalog.json")) && Feed.ParseVersion(Bundle.PackVersionIn(here)) != null ? Path.GetFullPath(here).TrimEnd('\\') : null;
+        (Directory.Exists(Path.Combine(here, "payload")) || File.Exists(Path.Combine(here, "pack", ".krinik_unpacked"))) &&
+        File.Exists(Path.Combine(here, "catalog.json")) && Feed.ParseVersion(Bundle.PackVersionIn(here)) != null ?
+            Path.GetFullPath(here).TrimEnd('\\') : null;
 
     public static BuildUpdate PrepareLocal(string gameDir, string here, string target, string language) =>
         PrepareLocalVoice(gameDir, here, target, language, null);
@@ -756,14 +766,46 @@ sealed class BuildUpdate
     public static BuildUpdate PrepareLocalVoice(string gameDir, string here, string target, string language, string voice)
     {
         var local = LocalBundle(here) ?? throw new InvalidDataException(Ui.T("setup.no.map"));
+        return LocalChoice(KompPlanner.Load(local), gameDir, target, language, voice);
+    }
+
+    static BuildUpdate LocalChoice(KompPlanner planner, string gameDir, string target, string language, string voice)
+    {
+        var local = planner.BundleDir;
         var u = new BuildUpdate { GameDir = gameDir, Local = local, BundleDir = local, Target = target, Language = language, Voice = voice };
-        // The player already has the payload. Only the files of the selected edition need new space.
-        u.LocalSize = KompPlanner.Load(local).ProfileBytes(target, language, voice);
+        // Initial size estimate only. Run computes the changes and backup space before confirmation.
+        u.LocalSize = planner.ProfileBytes(target, language, voice);
+        // Earlier catalogues pair speech with text. Keep that resolved choice through installation.
+        // [TESTED: 2026-12-20 · komp110_extension.py, legacy Fixed EN to RU and back]
+        u.Voice = planner.Profile(target, language, voice).Voice;
         u.ReadFree();
         return u;
     }
 
-    // Проверки до нажатия. null — выпуск не годится, причина в why.
+
+    // A settings change stays on the installed recipe even when a newer release exists.
+    public static BuildUpdate PrepareChoice(Feed.Answer feed, string fingerprint, string gameDir, string map, string here,
+                                            string target, string language, string voice, bool settings)
+    {
+        // InstalledMap can match the receipt even after both marker and payload disappear.
+        // Discover the remaining sources during planning. Run checks the receipt again.
+        if (map == null) throw new InvalidDataException(Ui.T("setup.no.map"));
+        var planner = KompPlanner.Load(map);
+        var u = LocalChoice(planner, gameDir, target, language, voice);
+        u.Here = here;
+        u.Settings = settings;
+        u.expectedRecipe = planner.RecipeId;
+        var r = feed?.Builds.Find(x => x.VoiceChoices && x.Number == Feed.ParseVersion(planner.Release) &&
+                                          !string.IsNullOrEmpty(fingerprint) && Komp.Matches(fingerprint, x.GameFingerprint));
+        if (r != null)
+        {
+            u.Release = r;
+            u.Stem = Delta.Stem(r.Number);
+            u.ManifestAsset = r.Assets.Find(a => a.Name == Delta.MANIFEST && Komp.IsDigest(a.Sha256) && a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase));
+        }
+        return u;
+    }
+
     public static BuildUpdate Prepare(Feed.Release release, string gameDir, string here, out string why)
     {
         why = null;
@@ -784,7 +826,8 @@ sealed class BuildUpdate
         // Список файлов выпуска — с дайджестом GitHub, иначе ему нельзя верить. Выпуск без частей архива (или с частями не по порядку) со списком
         // файлов годится: корень сборки — по номеру выпуска, как его режет make_release.sh. [NOT-TESTED]
         u.ManifestAsset = release.Assets.Find(a => a.Name == Delta.MANIFEST && a.Sha256.Length == 64 && a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase));
-        if (u.Stem == null && u.ManifestAsset != null) { u.Stem = Delta.Stem(release.Number); u.Parts.Clear(); }
+        if (release.VoiceChoices && u.ManifestAsset == null) { why = Ui.F("u.delta.bad.list", release.Number); return null; }
+        if ((u.Stem == null || release.VoiceChoices) && u.ManifestAsset != null) { u.Stem = Delta.Stem(release.Number); u.Parts.Clear(); }
         if (u.Stem == null || (u.Parts.Count == 0 && u.ManifestAsset == null)) { why = Ui.F("u.no.archive", release.Number); return null; }
         u.BundleDir = Path.Combine(u.GameDir, u.Stem);
         if (string.Equals(Path.GetFullPath(u.BundleDir).TrimEnd('\\'), Path.GetFullPath(here).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
@@ -800,7 +843,7 @@ sealed class BuildUpdate
             if (File.Exists(f)) u.Have += Math.Min(p.Size, new FileInfo(f).Length);
         }
         Bundle.Forget(u.BundleDir);
-        u.Ready = u.Unpacked;
+        u.Ready = !release.VoiceChoices && u.Unpacked;
         u.Here = Path.GetFullPath(here).TrimEnd('\\');
         // Выпуск без частей архива здесь всегда идёт по списку: список у него есть (выше), Beside требует частей, Have считает части (судья, круг 5, NIT 3:
         // прежняя проверка «список годится лишь для обновления» стала недостижимой).
@@ -808,11 +851,38 @@ sealed class BuildUpdate
         return u;
     }
 
-    void ReadFree()
+    static long AvailableSpace(string path)
     {
-        // Сетевая папка игры (\\сервер\…) — DriveInfo её не знает: свободное место не проверяем и не называем.
-        try { Free = new DriveInfo(Path.GetPathRoot(GameDir)).AvailableFreeSpace; }
-        catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException) { Free = FREE_UNKNOWN; MetalWindow.Log("свободное место не узнать: " + ex.Message); }
+        try { return new DriveInfo(Path.GetPathRoot(path)).AvailableFreeSpace; }
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log(ex.Message); return FREE_UNKNOWN; }
+    }
+
+    void ReadFree() => Free = AvailableSpace(GameDir);
+
+    public long CacheSpace { get; private set; }
+
+    // Downloads and the installation journal reside on the game volume. Expanded files and
+    // immutable copies go to the bundle volume. A hard link cannot cross that boundary.
+    // [TESTED: 2026-12-20 · CheckSpace, two drive roots and simulated low space]
+    string CheckSpace(Delta.Plan plan, string destination, long gameBytes)
+    {
+        string gameDrive = Path.GetPathRoot(GameDir), cacheDrive = Path.GetPathRoot(destination);
+        bool separate = !string.Equals(gameDrive, cacheDrive, StringComparison.OrdinalIgnoreCase);
+        bool links = !separate && plan.Fetch.Count != 0 && Delta.LinksOn(destination);
+        long cacheBytes = plan.CopyBytes + plan.RewriteBytes(links);
+        CacheSpace = separate ? cacheBytes : 0;
+        RequiredSpace = gameBytes + (separate ? 0 : cacheBytes);
+        ReadFree();
+        if (FreeKnown && Free < RequiredSpace)
+            return Ui.F("box.space", gameDrive.TrimEnd('\\'), Ui.Size(RequiredSpace), Ui.Size(Free));
+        if (CacheSpace > 0)
+        {
+            long available = AvailableSpace(destination);
+            if (available != FREE_UNKNOWN && available < CacheSpace)
+                return Ui.F("box.space", cacheDrive.TrimEnd('\\'), Ui.Size(CacheSpace), Ui.Size(available));
+        }
+        return null;
     }
 
     public static bool GameRunning()
@@ -857,7 +927,7 @@ sealed class BuildUpdate
             if (Games.Never(GameDir)) return Ui.T("u.never");
             if (GameRunning()) return Ui.F("u.game.running", press);
             if (Children.AnyAlive) return Ui.F("u.console", press);
-            using var transfer = Local == null ? LockTransfer(GameDir) : null;
+            using var transfer = Local == null || ByManifest ? LockTransfer(GameDir) : null;
             if (Local == null) RecoverBundle(BundleDir);
             Started = true;
             // Прежняя причина остановки стирается только здесь, после отказов: стёртая до них (в RunJob), она пропадала и на отказе — игрок остановил
@@ -865,7 +935,43 @@ sealed class BuildUpdate
             // 2026-11-18, круг 2, находка 5). [NOT-TESTED]
             if (PartsDir != null && !Beside)
                 try { File.Delete(Path.Combine(PartsDir, STOP_MARK)); } catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
-            if (Local != null) MetalWindow.Log($"ставлю сборку {Version}, распакованную рядом с лаунчером: {Local}");
+            if (Local != null)
+            {
+                var local = KompPlanner.Load(Local);
+                if (expectedRecipe != null && !Komp.Matches(expectedRecipe, local.RecipeId)) return Ui.T("setup.no.map");
+                if (Settings && !MatchesInstallation(local)) return Ui.T("setup.no.map");
+                var payload = local.Payload(Target, Language, Voice).ToArray();
+                var installed = KompPlanner.ReadJournal(GameDir);
+                var verify = new HashSet<string>(StringComparer.Ordinal);
+                RequiredSpace = KompPlanner.StagingBytes(GameDir, payload, installed, verify) + RESERVE;
+                ReadFree();
+                if (FreeKnown && Free < RequiredSpace)
+                    return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(RequiredSpace), Ui.Size(Free));
+                if (Choice)
+                {
+                    var sources = Delta.FromCatalog(local.Release, payload);
+                    var reuse = Delta.MakePlan(sources, GameDir, Local, Here, job, cancelled, installed, verify);
+                    if (reuse.Fetch.Count != 0 && ByManifest)
+                    {
+                        viaList = RunByManifest(job, cancelled, press, confirm, reuse);
+                        if (viaList != null) return viaList;
+                    }
+                    else
+                    {
+                        string downloads = Delta.DownloadRoot(GameDir);
+                        if (reuse.Fetch.Count != 0)
+                        {
+                            downloads = OfflineUnits(reuse, local, payload, cancelled);
+                            if (downloads == null) return Ui.T("v.net.stop");
+                        }
+                        var lowSpace = CheckSpace(reuse, Local, RequiredSpace);
+                        if (lowSpace != null) return lowSpace;
+                        if (confirm != null && !confirm(0, 0, false)) return DECLINED;
+                        if (reuse.Seed.Count != 0 || reuse.Fetch.Count != 0)
+                            Delta.Assemble(reuse, null, Local, job, cancelled, press, downloads);
+                    }
+                }
+            }
             else if (Ready)
                 MetalWindow.Log($"архив {Release.Number} уже распакован в {BundleDir} — скачивание и распаковка пропущены");
             else if (ByManifest && (viaList = RunByManifest(job, cancelled, press, confirm)) != FALLBACK)
@@ -935,6 +1041,8 @@ sealed class BuildUpdate
             if (!File.Exists(Manifest)) return Ui.F("u.no.installer", BundleDir);
             var planner = KompPlanner.Load(BundleDir);
             // Сборка обязана быть той версией, что в метке выпуска: иначе лаунчер снова увидит «новую» сборку и обновление пойдёт по кругу.
+            if (expectedRecipe != null && !Komp.Matches(expectedRecipe, planner.RecipeId)) return Ui.T("setup.no.map");
+            if (Settings && !MatchesInstallation(planner)) return Ui.T("setup.no.map");
             string inside = planner.Release ?? "";
             if (Release != null && Feed.ParseVersion(inside) != Release.Number) return Ui.F("u.wrong.version", Release.Number, inside);
             // Последние отказы — ДО удаления частей: отказ «игра запущена» или «Отменить» после стёртых частей лгал бы «скачанное сохранено» (судья
@@ -953,13 +1061,15 @@ sealed class BuildUpdate
             if (state.Status == "unsupported") return Ui.T("u.unsupported");
             if (state.Status == "incomplete") return Ui.T("u.incomplete");
             string target = Target ?? state.Installed?.Profile ?? "full", lang = Language ?? state.Installed?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
-            var plan = planner.PlanVoice(state, "install", target, lang, Voice ?? state.Installed?.Voice);
+            var requestedVoice = Voice ?? (Language == null ? state.Installed?.Voice : null);
+            var plan = planner.PlanVoice(state, "install", target, lang, requestedVoice);
             if (!plan.Applicable)
             {
                 var c = plan.Operations.First(o => o.Kind == "conflict");
                 MetalWindow.Log("раскладка невозможна: " + c.Path + " — " + c.Reason);
                 return Ui.F("u.conflict", c.Path, c.Reason);
             }
+            Voice = plan.Voice;
             job.Enter(Job.Stage.Install);
             job.ModsDone = 0; job.ModsTotal = plan.Operations.Length;
             var clock = Stopwatch.StartNew();
@@ -977,18 +1087,66 @@ sealed class BuildUpdate
         }
     }
 
-    // Обновление по списку файлов: список (сверка с дайджестом) → сверка прежних сборок → место на диске → вопрос с настоящим размером → сборка в
-    // <корень>.staging → метка «распаковано целиком» → переименование. Дальше Run ставит сборку тем же установщиком, что и после архива. [NOT-TESTED]
-    string RunByManifest(Job job, Func<bool> cancelled, string press, Func<long, int, bool, bool> confirm)
+    // A hand-unpacked bundle may have no marker. Keep the approved transfer source with
+    // the downloads so a restart after the last response can unpack without the feed.
+    // [TESTED: 2026-12-20 · komp110_extension.py, offline ZIP extraction without a marker]
+    string SourcePin => Path.Combine(Delta.DownloadRoot(GameDir), expectedRecipe + ".source");
+
+    void PinSource()
+    {
+        var file = SourcePin;
+        if (File.Exists(file) && File.ReadAllText(file) == MarkerText) return;
+        File.WriteAllText(file + ".tmp", MarkerText);
+        if (File.Exists(file)) File.Replace(file + ".tmp", file, null);
+        else File.Move(file + ".tmp", file);
+    }
+
+    string OfflineUnits(Delta.Plan plan, KompPlanner planner, KompArtifact[] payload, Func<bool> cancelled)
+    {
+        string pin = File.Exists(SourcePin) ? SourcePin : Marker;
+        if (!File.Exists(pin)) return null;
+        var fields = File.ReadAllText(pin).Trim().Split('|');
+        if (fields.Length < 3 || !Komp.IsDigest(fields[2])) return null;
+        string folder = Path.Combine(Delta.DownloadRoot(GameDir), fields[2]);
+        string file = Path.Combine(folder, Delta.MANIFEST);
+        if (!File.Exists(file) || !Komp.Matches(Feed.Sha256(file, null, cancelled), fields[2])) return null;
+        var manifest = Delta.Parse(File.ReadAllText(file, Encoding.UTF8));
+        if (manifest.Tag != fields[0] || manifest.Version != planner.Release) return null;
+        var selected = Delta.Select(manifest, payload);
+        if (!Komp.Matches(selected.Files[0].Sha256, planner.RecipeId)) return null;
+        plan.Bind(selected);
+        foreach (var u in plan.Units.Values)
+        {
+            if (!Delta.SafeUnitName(u.Asset)) return null;
+            var part = new FileInfo(Path.Combine(folder, u.Asset));
+            if (!part.Exists || part.Length != u.Size || Feed.Sha256(part.FullName, null, cancelled) != u.Sha256) return null;
+        }
+        return folder;
+    }
+
+    bool MatchesInstallation(KompPlanner planner)
+    {
+        var saved = KompPlanner.ReadJournal(GameDir);
+        return saved != null && saved.Version == planner.Release &&
+               (!Komp.IsDigest(saved.RecipeId) || Komp.Matches(saved.RecipeId, planner.RecipeId));
+    }
+
+    string RunByManifest(Job job, Func<bool> cancelled, string press, Func<long, int, bool, bool> confirm, Delta.Plan reuse = null)
     {
         string staging = Komp.At(GameDir, ".komp/downloads/" + Stem + Delta.STAGING), dl = Path.Combine(staging, Delta.DL), file = Path.Combine(dl, Delta.MANIFEST);
+        bool selective = Release.VoiceChoices;
+        if (selective)
+        {
+            if (!Komp.IsDigest(ManifestAsset.Sha256)) return Ui.F("u.delta.bad.list", Release.Number);
+            dl = Path.Combine(Delta.DownloadRoot(GameDir), ManifestAsset.Sha256);
+            file = Path.Combine(dl, Delta.MANIFEST);
+        }
         Directory.CreateDirectory(dl);
-        // Две попытки, как у каждого ассета: дайджест считает GitHub, и несовпадение означает порчу при передаче (судья 2026-11-21, круг 2: слово «дважды»
-        // стояло после одной попытки). Список всегда скачивается заново: оставшийся от прошлой попытки докачивался бы по Range поверх нового (судья, Д2). [NOT-TESTED]
         try
         {
             for (int attempt = 1; ; attempt++)
             {
+                if (selective && File.Exists(file) && Feed.Sha256(file, null, cancelled) == ManifestAsset.Sha256) break;
                 if (File.Exists(file)) File.Delete(file);
                 job.Enter(Job.Stage.Download, 0, ManifestAsset.Size);
                 Feed.Download(ManifestAsset.Url, file, ManifestAsset.Size, d => job.Set(d, ManifestAsset.Size), cancelled);
@@ -1010,43 +1168,103 @@ sealed class BuildUpdate
         if (bad != null) return Unusable(staging, dl, file, bad);
         // Папка этой версии без метки «распаковано целиком» (попытка по архиву) — тоже прежняя сборка: её годные файлы сверка возьмёт ссылками, а сама
         // папка уходит только после сборки .staging, не до вопроса игроку (судья, R6). [NOT-TESTED]
-        var plan = Delta.MakePlan(m, GameDir, staging, Here, job, cancelled);
+        KompInstalled saved = null;
+        long installBytes = Installed ? 0 : m.Total;
+        var verify = new HashSet<string>(StringComparer.Ordinal);
+        bool extend = false;
+        if (selective)
+        {
+            if (m.Tag != Release.Tag) return Ui.F("u.delta.bad.list", Release.Number);
+            var meta = Delta.Select(m, Array.Empty<KompArtifact>());
+            var recipe = meta.Files[0];
+            if (expectedRecipe != null && !Komp.Matches(expectedRecipe, recipe.Sha256)) return Ui.T("setup.no.map");
+            expectedRecipe = recipe.Sha256;
+            extend = File.Exists(Manifest) && Feed.Sha256(Manifest, null, cancelled) == recipe.Sha256;
+            if (Local != null && !extend) return Ui.T("setup.no.map");
+            if (extend) staging = BundleDir;
+            else
+            {
+                Directory.CreateDirectory(staging);
+                var bootstrap = Delta.MakePlan(meta, GameDir, staging, Here, job, cancelled,
+                                               verify: new HashSet<string>(StringComparer.Ordinal) { recipe.Sha256 });
+                var invalid = Delta.UnfitAsset(bootstrap, Release);
+                if (invalid != null) return invalid;
+                Delta.Assemble(bootstrap, Release, staging, job, cancelled, press, dl);
+            }
+            var catalogue = KompPlanner.Load(staging);
+            if (!Komp.Matches(catalogue.RecipeId, expectedRecipe) || Feed.ParseVersion(catalogue.Release) != Release.Number)
+                return Ui.F("u.delta.bad.list", Release.Number);
+            var current = catalogue.Inspect(GameDir, startup: true);
+            if (current.Status == "interrupted") current = new KompInstall(catalogue).Recover(current);
+            if (current.Status == "unsupported" || current.Status == "invalid") return Ui.T("u.unsupported");
+            if (current.Status == "incomplete") return Ui.T("u.incomplete");
+            saved = current.Installed;
+            Target = Target ?? saved?.Profile ?? "full";
+            if (Language == null) Voice = Voice ?? saved?.Voice;
+            Language = Language ?? saved?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
+            var payload = catalogue.Payload(Target, Language, Voice).ToArray();
+            m = Delta.Select(m, payload);
+            installBytes = KompPlanner.StagingBytes(GameDir, payload, saved, verify);
+        }
+        if (reuse != null) reuse.Bind(m);
+        var plan = reuse ?? Delta.MakePlan(m, GameDir, staging, Here, job, cancelled, saved, verify);
         // Каждый ассет плана — до вопроса и до первого скачивания: есть в выпуске, того же размера, его дайджест GitHub равен хешу списка. Иначе ни одно
         // скачивание не сойдётся, а сверка внутри цикла скачивания тратила всё, что скачано до этого ассета, и второй вопрос игроку (судья, круг 4, находка 2).
         string unfit = Delta.UnfitAsset(plan, Release);
-        if (unfit != null) return Unusable(staging, dl, file, unfit);
-        // Скачанное прошлой остановленной попыткой лежит в .dl и докачивается: вопрос игроку называет остаток.
+        if (unfit != null) return selective ? unfit : Unusable(staging, dl, file, unfit);
+        // Charge partial units by remaining bytes. Revalidate complete units before discounting them.
         long have = 0;
-        foreach (var u in plan.Units.Values) { var f = new FileInfo(Path.Combine(dl, u.Asset)); if (f.Exists) have += Math.Min(f.Length, u.Size); }
-        // Место: недокачанное ложится в .dl, раскладка частей и файлов общего zip пишет их второй раз, файлы прежней сборки без ссылки копируются (R3);
-        // при первой установке установщик ещё копирует моды в игру — весь размер сборки, как на пути частями архива (Need: «Installed ? 0 : Total»).
-        long whole = 0;
-        foreach (var e in m.Files) whole += e.Size;
-        ReadFree();
-        // Второй раз пишутся только склеенные части и файлы общего zip; ассеты — ссылками из .dl, на томе без ссылок — копиями (plan 57 фаза 6 шаг 8).
-        long rewrite = plan.RewriteBytes(Delta.LinksOn(staging));
-        long need = (plan.Bytes - have) + rewrite + plan.CopyBytes + (Installed ? 0 : whole) + RESERVE;
-        // Какой это путь и из чего место — в журнал: стенд U-X2 видит путь, D1 и D7 — что переписывается (судья, круг 5, NIT 4; шаг 8).
-        MetalWindow.Log($"по списку файлов: {(Installed ? "обновление поставленной сборки" : "первая установка")}, места нужно {Ui.Size(need)} " +
-                        $"(скачать {plan.Bytes - have} Б, переписать {rewrite} Б, копии {plan.CopyBytes} Б, установка {(Installed ? 0 : whole)} Б, запас {RESERVE} Б)");
-        if (FreeKnown && Free < need) { Tidy(staging, dl, file); return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(need), Ui.Size(Free)); }
-        // Первая установка, которой нечего скачивать (все файлы — из сборки, оставшейся в папке игры), вопроса не задаёт: игрок уже нажал «Установить
-        // сборку», а «Нужно скачать 0,1 МБ (файлов: 0)» было бы неправдой (Ui.Size не пишет меньше 0,1 МБ).
-        bool ask = Installed || plan.Fetch.Count > 0;
+        foreach (var u in plan.Units.Values)
+        {
+            var f = new FileInfo(Path.Combine(dl, u.Asset));
+            if (!f.Exists) continue;
+            // A complete but corrupt unit cannot reduce the offer or trigger an unconfirmed replacement.
+            if (f.Length > u.Size || (f.Length == u.Size && Feed.Sha256(f.FullName, null, cancelled) != u.Sha256))
+                f.Delete();
+            else have += f.Length;
+        }
+        var lowSpace = CheckSpace(plan, staging, plan.Bytes - have + installBytes + RESERVE);
+        MetalWindow.Log($"space: game {RequiredSpace}, separate cache {CacheSpace}, download {plan.Bytes - have}, install {installBytes}, copies {plan.CopyBytes}");
+        if (lowSpace != null) { if (!selective) Tidy(staging, dl, file); return lowSpace; }
+        // An update or a selected profile also needs confirmation with a completely local payload.
+        bool ask = selective || Installed || plan.Fetch.Count > 0;
         if (confirm != null && ask && !confirm(plan.Bytes - have, plan.Fetch.Count, false))
         {
-            Tidy(staging, dl, file);
+            if (!selective) Tidy(staging, dl, file);
             MetalWindow.Log("игрок отказался от обновления после сверки файлов");
             return DECLINED;
         }
-        // Выпуск не сошёлся со своим списком (R2) или ассет ответил 4xx (удалён или заменён, пока лаунчер был открыт; судья, круг 3, RISK 2): если в
-        // выпуске есть части архива, сборка ставится ими. Обрыв связи (NetFailure) сюда не попадает: он остаётся остановкой с докачкой.
-        try { Delta.Assemble(plan, Release, staging, job, cancelled, press); }
-        catch (Delta.Mismatch ex) { return Unusable(staging, dl, file, ex.Message); }
-        catch (WebException ex) when (!NetFailure(ex)) { Feed.CloseResponse(ex); return Unusable(staging, dl, file, Ui.F("u.failed", ex.Message)); }
+        // If a server restarts a partial transfer or a hash retry needs another copy,
+        // ask again with the revised transfer total before writing the replacement.
+        // [TESTED: 2026-12-20 · komp110_extension.py, revised offers for HTTP 200 and 416]
+        long approved = plan.Bytes - have;
+        void Restart(long extra)
+        {
+            approved += extra;
+            if (selective && confirm != null && !confirm(approved, plan.Fetch.Count, false))
+                throw new OperationCanceledException();
+        }
+        if (selective) PinSource();
+        try { Delta.Assemble(plan, Release, staging, job, cancelled, press, selective ? dl : null, Restart); }
+        catch (Delta.Mismatch ex) { return selective ? ex.Message : Unusable(staging, dl, file, ex.Message); }
+        catch (WebException ex) when (!NetFailure(ex))
+        {
+            Feed.CloseResponse(ex);
+            var reason = Ui.F("u.failed", ex.Message);
+            return selective ? reason : Unusable(staging, dl, file, reason);
+        }
+        if (extend)
+        {
+            if (Local == null && !File.Exists(Marker))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Marker));
+                File.WriteAllText(Marker, MarkerText + "|selected");
+            }
+            return null;
+        }
         string marker = Path.Combine(staging, "pack", ".krinik_unpacked");
         Directory.CreateDirectory(Path.GetDirectoryName(marker));
-        File.WriteAllText(marker, MarkerText);
+        File.WriteAllText(marker, MarkerText + (selective ? "|selected" : ""));
         CommitBundle(staging, BundleDir);
         Delta.ForgetOtherStaging(GameDir, staging);
         Bundle.Forget(BundleDir);
@@ -1054,14 +1272,11 @@ sealed class BuildUpdate
         return null;
     }
 
-    // Конец без сборки (отказ игрока, нет места, негодный список): скачанный список файлов больше не нужен, пустые .dl и .staging уходят. Собранное прошлой
-    // попыткой остаётся: следующее обновление возьмёт его без скачивания (судья 2026-11-21, круг 2: после «Нет» оставался .dl\manifest.json). [NOT-TESTED]
-    // Путь по списку файлов негоден: при частях архива — FALLBACK (Run спросит игрока и уберёт .staging этой версии), без них — причина игроку. Список
-    // файлов убирается в обоих случаях (судья, круг 3, NIT 1: после отказа без частей .dl\manifest.json оставался). [NOT-TESTED]
+    // An invalid manifest is discarded. Only legacy releases can fall back to archive parts.
     string Unusable(string staging, string dl, string file, string why)
     {
         Tidy(staging, dl, file);
-        if (Parts.Count == 0) return why;
+        if (Release.VoiceChoices || Parts.Count == 0) return why;
         MetalWindow.Log("путь по списку файлов негоден, обновление идёт частями архива: " + why);
         return FALLBACK;
     }
