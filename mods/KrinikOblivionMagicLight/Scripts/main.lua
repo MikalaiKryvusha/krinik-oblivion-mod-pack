@@ -25,7 +25,18 @@ local CAST_SELF, CAST_TOUCH = 0, 1
 local SELF_HAND = {1500, 1000, 0.3, 0.6}
 local TOUCH_HAND = {1500, 1000, 0.4, 0.9}
 local TOUCH_HIT = {5000, 800, 0.2, 0.3, 0.005}
-local KINDS = {BP_Spell_Casting_C = {kind = "hand", light = "Casting Light"}, BP_Spell_AreaEffect_C = {kind = "hit", light = "Impact Light"}}
+local KINDS = {BP_Spell_Casting_C = {kind = "hand", light = "Casting Light"}, BP_Spell_AreaEffect_C = {kind = "hit", light = "Impact Light"},
+    BP_Spell_HitEffect_C = {kind = "struck"}}
+-- Nikolai 2026-12-20 13:27 «для касаний молгией, огнем и льдем сдлеаем всмышки как вспышки при попадании в стену соответствующих зарядов»:
+-- a touch strikes through BP_Spell_HitEffect, which has no lamp (run 51, 03:01). For these three schools the mod gives the hit effect a
+-- point light shaped like the projectile's wall flash {lm, radius cm, fade-in s, fade-out s} (the pak's AreaEffect values).
+local TOUCH_FLASH = {
+    ShockDamage = {10000, 2000, 0.005, 0.06},
+    FireDamage = {8000, 1200, 0.05, 0.8},
+    FrostDamage = {9000, 1200, 0.05, 1.2},
+}
+local FIRE_LIGHT = {R = 1.0, G = 0.279, B = 0.141, A = 1.0}   -- the world's fire colour, linear (the pak's FIRE_LIGHT)
+local FADE_STEPS = 6
 local SUMMARY_S = 60
 
 local function log(s) print(TAG .. s .. "\n") end
@@ -60,12 +71,54 @@ local function apply(obj, k, v)
     if valid(c) then c:SetAttenuationRadius(v[2]) end
 end
 
+local pointClass
+local function touchFlash(obj)
+    local cls = obj:GetClass():GetFName():ToString()
+    local v, school
+    for name, values in pairs(TOUCH_FLASH) do
+        if cls:find(name, 1, true) then v, school = values, name end
+    end
+    if not v then return end
+    pointClass = valid(pointClass) and pointClass or StaticFindObject("/Script/Engine.PointLightComponent")
+    if not valid(pointClass) or not valid(obj.RootComponent) then return end
+    local identity = {Rotation = {X = 0, Y = 0, Z = 0, W = 1}, Translation = {X = 0, Y = 0, Z = 0}, Scale3D = {X = 1, Y = 1, Z = 1}}
+    local light = obj:AddComponentByClass(pointClass, false, identity, true)
+    if not valid(light) then return end
+    local colour = FIRE_LIGHT
+    if school ~= "FireDamage" then
+        local c = obj["Form MainColor"]   -- the spell form's own colour, as the projectile's flash takes it (copied into a plain table)
+        colour = {R = c.R, G = c.G, B = c.B, A = 1.0}
+    end
+    light:SetMobility(2)
+    light:SetAttenuationRadius(v[2])
+    light:SetLightColor(colour, true)
+    light:SetCastShadows(false)
+    light:SetIntensity(0)
+    obj:FinishAddComponent(light, false, identity)
+    light:K2_AttachToComponent(obj.RootComponent, FName("None"), 2, 2, 1, false)
+    -- Up over the fade-in, then down in FADE_STEPS steps over the fade-out; the light goes with the effect if the effect ends first.
+    local peak = v[1] * LM
+    ExecuteInGameThreadWithDelay(math.max(1, math.floor(v[3] * 1000)), function()
+        if not valid(light) then return end
+        light:SetIntensity(peak)
+        for i = 1, FADE_STEPS do
+            ExecuteInGameThreadWithDelay(math.floor(v[4] * 1000 * i / FADE_STEPS), function()
+                if not valid(light) then return end
+                if i < FADE_STEPS then light:SetIntensity(peak * (1 - i / FADE_STEPS))
+                elseif valid(obj) then light:K2_DestroyComponent(obj) end
+            end)
+        end
+    end)
+end
+
 local count, worst, total, since = 0, 0, 0, os.clock()
 local function settle(obj, k)
     local t0 = os.clock()
     if not valid(obj) then return end
     local cast = obj["Casting Type"]
-    if k.kind == "hand" and cast == CAST_SELF then
+    if k.kind == "struck" then
+        if cast == CAST_TOUCH then touchFlash(obj) end
+    elseif k.kind == "hand" and cast == CAST_SELF then
         apply(obj, k, SELF_HAND)
     elseif cast == CAST_TOUCH then
         apply(obj, k, k.kind == "hand" and TOUCH_HAND or TOUCH_HIT)
