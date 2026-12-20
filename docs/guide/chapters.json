@@ -90,7 +90,7 @@
           },
           {
             "title": "Язык сборки",
-            "body": "Каждый вариант доступен на русском и на английском языке. В русской сборке вся игра переведена на русский, а герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года. К сожалению, русским голосом озвучены не все реплики: часть из них звучит по-английски. В английской сборке язык игры остаётся прежним: доступны все языки оригинала, а по умолчанию включён английский."
+            "body": "Каждый вариант доступен на русском и на английском языке. В русской сборке вся игра переведена на русский, а герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года. В английской сборке язык игры остаётся прежним: доступны все языки оригинала, а по умолчанию включён английский."
           },
           {
             "title": "Что выбрать в лаунчере",
@@ -297,7 +297,6 @@
           {
             "title": "Известные проблемы и планы на будущее",
             "items": [
-              "Русским голосом озвучены не все реплики: часть из них звучит по-английски.",
               "Панель мода Quickbar MSPR с восемью ячейками быстрого доступа внизу экрана в этой сборке, возможно, не появится.",
               "Мод Resource HUD MSPR должен показывать здоровье, магию и запас сил числами, но на этой версии игры его панель не включается.",
               "Мод Bow Undraw MSPR позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной для этого анимации в сборке нет."
@@ -406,7 +405,7 @@
           },
           {
             "title": "Language",
-            "body": "You can install either edition in Russian or in English. In the Russian install the whole game is translated into Russian, and characters speak with Russian voices from the 1C dub of the original 2006 Oblivion. Unfortunately, not every line is voiced in Russian: some are still heard in English. In the English install the game's language stays as it was: all the original languages are available, with English selected by default."
+            "body": "You can install either edition in Russian or in English. In the Russian install the whole game is translated into Russian, and characters speak with Russian voices from the 1C dub of the original 2006 Oblivion. In the English install the game's language stays as it was: all the original languages are available, with English selected by default."
           },
           {
             "title": "What to choose in the launcher",
@@ -613,7 +612,6 @@
           {
             "title": "Known issues and future plans",
             "items": [
-              "Not every line is voiced in Russian: some are still heard in English.",
               "The Quickbar MSPR bar with eight quick slots along the bottom of the screen may not appear in this release.",
               "Resource HUD MSPR is meant to show health, magicka and fatigue as numbers, but its panel stays off with this version of the game.",
               "Bow Undraw MSPR lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack."

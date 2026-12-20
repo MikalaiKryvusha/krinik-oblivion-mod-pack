@@ -1063,8 +1063,8 @@
     "id": "synth_voice_ru",
     "name": "SynthVoiceRu – 1C voice port",
     "category": "Russian language",
-    "ru": "Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года, но часть реплик звучит по-английски.",
-    "en": "Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion, though some lines remain in English.",
+    "ru": "Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года.",
+    "en": "Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion.",
     "url": "https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951",
     "ruOnly": true,
     "author": "SynthVoiceRu"

@@ -49,7 +49,7 @@ The Full edition includes everything in Fixed Vanilla and takes the game much fu
 
 ### Language
 
-You can install either edition in Russian or in English. In the Russian install the whole game is translated into Russian, and characters speak with Russian voices from the 1C dub of the original 2006 Oblivion. Unfortunately, not every line is voiced in Russian: some are still heard in English. In the English install the game's language stays as it was: all the original languages are available, with English selected by default.
+You can install either edition in Russian or in English. In the Russian install the whole game is translated into Russian, and characters speak with Russian voices from the 1C dub of the original 2006 Oblivion. In the English install the game's language stays as it was: all the original languages are available, with English selected by default.
 
 ## What the full Krinik Oblivion Mod Pack brings
 
@@ -246,7 +246,7 @@ In Russian, the full pack includes 120 community mods and Krinik's mods. In Engl
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
 | 112 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · Russian only | Анна Сегнет (Segnetofaza) | Dialogue, game text and lettering on textures are translated into Russian. |
-| 113 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · Russian only | SynthVoiceRu | Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion, though some lines remain in English. |
+| 113 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · Russian only | SynthVoiceRu | Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion. |
 | 114 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · Russian only | Anduric | Characters get back their voices from the original Oblivion, which the Russian voice port builds on. |
 | 115 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · Russian only | The Unofficial Patch Project Team | Lines changed by the unofficial patch are translated into Russian. |
 
@@ -345,7 +345,7 @@ Thank you, and enjoy the game!
 
 ### Язык сборки
 
-Каждый вариант доступен на русском и на английском языке. В русской сборке вся игра переведена на русский, а герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года. К сожалению, русским голосом озвучены не все реплики: часть из них звучит по-английски. В английской сборке язык игры остаётся прежним: доступны все языки оригинала, а по умолчанию включён английский.
+Каждый вариант доступен на русском и на английском языке. В русской сборке вся игра переведена на русский, а герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года. В английской сборке язык игры остаётся прежним: доступны все языки оригинала, а по умолчанию включён английский.
 
 ## Что даёт полная сборка Krinik Oblivion Mod Pack
 
@@ -542,7 +542,7 @@ Thank you, and enjoy the game!
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
 | 112 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · только с русским языком | Анна Сегнет (Segnetofaza) | Диалоги, тексты игры и надписи на текстурах переведены на русский язык. |
-| 113 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · только с русским языком | SynthVoiceRu | Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года, но часть реплик звучит по-английски. |
+| 113 | [SynthVoiceRu – 1C voice port](https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951) · только с русским языком | SynthVoiceRu | Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года. |
 | 114 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · только с русским языком | Anduric | Героям возвращаются голоса из оригинального Oblivion, и на них опирается русская озвучка. |
 | 115 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · только с русским языком | The Unofficial Patch Project Team | Строки, исправленные неофициальным патчем, переведены на русский язык. |
 
