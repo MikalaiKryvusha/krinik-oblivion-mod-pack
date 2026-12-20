@@ -90,7 +90,7 @@
           },
           {
             "title": "Текст и озвучка",
-            "body": "В обеих редакциях язык текста и озвучку можно выбрать отдельно. Например, оставьте диалоги на английском, а для меню, субтитров и дневника заданий выберите русский текст. В озвучке SynthVoiceRu использованы голоса из перевода 1С для оригинальной игры 2006 года. Часть реплик звучит по-английски."
+            "body": "В обеих редакциях язык текста и озвучку можно выбрать отдельно. Например, оставьте диалоги на английском, а для меню, субтитров и дневника заданий выберите русский текст. В озвучке SynthVoiceRu использованы голоса из перевода 1С для оригинальной игры 2006 года."
           },
           {
             "title": "Что выбрать в лаунчере",
@@ -173,8 +173,12 @@
             "body": "Молния и огненный шар освещают стены по пути к цели. При лечении свет на мгновение озаряет героя. Когда вы убиваете противника или лишаете его сознания, время замедляется в десять раз на 0,7 секунды. Эффект срабатывает и при ударе оружием, и при попадании заклинания."
           },
           {
-            "title": "Панель быстрого доступа и счётчик FPS",
-            "body": "Восемь обычных ячеек быстрого доступа остаются. Дополнительные клавиши More Quick Keys в 0.4.1 убраны. При первом применении настройки Quickbar лаунчер отключает скрытие панели при убранном оружии. Позже вы можете изменить эту настройку сами. Счётчик FPS включается в настройках игры и показывает среднее за последние полсекунды."
+            "title": "Панель быстрого доступа",
+            "body": "Восемь обычных ячеек быстрого доступа остаются. Из полной сборки удалён мод More Quick Keys. Из-за него игра могла зависнуть при загрузке сохранения. При первом применении настройки Quickbar лаунчер отключает скрытие панели при убранном оружии. Позже вы можете изменить эту настройку сами."
+          },
+          {
+            "title": "Счётчик FPS",
+            "body": "Переработаны внешний вид и логика работы игрового счётчика FPS. Чтобы он меньше отвлекал от игры, в углу экрана оставили только число. Оно обновляется дважды в секунду и показывает среднюю частоту кадров за последние полсекунды. Включить или выключить счётчик можно в настройках игры."
           },
           {
             "title": "Как сменить кольцо",
@@ -297,7 +301,6 @@
           {
             "title": "Известные проблемы и планы на будущее",
             "items": [
-              "В озвучке SynthVoiceRu часть реплик звучит по-английски.",
               "Мод Resource HUD MSPR должен показывать здоровье, магию и запас сил числами, но на этой версии игры его панель не включается.",
               "Мод Bow Undraw MSPR позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной для этого анимации в сборке нет."
             ]
@@ -364,7 +367,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В таблицах перечислены 126 модов полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 117 модов.",
+      "intro": "В полной сборке с русским текстом и озвучкой 126 модов, а с английским текстом и оригинальными голосами их 117. Сначала идут моды Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -384,7 +387,60 @@
         "Русский язык",
         "Исправления и загрузчики модов"
       ],
-      "russianVoice": "только с русской озвучкой"
+      "russianVoice": "только с русской озвучкой",
+      "krinik": "Моды Криника",
+      "bundled": "Встроенные компоненты",
+      "builds": {
+        "columns": [
+          "Мод",
+          "Что делает",
+          "Версия",
+          "Дата сборки"
+        ],
+        "caption": "Минское время, 2026 год. В скобках указан номер билда.",
+        "values": {
+          "KrinikOblivionManager": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikOblivionTweaks": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikOblivionCharacterSaver": [
+            "0.9.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikOblivionRussianNames": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikOblivionMagicLight": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikOblivionSlowMotion": [
+            "1.0.0 (2)",
+            "20 дек, 14:37"
+          ],
+          "KrinikOblivionRussianLocalisation": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikCast": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikFourRings": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ],
+          "KrinikQuestCompatibility": [
+            "1.0.0 (1)",
+            "20 дек, 17:43"
+          ]
+        }
+      }
     }
   },
   "en": {
@@ -406,7 +462,7 @@
           },
           {
             "title": "Text and voices",
-            "body": "In either edition, you can choose text and voices separately. For example, keep the original English dialogue and read the menus, subtitles and quest journal in Russian. SynthVoiceRu uses the 1C dub of the original 2006 game. Some lines remain in English."
+            "body": "In either edition, you can choose text and voices separately. For example, keep the original English dialogue and read the menus, subtitles and quest journal in Russian. SynthVoiceRu uses the 1C dub of the original 2006 game."
           },
           {
             "title": "What to choose in the launcher",
@@ -489,8 +545,12 @@
             "body": "Lightning bolts and fireballs light up walls as they travel. Healing spells briefly illuminate your character. When you kill an enemy or knock them unconscious with a weapon or spell, time slows to 10% of normal speed for 0.7 seconds."
           },
           {
-            "title": "Quickbar and the FPS counter",
-            "body": "The eight standard quick slots remain. Version 0.4.1 removes the extra More Quick Keys bindings. On first setup, the launcher sets Quickbar to stay visible when you sheathe a weapon. You can change that setting afterwards. Enable the FPS counter in the game settings to see the average over the last half second."
+            "title": "Quickbar",
+            "body": "The eight standard quick slots remain. We removed the More Quick Keys mod from Full because it could cause the game to freeze when loading a save. On first setup, the launcher sets Quickbar to stay visible when you sheathe a weapon. You can change that setting afterwards."
+          },
+          {
+            "title": "FPS counter",
+            "body": "We redesigned the in-game FPS counter to make it less distracting. A single number sits in the corner of the screen and updates twice a second, showing the average frame rate over the last half second. Turn the counter on or off in the game settings."
           },
           {
             "title": "Swap a ring",
@@ -613,7 +673,6 @@
           {
             "title": "Known issues and future plans",
             "items": [
-              "Some lines in the SynthVoiceRu track remain in English.",
               "Resource HUD MSPR is meant to show health, magicka and fatigue as numbers, but its panel stays off with this version of the game.",
               "Bow Undraw MSPR lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack."
             ]
@@ -680,7 +739,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "The tables list 126 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 117 mods.",
+      "intro": "Full includes 126 mods with Russian text and voices, or 117 with English text and the original voices. Krinik mods come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -700,7 +759,77 @@
         "Russian language",
         "Fixes and mod loaders"
       ],
-      "russianVoice": "Russian voices only"
+      "russianVoice": "Russian voices only",
+      "krinik": "Krinik mods",
+      "bundled": "Bundled components",
+      "builds": {
+        "columns": [
+          "Mod",
+          "What it does",
+          "Version",
+          "Built"
+        ],
+        "caption": "Minsk time, 2026. Build numbers are in parentheses.",
+        "values": {
+          "KrinikOblivionManager": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikOblivionTweaks": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikOblivionCharacterSaver": [
+            "0.9.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikOblivionRussianNames": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikOblivionMagicLight": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikOblivionSlowMotion": [
+            "1.0.0 (2)",
+            "20 Dec, 14:37"
+          ],
+          "KrinikOblivionRussianLocalisation": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikCast": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikFourRings": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ],
+          "KrinikQuestCompatibility": [
+            "1.0.0 (1)",
+            "20 Dec, 17:43"
+          ]
+        }
+      }
     }
-  }
+  },
+  "krinikComponents": [
+    {
+      "name": "KrinikCast",
+      "ru": "За удачное сотворение заклинания вы получаете опыт его школы, даже если промахнулись.",
+      "en": "Earn experience in the spell’s school when you cast it successfully, even if you miss."
+    },
+    {
+      "name": "KrinikFourRings",
+      "ru": "Наденьте до четырёх колец и сочетайте их чары. Чтобы сменить кольцо, сначала снимите одно из четырёх.",
+      "en": "Wear up to four rings and combine their enchantments. Take one off before equipping a fifth."
+    },
+    {
+      "name": "KrinikQuestCompatibility",
+      "ru": "Сохраняет нужные для заданий изменения персонажей из Basic Bounty System и Little Locations при совместной игре с неофициальным патчем.",
+      "en": "Preserves quest-related changes to characters from Basic Bounty System and Little Locations when the unofficial patch is installed."
+    }
+  ]
 }
