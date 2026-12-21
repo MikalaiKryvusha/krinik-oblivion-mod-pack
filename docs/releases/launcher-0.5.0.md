@@ -14,7 +14,7 @@
 
 - Лаунчер распознаёт оригинальную версию Oblivion Remastered из Steam.
 - На другой версии игры можно установить сборку. В сводке появится предупреждение.
-- Когда Steam закончит установку игры, нажмите «Проверить ещё раз» в лаунчере.
+- Если Steam ещё устанавливает игру, повторить проверку можно прямо в лаунчере.
 - Путь к игре можно ввести с клавиатуры или вставить из буфера обмена.
 - Если доступны оба обновления, лаунчер предложит сначала обновить себя.
 - Лаунчер поддерживает накопительные обновления сборки.
@@ -44,7 +44,7 @@
 
 - The launcher recognizes the original Steam version of Oblivion Remastered.
 - You can install the pack on other game versions. A warning appears in the summary.
-- When Steam finishes installing the game, click “Check again” in the launcher.
+- If Steam is still installing the game, you can check again right in the launcher.
 - You can type or paste the game folder path.
 - When both updates are available, the launcher updates first.
 - The launcher supports cumulative mod pack updates.
