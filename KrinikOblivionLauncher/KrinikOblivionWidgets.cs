@@ -1102,12 +1102,35 @@ class PaperDialog : Control
         Arrange();
     }
 
-    // Replace the entire dimmed dialog surface in one blit before Windows exposes
-    // the underlying child windows and starts painting them individually.
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+    static extern int SetDIBitsToDevice(IntPtr dc, int x, int y, int width, int height, int sx, int sy,
+        int first, int lines, IntPtr bits, int[] header, int usage);
+
+    // Present the saved frame before exposing the individual controls. A 4K GDI+
+    // DrawImageUnscaled conversion alone took over 70 ms. Window pixels are opaque.
     protected void RestoreUnderlay()
     {
         if (under == null || !IsHandleCreated || under.Size != ClientSize) return;
         using var graphics = CreateGraphics();
+        if (under.PixelFormat == PixelFormat.Format32bppArgb)
+        {
+            var pixels = under.LockBits(ClientRectangle, ImageLockMode.ReadOnly, under.PixelFormat);
+            try
+            {
+                if (pixels.Stride == Width * 4)
+                {
+                    // BITMAPINFOHEADER, top-down 32-bit BI_RGB with one plane.
+                    int[] header = { 40, Width, -Height, (32 << 16) | 1, 0, 0, 0, 0, 0, 0 };
+                    var dc = graphics.GetHdc();
+                    try
+                    {
+                        if (SetDIBitsToDevice(dc, 0, 0, Width, Height, 0, 0, 0, Height, pixels.Scan0, header, 0) == Height) return;
+                    }
+                    finally { graphics.ReleaseHdc(dc); }
+                }
+            }
+            finally { under.UnlockBits(pixels); }
+        }
         graphics.DrawImageUnscaled(under, 0, 0);
     }
 
