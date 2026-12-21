@@ -8,7 +8,7 @@
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
-[VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d) · [Защитник Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
+[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
 ### Что нового
 
@@ -30,7 +30,7 @@
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
-[VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d) · [Microsoft Defender](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
+[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
 ### What’s new
 

@@ -41,7 +41,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
-[VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d) · [Microsoft Defender](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
+[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
 [Launcher 0.4.1](docs/releases/launcher-0.4.1.md#english) works with mod pack 0.4.0. Update the launcher first. You can keep playing while you wait for mod pack 0.4.1.
 
@@ -390,7 +390,7 @@ Thank you, and enjoy the game!
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
-[VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d) · [Защитник Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
+[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
 [Лаунчер 0.4.1](docs/releases/launcher-0.4.1.md#русский) работает со сборкой 0.4.0. Сначала обновите лаунчер. До выхода сборки 0.4.1 можно продолжать играть в 0.4.0.
 

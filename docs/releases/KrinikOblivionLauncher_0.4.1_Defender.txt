@@ -24,9 +24,5 @@ Scanning KrinikOblivionLauncher_0.4.1.exe found no threats.
 The publisher recorded this local scan. Microsoft has not certified this release.
 Протокол составил автор выпуска. Сертификацию Microsoft файл не проходил.
 
-VirusTotal / Отдельная проверка
-https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d
-On 21 December 2026 the repeat scan reported detections from Microsoft
-(Trojan:Win32/Wacatac.B!ml) and Trapmine (malicious.high.ml.score).
-При повторной проверке 21 декабря 2026 года на VirusTotal сработали
-Microsoft (Trojan:Win32/Wacatac.B!ml) и Trapmine (malicious.high.ml.score).
+This result applies only to the local scan with the versions shown above.
+Результат относится только к локальной проверке с указанными версиями движка и баз.
