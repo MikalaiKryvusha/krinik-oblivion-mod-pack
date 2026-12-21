@@ -1271,6 +1271,7 @@ sealed class BuildUpdate
         Delta.Manifest m = null;
         string bad = null;
         try { m = Delta.Parse(File.ReadAllText(file, Encoding.UTF8)); }
+        catch (Delta.UnsupportedOperations) { return Unusable(staging, dl, file, Ui.T("u.operations")); }
         catch (Exception ex) when (ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException || ex is FormatException
                                    || ex is OverflowException || ex is InvalidCastException)
         { MetalWindow.Log("список файлов выпуска не прочитан: " + ex.Message); bad = Ui.F("u.delta.bad.list", Release.Number); }
