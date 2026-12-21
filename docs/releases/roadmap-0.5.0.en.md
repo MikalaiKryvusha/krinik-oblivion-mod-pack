@@ -1,26 +1,43 @@
-# Plans for Krinik Oblivion Mod Pack 0.5.0
+# What we’re working on for Krinik Oblivion Mod Pack 0.5.0
 
-These plans concern the Full edition after 0.4.1. The order may change and there is no release date yet.
+## What we want to fix
 
-## 1. Enemy levels and strength
+We’re taking on the **level scaling** so many Oblivion players dislike. You level up your character and find better equipment, but the world levels up alongside you. Have you actually become any stronger?
 
-Two wolves of the same species can be very different opponents. A level 37 wolf should have more health than a level 9 wolf. If you meet one of them again after gaining ten levels, that wolf should still be the same level.
+We’ve come up with a way to overhaul level scaling and make it both simpler and more interesting. We want you to **feel yourself growing stronger than the world around you**, while still giving the game a chance to surprise you with a tough fight.
 
-We’ll first connect each creature’s level to its stats and skills, then check equipment and loot. Reloading a save should leave the same items on a fallen enemy. A new inhabitant of a repopulated cave will get its own stats.
+## What we’re working on now
 
-We also plan to extend progression for the player and enemies beyond the previous caps. We’ll check high levels in combat and in the menus.
+We’re using systems developed by the author of the pack to change how the game generates items, NPCs and creatures. We’ve started with NPCs and creatures.
 
-## 2. Difficulty and magic
+Say your character is level 40. You enter a cave and encounter two wolves. One might be level 9 and the other level 37. The first is easy to deal with. The second puts up a fight. You might even run into an enemy stronger than you in the very same cave.
 
-- We plan to offer nine settings on a single difficulty slider. Each setting will determine how much damage you deal and take.
-- Intelligence will affect the power of crafted spells and enchantments. We also plan to let soul gems accumulate charge and pass any excess to the next suitable gem.
+**The game will determine each enemy’s level just once, when it first appears.** That level will help determine its stats and skills.
 
-## 3. Towns, guilds and shrines
+Suppose you retreat and return at level 50. If you meet the same two wolves, one will still be level 9 and the other level 37. You’ve grown stronger. They haven’t.
 
-We’ll check new buildings against NPC routines and quests, check house purchases and see whether the flock returns to the meadow near Cheydinhal after a long trip. We’ll also check how much stolen merchandise you need to fence to advance in the Thieves Guild and how strong blessings are and how long they last.
+When the cave repopulates, each new inhabitant will get its own level. And one of them might just send your level 50 character running for the exit.
 
-## 4. Updates and saves
+## What’s next
 
-We want the launcher to flag possible save issues before an update. Each release will explain when we recommend a new game.
+**Items, equipment and loot.** We want an enemy’s level and specialization to influence what they wear, what they use in combat and what you can take after defeating them. Suppose you come across an archer with a great bow. The archer will use that bow against you. If you win, you can take it for yourself. Reload the same save as often as you like and the archer will still have the same bow.
+
+**Character progression.** We plan to remove the level caps for your character, NPCs and creatures. Even past level 100, you’ll be able to keep developing your character and encounter enemies who can still give you a good fight.
+
+**Nine difficulty settings.** If one setting feels too easy and the next one feels too hard, you’ll have more choices in between. A single slider will adjust both the damage you deal and the damage you take.
+
+**Spellmaking and enchanting.** The higher your Intelligence, the more powerful the spells and enchantments you’ll be able to create.
+
+**Soul gems.** We want you to be able to fill one large soul gem with several smaller souls. If the next soul won’t fit, the remaining charge will go into the next suitable gem in your inventory.
+
+**Thieves Guild.** You’ll need to fence five times as much stolen merchandise to advance. For example, the first target will be 250 gold instead of 50. That gives you a few more reasons to visit wealthy homes after dark.
+
+**Blessings.** We plan to make blessings stronger and last longer so it’s worth visiting a chapel or stopping at a wayshrine before venturing into a dungeon.
+
+**Towns and countryside.** We plan to add homes and residents to the outskirts of towns, a farm and a dock at Pell’s Gate, and a flock of sheep in the meadow near Cheydinhal. Some of the new homes will be available to buy.
+
+**Saved games.** We want the launcher to warn you before you install an update if you’ll need to start a new game.
+
+These are plans for Full 0.5.0. There’s no release date yet.
 
 [Available in 0.4.1](0.4.1.en.md) · [Русский](roadmap-0.5.0.ru.md)
