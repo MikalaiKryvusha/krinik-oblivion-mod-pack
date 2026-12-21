@@ -6,9 +6,9 @@
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.4.1"></a></p>
 
-`KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d` · [VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d)
+`KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
-При повторной проверке на VirusTotal 21 декабря 2026 года сработали Microsoft (`Trojan:Win32/Wacatac.B!ml`) и Trapmine (`malicious.high.ml.score`). Локальная проверка Защитником Windows с базами 1.467.102.0 угроз не обнаружила. Результаты расходятся.
+[VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d) · [Защитник Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
 ### Что нового
 
@@ -28,9 +28,9 @@
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.4.1"></a></p>
 
-`KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d` · [VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d)
+`KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
-On 21 December 2026, a repeat VirusTotal scan flagged this file in Microsoft (`Trojan:Win32/Wacatac.B!ml`) and Trapmine (`malicious.high.ml.score`). A local Microsoft Defender scan with security intelligence 1.467.102.0 found no threats. The discrepancy remains unresolved.
+[VirusTotal](https://www.virustotal.com/gui/file/9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d) · [Microsoft Defender](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
 ### What’s new
 
