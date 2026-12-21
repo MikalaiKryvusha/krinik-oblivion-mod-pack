@@ -60,7 +60,13 @@ sealed class RepairAudit
     internal long StageBytes, BackupBytes;
     internal int Changed => Files.Values.Count(hash => hash != null);
     internal bool Clean => Files.Count == 0 && Edits == 0;
-    internal readonly string BackupDir = ".komp/repair-backups/" + Guid.NewGuid().ToString("N");
+    internal const string BackupDir = ".komp/repair-backups";
+    internal readonly HashSet<string> Reuse = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    // Keep the historical 32-character directory width. The directory is a lookup hint.
+    // Always check the full digest under the writer lock before reusing a previous copy.
+    internal string BackupPath(string root, string path) =>
+        Komp.At(root, BackupDir + "/" + Files[path].Substring(0, 32) + "/" + path);
 }
 
 sealed class KompGame { public string Status, Root, Version, Build, Fingerprint; public KompInstalled Installed; }
@@ -519,7 +525,9 @@ sealed class KompPlanner
             if (Komp.Matches(actual, item.Sha256)) continue;
             result.Files.Add(item.Path, actual);
             result.StageBytes = checked(result.StageBytes + item.Size);
-            if (actual != null) result.BackupBytes = checked(result.BackupBytes + new FileInfo(path).Length);
+            if (actual == null) continue;
+            if (File.Exists(result.BackupPath(root, item.Path))) result.Reuse.Add(item.Path);
+            else result.BackupBytes = checked(result.BackupBytes + new FileInfo(path).Length);
         }
         return result;
     }
@@ -713,9 +721,16 @@ sealed class KompInstall
                         case "absent": RequireHash(target, null); break;
                         case "keep": break; // Verified by the locked plan and checked again before commit.
                         case "repair":
-                            var copy = Komp.At(root, audit.BackupDir + "/" + op.Path);
-                            Directory.CreateDirectory(Path.GetDirectoryName(copy));
-                            CopyVerified(target, copy, audit.Files[op.Path]);
+                            var copy = audit.BackupPath(root, op.Path);
+                            if (audit.Reuse.Contains(op.Path)) RequireHash(copy, audit.Files[op.Path]);
+                            else
+                            {
+                                // A failed copy stays in the transaction workspace. Never overwrite a backup.
+                                var temporary = Path.Combine(work, "repair.tmp");
+                                CopyVerified(target, temporary, audit.Files[op.Path]);
+                                Directory.CreateDirectory(Path.GetDirectoryName(copy));
+                                File.Move(temporary, copy);
+                            }
                             Stage(changes, work, root, op.Path, audit.Files[op.Path], planner.SourceOf(op), op.Sha256);
                             break;
                         case "write":

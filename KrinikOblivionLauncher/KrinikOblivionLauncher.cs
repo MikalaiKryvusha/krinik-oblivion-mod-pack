@@ -1609,7 +1609,7 @@ sealed class Launcher
                             text = Ui.F("verify.ask", audit.Files.Count - audit.Changed, audit.Changed, audit.Edits)
                                 + Ui.F("box.delta.sizes", Ui.Size(bytes), Ui.Size(u.RequiredSpace));
                             if (audit.Changed != 0)
-                                text += "\n\n" + Ui.F("verify.backup", Komp.At(u.GameDir, audit.BackupDir));
+                                text += "\n\n" + Ui.F("verify.backup", Komp.At(u.GameDir, RepairAudit.BackupDir));
                         }
                         var held = job;
                         job = null; tick.Stop(); Refresh();
