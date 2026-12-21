@@ -482,6 +482,18 @@ sealed class ProfileRow : PaperPart
 // видна сама почта, у страниц — полный адрес, как на кадре. Кнопок нет: окно закрывают «×» и Esc. Николай 2026-12-12 01:07 «а диалоги о сборке». [NOT-TESTED]
 sealed class AboutDialog : PaperDialog
 {
+    // Complete the exposed controls in the dismissal event, before returning to
+    // the message loop. Refresh only here, never on a timer or every frame.
+    public override void Close()
+    {
+        if (!Visible) return;
+        foreach (Control child in Controls) child.Visible = false;
+        RestoreUnderlay();
+        base.Close();
+        foreach (Control child in Controls) child.Visible = true;
+        if (Parent != null && !Parent.IsDisposed) Parent.Refresh();
+    }
+
     const float AUTHOR_TOP = 16f, NAME_PX = 20f, AUTHOR_LINE = 1.5f, ROLE_PX = 13f, NAME_GAP = 3f, LINKS_TOP = 17f;
     const float SECTION_PAD = 9f, TERM_PX = 16f, TERM_LINE = 1.2f, TERM_GAP = 4f, LINK_PX = 14f, STRUT_PX = 16f;
     static readonly Color TermInk = Metal.Html("#382719"), SectionRule = Hex("#a38a6555");

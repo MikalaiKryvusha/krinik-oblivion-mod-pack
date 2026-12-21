@@ -16,6 +16,7 @@ using System.Web.Script.Serialization;
 static class Delta
 {
     public const string MANIFEST = "manifest.json";
+    public const string PATCH = "cumulative.json";
     public const string STAGING = ".staging";
     public const string DL = ".dl";
     const string CACHE = @"pack\.krinik_hashes.tsv";
@@ -62,6 +63,8 @@ static class Delta
     public sealed class Manifest
     {
         public string Version, Tag, Root;
+        public string BaseTag, BaseDigest;
+        public HashSet<string> Inherited;
         public long Total;
         public readonly List<Entry> Files = new List<Entry>();
         public readonly Dictionary<string, Unit> Groups = new Dictionary<string, Unit>(StringComparer.Ordinal);
@@ -87,11 +90,13 @@ static class Delta
     public static Manifest Parse(string json)
     {
         var d = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(json) as Dictionary<string, object>;
-        if (d == null || Num(d, "format") != FORMAT) throw new InvalidDataException("manifest: an unknown format");
+        long format = Num(d, "format");
+        if (d == null || (format != FORMAT && format != 2) || d.ContainsKey("base") != (format == 2))
+            throw new InvalidDataException("manifest: an unknown format");
         var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root") };
         if (m.Root == null || !ROOT.IsMatch(m.Root)) throw new InvalidDataException("manifest: a bad root «" + m.Root + "»");
         if (d.TryGetValue("groups", out var gs) && gs is object[] groups)
-            foreach (var g in groups) { var u = ReadUnit(g); m.Groups[u.Asset] = u; }
+            foreach (var g in groups) { var u = ReadUnit(g); m.Groups.Add(u.Asset, u); }
         if (!(d.TryGetValue("files", out var fs) && fs is object[] files)) throw new InvalidDataException("manifest: no files");
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var o in files)
@@ -107,6 +112,21 @@ static class Delta
             m.Total += e.Size;
             m.Files.Add(e);
         }
+        if (format == 2)
+        {
+            var origin = d["base"] as Dictionary<string, object>;
+            var version = ReleaseNumber.Parse(m.Version);
+            m.BaseTag = Str(origin, "tag");
+            m.BaseDigest = Str(origin, "sha256");
+            if (version == null || version.Rc != 0 || version.Patch == 0 || m.Version != version.ToString() ||
+                m.Tag != "v" + m.Version || m.Root != Stem(version) || m.BaseTag != $"v{version.Major}.{version.Minor}.0" ||
+                !Komp.IsDigest(m.BaseDigest) || !origin.TryGetValue("assets", out var names) || !(names is object[] units))
+                throw new InvalidDataException("Invalid cumulative base");
+            m.Inherited = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var value in units)
+                if (!(value is string name) || !SafeUnitName(name) || !m.Inherited.Add(name))
+                    throw new InvalidDataException("Invalid inherited asset");
+        }
         return m;
     }
 
@@ -114,7 +134,8 @@ static class Delta
     // The catalogue is itself verified against the release before its profile can select any payload.
     public static Manifest Select(Manifest source, IEnumerable<KompArtifact> payload)
     {
-        var selected = new Manifest { Root = source.Root, Tag = source.Tag, Version = source.Version };
+        var selected = new Manifest { Root = source.Root, Tag = source.Tag, Version = source.Version,
+                                      BaseTag = source.BaseTag, BaseDigest = source.BaseDigest, Inherited = source.Inherited };
         var byPath = new Dictionary<string, Entry>(StringComparer.Ordinal);
         foreach (var e in source.Files) byPath.Add(e.Path, e);
         var paths = new HashSet<string>(StringComparer.Ordinal);

@@ -49,6 +49,23 @@ static class Look
         return p;
     }
 
+    // Use the same scalable outlines on the title, prerequisite and action link.
+    // DrawString can select embedded bitmap strikes at small Windows scales.
+    public static void CenteredInk(Graphics g, Rectangle box, string text, FontFamily family, float px, Color ink, bool underline = false)
+    {
+        if (box.Width < 1 || box.Height < 1 || string.IsNullOrEmpty(text)) return;
+        const FontStyle style = FontStyle.Regular;
+        float width = Lettering.Advance(text, family, style, px);
+        if (width > box.Width) { px *= box.Width / width; width = box.Width; }
+        float left = box.Left + (box.Width - width) / 2;
+        float y = box.Top + (box.Height - px * LineHeight(family, style)) / 2 + px * Ascent(family, style);
+        using var shape = Text(text, family, style, px, left, y);
+        using var brush = new SolidBrush(ink);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.FillPath(brush, shape);
+        if (underline) g.FillRectangle(brush, left, y + px * .18f, width, Math.Max(1f, px / 16));
+    }
+
     public static float Ascent(FontFamily f, FontStyle st) => (float)f.GetCellAscent(st) / f.GetEmHeight(st);
     public static float LineHeight(FontFamily f, FontStyle st) => (float)f.GetLineSpacing(st) / f.GetEmHeight(st);
 }
@@ -412,10 +429,8 @@ sealed class ReleaseNotesButton : Button
     protected override void OnPaint(PaintEventArgs e)
     {
         bool highlight = hover || (Focused && ShowFocusCues);
-        using (var font = new Font(Font, highlight ? FontStyle.Underline : FontStyle.Regular))
-        using (var brush = new SolidBrush(highlight ? HoverColor : ForeColor))
-        using (var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            e.Graphics.DrawString(Text, font, brush, ClientRectangle, center);
+        Look.CenteredInk(e.Graphics, ClientRectangle, Text, Font.FontFamily, Font.Size,
+            highlight ? HoverColor : ForeColor, highlight);
     }
 }
 
@@ -435,6 +450,7 @@ sealed class UpdatePlate : Control
     // рамкой (.update-list > li макета: border-image ivory-dialog-panel 160 / 14px), тёмный текст #412e1e без тени, тёмная кнопка. [NOT-TESTED]
     static readonly Bitmap Paper = KrinikOblivionLauncher.LoadBitmap("res.panel-ivory.png");
     static readonly Color PaperInk = Metal.Html("#412e1e");
+    static readonly FontFamily PaperType = Look.Family("Georgia", "Cambria");
 
     public UpdatePlate()
     {
@@ -455,6 +471,9 @@ sealed class UpdatePlate : Control
         launcherNumber = launcher?.Number.ToString();
         Bind(BuildButton, buildNotes, build, buildText);
         Bind(LauncherButton, launcherNotes, launcher, launcherText);
+        BuildButton.Enabled = BuildButton.Visible = build != null && launcher == null;
+        if (build != null && launcher != null) buildNotes.AccessibleDescription = Ui.T("plate.requires");
+        else buildNotes.AccessibleDescription = null;
         Visible = build != null || launcher != null;
         Invalidate();
     }
@@ -475,7 +494,7 @@ sealed class UpdatePlate : Control
         scale = s;
         cards.Clear();
         int w = (int)Math.Round(W * s), bh = (int)Math.Round(BUTTON_H * s), bw = (int)Math.Round(BUTTON_W * s);
-        foreach (var (button, notes) in new[] { (BuildButton, buildNotes), (LauncherButton, launcherNotes) })
+        foreach (var (button, notes) in new[] { (LauncherButton, launcherNotes), (BuildButton, buildNotes) })
         {
             if (notes.Release == null) continue;
             int y = (int)Math.Round(cards.Count * (CARD_H + GAP) * s);
@@ -483,10 +502,10 @@ sealed class UpdatePlate : Control
             float baseline = y + 31f * K * s;
             if (button == BuildButton) buildBase = baseline; else launcherBase = baseline;
             if (button.Font.Unit != GraphicsUnit.Pixel || Math.Abs(button.Font.Size - BUTTON_FONT * s) > .01f)
-                button.Font = new Font("Georgia", BUTTON_FONT * s, FontStyle.Bold, GraphicsUnit.Pixel);
+                button.Font = new Font(PaperType, BUTTON_FONT * s, FontStyle.Bold, GraphicsUnit.Pixel);
             button.Bounds = new Rectangle((w - bw) / 2, y + (int)Math.Round(42 * K * s), bw, bh);
             if (notes.Font.Unit != GraphicsUnit.Pixel || Math.Abs(notes.Font.Size - 15 * K * s) > .01f)
-                notes.Font = new Font("Georgia", 15 * K * s, FontStyle.Regular, GraphicsUnit.Pixel);
+                notes.Font = new Font(PaperType, 15 * K * s, FontStyle.Regular, GraphicsUnit.Pixel);
             int nw = (int)Math.Round(132 * K * s);
             notes.Bounds = new Rectangle((w - nw) / 2, button.Bottom, nw, (int)Math.Round(30 * K * s));
         }
@@ -527,13 +546,23 @@ sealed class UpdatePlate : Control
         }
         else Look.Lettered(e.Graphics, runs, scale);
         foreach (var r in runs) r.Item1.Dispose();
+        if (buildText != null && launcherText != null && cards.Count == 2)
+        {
+            var box = BuildButton.Bounds;
+            box.X = (int)Math.Round(16 * K * scale);
+            box.Width = Width - 2 * box.X;
+            using var divider = new Pen(Color.FromArgb(110, PaperInk), Math.Max(1f, K * scale));
+            e.Graphics.DrawLine(divider, box.Left, box.Top, box.Right, box.Top);
+            Look.CenteredInk(e.Graphics, box, Ui.T("plate.requires"), PaperType, 16 * K * scale,
+                Paper == null ? TextInk : PaperInk);
+        }
     }
 
     // Строка по центру: часть до {0}, номер золотом, часть после; перенос не нужен — самая длинная строка короче плашки (проверено кадрами).
     void Line(List<(GraphicsPath, Color)> runs, string format, string number, float baseline)
     {
         // Бумажная панель — Georgia, как .update-notices p макета (TC L11); у металла Conan — прежний Look.Value.
-        var family = Paper != null ? Look.Serif : Look.Value;
+        var family = Paper != null ? PaperType : Look.Value;
         float px = TEXT_PX * scale;
         int at = format.IndexOf("{0}", StringComparison.Ordinal);
         string head = at >= 0 ? format.Substring(0, at) : format, tail = at >= 0 ? format.Substring(at + 3) : "";
@@ -1058,6 +1087,15 @@ class PaperDialog : Control
         under = picture;
         zoom = scale;
         Arrange();
+    }
+
+    // Replace the entire dimmed dialog surface in one blit before Windows exposes
+    // the underlying child windows and starts painting them individually.
+    protected void RestoreUnderlay()
+    {
+        if (under == null || !IsHandleCreated || under.Size != ClientSize) return;
+        using var graphics = CreateGraphics();
+        graphics.DrawImageUnscaled(under, 0, 0);
     }
 
     public virtual void Close()

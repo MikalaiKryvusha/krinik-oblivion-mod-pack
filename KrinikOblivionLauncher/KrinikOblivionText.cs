@@ -129,6 +129,8 @@ static class Ui
         // --- плашка обновлений
         S("plate.build", "Новая версия сборки {0}", "New mod pack version {0}");
         S("plate.launcher", "Новая версия лаунчера {0}", "New launcher version {0}");
+        S("plate.requires", "Требуется обновление лаунчера", "Launcher update required");
+        S("u.base.invalid", "Не удалось проверить базовую сборку. Повторите проверку обновлений.", "Could not verify the base pack. Check for updates again.");
         // --- выбор копии игры
         S("m.title", "Найдено копий игры: {0}", "Game copies found: {0}");
         S("m.text", "Выберите, в какую копию игры установить сборку. Лаунчер подберёт последнюю сборку для версии игры в выбранной копии.",

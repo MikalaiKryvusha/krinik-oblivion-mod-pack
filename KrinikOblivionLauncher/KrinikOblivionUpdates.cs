@@ -80,7 +80,15 @@ static class Feed
     // GameVersion / GameCl — для какой игры собрана сборка: строка-метка в тексте выпуска (комментарий HTML, на странице выпуска не видна)
     // «<!-- krinik-game: 3.1.1 CL-383549 -->» (разведка §3: список выпусков уже несёт текст, лишнего запроса нет). Выпуск без метки ни к одной игре
     // не подходит. [NOT-TESTED]
-    public sealed class Release { public bool VoiceChoices; public string Tag, Page, GameVersion, GameFingerprint; public ReleaseNumber Number; public readonly List<Asset> Assets = new List<Asset>(); }
+    public sealed class Release
+    {
+        public bool VoiceChoices, Cumulative;
+        public Release Basis;
+        public string Tag, Page, GameVersion, GameFingerprint, BaseDigest;
+        public ReleaseNumber Number;
+        public readonly List<Asset> Assets = new List<Asset>();
+        public string Inventory => Cumulative ? Delta.PATCH : Delta.MANIFEST;
+    }
     public sealed class Answer
     {
         public Release Build, Launcher;
@@ -99,6 +107,7 @@ static class Feed
     static readonly Regex GAME_MARK = new Regex(@"krinik-game:\s*(?<v>\d+(?:\.\d+){1,3})\s+sha256:(?<fp>[0-9a-fA-F]{64})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     const string BUILD_PREFIX = "v", LAUNCHER_PREFIX = "launcher-v";
+    static readonly Regex SERIES = new Regex(@"<!-- krinik-series: 2 game:(?<v>\d+(?:\.\d+){1,3}) sha256:(?<fp>[0-9a-f]{64}) base:(?<pin>[0-9a-f]{64}) -->", RegexOptions.CultureInvariant);
     // Лента — подсказка, а не условие запуска: окно открывается сразу, ответ ждём не дольше этого.
     const int FEED_TIMEOUT_MS = 5000;
     // Скачивание частей сборки: на медленной сети одна операция чтения может идти долго, но не минуту без единого байта.
@@ -177,11 +186,30 @@ static class Feed
 
     public static Answer Read()
     {
-        var req = Request(Url, FEED_TIMEOUT_MS);
-        req.Accept = "application/vnd.github+json";
-        using (var resp = Respond(req))
-        using (var reader = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
-            return Parse(reader.ReadToEnd());
+        var source = new Uri(Url);
+        var page = source;
+        var pages = new List<string>();
+        var clock = Stopwatch.StartNew();
+        while (true)
+        {
+            int remaining = FEED_TIMEOUT_MS - (int)clock.ElapsedMilliseconds;
+            if (remaining <= 0 || pages.Count >= 20) throw new InvalidDataException("Incomplete release feed");
+            var req = Request(page.AbsoluteUri, remaining);
+            req.Accept = "application/vnd.github+json";
+            using var resp = Respond(req);
+            using var reader = new StreamReader(resp.GetResponseStream(), Encoding.UTF8);
+            string json = reader.ReadToEnd().Trim();
+            if (!json.StartsWith("[") || !json.EndsWith("]")) throw new InvalidDataException("Invalid release feed");
+            if (json.Length > 2 && !string.IsNullOrWhiteSpace(json.Substring(1,json.Length-2)))
+                pages.Add(json.Substring(1,json.Length-2));
+            string links = resp.Headers["Link"] ?? "";
+            var next = Regex.Match(links, "<([^>]+)>;\\s*rel=\"next\"");
+            if (!next.Success) return Parse("[" + string.Join(",", pages) + "]");
+            var url = new Uri(next.Groups[1].Value);
+            if (url.GetLeftPart(UriPartial.Path) != source.GetLeftPart(UriPartial.Path) || page == url)
+                throw new InvalidDataException("Unexpected release page");
+            page = url;
+        }
     }
 
     // Из списка выпусков — новейшая сборка и новейший лаунчер; черновики и предварительные выпуски не считаются.
@@ -201,7 +229,18 @@ static class Feed
             // The release can advertise the selector before the first download.
             // Only the verified catalog may actually select and install a variant.
             release.VoiceChoices = Str(d, "body").Contains("<!-- krinik-voice: independent -->");
-            var mark = GAME_MARK.Match(Str(d, "body"));
+            string body = Str(d, "body");
+            var mark = GAME_MARK.Match(body);
+            if (!launcher && body.IndexOf("krinik-series:", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                var markers = SERIES.Matches(body);
+                // A future or malformed pack must not hide an independent launcher fix.
+                if (mark.Success || markers.Count != 1 || version.Patch == 0 || version.Rc != 0 || tag != "v" + version ||
+                    Regex.Matches(body, "krinik-series:", RegexOptions.IgnoreCase).Count != 1) continue;
+                mark = markers[0];
+                release.BaseDigest = mark.Groups["pin"].Value;
+                release.Cumulative = release.VoiceChoices = true;
+            }
             if (mark.Success)
             {
                 release.GameFingerprint = mark.Groups["fp"].Value.ToLowerInvariant();
@@ -213,6 +252,7 @@ static class Feed
                     if (f is Dictionary<string, object> a)
                     {
                         string digest = Str(a, "digest");
+                        if (a.ContainsKey("state") && Str(a,"state") != "uploaded") continue;
                         release.Assets.Add(new Asset
                         {
                             Name = Str(a, "name"), Url = Str(a, "browser_download_url"), Size = a.TryGetValue("size", out var size) ? Convert.ToInt64(size, CultureInfo.InvariantCulture) : 0,
@@ -225,6 +265,15 @@ static class Feed
                 answer.Builds.Add(release);
                 if (answer.Build == null || version > answer.Build.Number) answer.Build = release;
             }
+        }
+        foreach (var target in answer.Builds.Where(x => x.Cumulative))
+        {
+            string required = $"v{target.Number.Major}.{target.Number.Minor}.0";
+            var bases = answer.Builds.Where(x => x.Tag == required && !x.Cumulative &&
+                x.GameFingerprint == target.GameFingerprint && x.Assets.Count(a => a.Name == Delta.MANIFEST) == 1).ToList();
+            if (bases.Count == 1 && bases[0].Assets.Any(a => a.Name == Delta.MANIFEST && a.Sha256 == target.BaseDigest) &&
+                target.Assets.Count(a => a.Name == Delta.PATCH && Komp.IsDigest(a.Sha256)) == 1)
+                target.Basis = bases[0];
         }
         return answer;
     }
@@ -801,7 +850,7 @@ sealed class BuildUpdate
         {
             u.Release = r;
             u.Stem = Delta.Stem(r.Number);
-            u.ManifestAsset = r.Assets.Find(a => a.Name == Delta.MANIFEST && Komp.IsDigest(a.Sha256) && a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase));
+            u.ManifestAsset = r.Assets.Find(a => a.Name == r.Inventory && Komp.IsDigest(a.Sha256) && a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase));
         }
         return u;
     }
@@ -810,6 +859,7 @@ sealed class BuildUpdate
     {
         why = null;
         if (gameDir == null) { why = Ui.T("u.no.game"); return null; }
+        if (release.Cumulative && !Delivery.Available(release)) { why = Ui.T("u.base.invalid"); return null; }
         if (Games.Never(gameDir)) { why = Ui.T("u.never"); return null; }
         var u = new BuildUpdate { Release = release, GameDir = Path.GetFullPath(gameDir).TrimEnd('\\') };
         foreach (var a in release.Assets)
@@ -825,7 +875,7 @@ sealed class BuildUpdate
             { u.Stem = null; break; }
         // Список файлов выпуска — с дайджестом GitHub, иначе ему нельзя верить. Выпуск без частей архива (или с частями не по порядку) со списком
         // файлов годится: корень сборки — по номеру выпуска, как его режет make_release.sh. [NOT-TESTED]
-        u.ManifestAsset = release.Assets.Find(a => a.Name == Delta.MANIFEST && a.Sha256.Length == 64 && a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase));
+        u.ManifestAsset = release.Assets.Find(a => a.Name == release.Inventory && Komp.IsDigest(a.Sha256) && a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase));
         if (release.VoiceChoices && u.ManifestAsset == null) { why = Ui.F("u.delta.bad.list", release.Number); return null; }
         if ((u.Stem == null || release.VoiceChoices) && u.ManifestAsset != null) { u.Stem = Delta.Stem(release.Number); u.Parts.Clear(); }
         if (u.Stem == null || (u.Parts.Count == 0 && u.ManifestAsset == null)) { why = Ui.F("u.no.archive", release.Number); return null; }
@@ -1166,6 +1216,9 @@ sealed class BuildUpdate
         if (bad == null && !string.Equals(m.Root, Stem, StringComparison.OrdinalIgnoreCase)) bad = Ui.F("u.delta.root", Release.Number, m.Root);
         if (bad == null && Feed.ParseVersion(m.Version) != Release.Number) bad = Ui.F("u.wrong.version", Release.Number, m.Version);
         if (bad != null) return Unusable(staging, dl, file, bad);
+        // Resolve once, after authenticating the target manifest. The same origins
+        // must serve the catalog, the estimate and every subsequent transfer.
+        var sources = Delivery.Resolve(Release, m);
         // Папка этой версии без метки «распаковано целиком» (попытка по архиву) — тоже прежняя сборка: её годные файлы сверка возьмёт ссылками, а сама
         // папка уходит только после сборки .staging, не до вопроса игроку (судья, R6). [NOT-TESTED]
         KompInstalled saved = null;
@@ -1187,9 +1240,9 @@ sealed class BuildUpdate
                 Directory.CreateDirectory(staging);
                 var bootstrap = Delta.MakePlan(meta, GameDir, staging, Here, job, cancelled,
                                                verify: new HashSet<string>(StringComparer.Ordinal) { recipe.Sha256 });
-                var invalid = Delta.UnfitAsset(bootstrap, Release);
+                var invalid = Delta.UnfitAsset(bootstrap, sources);
                 if (invalid != null) return invalid;
-                Delta.Assemble(bootstrap, Release, staging, job, cancelled, press, dl);
+                Delta.Assemble(bootstrap, sources, staging, job, cancelled, press, dl);
             }
             var catalogue = KompPlanner.Load(staging);
             if (!Komp.Matches(catalogue.RecipeId, expectedRecipe) || Feed.ParseVersion(catalogue.Release) != Release.Number)
@@ -1210,7 +1263,7 @@ sealed class BuildUpdate
         var plan = reuse ?? Delta.MakePlan(m, GameDir, staging, Here, job, cancelled, saved, verify);
         // Каждый ассет плана — до вопроса и до первого скачивания: есть в выпуске, того же размера, его дайджест GitHub равен хешу списка. Иначе ни одно
         // скачивание не сойдётся, а сверка внутри цикла скачивания тратила всё, что скачано до этого ассета, и второй вопрос игроку (судья, круг 4, находка 2).
-        string unfit = Delta.UnfitAsset(plan, Release);
+        string unfit = Delta.UnfitAsset(plan, sources);
         if (unfit != null) return selective ? unfit : Unusable(staging, dl, file, unfit);
         // Charge partial units by remaining bytes. Revalidate complete units before discounting them.
         long have = 0;
@@ -1245,7 +1298,7 @@ sealed class BuildUpdate
                 throw new OperationCanceledException();
         }
         if (selective) PinSource();
-        try { Delta.Assemble(plan, Release, staging, job, cancelled, press, selective ? dl : null, Restart); }
+        try { Delta.Assemble(plan, sources, staging, job, cancelled, press, selective ? dl : null, Restart); }
         catch (Delta.Mismatch ex) { return selective ? ex.Message : Unusable(staging, dl, file, ex.Message); }
         catch (WebException ex) when (!NetFailure(ex))
         {

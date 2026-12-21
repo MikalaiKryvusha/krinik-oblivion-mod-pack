@@ -50,7 +50,7 @@ sealed class SettingsEdit
 
     // Retain original byte order mark, whitespace, comments, unknown keys and line endings.
     // Malformed or ambiguous input aborts the transaction instead of rewriting a player's file.
-    internal byte[] Apply(byte[] original)
+    internal byte[] Apply(byte[] original, bool preserveExisting = false)
     {
         var utf8 = new UTF8Encoding(false, true);
         string text = utf8.GetString(original);
@@ -85,6 +85,7 @@ sealed class SettingsEdit
             var match = keyLine.Match(lines[i]);
             if (found || !match.Success) throw Bad();
             found = true;
+            if (preserveExisting) continue;
             var start = match.Groups[2].Index;
             lines[i] = lines[i].Substring(0, start) + Value + lines[i].Substring(start + 1);
         }

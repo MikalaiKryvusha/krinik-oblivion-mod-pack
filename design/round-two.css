@@ -143,6 +143,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 /* 22:21 «вот тут в ряд и отзыв поставь»: «Отзыв» — третьей в том же ряду */
 .stronghold .feedback-button { left: 415px; }
 .pack-version {
+  text-shadow: 0 1px 5.33px rgba(20, 11, 6, .647);
   margin-top: 9px;
   color: #ffffff; /* Николай 2026-12-11 22:29 «цвет версии белым» — как логотип */
   font: 600 21px/1 var(--serif);

@@ -42,7 +42,14 @@ sealed class KompInstalledFile
     public KompInstalledFile Copy() => (KompInstalledFile)MemberwiseClone();
 }
 sealed class KompLaunch { public string Entry, Fingerprint; public long ShippingSize, ShippingWriteTime; }
-sealed class KompInstalled { public string[] AppliedEdits = new string[0]; public string Profile, Language, Voice, Version, RecipeId; public KompInstalledFile[] Files = new KompInstalledFile[0]; public KompLaunch Launch; }
+sealed class KompInstalled
+{
+    public string[] AppliedEdits = new string[0];
+    public string Profile, Language, Voice, Version, RecipeId;
+    public KompInstalledFile[] Files = new KompInstalledFile[0];
+    public KompLaunch Launch;
+    public bool PreserveQuickbar;
+}
 // Состояние копии игры: unselected · invalid · unsupported · catalog-missing · interrupted · ready · outdated · incomplete · installed.
 sealed class KompGame { public string Status, Root, Version, Build, Fingerprint; public KompInstalled Installed; }
 sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason; public long Bytes; }
@@ -245,6 +252,7 @@ static class Komp
         {
             Profile = KompJson.Str(d, "profile"), Language = KompJson.Str(d, "language"), Version = KompJson.Str(d, "version"),
             Voice = KompJson.Str(d, "voice"), AppliedEdits = SettingsEdit.History(d),
+            PreserveQuickbar = d.TryGetValue("preserveQuickbar", out var keep) && keep is bool flag && flag,
             RecipeId = KompJson.Str(d, "recipeId"),
             Files = KompJson.Arr(d, "files").Select(f => f as Dictionary<string, object> ?? throw new InvalidDataException("Запись об установке повреждена."))
                 .Select(f => new KompInstalledFile
@@ -273,6 +281,7 @@ static class Komp
         var d = new Dictionary<string, object> { ["profile"] = i.Profile, ["language"] = i.Language, ["version"] = i.Version, ["files"] = files };
         if (i.Voice != null) d["voice"] = i.Voice;
         if (i.AppliedEdits.Length > 0) d["appliedConfigEdits"] = i.AppliedEdits;
+        if (i.PreserveQuickbar) d["preserveQuickbar"] = true;
         if (i.Launch != null)
             d["launch"] = new Dictionary<string, object>
             {
@@ -667,6 +676,12 @@ sealed class KompInstall
     void StageSettings(List<Change> changes, string root, string work, KompInstalled prior, KompInstalled next)
     {
         next.AppliedEdits = prior?.AppliedEdits ?? new string[0];
+        // Full 0.4.1 was the first catalog with this rule. A legacy installer
+        // could omit its receipt. Carry uncertainty across a switch to Fixed.
+        const string visible = "quickbar.keep-visible.1";
+        next.PreserveQuickbar = prior != null && !next.AppliedEdits.Contains(visible) &&
+            (prior.PreserveQuickbar || (prior.Profile == "full" &&
+             ReleaseNumber.Parse(prior.Version) >= ReleaseNumber.Parse("0.4.1")));
         if (next.Profile != "full") return;
         var pending = planner.SettingsChanges.Where(edit => !next.AppliedEdits.Contains(edit.Id)).ToArray();
         if (pending.Length == 0) return;
@@ -677,7 +692,16 @@ sealed class KompInstall
             throw new InvalidDataException(Ui.T("i.settings.invalid"));
         byte[] raw = File.Exists(path) ? File.ReadAllBytes(path) : null;
         byte[] updated = raw ?? new byte[0];
-        foreach (var edit in pending) updated = edit.Apply(updated);
+        foreach (var edit in pending)
+        {
+            bool preserve = next.PreserveQuickbar && edit.Id == visible;
+            updated = edit.Apply(updated, preserve);
+            if (preserve)
+            {
+                next.PreserveQuickbar = false;
+                MetalWindow.Log("Quickbar: incomplete prior history, kept any explicit setting.");
+            }
+        }
         if (raw == null || !raw.SequenceEqual(updated))
         {
             string prepared = Path.Combine(work, "settings.bin");

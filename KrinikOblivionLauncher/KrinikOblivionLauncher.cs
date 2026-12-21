@@ -661,12 +661,15 @@ sealed class Launcher
             // Сборка в запретной папке (never.txt): «Играть» и «Удалить сборку» остаются, плашки обновления нет — каждое «Обновить сборку» кончалось бы
             // отказом u.never (судья 2026-11-20, круг 3, находка 4). [NOT-TESTED]
             if (Games.Never(game.Dir)) r = null;
-            if (r != null && Feed.Newer(r.Number, installed)) { id = "update"; plateBuild = r; }
+            if (feedDone && r != null && Feed.Newer(r.Number, installed) &&
+                Delivery.Decide(feed, BuildInfo.LauncherVersion, r, installed) != Delivery.Action.Unavailable)
+            { id = "update"; plateBuild = r; }
         }
         else id = FoundScreen(rows, ref gold, ref goldOn);
 
         // Вышел лаунчер новее — строка и кнопка на плашке, пока не идёт другое дело и не открыт выбор копии.
-        if (job == null && !searching && !chooser.Visible && feed?.Launcher != null && Feed.Newer(feed.Launcher.Number, BuildInfo.LauncherVersion))
+        if (job == null && !searching && !chooser.Visible && feedDone &&
+            Delivery.Decide(feed, BuildInfo.LauncherVersion, plateBuild, game?.BuildVersion) == Delivery.Action.Launcher)
             plateLauncher = feed.Launcher;
         plate.Set(plateBuild, plateLauncher);
 
@@ -1339,7 +1342,9 @@ sealed class Launcher
     void UpdateBuild()
     {
         var r = BuildRelease();
-        if (r == null || job != null) return;
+        if (!feedDone || r == null || job != null || searching || chooser.Visible ||
+            game?.Kind != CopyKind.Krinik || Games.Never(game.Dir) ||
+            Delivery.Decide(feed, BuildInfo.LauncherVersion, r, game.BuildVersion) != Delivery.Action.Pack) return;
         var u = BuildUpdate.Prepare(r, game.Dir, here, out var why);
         if (u == null) { MessageBox.Show(Form, why, Ui.T("box.update"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         // По списку файлов размер скачивания известен только после сверки прежних сборок: вопрос задаёт RunJob после неё (box.delta.ask). [NOT-TESTED]
@@ -1467,7 +1472,8 @@ sealed class Launcher
 
     void UpdateLauncher()
     {
-        if (job != null || feed?.Launcher == null) return;
+        if (job != null || !feedDone || feed?.Launcher == null ||
+            Delivery.Decide(feed, BuildInfo.LauncherVersion, null, null) != Delivery.Action.Launcher) return;
         if (!KrinikOblivionLauncher.UpdateAllowed(Form, Ui.T("box.update.launcher"))) return;
         var release = feed.Launcher;
         job = new Job { Version = release.Number.ToString() };
@@ -3208,7 +3214,7 @@ sealed class MetalWindow : Form
             g.DrawImageUnscaled(baseLayer, 0, 0);
             g.CompositingMode = CompositingMode.SourceOver;
             Quality(g);
-            foreach (var block in head) DrawLettering(g, block);
+            foreach (var block in head) DrawLettering(g, block, Skin.On);
             DrawLettering(g, linkBlock);
             DrawVersionPlate(g);
         }
@@ -3240,7 +3246,8 @@ sealed class MetalWindow : Form
     // темная полоса» · «и в макетах убери»). Рисуется в кэш картины окна вместе с обоями — один раз на размер. [NOT-TESTED]
     void DrawSheetEdge(Graphics g, int w, int h)
     {
-        int edge = Math.Max(1, (int)Math.Round(.75f * Zoom));
+        // One logical pixel all around, including the half-pixel DPI boundary.
+        int edge = Math.Max(1, (int)Math.Round(Zoom, MidpointRounding.AwayFromZero));
         using (var b = new SolidBrush(Color.FromArgb(0x95, 0xba, 0xa4, 0x7b)))
         {
             g.FillRectangle(b, 0, 0, w, edge);
@@ -3383,7 +3390,7 @@ sealed class MetalWindow : Form
     }
 
     // Надписи картины — как .sh макета: две тени (0 0 6px rgba(0,0,0,.85) и 0 1px 2px #000), поверх — буквы.
-    void DrawLettering(Graphics g, List<Run> block)
+    void DrawLettering(Graphics g, List<Run> block, bool packNumber = false)
     {
         if (block.Count == 0) return;
         float s = Zoom;
@@ -3392,8 +3399,16 @@ sealed class MetalWindow : Form
             // Пустой контур (пустая строка) AddPath не принимает — тот же дефект, что у Look.Lettered (стенд 2026-11-18 15:42).
             foreach (var run in block) if (run.Path.PointCount > 0) all.AddPath(run.Path, false);
             if (all.PointCount == 0) return;
-            Lettering.Shadow(g, all, 0f, 0f, 6f * s, Color.FromArgb(217, 0, 0, 0));
-            Lettering.Shadow(g, all, 0f, 1f * s, 2f * s, Color.Black);
+            if (packNumber)
+            {
+                // Match the wordmark's warm tint and offset without a second dark outline.
+                Lettering.Shadow(g, all, 0f, .75f * s, 4f * s, Color.FromArgb(165, 20, 11, 6));
+            }
+            else
+            {
+                Lettering.Shadow(g, all, 0f, 0f, 6f * s, Color.FromArgb(217, 0, 0, 0));
+                Lettering.Shadow(g, all, 0f, 1f * s, 2f * s, Color.Black);
+            }
         }
         foreach (var run in block)
             using (var brush = new SolidBrush(run.Color)) g.FillPath(brush, run.Path);
