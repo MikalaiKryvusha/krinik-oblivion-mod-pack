@@ -36,7 +36,7 @@ static class Ui
         S("lang.name.ru", "Русский", "Русский");
         S("lang.name.en", "English", "English");
         S("launcher.version", "Лаунчер {0}", "Launcher {0}");   // без двоеточия, как плашка макета KUIPS (TC L4)
-        S("notes", "Что нового", "What's new");
+        S("notes", "Что нового", "What’s new");
         S("link.Почта", "Почта", "Email");
         // --- кнопки столбика
         S("btn.play", "Играть", "Play");
@@ -59,6 +59,7 @@ static class Ui
         S("feedback.error", "Не удалось открыть окно отзыва.", "Could not open the feedback window.");
         S("btn.feedback", "Отзыв", "Feedback");
         S("btn.uninstall", "Удалить сборку", "Remove mod pack");
+        S("i.settings.invalid", "Проверьте правила обновления и файл настроек Quickbar. Изменения не применены.", "Check the update rules and the Quickbar settings file. No changes were applied.");
         S("btn.update", "Обновить сборку", "Update mod pack");
         S("btn.update.launcher", "Обновить лаунчер", "Update launcher");
         // --- список состояния: подписи (макеты design/mockups.html, коммит пака 95f8b52 — русский переписан по методичкам ядра, 2026-11-18 15:15)
@@ -126,8 +127,8 @@ static class Ui
         S("p.update", "Обновление сборки до {0}", "Updating the mod pack to {0}");
         S("p.launcher", "Обновление лаунчера до {0}", "Updating the launcher to {0}");
         // --- плашка обновлений
-        S("plate.build", "Вышла сборка {0} для игры {1}", "Mod pack {0} for game {1} is out");
-        S("plate.launcher", "Вышел лаунчер {0}", "Launcher {0} is out");
+        S("plate.build", "Новая версия сборки {0}", "New mod pack version {0}");
+        S("plate.launcher", "Новая версия лаунчера {0}", "New launcher version {0}");
         // --- выбор копии игры
         S("m.title", "Найдено копий игры: {0}", "Game copies found: {0}");
         S("m.text", "Выберите, в какую копию игры установить сборку. Лаунчер подберёт последнюю сборку для версии игры в выбранной копии.",
@@ -269,6 +270,11 @@ static class Ui
                            "Остальные файлы лаунчер возьмёт из прежней сборки.{4}\nИгру на время обновления закройте.",
                            "Update the mod pack from {3} to {0}?\n\nThe launcher compared the files of the previous mod pack with the file list of the new release. " +
                            "It needs to download {1} ({2} files). The launcher takes the other files from the previous mod pack.{4}\nClose the game for the time of the update.");
+        S("box.delta.setup", "Установить сборку {0}?", "Install mod pack {0}?");
+        S("box.delta.upgrade", "Обновить сборку с {1} до {0}?", "Update the mod pack from {1} to {0}?");
+        S("box.delta.settings", "Применить настройки сборки?", "Apply mod pack settings?");
+        S("box.delta.cache", "\nНа диске {0} для файлов сборки потребуется ещё {1}.", "\nMod pack files also need {1} on drive {0}.");
+        S("box.delta.sizes", "\n\nНужно скачать {0}. На диске потребуется {1} свободного места.", "\n\nDownload size: {0}. Free disk space required: {1}.");
         S("u.delta.missing", "В выпуске {0} нет файла {1}, который назван в списке файлов этого выпуска. Скачайте сборку со страницы выпуска.",
                              "Release {0} lacks the file {1} named in the file list of this release. Download the mod pack from the release page.");
         S("u.delta.differs", "В выпуске {0} файл {1} не совпадает со своей записью в списке файлов. Скачайте сборку со страницы выпуска.",
@@ -308,16 +314,20 @@ static class Ui
         S("setup.title.settings", "Настройки сборки", "Mod pack settings");
         S("setup.folder", "Папка игры", "Game folder");
         S("setup.browse", "Обзор…", "Browse…");
+        S("setup.text", "Язык текста", "Text language");
+        S("setup.voice", "Озвучка", "Voices");
+        S("setup.voice.ru", "Русская (SynthVoiceRu)", "Russian (SynthVoiceRu)");
+        S("setup.voice.en", "Английская (оригинал)", "English (original)");
         S("setup.language", "Язык сборки", "Mod pack language");
         S("setup.lang.ru", "Русский", "Russian");
         S("setup.lang.en", "Английский", "English");
         S("setup.variant", "Вариант сборки", "Mod pack edition");
         S("setup.fixed", "Исправленная ваниль", "Fixed Vanilla");
-        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.1.",
-                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.1.");
+        S("setup.fixed.note", "Исправляет ошибки игры и дополнений, сохраняя привычный игровой процесс.",
+                              "Fixes bugs in the game and its expansions while keeping the original gameplay.");
         S("setup.full", "Полная сборка Krinik Oblivion Mod Pack", "Full Krinik Oblivion Mod Pack");
         S("setup.full.note", "Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.",
-                             "Changes the gameplay, makes the game more comfortable and gives more reasons to explore the living world of Cyrodiil.");
+                             "Expands gameplay and gives you more freedom to explore Cyrodiil.");
         S("setup.apply", "Применить", "Apply");
         S("setup.remove.title", "Удаление сборки", "Remove the mod pack");
         S("setup.remove.ask", "Удалить сборку из этой папки и восстановить игру?\n{0}\nСохранения останутся на месте. Перед удалением закройте игру.",
@@ -352,6 +362,8 @@ static class Ui
     public static string Size(long bytes)
     {
         bool ru = Current == Lang.Ru;
+        if (bytes < 1024) return bytes.ToString(Culture) + (ru ? " Б" : " B");
+        if (bytes < MB / 10) return (bytes / 1024.0).ToString("0.0", Culture) + (ru ? " КБ" : " KB");
         return bytes >= GB ? (bytes / GB).ToString("0.0", Culture) + (ru ? " ГБ" : " GB") : Math.Max(0.1, bytes / MB).ToString("0.0", Culture) + (ru ? " МБ" : " MB");
     }
 

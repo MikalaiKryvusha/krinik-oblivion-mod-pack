@@ -381,11 +381,51 @@ sealed class StatePanel : Control
     }
 }
 
-// Плашка «Вышла сборка …» (.plate): слева под шапкой, 300 px, фон rgba(12,8,4,.74), кайма — те же полосы сырого металла, что у окна, по центру —
-// строка и золотая «Обновить сборку» 220×40; ниже — то же для лаунчера, если вышел и он.
+// Stronghold 5700075. A normal button keeps keyboard activation and is excluded from window drag.
+sealed class ReleaseNotesButton : Button
+{
+    bool hover;
+    public Color HoverColor { get; set; }
+    public Feed.Release Release { get; set; }
+
+    public ReleaseNotesButton()
+    {
+        SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer |
+                 ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint, true);
+        SetStyle(ControlStyles.Opaque, false);
+        FlatStyle = FlatStyle.Flat;
+        FlatAppearance.BorderSize = 0;
+        UseVisualStyleBackColor = false;
+        BackColor = Color.Transparent;
+        Cursor = Metal.Hand;
+    }
+
+    protected override void OnClick(EventArgs e)
+    {
+        var url = Feed.NotesUrl(Release);
+        if (url != null) KrinikOblivionLauncher.Open(url);
+        base.OnClick(e);
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        bool highlight = hover || (Focused && ShowFocusCues);
+        using (var font = new Font(Font, highlight ? FontStyle.Underline : FontStyle.Regular))
+        using (var brush = new SolidBrush(highlight ? HoverColor : ForeColor))
+        using (var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            e.Graphics.DrawString(Text, font, brush, ClientRectangle, center);
+    }
+}
+
 sealed class UpdatePlate : Control
 {
-    const float W = 300f, PAD_X = 18f, PAD_TOP = 15f, PAD_BOTTOM = 16f, GAP = 10f, TEXT_PX = 13f, TEXT_LINE = 1.35f, BUTTON_W = 220f, BUTTON_H = 40f, BUTTON_FONT = 17f, FRAME = 3f;
+    // At 100% the application is 960 x 540, three quarters of the KUIPS design.
+    const float K = .75f, W = 325 * K, BUTTON_W = 220 * K, BUTTON_H = 44 * K, BUTTON_FONT = 16 * K,
+                TEXT_PX = 17 * K, FRAME = 3f, CARD_H = 128 * K, GAP = 12 * K;
+    readonly ReleaseNotesButton buildNotes = new ReleaseNotesButton(), launcherNotes = new ReleaseNotesButton();
+    readonly List<Rectangle> cards = new List<Rectangle>();
     static readonly Color TextInk = Metal.Html("#f2e6cf"), NumberInk = Metal.Html("#ffd27e");
     public readonly MetalButton BuildButton = new MetalButton { Gold = true, Spacing = 0, Cursor = Metal.Hand }, LauncherButton = new MetalButton { Gold = true, Spacing = 0, Cursor = Metal.Hand };
     public Bitmap FrameH, FrameV;
@@ -402,35 +442,55 @@ sealed class UpdatePlate : Control
                  ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
         BackColor = Color.Transparent;
         if (Paper != null) { BuildButton.Gold = false; LauncherButton.Gold = false; }
-        Controls.Add(BuildButton);
-        Controls.Add(LauncherButton);
+        Controls.AddRange(new Control[] { BuildButton, buildNotes, LauncherButton, launcherNotes });
         Visible = false;
     }
 
-    // format с {0} — номер, его пишем золотом; null — этой строки нет.
-    public void Set(string buildFormat, string buildNo, string launcherFormat, string launcherNo)
+    // One feed record controls the title, button visibility and destination.
+    public void Set(Feed.Release build, Feed.Release launcher)
     {
-        buildText = buildFormat; buildNumber = buildNo; launcherText = launcherFormat; launcherNumber = launcherNo;
-        BuildButton.Visible = buildFormat != null;
-        LauncherButton.Visible = launcherFormat != null;
-        Visible = buildFormat != null || launcherFormat != null;
+        buildText = build == null ? null : Ui.T("plate.build");
+        launcherText = launcher == null ? null : Ui.T("plate.launcher");
+        buildNumber = build?.Number.ToString();
+        launcherNumber = launcher?.Number.ToString();
+        Bind(BuildButton, buildNotes, build, buildText);
+        Bind(LauncherButton, launcherNotes, launcher, launcherText);
+        Visible = build != null || launcher != null;
+        Invalidate();
+    }
+
+    void Bind(MetalButton button, ReleaseNotesButton notes, Feed.Release release, string format)
+    {
+        notes.Release = release;
+        notes.Text = Ui.T("notes");
+        notes.AccessibleName = release == null ? null : notes.Text + ". " + format.Replace("{0}", release.Number.ToString());
+        notes.ForeColor = Paper == null ? TextInk : Metal.Html("#644527");
+        notes.HoverColor = Paper == null ? NumberInk : Metal.Html("#35200d");
+        notes.Visible = !string.IsNullOrWhiteSpace(release?.Tag);
+        button.Visible = release != null;
     }
 
     public void Arrange(float s)
     {
         scale = s;
-        float y = PAD_TOP * s, px = TEXT_PX * s, line = px * TEXT_LINE, asc = px * Look.Ascent(Look.Value, FontStyle.Regular);
-        int bw = (int)Math.Round(BUTTON_W * s), bh = (int)Math.Round(BUTTON_H * s), w = (int)Math.Round(W * s);
-        foreach (var (text, button, isBuild) in new[] { (buildText, BuildButton, true), (launcherText, LauncherButton, false) })
+        cards.Clear();
+        int w = (int)Math.Round(W * s), bh = (int)Math.Round(BUTTON_H * s), bw = (int)Math.Round(BUTTON_W * s);
+        foreach (var (button, notes) in new[] { (BuildButton, buildNotes), (LauncherButton, launcherNotes) })
         {
-            if (text == null) continue;
-            if (isBuild) buildBase = y + (line - px * 1.2f) / 2 + asc; else launcherBase = y + (line - px * 1.2f) / 2 + asc;
-            y += line + GAP * s;
-            button.Font = new Font("Georgia", BUTTON_FONT * s, FontStyle.Bold, GraphicsUnit.Pixel);
-            button.Bounds = new Rectangle((w - bw) / 2, (int)Math.Round(y), bw, bh);
-            y += bh + GAP * s;
+            if (notes.Release == null) continue;
+            int y = (int)Math.Round(cards.Count * (CARD_H + GAP) * s);
+            cards.Add(new Rectangle(0, y, w, (int)Math.Round(CARD_H * s)));
+            float baseline = y + 31f * K * s;
+            if (button == BuildButton) buildBase = baseline; else launcherBase = baseline;
+            if (button.Font.Unit != GraphicsUnit.Pixel || Math.Abs(button.Font.Size - BUTTON_FONT * s) > .01f)
+                button.Font = new Font("Georgia", BUTTON_FONT * s, FontStyle.Bold, GraphicsUnit.Pixel);
+            button.Bounds = new Rectangle((w - bw) / 2, y + (int)Math.Round(42 * K * s), bw, bh);
+            if (notes.Font.Unit != GraphicsUnit.Pixel || Math.Abs(notes.Font.Size - 15 * K * s) > .01f)
+                notes.Font = new Font("Georgia", 15 * K * s, FontStyle.Regular, GraphicsUnit.Pixel);
+            int nw = (int)Math.Round(132 * K * s);
+            notes.Bounds = new Rectangle((w - nw) / 2, button.Bottom, nw, (int)Math.Round(30 * K * s));
         }
-        Size = new Size(w, (int)Math.Ceiling(y - GAP * s + PAD_BOTTOM * s));
+        Size = new Size(w, cards.Count == 0 ? 0 : cards[cards.Count - 1].Bottom);
     }
 
     protected override void OnPaintBackground(PaintEventArgs e)
@@ -439,7 +499,7 @@ sealed class UpdatePlate : Control
         var g = e.Graphics;
         if (Paper != null)
         {
-            Skin.Nine(g, Paper, new RectangleF(0, 0, Width, Height), 1f, 160f, 14f * .75f * scale);
+            foreach (var card in cards) Skin.Nine(g, Paper, card, 1f, 160f, 14f * K * scale);
             return;
         }
         using (var b = new SolidBrush(Look.Rgba(12, 8, 4, .74))) g.FillRectangle(b, ClientRectangle);
@@ -479,7 +539,10 @@ sealed class UpdatePlate : Control
         string head = at >= 0 ? format.Substring(0, at) : format, tail = at >= 0 ? format.Substring(at + 3) : "";
         string num = at >= 0 ? number : "";
         Func<string, FontStyle, float> w = (t, st) => Lettering.Advance(t, family, st, px);
-        float total = w(head, FontStyle.Regular) + w(num, FontStyle.Bold) + w(tail, FontStyle.Regular), x = (Width - total) / 2;
+        float total = w(head, FontStyle.Regular) + w(num, FontStyle.Bold) + w(tail, FontStyle.Regular);
+        float limit = Width - 30 * scale;
+        if (total > limit) { px *= limit / total; total = limit; }
+        float x = (Width - total) / 2;
         runs.Add((Look.Text(head, family, FontStyle.Regular, px, x, baseline), TextInk)); x += w(head, FontStyle.Regular);
         runs.Add((Look.Text(num, family, FontStyle.Bold, px, x, baseline), NumberInk)); x += w(num, FontStyle.Bold);
         runs.Add((Look.Text(tail, family, FontStyle.Regular, px, x, baseline), TextInk));

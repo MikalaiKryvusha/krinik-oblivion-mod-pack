@@ -612,7 +612,7 @@ sealed class Launcher
         // Нижний ряд слева: «О сборке» · «Руководство» · «Отзыв» (Николай 2026-12-11 22:17–22:21; лист S2).
         var low = new List<MetalButton> { about, guide, feedback };
         mainAction = null;
-        string plateBuild = null, plateBuildNo = null, plateLauncher = null;
+        Feed.Release plateBuild = null, plateLauncher = null;
 
         if (job != null) id = JobScreen(rows, out what, out percent, mid);
         else if (searching)
@@ -661,14 +661,14 @@ sealed class Launcher
             // Сборка в запретной папке (never.txt): «Играть» и «Удалить сборку» остаются, плашки обновления нет — каждое «Обновить сборку» кончалось бы
             // отказом u.never (судья 2026-11-20, круг 3, находка 4). [NOT-TESTED]
             if (Games.Never(game.Dir)) r = null;
-            if (r != null && Feed.Newer(r.Number, installed)) { id = "update"; plateBuild = Ui.T("plate.build").Replace("{1}", r.GameVersion ?? GameShown()); plateBuildNo = r.Number.ToString(); }
+            if (r != null && Feed.Newer(r.Number, installed)) { id = "update"; plateBuild = r; }
         }
         else id = FoundScreen(rows, ref gold, ref goldOn);
 
         // Вышел лаунчер новее — строка и кнопка на плашке, пока не идёт другое дело и не открыт выбор копии.
         if (job == null && !searching && !chooser.Visible && feed?.Launcher != null && Feed.Newer(feed.Launcher.Number, BuildInfo.LauncherVersion))
-            plateLauncher = Ui.T("plate.launcher");
-        plate.Set(plateBuild, plateBuildNo, plateLauncher, feed?.Launcher?.Number?.ToString());
+            plateLauncher = feed.Launcher;
+        plate.Set(plateBuild, plateLauncher);
 
         // Плашка сведений листа начинается названием игры (stronghold-home: «Oblivion Remastered»), когда игра найдена и никакое дело не идёт.
         panel.Title = Skin.On && job == null && !searching && game != null ? "Oblivion Remastered" : null;
@@ -1092,9 +1092,15 @@ sealed class Launcher
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
         { MetalWindow.Log("Ошибка чтения папок сборки: " + ex.Message); }
         if (BuildUpdate.LocalBundle(local) != null) dirs.Add(local);
+        // A hand-unpacked copy can lack the downloader marker. Accept the canonical
+        // directory only when its catalogue matches the digest in the installed receipt.
+        // [TESTED: 2026-12-20 · komp110_extension.py, InstalledMap without a marker]
+        var number = Feed.ParseVersion(journal.Version);
+        string canonical = number != null && Komp.IsDigest(journal.RecipeId) ? Delta.Stem(number) : null;
         foreach (var dir in dirs)
         {
-            if (dir != local && !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
+            if (dir != local && !string.Equals(Path.GetFileName(dir), canonical, StringComparison.OrdinalIgnoreCase) &&
+                !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
             try
             {
                 var file = Path.Combine(dir, "catalog.json");
@@ -1163,6 +1169,7 @@ sealed class Launcher
         {
             u.Target = choice.Target;
             u.Language = choice.Language;
+            u.Voice = choice.Voice;
             MetalWindow.Log($"установка сборки {r.Number}: вариант {choice.Target}, язык {choice.Language}, папка игры {game.Dir}");
         }
         RunJob(u, update);
@@ -1186,21 +1193,21 @@ sealed class Launcher
         return list;
     }
 
-    (string target, string lang) Remembered()
+    (string target, string lang, string voice) Remembered()
     {
         var saved = (State.Read(SETUP_FILE) ?? "").Split('|');
-        string t = saved.Length == 2 && Array.IndexOf(SetupDialog.Targets, saved[0]) >= 0 ? saved[0] : "full";
-        string l = saved.Length == 2 && Array.IndexOf(SetupDialog.Languages, saved[1]) >= 0 ? saved[1] : Ui.Code(Ui.Current);
-        return (t, l);
+        string t = saved.Length >= 2 && Array.IndexOf(SetupDialog.Targets, saved[0]) >= 0 ? saved[0] : "full";
+        string l = saved.Length >= 2 && Array.IndexOf(SetupDialog.Languages, saved[1]) >= 0 ? saved[1] : Ui.Code(Ui.Current);
+        return (t, l, saved.Length == 3 ? saved[2] : null);
     }
 
     void OpenSetup(Feed.Release r)
     {
         if (game == null || job != null) return;
-        var (t, l) = Remembered();
+        var (t, l, v) = Remembered();
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
-        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle));
+        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
     }
 
     // Настройки поставленной сборки: вариант и язык — из журнала раскладки, пары — из карты папки сборки в игре.
@@ -1211,8 +1218,9 @@ sealed class Launcher
         try { now = KompPlanner.ReadJournal(game.Dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        var (t, l) = Remembered();
-        setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l, Choices(BundleMap()));
+        var (t, l, v) = Remembered();
+        setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l,
+                       Choices(BundleMap()), now == null ? v : now.Voice);
     }
 
     // «Обзор…»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова (как «Указать папку игры»). Стенд кадров окно не
@@ -1253,7 +1261,6 @@ sealed class Launcher
     // экран предлагает установку (сборка для её версии вышла и ещё не стоит); иначе игрок читает экран этой копии.
     void SetupInstall(SetupChoice c)
     {
-        State.Write(SETUP_FILE, c.Target + "|" + c.Language);
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
         if (installingLocal)
         {
@@ -1261,7 +1268,7 @@ sealed class Launcher
             if (BuildUpdate.LocalBundle(here) == null || Bundle.GameVersion(here) != game.Version)
             { MessageBox.Show(Form, Ui.T("u.unsupported"), Ui.T("box.install")); return; }
             BuildUpdate local;
-            try { local = BuildUpdate.PrepareLocal(game.Dir, here, c.Target, c.Language); }
+            try { local = BuildUpdate.PrepareChoice(feed, game.Fingerprint, game.Dir, here, here, c.Target, c.Language, c.Voice, false); }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
                                         ex is InvalidOperationException || ex is ArgumentException || ex is OverflowException)
             { MessageBox.Show(Form, Ui.T("setup.no.map"), Ui.T("box.install")); return; }
@@ -1280,59 +1287,24 @@ sealed class Launcher
     // вариантов, один раз; постоянного нет; бюджет — фоновое дело; замер — строка журнала лаунчера с временем и числом операций. [NOT-TESTED]
     void ApplySettings(SetupChoice c)
     {
-        State.Write(SETUP_FILE, c.Target + "|" + c.Language);
         if (!SameFolder(c.Folder, game.Dir) && (!SwitchGame(c.Folder) || game.Kind != CopyKind.Krinik)) return;
         if (job != null) return;
         KompInstalled now = null;
         try { now = KompPlanner.ReadJournal(game.Dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        if (now != null && now.Profile == c.Target && now.Language == c.Language) { MetalWindow.Log("настройки сборки: вариант и язык прежние, раскладка не нужна"); return; }
+        if (now != null && now.Profile == c.Target && now.Language == c.Language && (c.Voice == null || c.Voice == now.Voice)) { MetalWindow.Log("настройки сборки: вариант и язык прежние, раскладка не нужна"); return; }
         string title = Ui.T("setup.title.settings"), map = BundleMap();
         MetalWindow.Log($"настройки сборки: {now?.Profile ?? "?"} {now?.Language ?? "?"} → {c.Target} {c.Language}, карта {map ?? "не найдена"}");
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("setup.apply")), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        if (map == null) { MessageBox.Show(Form, Ui.T("setup.no.map"), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        job = new Job { Version = game.BuildVersion ?? "" };
-        job.Enter(Job.Stage.Install);
-        shownStage = job.Now; stageStart = 0; meter.Reset();
-        Form.Busy = true; tick.Start(); Refresh();
-        string gameDir = game.Dir;
-        ThreadPool.QueueUserWorkItem(_ =>
+        try
         {
-            string error = null;
-            try
-            {
-                var planner = KompPlanner.Load(map);
-                var install = new KompInstall(planner);
-                var state = planner.Inspect(gameDir);
-                if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
-                if (state.Status == "unsupported") error = Ui.T("u.unsupported");
-                else if (state.Status == "outdated" || state.Installed == null ||
-                         (Komp.IsDigest(state.Installed.RecipeId) && !Komp.Matches(state.Installed.RecipeId, planner.RecipeId)))
-                    error = Ui.T("setup.no.map");
-                else if (state.Status == "incomplete") error = Ui.T("u.incomplete");
-                else
-                {
-                    var plan = planner.Plan(state, "install", c.Target, c.Language);
-                    if (!plan.Applicable) { var x = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict", x.Path, x.Reason); }
-                    else
-                    {
-                        var clock = Stopwatch.StartNew();
-                        job.ModsDone = 0; job.ModsTotal = plan.Operations.Length;
-                        install.Apply(state, "install", plan, (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
-                        MetalWindow.Log($"настройки сборки применены по карте {map} за {clock.ElapsedMilliseconds} мс: вариант {c.Target}, язык {c.Language}, операций {plan.Operations.Length}");
-                    }
-                }
-            }
-            catch (Exception ex) { MetalWindow.Log("смена варианта сборки упала: " + ex); error = Ui.F("u.failed", ex.Message); }
-            if (error != null) MetalWindow.Log("настройки сборки не применены: " + error);
-            OnUi(() =>
-            {
-                job = null; Form.Busy = false; tick.Stop();
-                Refresh();
-                if (error != null) MessageBox.Show(Form, error, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            });
-        });
+            var change = BuildUpdate.PrepareChoice(feed, game.Fingerprint, game.Dir, map, here, c.Target, c.Language, c.Voice, true);
+            RunJob(change, true);
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                    ex is InvalidOperationException || ex is ArgumentException || ex is OverflowException)
+        { MetalWindow.Log(ex.Message); MessageBox.Show(Form, Ui.T("setup.no.map"), title); }
     }
 
     // Снимок стенда с открытым бумажным окном (SetupDialog.SnapshotScreen): тем же путём, что нажатие игрока.
@@ -1382,7 +1354,7 @@ sealed class Launcher
 
     void RunJob(BuildUpdate u, bool update)
     {
-        string title = Ui.T(update ? "box.update" : "box.install");
+        string title = Ui.T(u.Settings ? "setup.title.settings" : update ? "box.update" : "box.install");
         if (u.FreeKnown && u.Free < u.Need)
         {
             MessageBox.Show(Form, Ui.F("box.space", Path.GetPathRoot(u.GameDir).TrimEnd('\\'), Ui.Size(u.Need), Ui.Size(u.Free)), title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1406,7 +1378,7 @@ sealed class Launcher
         Func<long, int, bool, bool> confirm = null;
         // И первая установка по списку: её экран не знает размера («лаунчер назовёт после проверки файлов»), вопрос с настоящим размером — после
         // сверки (судья 2026-11-21, круг 5, дефект 1: 13,7 ГБ качались без слова после строки «Нужно скачать 0,1 МБ»).
-        if (u.ByManifest)
+        if (u.ByManifest || u.Choice)
             confirm = (bytes, files, whole) =>
             {
                 bool yes = false;
@@ -1425,6 +1397,14 @@ sealed class Launcher
                         // Пока вопрос открыт, за ним прежний экран, а не полоса дела (Николай 2026-12-11 23:24 по кадру «Обновление сборки до 0.3.0 0 %»
                         // за открытым вопросом: «какого хуя прогресс открылся если ещё не ответили в диалоге», TC L22). Фоновое дело держит свой Job;
                         // поле job пусто только на время вопроса, окно модально. После «Да» полоса возвращается, после «Нет» дело кончится DECLINED. [NOT-TESTED]
+                        if (!whole && (u.Choice || u.Release.VoiceChoices))
+                        {
+                            string question = u.Settings ? Ui.T("box.delta.settings") :
+                                Ui.F(update ? "box.delta.upgrade" : "box.delta.setup", u.Version, installed);
+                            text = question + Ui.F("box.delta.sizes", Ui.Size(bytes), Ui.Size(u.RequiredSpace)) + free;
+                            if (u.CacheSpace > 0)
+                                text += Ui.F("box.delta.cache", Path.GetPathRoot(u.BundleDir).TrimEnd('\\'), Ui.Size(u.CacheSpace));
+                        }
                         var held = job;
                         job = null; tick.Stop(); Refresh();
                         yes = MessageBox.Show(Form, text, title,
@@ -1467,6 +1447,8 @@ sealed class Launcher
         if (error == null)
         {
             // Сборка из архива встала в папку игры со своим лаунчером: дальше работает он (его ярлык на рабочем столе ставит install.ps1).
+            if (u.Target != null && u.Language != null)
+                State.Write(SETUP_FILE, u.Target + "|" + u.Language + "|" + u.Voice);
             if (u.Local == null && File.Exists(u.NewLauncher)
                 && KrinikOblivionLauncher.Start(u.NewLauncher, update ? KrinikOblivionLauncher.OLD_BUNDLE_ARG + " \"" + Path.GetFullPath(here).TrimEnd('\\') + "\"" : ""))
             { Form.Close(); return; }
@@ -2823,7 +2805,7 @@ sealed class MetalWindow : Form
             {
                 // Вид Обливиона (план 84, шаг 5а; макет round-two.css × 0.75 = окно 960×540): «Играть» внизу справа (справа 35, снизу 40, 285×76, 28 px),
                 // над ней по центру кнопки середины (224×51, 16 px) и панель состояния; снизу слева ряд «Руководство», «Отзыв» (слева 35, шаг 190,
-                // 176×44, 18 px; Николай 22:17–22:21). Ссылки и «Что нового» на главном экране не показываются: их место — окно «О сборке». [NOT-TESTED]
+                // 176×44, 18 px; Николай 22:17–22:21). У каждой плашки своя кнопка заметок о выпуске. [NOT-TESTED]
                 const float K = .75f;
                 // Лист: ряд домашнего экрана (.rail) — 382 px, «Установить сборку» во всю его ширину, 28 px; меню установленной сборки (.menu-conan,
                 // «Играть» и «Настройки сборки» над ней) — 285 px. Признак меню — кнопка середины. [NOT-TESTED]

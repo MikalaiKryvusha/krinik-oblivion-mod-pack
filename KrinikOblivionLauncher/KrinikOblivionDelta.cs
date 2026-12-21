@@ -1,15 +1,7 @@
-// KrinikOblivionDelta.cs — обновление поставленной сборки по списку файлов выпуска (manifest.json): лаунчер скачивает только файлы, которых нет у игрока в
-// прежних сборках рядом с игрой (KUMM plans/57, фаза 6, шаг 3; разведка KUMM researches/conan-launcher-delta-update §5). Обновление RC1 → RC2 качало 12,8 ГБ
-// при 37,3 МБ настоящих изменений (`[OWNER]` 2026-11-21 00:28 «для такого мелко обновления нужно все 13 гигов перекачивать?????? что за бред»).
-//
-// Путь: список файлов (его SHA-256 — дайджест ассета на GitHub) → хеши файлов прежних сборок в папке игры (кэш pack\.krinik_hashes.tsv в каждой папке:
-// путь, размер, время записи → хеш; второй раз 13,7 ГБ не читаются; читается только файл того размера, у которого в списке ещё есть ненайденный хеш, и
-// первой — сборка, из которой запущен лаунчер) → план: файл с найденным хешем берётся жёсткой ссылкой из прежней сборки, остальное — ассеты выпуска
-// (файл целиком, части файла от 1,86 ГиБ, общий zip мелких файлов) → сборка во временной папке <корень>.staging (скачанное лежит в её .dl и докачивается
-// по Range) → каждый СКАЧАННЫЙ файл сверяется по SHA-256 (файл из прежней сборки — по хешу, посчитанному при сверке или взятому из кэша) → метка
-// «распаковано целиком» → папка переименовывается в <корень>. Прежняя сборка: её файлы только читаются; в неё дописывается кэш хешей; ссылка делит с ней
-// байты, и поэтому распаковка архива (BuildUpdate.Unpack) удаляет файл перед записью, а не пишет поверх (судья 2026-11-21: запись поверх ссылки меняла бы
-// прежнюю сборку). Договор со списком (make_manifest.py): пути от корня сборки через «/», без «..», сравниваются без учёта регистра. [NOT-TESTED]
+// The catalogue selects sources. The manifest maps missing sources to whole units.
+// A ZIP can include a file already on disk, especially after skipping releases.
+// Measure response bodies separately from installed bytes.
+// [TESTED: 2026-12-20 · komp110_extension.py, 1–3 skipped releases and shared ZIPs]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -28,7 +20,6 @@ static class Delta
     public const string DL = ".dl";
     const string CACHE = @"pack\.krinik_hashes.tsv";
     const string TMP = ".krinik_tmp";
-    const string LINK_PROBE = "link_probe" + TMP;
     // Стенд без FAT-тома: «1» — проба ссылки отвечает «нельзя», и файлы прежней сборки копируются (путь флешки и exFAT, судья 2026-11-21, круг 2, R3).
     const string NO_LINKS_VARIABLE = "KRINIK_LAUNCHER_NO_HARDLINKS";
     const int FORMAT = 1;
@@ -119,6 +110,47 @@ static class Delta
         return m;
     }
 
+
+    // The catalogue is itself verified against the release before its profile can select any payload.
+    public static Manifest Select(Manifest source, IEnumerable<KompArtifact> payload)
+    {
+        var selected = new Manifest { Root = source.Root, Tag = source.Tag, Version = source.Version };
+        var byPath = new Dictionary<string, Entry>(StringComparer.Ordinal);
+        foreach (var e in source.Files) byPath.Add(e.Path, e);
+        var paths = new HashSet<string>(StringComparer.Ordinal);
+        void Include(Entry e)
+        {
+            if (!paths.Add(e.Path)) return;
+            selected.Files.Add(e);
+            selected.Total += e.Size;
+            if (e.Group != null) selected.Groups[e.Group] = source.Groups[e.Group];
+        }
+        if (!byPath.TryGetValue("catalog.json", out var recipe))
+            throw new InvalidDataException(Ui.F("u.delta.bad.list", source.Version));
+        Include(recipe);
+        foreach (var a in payload)
+        {
+            if (!byPath.TryGetValue(a.Source, out var e) || e.Path != "payload/" + e.Sha256 ||
+                a.Size != e.Size || !Komp.Matches(a.Sha256, e.Sha256))
+                throw new InvalidDataException(Ui.F("u.delta.bad", a.Source));
+            Include(e);
+        }
+        return selected;
+    }
+
+    // Offline reuse has the same planner but no network units. Only immutable payload paths may be added.
+    public static Manifest FromCatalog(string version, IEnumerable<KompArtifact> payload)
+    {
+        var local = new Manifest { Version = version };
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var a in payload)
+        {
+            if (a.Source != "payload/" + a.Sha256) throw new InvalidDataException(Ui.F("u.delta.bad", a.Source));
+            if (seen.Add(a.Source)) local.Files.Add(new Entry { Path = a.Source, Size = a.Size, Sha256 = a.Sha256 });
+        }
+        return local;
+    }
+
     // Путь файла списка внутри папки — и только внутри: «..» и корни отвергнуты разбором, здесь — вторая проверка по полному пути.
     public static string Target(string root, string path)
     {
@@ -152,8 +184,25 @@ static class Delta
     });
 
     // Кэш хешей одной папки сборки: строка «путь \t размер \t время записи (тики UTC) \t sha256». Файл с другим размером или временем — читается заново.
+    [StructLayout(LayoutKind.Sequential)]
+    struct BasicInfo { public long Created, Accessed, Written, Changed; public uint Attributes; }
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GetFileInformationByHandleEx(Microsoft.Win32.SafeHandles.SafeFileHandle file,
+                                                     int infoClass, out BasicInfo info, int size);
+
     sealed class Cache
     {
+        // An overwritten translation retained its size and LastWriteTime in the recovery test.
+        // Check NTFS ChangeTime as well. If the stamp is unavailable, recompute the hash.
+        // [TESTED: 2026-12-20 · komp110_extension.py, corrupted shared file]
+        static string Stamp(string path)
+        {
+            using var handle = CreateFile(path, FILE_READ_ATTRIBUTES, SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+            if (handle.IsInvalid || !GetFileInformationByHandleEx(handle, 0, out var info, Marshal.SizeOf(typeof(BasicInfo))) ||
+                info.Changed <= 0) return null;
+            return info.Written.ToString(CultureInfo.InvariantCulture) + "/" + info.Changed.ToString(CultureInfo.InvariantCulture);
+        }
+
         readonly string dir, file;
         readonly Dictionary<string, string[]> rows = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         bool dirty;
@@ -171,12 +220,12 @@ static class Delta
             // Refresh: запись перечисления каталога у второй жёсткой ссылки обновляется лениво — размер и время берутся из самого файла (судья 2026-11-21).
             f.Refresh();
             return rows.TryGetValue(Rel(f.FullName), out var c) && c[1] == f.Length.ToString(CultureInfo.InvariantCulture)
-                && c[2] == f.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture) && HEX.IsMatch(c[3]) ? c[3] : null;
+                && c[2] == Stamp(f.FullName) && HEX.IsMatch(c[3]) ? c[3] : null;
         }
         public void Put(string full, string sha)
         {
             var f = new FileInfo(full);
-            rows[Rel(full)] = new[] { Rel(full), f.Length.ToString(CultureInfo.InvariantCulture), f.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture), sha };
+            rows[Rel(full)] = new[] { Rel(full), f.Length.ToString(CultureInfo.InvariantCulture), Stamp(full) ?? "", sha };
             dirty = true;
         }
         public void Save()
@@ -204,6 +253,26 @@ static class Delta
         public readonly Dictionary<Entry, string> Seed = new Dictionary<Entry, string>();      // берётся из прежней сборки
         public readonly List<Entry> Fetch = new List<Entry>();                                  // скачивается
         public readonly SortedDictionary<string, Unit> Units = new SortedDictionary<string, Unit>(StringComparer.Ordinal);
+        public void AddTransfer(Entry e)
+        {
+            Fetch.Add(e);
+            if (e.Asset != null) Units[e.Asset] = new Unit { Asset = e.Asset, Size = e.Size, Sha256 = e.Sha256 };
+            else if (e.Group != null) Units[e.Group] = M.Groups[e.Group];
+            else foreach (var p in e.Parts) Units[p.Asset] = p;
+        }
+
+        // Bind only missing paths to verified release assets. Reuse the local scan and its copy budget.
+        public void Bind(Manifest selected)
+        {
+            var pending = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var e in Fetch) pending.Add(e.Path);
+            M = selected;
+            Fetch.Clear();
+            foreach (var e in selected.Files)
+                if (pending.Remove(e.Path)) AddTransfer(e);
+            if (pending.Count != 0) throw new InvalidDataException(Ui.F("u.delta.bad.list", M.Version));
+        }
+
         public readonly HashSet<Entry> Copies = new HashSet<Entry>();                          // из Seed: копия, ссылка из этой папки невозможна
         public long Bytes { get { long s = 0; foreach (var u in Units.Values) s += u.Size; return s; } }
         public long CopyBytes { get { long s = 0; foreach (var e in Copies) s += e.Size; return s; } }
@@ -231,11 +300,12 @@ static class Delta
     // из другого тома; проба видит все случаи сразу, имя корня пути — только первый (судья 2026-11-21, круг 2, R3). [NOT-TESTED]
     static bool CanLink(string src, string staging)
     {
-        string probe = Path.Combine(staging, LINK_PROBE);
+        // A fixed probe name deleted an unrelated file even on decline. Only remove the
+        // unique link created by this invocation. CreateHardLink refuses existing names.
+        string probe = Path.Combine(staging, Guid.NewGuid().ToString("N") + TMP);
         try
         {
             Directory.CreateDirectory(staging);
-            if (File.Exists(probe)) Erase(probe);
             if (!Link(probe, src)) return false;
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("проба ссылки: " + ex.Message); return false; }
@@ -258,11 +328,17 @@ static class Delta
         File.Delete(file);
     }
 
-    // Сверка: папки прежних сборок (Krinik_* в папке игры, кроме папок частей; .staging других версий — тоже: их скачанное и собранное годится), первой —
-    // first (сборка, из которой запущен лаунчер: она и есть поставленная), и .staging этой версии. Файл читается, только если у его размера в списке ещё есть
-    // ненайденный хеш (KUMM researches/efficient-code: работа по изменившемуся, не по всему); кэш пишется и при остановке. [NOT-TESTED]
-    public static Plan MakePlan(Manifest m, string gameDir, string staging, string first, Job job, Func<bool> cancelled)
+    // Check staged content first. Search other bundles for matching hashes before falling
+    // back to verified installed files. A mutable game file may be copied, never linked.
+    // [TESTED: 2026-12-20 · komp040_transfer.py, interrupted Full EN update]
+    public static Plan MakePlan(Manifest m, string gameDir, string staging, string first, Job job, Func<bool> cancelled, KompInstalled installed = null, HashSet<string> verify = null)
     {
+        // Timestamps can survive corruption. Rehash sources for new and replaced game files.
+        string Cached(Scan scan, FileInfo file)
+        {
+            string sha = scan.Cache.Get(file);
+            return sha != null && verify != null && verify.Contains(sha) ? null : sha;
+        }
         var unfound = new Dictionary<long, HashSet<string>>();
         foreach (var e in m.Files) { if (!unfound.TryGetValue(e.Size, out var set)) unfound[e.Size] = set = new HashSet<string>(StringComparer.Ordinal); set.Add(e.Sha256); }
         var seeds = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -279,24 +355,38 @@ static class Delta
         // Сборка, из которой запущен лаунчер, может лежать вне папки игры: игрок распаковал архив в другое место и поставил сборку оттуда. Она тоже прежняя
         // сборка (судья 2026-11-21, круг 2, R6). Только папка сборки (install.ps1 и pack\modpack.json), не папка с одним лаунчером, и не папка, внутри
         // которой лежит сама игра. [NOT-TESTED]
+        // A cancelled newer release may already hold a translation needed by the installed version.
+        // Reuse unpacked sources only. A partial response is not a verified source.
+        foreach (var dir in StagingDirs(gameDir))
+            if (!SameDir(dir, staging) && Directory.Exists(Path.Combine(dir, "payload"))) dirs.Add(dir);
         if (first != null && !dirs.Exists(d => SameDir(d, first)) && !SameDir(first, staging) && IsBundle(first)
             && !(Full(gameDir) + "\\").StartsWith(Full(first) + "\\", StringComparison.OrdinalIgnoreCase))
             dirs.Add(first);
         if (first != null) dirs.Sort((a, b) => (SameDir(a, first) ? 0 : 1) - (SameDir(b, first) ? 0 : 1));
-        if (Directory.Exists(staging)) dirs.Add(staging);
+        // Creating hard links invalidated the old bundle's timestamps and cost 1.6 GiB of reads
+        // on a Full EN retry. Check the staged copies first, where stamps follow link creation.
+        if (Directory.Exists(staging)) dirs.Insert(0, staging);
         // Предел полосы: всё, что МОЖЕТ понадобиться прочитать (файлы нужных размеров без кэша); прочитанное часто меньше — полоса доходит до конца скачком.
         long limit = 0, done = 0, read = 0;
         var scans = new List<Scan>();
+        // Modern KOMP bundles have stable content-addressed paths. A recursive scan once
+        // tried to open a locked unrelated file in the release root solely because its size
+        // matched a translation. Keep size-based discovery for legacy layouts only.
+        bool addressed = m.Files.TrueForAll(e => e.Path == "catalog.json" || e.Path == "payload/" + e.Sha256);
         foreach (var dir in dirs)
         {
             var s = new Scan { Dir = dir, Cache = new Cache(dir) };
-            foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories))
+            IEnumerable<FileInfo> candidates = addressed || SameDir(dir, staging)
+                ? m.Files.ConvertAll(e => new FileInfo(Target(dir, e.Path)))
+                : new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories);
+            foreach (var f in candidates)
             {
+                if (!f.Exists) continue;
                 f.Refresh();   // размер — из самого файла, тот же, по которому дальше берётся ключ (судья 2026-11-21, круг 2, R5)
                 if (!unfound.ContainsKey(f.Length) || s.Cache.IsCacheFile(f.FullName) || f.Name.EndsWith(TMP, StringComparison.OrdinalIgnoreCase)) continue;
-                if (f.FullName.StartsWith(stagingFull + DL + "\\", StringComparison.OrdinalIgnoreCase)) continue;
+                if (f.FullName.StartsWith(Path.Combine(dir, DL) + "\\", StringComparison.OrdinalIgnoreCase)) continue;
                 s.Files.Add(f);
-                if (s.Cache.Get(f) == null) limit += f.Length;
+                if (Cached(s, f) == null) limit += f.Length;
             }
             scans.Add(s);
         }
@@ -307,18 +397,30 @@ static class Delta
                 foreach (var f in s.Files)
                 {
                     bool isStaging = f.FullName.StartsWith(stagingFull, StringComparison.OrdinalIgnoreCase);
-                    string sha = s.Cache.Get(f);
+                    string sha = Cached(s, f);
                     if (sha == null)
                     {
                         // Файл из прежней сборки нужен, только пока у его размера есть ненайденный хеш; файл .staging — всегда (он годен лишь на своё место).
                         if (!isStaging && (!unfound.TryGetValue(f.Length, out var left) || left.Count == 0)) continue;
                         long at = done;
-                        sha = Feed.Sha256(f.FullName, d => job.Set(at + d, limit), cancelled);
+                        try { sha = Feed.Sha256(f.FullName, d => job.Set(at + d, limit), cancelled); }
+                        catch (Exception ex) when (!isStaging && (ex is IOException || ex is UnauthorizedAccessException))
+                        {
+                            // A locked optional source must not hide another valid local copy.
+                            MetalWindow.Log(ex.Message);
+                            continue;
+                        }
                         s.Cache.Put(f.FullName, sha);
                         done += f.Length; read += f.Length;
                         job.Set(done, limit);
                     }
-                    if (isStaging) staged[f.FullName.Substring(stagingFull.Length).Replace('\\', '/')] = sha;
+                    if (isStaging)
+                    {
+                        string relative = f.FullName.Substring(stagingFull.Length).Replace('\\', '/');
+                        staged[relative] = sha;
+                        if (relative == "payload/" + sha && unfound.TryGetValue(f.Length, out var need))
+                            need.Remove(sha);
+                    }
                     else if (!seeds.ContainsKey(sha))
                     {
                         seeds[sha] = f.FullName; seedDir[f.FullName] = s.Dir;
@@ -328,21 +430,34 @@ static class Delta
         }
         finally { foreach (var s in scans) s.Cache.Save(); }   // остановка посреди сверки не теряет посчитанное (судья 2026-11-21)
         job.Set(limit, limit);
+        // Linking a game file would let a player's edit change the cache. Always copy it.
+        if (installed != null)
+        {
+            var missing = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var e in m.Files)
+                if (!seeds.ContainsKey(e.Sha256) && (!staged.TryGetValue(e.Path, out var hash) || hash != e.Sha256))
+                    missing.Add(e.Sha256);
+            foreach (var item in installed.Files)
+            {
+                if (!missing.Contains(item.Sha256) || seeds.ContainsKey(item.Sha256)) continue;
+                Komp.CheckArtifactPath(item.Path);
+                var f = new FileInfo(Komp.At(gameDir, item.Path));
+                if (!f.Exists || !unfound.TryGetValue(f.Length, out var left) || !left.Contains(item.Sha256)) continue;
+                if (Feed.Sha256(f.FullName, null, cancelled) == item.Sha256) seeds[item.Sha256] = f.FullName;
+            }
+        }
         var plan = new Plan { M = m };
         foreach (var e in m.Files)
         {
             if (staged.TryGetValue(e.Path, out var have) && have == e.Sha256) { plan.Keep.Add(e); continue; }
             if (seeds.TryGetValue(e.Sha256, out var src)) { plan.Seed[e] = src; continue; }
-            plan.Fetch.Add(e);
-            if (e.Asset != null) plan.Units[e.Asset] = new Unit { Asset = e.Asset, Size = e.Size, Sha256 = e.Sha256 };
-            else if (e.Group != null) plan.Units[e.Group] = m.Groups[e.Group];
-            else foreach (var p in e.Parts) plan.Units[p.Asset] = p;
+            plan.AddTransfer(e);
         }
         // Одна проба на папку-источник: из папки без ссылок файлы копируются, их место и время входят в расчёт (R3).
         var canLink = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         foreach (var kv in plan.Seed)
         {
-            string dir = seedDir[kv.Value];
+            if (!seedDir.TryGetValue(kv.Value, out string dir)) { plan.Copies.Add(kv.Key); continue; }
             if (!canLink.TryGetValue(dir, out var ok)) { canLink[dir] = ok = CanLink(kv.Value, staging); if (!ok) MetalWindow.Log("из папки " + dir + " ссылки не создаются: её файлы копируются"); }
             if (!ok) plan.Copies.Add(kv.Key);
         }
@@ -399,6 +514,9 @@ static class Delta
         return true;
     }
 
+    public static bool SafeUnitName(string name) =>
+        !string.IsNullOrEmpty(name) && name != "." && name != ".." && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+
     // Ассет плана, который выпуск не даст таким, как в списке: нет в выпуске, другой размер, адрес не http, дайджест GitHub не равен хешу списка (ассет
     // перевыложен после списка). null — все годны. Зовётся до вопроса игроку (BuildUpdate.RunByManifest); Assemble повторяет проверку у каждого ассета.
     public static string UnfitAsset(Plan p, Feed.Release release)
@@ -406,16 +524,18 @@ static class Delta
         foreach (var u in p.Units.Values)
         {
             var a = release.Assets.Find(x => x.Name == u.Asset);
-            if (a == null || a.Size != u.Size || !a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return Ui.F("u.delta.missing", release.Number, u.Asset);
+            if (!SafeUnitName(u.Asset) ||
+                a == null || a.Size != u.Size || !a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return Ui.F("u.delta.missing", release.Number, u.Asset);
             if (a.Sha256.Length > 0 && a.Sha256 != u.Sha256) return Ui.F("u.delta.differs", release.Number, u.Asset);
         }
         return null;
     }
-
-    // Собирает .staging по плану: ссылки и копии из прежних сборок (копии — с полосой), скачивание (докачка по Range, сверка каждого ассета), раскладка
-    // (ассет, склейка частей, файлы общего zip), сверка каждого разложенного файла по SHA-256, уборка лишнего. Выпуск, который не сходится со своим
+    // Seeds use the planner's hashes. Network units are checked after download, and
+    // extracted entries and joined parts are hashed before replacement. The final pass
+    // checks existence and length. Only legacy staging removes unrelated files.
+    // [TESTED: 2026-12-20 · komp040_transfer.py, independent selected hash checks]
     // списком, — исключение Mismatch. [NOT-TESTED]
-    public static void Assemble(Plan p, Feed.Release release, string staging, Job job, Func<bool> cancelled, string press)
+    public static void Assemble(Plan p, Feed.Release release, string staging, Job job, Func<bool> cancelled, string press, string downloads = null, Action<long> restart = null)
     {
         Directory.CreateDirectory(staging);
         var cache = new Cache(staging);
@@ -438,11 +558,12 @@ static class Delta
                 cache.Put(target, kv.Key.Sha256);     // хеш известен: следующая попытка после остановки не читает эти файлы заново (судья 2026-11-21)
             }
             cache.Save();
-            string dl = Path.Combine(staging, DL);
+            string dl = downloads ?? Path.Combine(staging, DL);
             Directory.CreateDirectory(dl);
             long total = p.Bytes, before = 0;
-            job.Enter(Job.Stage.Download, 0, total);
-            foreach (var u in p.Units.Values)
+            // OfflineUnits has already validated each complete transfer against the pinned manifest.
+            if (release != null) job.Enter(Job.Stage.Download, 0, total);
+            if (release != null) foreach (var u in p.Units.Values)
             {
                 var a = release.Assets.Find(x => x.Name == u.Asset);
                 if (a == null || a.Size != u.Size || !a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) throw new Mismatch(Ui.F("u.delta.missing", release.Number, u.Asset));
@@ -453,12 +574,13 @@ static class Delta
                 long at = before;
                 for (int attempt = 1; ; attempt++)
                 {
-                    Feed.Download(a.Url, file, u.Size, d => job.Set(at + d, total), cancelled);
+                    Feed.Download(a.Url, file, u.Size, d => job.Set(at + d, total), cancelled, restart);
                     string sum = Feed.Sha256(file, null, cancelled);
                     if (sum == u.Sha256 && (a.Sha256.Length == 0 || a.Sha256 == sum)) break;
                     File.Delete(file);
                     MetalWindow.Log($"{u.Asset}: контрольная сумма не совпала, попытка {attempt}");
                     if (attempt == 2) throw new Mismatch(Ui.F("u.delta.twice", u.Asset, press));
+                    restart?.Invoke(u.Size);
                 }
                 before += u.Size;
                 job.Set(before, total);
@@ -492,7 +614,7 @@ static class Delta
                         // меньше 1 МБ: CopyTo без полосы.
                         if (!zips.TryGetValue(e.Group, out var z)) zips[e.Group] = z = new ZipArchive(File.OpenRead(Path.Combine(dl, e.Group)), ZipArchiveMode.Read);
                         var entry = z.GetEntry(e.Path);
-                        if (entry == null) throw new Mismatch(Ui.F("u.delta.missing", release.Number, e.Group + ": " + e.Path));
+                        if (entry == null) throw new Mismatch(Ui.F("u.delta.missing", p.M.Version, e.Group + ": " + e.Path));
                         using (var src = entry.Open()) using (var dst = File.Create(tmp)) src.CopyTo(dst);
                     }
                     else
@@ -513,17 +635,25 @@ static class Delta
                 }
             }
             finally { foreach (var z in zips.Values) z.Dispose(); }
-            // Лишнее в .staging (прошлая попытка этой же версии, другой список) — вон; скачанные ассеты — тоже: сборка собрана.
-            var want = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var e in p.M.Files) want.Add(Target(staging, e.Path));
-            foreach (var f in new DirectoryInfo(staging).EnumerateFiles("*", SearchOption.AllDirectories))
-                if (!want.Contains(f.FullName) && !cache.IsCacheFile(f.FullName)) Erase(f.FullName);
+            // A partial bundle is additive. Other profiles and their unfinished transfers remain reusable.
+            if (downloads == null)
+            {
+                var want = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var e in p.M.Files) want.Add(Target(staging, e.Path));
+                foreach (var f in new DirectoryInfo(staging).EnumerateFiles("*", SearchOption.AllDirectories))
+                    if (!want.Contains(f.FullName) && !cache.IsCacheFile(f.FullName)) Erase(f.FullName);
+            }
             foreach (var e in p.M.Files)
             {
                 var f = new FileInfo(Target(staging, e.Path));
                 if (!f.Exists || f.Length != e.Size) throw new Mismatch(Ui.F("u.failed", Ui.F("u.delta.bad", e.Path)));
             }
-            try { Directory.Delete(dl, true); } catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папка скачанного осталась: " + ex.Message); }
+            try
+            {
+                if (downloads == null) Directory.Delete(dl, true);
+                else foreach (var unit in p.Units.Keys) File.Delete(Path.Combine(dl, unit));
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папка скачанного осталась: " + ex.Message); }
             MetalWindow.Log($"сборка {p.M.Version} собрана в {staging}: скачано {Ui.Size(total)}, взято из прежних сборок {p.Seed.Count} файлов (копий {p.Copies.Count})");
         }
         finally { cache.Save(); }

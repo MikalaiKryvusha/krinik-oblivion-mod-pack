@@ -19,12 +19,14 @@ JOBS = [
     (ROOT / "art" / "wallpapers" / "KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.png", "wallpaper.jpg", ["-quality", "95"]),
     (ROOT / "art" / "logos" / "KOMP_Logo_White_v1.png", "logo-pack.png", []),
     (ASSETS / "engraved-divider.webp", "divider.png", []),
-    (ASSETS / "stronghold-ivory-install.webp", "plate-primary.png", []),
+    # Stable source artwork for both programs. Re-encoding these on each run
+    # embeds fresh PNG timestamps into the unchanged feedback executable.
+    (ASSETS / "windows/plate-primary.png", "plate-primary.png", None),
     (ASSETS / "ivory-secondary-action.webp", "plate-secondary.png", []),
-    (ASSETS / "ivory-window-square.webp", "plate-square.png", []),
+    (ASSETS / "windows/plate-square.png", "plate-square.png", None),
     (ASSETS / "ivory-window-language.webp", "plate-language.png", []),
     (ASSETS / "ivory-window-version.webp", "plate-version.png", []),
-    (ASSETS / "ivory-dialog-panel.webp", "panel-ivory.png", []),
+    (ASSETS / "windows/panel-ivory.png", "panel-ivory.png", None),
     # Значок окна и exe — тот же, что у лаунчера 0.2.0 (Николай 2026-12-11 22:29 «нет иконки утверженной»); копируется как есть.
     (HERE.parent / "launcher" / "Komp.Launcher.ico", "app.ico", None),
 ]
