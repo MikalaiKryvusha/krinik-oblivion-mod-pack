@@ -117,11 +117,11 @@ Click “Feedback” in the launcher window. In both editions, the same button s
 The tables list 126 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 117 mods. The badges count entries credited to Krinik first and the other authors’ entries second. The build table also includes KrinikCast, KrinikFourRings and KrinikQuestCompatibility, which ship as part of other features.
 
 <!-- krinik-builds-en -->
-### Krinik mods in the Full pack
+### Krinik mods and adaptations in the Full pack
 
 Minsk time, 2026. Build numbers are in parentheses.
 
-| Mod | What it does | Version | Built |
+| Name | What it does | Version | Built |
 |---|---|---|---|
 | KrinikOblivionManager | A Feedback button in the main menu lets you write to the pack's author straight from the game. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionTweaks | A single number in the corner shows your FPS. It updates twice a second to keep distractions to a minimum. | 1.0.0 (1) | 20 Dec, 17:43 |
@@ -130,9 +130,9 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
 | KrinikOblivionRussianLocalisation (Russian text only) | Provides Russian quest, dialogue, item and notice text for ten mods, with a separate table for each one. | 1.0.0 (1) | 20 Dec, 17:43 |
-| KrinikCast | Earn experience in the spell’s school when you cast it successfully, even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
-| KrinikFourRings | Wear up to four rings and combine their enchantments. Take one off before equipping a fifth. | 1.0.0 (1) | 20 Dec, 17:43 |
-| KrinikQuestCompatibility | Preserves quest-related changes to characters from Basic Bounty System and Little Locations when the unofficial patch is installed. | 1.0.0 (1) | 20 Dec, 17:43 |
+| KrinikCast | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
+| KrinikFourRings | An adaptation of Unlimited Rings Redux by Mandrasath. You can wear four rings. Take one off before equipping a fifth. | 1.0.0 (1) | 20 Dec, 17:43 |
+| KrinikQuestCompatibility | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. | 1.0.0 (1) | 20 Dec, 17:43 |
 <!-- /krinik-builds-en -->
 
 ### Interface and camera
@@ -460,11 +460,11 @@ Thank you, and enjoy the game!
 В таблицах перечислены 126 модов полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 117 модов. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
 
 <!-- krinik-builds-ru -->
-### Моды Krinik в полной сборке
+### Моды и доработки Krinik в полной сборке
 
 Минское время, 2026 год. В скобках указан номер билда.
 
-| Мод | Что делает | Версия | Дата сборки |
+| Название | Что делает | Версия | Дата сборки |
 |---|---|---|---|
 | KrinikOblivionManager | Кнопка «Отзыв» в главном меню помогает быстро написать автору сборки. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionTweaks | В углу экрана остаётся только число. Счётчик FPS меньше отвлекает от игры и обновляется дважды в секунду. | 1.0.0 (1) | 20 дек, 17:43 |
@@ -473,9 +473,9 @@ Thank you, and enjoy the game!
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
 | KrinikOblivionRussianLocalisation (только русский текст) | Добавляет русский перевод заданий, диалогов, предметов и объявлений для десяти модов. Для каждого мода используется своя таблица. | 1.0.0 (1) | 20 дек, 17:43 |
-| KrinikCast | За удачное сотворение заклинания вы получаете опыт его школы, даже если промахнулись. | 1.0.0 (1) | 20 дек, 17:43 |
-| KrinikFourRings | Наденьте до четырёх колец и сочетайте их чары. Чтобы сменить кольцо, сначала снимите одно из четырёх. | 1.0.0 (1) | 20 дек, 17:43 |
-| KrinikQuestCompatibility | Сохраняет нужные для заданий изменения персонажей из Basic Bounty System и Little Locations при совместной игре с неофициальным патчем. | 1.0.0 (1) | 20 дек, 17:43 |
+| KrinikCast | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. | 1.0.0 (1) | 20 дек, 17:43 |
+| KrinikFourRings | Доработка Unlimited Rings Redux автора Mandrasath. Герой может носить четыре кольца. Чтобы надеть пятое, сначала снимите одно из четырёх. | 1.0.0 (1) | 20 дек, 17:43 |
+| KrinikQuestCompatibility | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. | 1.0.0 (1) | 20 дек, 17:43 |
 <!-- /krinik-builds-ru -->
 
 ### Интерфейс и камера
