@@ -37,13 +37,11 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 **SHUT THE GATES OF OBLIVION!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.0/KrinikOblivionLauncher_0.5.0.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-`KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
+`KrinikOblivionLauncher_0.5.0.exe` · SHA-256 `e8a7801cdb6678c60011e0e167f99816baa52f0669f512ad28ef00e7494d04cb`
 
-Microsoft reports that it found no threats in this file. [Microsoft’s response](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/releases/KrinikOblivionLauncher_0.4.1_Microsoft.md#english)
-
-[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
+[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.0/docs/releases/KrinikOblivionLauncher_0.5.0_Defender.txt)
 
 ## What’s new in 0.4.1
 
@@ -53,9 +51,9 @@ Choose text and voices separately. In Full, spells light up your surroundings an
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.1.
 >
-> If you use Launcher 0.4.0, click “Update launcher” first. After it restarts, click “Update mod pack”.
+> If you already have mod pack 0.4.1, click “Update launcher”. After the launcher restarts, click “Play”.
 
-[Release notes](docs/releases/0.4.1.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.4.1](docs/releases/launcher-0.4.1.md#english)
+[Release notes](docs/releases/0.4.1.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.0](docs/releases/launcher-0.5.0.md#english)
 
 ## Two editions
 
@@ -93,8 +91,8 @@ The full pack radically expands and enriches the original game, from the road at
 
 We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.0 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, wait for it to finish and click **Check again**.
 
-1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_0.4.1.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
-2. Click “Install mod pack”. Choose the edition, text language and voices.
+1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.0.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
+2. Click “Install mod pack”. Check the game folder. You can type or paste the path or click “Browse…”. Choose the edition, text language and voices.
 3. Check the download size and required disk space. Confirm the installation and wait for it to finish.
 4. Click “Play”.
 
@@ -106,9 +104,13 @@ Close the game and open “Mod pack settings”. To change just the voices, leav
 
 You can skip releases. The launcher checks local files and downloads what is missing. If a file is part of a shared archive, the launcher downloads the entire archive.
 
+### Verify and repair
+
+Close the game. Open “Mod pack settings”, check the game folder and click “Verify”. If files are missing or have changed, the launcher shows the results and asks whether to repair the pack. Before replacing modified files, it backs them up in `.komp/repair-backups` inside the game folder.
+
 ## Removal
 
-To remove the pack and return your copy of the game to its original state from before the installation, run the launcher and click “Remove mod pack”.
+Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves.
 
 ## Feedback
 
@@ -382,13 +384,11 @@ Thank you, and enjoy the game!
 
 **ЗАХЛОПНИ ПАСТЬ ОБЛИВИОНА!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.0/KrinikOblivionLauncher_0.5.0.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-`KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
+`KrinikOblivionLauncher_0.5.0.exe` · SHA-256 `e8a7801cdb6678c60011e0e167f99816baa52f0669f512ad28ef00e7494d04cb`
 
-Microsoft сообщает, что при проверке этого файла угроз не обнаружено. [Ответ Microsoft](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/releases/KrinikOblivionLauncher_0.4.1_Microsoft.md#русский)
-
-[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
+[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.0/docs/releases/KrinikOblivionLauncher_0.5.0_Defender.txt)
 
 ## Что нового в 0.4.1
 
@@ -398,9 +398,9 @@ Microsoft сообщает, что при проверке этого файла
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.1 не проверена.
 >
-> Если у вас лаунчер 0.4.0, сначала нажмите «Обновить лаунчер». После перезапуска нажмите «Обновить сборку».
+> Если сборка 0.4.1 уже установлена, нажмите «Обновить лаунчер». После перезапуска нажмите «Играть».
 
-[Заметки к выпуску](docs/releases/0.4.1.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.4.1](docs/releases/launcher-0.4.1.md#русский)
+[Заметки к выпуску](docs/releases/0.4.1.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.0](docs/releases/launcher-0.5.0.md#русский)
 
 ## Два варианта сборки
 
@@ -438,8 +438,8 @@ Microsoft сообщает, что при проверке этого файла
 
 Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.0 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, дождитесь окончания установки и нажмите «Проверить ещё раз».
 
-1. Скачайте лаунчер кнопкой «Скачать» в начале страницы. Файл `KrinikOblivionLauncher_0.4.1.exe` лучше положить в папку с игрой, но он запустится и из любой другой папки. Запустите его, и лаунчер сам найдёт Oblivion Remastered на компьютере.
-2. Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.
+1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.0.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
+2. Нажмите «Установить сборку». Проверьте папку игры. Можно ввести путь, вставить его из буфера обмена или нажать «Обзор…». Выберите редакцию, язык текста и озвучку.
 3. Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.
 4. Нажмите «Играть».
 
@@ -451,9 +451,13 @@ Microsoft сообщает, что при проверке этого файла
 
 Можно пропустить несколько выпусков. Лаунчер проверит местные файлы и скачает недостающие. Если файл входит в общий архив, лаунчер скачает этот архив целиком.
 
+### Как проверить и восстановить сборку
+
+Закройте игру. Откройте «Настройки сборки», проверьте папку игры и нажмите «Проверить». Если какие-то файлы изменились или пропали, лаунчер покажет результат проверки и предложит восстановить сборку. Перед заменой изменённых файлов лаунчер сохранит их копии в папке `.komp/repair-backups` внутри папки игры.
+
 ## Удаление
 
-Чтобы удалить сборку и вернуть копию игры к оригинальному состоянию, в каком она была до установки сборки, запустите лаунчер и нажмите «Удалить сборку».
+Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте.
 
 ## Отзыв
 
