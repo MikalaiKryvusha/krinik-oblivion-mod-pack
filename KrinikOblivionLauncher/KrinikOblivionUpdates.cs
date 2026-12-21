@@ -104,8 +104,22 @@ static class Feed
     {
         public Release Build, Launcher;
         public readonly List<Release> Builds = new List<Release>();
-        // Новейшая сборка для этой игры: по номеру сборки Funcom из метки выпуска.
-        // Новейшая сборка для этой копии игры: по отпечатку её исполняемого файла из метки выпуска (план 84, шаг 4).
+        // Prefer the newest release for the detected runtime, otherwise offer
+        // the newest marked release with a warning. Keep exact feed lookups separate.
+        public Release Offer(GameCopy game)
+        {
+            if (!game.GameImage) return BuildFor(game.Fingerprint);
+            var version = game.Version;
+            Release preferred = null, latest = null;
+            foreach (var r in Builds)
+            {
+                if (r.GameVersion == null || !Komp.IsDigest(r.GameFingerprint)) continue;
+                if (latest == null || r.Number > latest.Number) latest = r;
+                if (r.GameVersion == version && (preferred == null || r.Number > preferred.Number)) preferred = r;
+            }
+            return preferred ?? latest;
+        }
+
         public Release BuildFor(string fingerprint)
         {
             Release best = null;
@@ -828,6 +842,7 @@ sealed class BuildUpdate
     public Feed.Asset ManifestAsset;
     // Legacy downloads may resume archive parts. Selected delivery always uses the manifest.
     public bool ByManifest => ManifestAsset != null;
+    internal string ExpectedGame;
     string expectedRecipe;
     public bool Settings { get; private set; }
     public bool VerifyInstalled;
@@ -905,9 +920,10 @@ sealed class BuildUpdate
         var u = LocalChoice(planner, gameDir, target, language, voice);
         u.Here = here;
         u.Settings = settings;
+        u.ExpectedGame = fingerprint;
         u.expectedRecipe = planner.RecipeId;
         var r = feed?.Builds.Find(x => x.VoiceChoices && x.Number == Feed.ParseVersion(planner.Release) &&
-                                          !string.IsNullOrEmpty(fingerprint) && Komp.Matches(fingerprint, x.GameFingerprint));
+                                          !string.IsNullOrEmpty(fingerprint) && planner.MatchesRelease(x));
         if (r != null)
         {
             u.Release = r;
@@ -1156,6 +1172,7 @@ sealed class BuildUpdate
             if (expectedRecipe != null && !Komp.Matches(expectedRecipe, planner.RecipeId)) return Ui.T("setup.no.map");
             if (Settings && !MatchesInstallation(planner)) return Ui.T("setup.no.map");
             string inside = planner.Release ?? "";
+            if (Release != null && !planner.MatchesRelease(Release)) return Ui.F("u.delta.bad.list", Release.Number);
             if (Release != null && Feed.ParseVersion(inside) != Release.Number) return Ui.F("u.wrong.version", Release.Number, inside);
             // Последние отказы — ДО удаления частей: отказ «игра запущена» или «Отменить» после стёртых частей лгал бы «скачанное сохранено» (судья
             // 2026-11-17, epic 55 B7 п. 2). Синхронно и с последней проверкой: нажатое в этот миг «Отменить» не пропадает перед снятием сборки (судья, круг 2).
@@ -1170,7 +1187,8 @@ sealed class BuildUpdate
             var install = new KompInstall(planner);
             var state = planner.Inspect(GameDir);
             if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
-            if ((previous == null) != (state.Installed == null) ||
+            if (ExpectedGame != null && !Komp.Matches(ExpectedGame, state.Fingerprint) ||
+                (previous == null) != (state.Installed == null) ||
                 previous != null && Komp.WriteInstalled(previous) != Komp.WriteInstalled(state.Installed))
                 return Ui.T("i.changed");
             if (state.Status == "unsupported") return Ui.T("u.unsupported");
@@ -1314,7 +1332,7 @@ sealed class BuildUpdate
             }
             var catalogue = KompPlanner.Load(staging);
             m.CheckRecipe(catalogue);
-            if (!Komp.Matches(catalogue.RecipeId, expectedRecipe) || Feed.ParseVersion(catalogue.Release) != Release.Number)
+            if (!catalogue.MatchesRelease(Release) || !Komp.Matches(catalogue.RecipeId, expectedRecipe) || Feed.ParseVersion(catalogue.Release) != Release.Number)
                 return Ui.F("u.delta.bad.list", Release.Number);
             var current = catalogue.Inspect(GameDir, startup: true);
             if (current.Status == "interrupted") current = new KompInstall(catalogue).Recover(current);

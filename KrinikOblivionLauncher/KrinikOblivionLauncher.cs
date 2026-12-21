@@ -481,7 +481,7 @@ sealed class Launcher
     string PackShown() => Shown().pack;
     string GameShown() => Shown().game;
     string GameVersionText(GameCopy c) => c.Version ?? Ui.T("v.unknown.version");
-    Feed.Release BuildRelease() => game != null ? feed?.BuildFor(game.Fingerprint) : null;
+    Feed.Release BuildRelease() => game != null ? feed?.Offer(game) : null;
 
     void OpenGuide()
     {
@@ -640,6 +640,13 @@ sealed class Launcher
             rows.Add(new StatePanel.Row(Ui.T("st.search"), Ui.T("v.search.done")));
             rows.Add(new StatePanel.Row(Ui.T("st.copies"), copies.Count.ToString()));
         }
+        else if (game == null && searchProgress.SteamPending)
+        {
+            id = "steam-pending";
+            gold = main; main.Text = Ui.T("btn.retry");
+            mainAction = () => { StartSearch(); Refresh(); };
+            rows.Add(new StatePanel.Row(null, Ui.T("v.steam.pending"), warn: true));
+        }
         else if (game == null)
         {
             id = "notfound";
@@ -699,6 +706,12 @@ sealed class Launcher
 
         // Плашка сведений листа начинается названием игры (stronghold-home: «Oblivion Remastered»), когда игра найдена и никакое дело не идёт.
         panel.Title = Skin.On && job == null && !searching && game != null ? "Oblivion Remastered" : null;
+        if (id == "found-files" || id == "found-nofiles" || id == "update" || id == "paused" || id == "unfinished" || id == "neterror" || id == "dlerror")
+        {
+            var target = id == "found-files" && BuildUpdate.LocalBundle(here) != null ? Bundle.GameVersion(here) : BuildRelease()?.GameVersion;
+            if (target != null && game.Version != target)
+                rows.Add(new StatePanel.Row(null, Ui.T("v.untested"), warn: true));
+        }
         panel.Set(what, percent, rows);
         bool modal = chooser.Visible;
         guide.Enabled = !modal;
@@ -730,12 +743,12 @@ sealed class Launcher
             rows.Add(new StatePanel.Row(null, Ui.T("u.never"), warn: true));
             return "release-bad";
         }
-        // Сборка, распакованная рядом с лаунчером, — для этой версии игры (launcher.gameVersion её манифеста): ставится без ленты и без сети.
+        // A verified local catalog works offline even on an untested runtime.
         var local = BuildUpdate.LocalBundle(here);
-        if (local != null && game.Version != null && Bundle.GameVersion(here) == game.Version)
+        if (local != null && game.GameImage)
         {
             gold = main; main.Text = Ui.T("btn.install"); mainAction = () => OpenSetup(null);
-            Info(rows, Ui.T("st.build"), Ui.F("v.build.for", Bundle.PackVersion(here), game.Version));
+            Info(rows, Ui.T("st.build"), Ui.F("v.build.for", Bundle.PackVersion(here), Bundle.GameVersion(here)));
             Info(rows, Ui.T("st.files"), Ui.T("v.files.beside"));
             return "found-files";
         }
@@ -754,8 +767,8 @@ sealed class Launcher
         var r = BuildRelease();
         if (r == null)
         {
-            // Для этой версии игры сборки нет: окно называет последнюю сборку и её игру и ничего не ставит (критерий 6).
-            rows.Add(new StatePanel.Row(null, Ui.F("v.noversion", GameVersionText(game)), warn: true));
+            // The image was not readable or the feed has no tagged pack.
+            rows.Add(new StatePanel.Row(null, Ui.T(game.GameImage ? "v.noversion" : "u.unsupported"), warn: true));
             var latest = feed.Build;
             if (latest != null) rows.Add(new StatePanel.Row(Ui.T("st.latest"), latest.GameVersion != null ? Ui.F("v.build.for", latest.Number, latest.GameVersion) : latest.Number.ToString()));
             return "noversion";
@@ -960,7 +973,8 @@ sealed class Launcher
     {
         searching = false;
         copies = list ?? dirs.ConvertAll(d => Games.Describe(d));
-        if (copies.Count == 1) { game = copies[0]; Games.Choose(game.Dir); }
+        game = copies.Count == 1 ? copies[0] : null;
+        if (game != null) Games.Choose(game.Dir);
     }
 
     void CheckInventoryAsync(Feed.Release target)
@@ -994,10 +1008,12 @@ sealed class Launcher
         var shown = launcher ? feed?.Launcher : pack;
         var folder = game?.Dir;
         var installed = game?.BuildVersion;
+        var offeredGame = game?.Fingerprint;
         if (shown == null) return;
         ReloadFeed(() =>
         {
-            if (folder != game?.Dir || installed != game?.BuildVersion || chooser.Visible || searching ||
+            if (folder != game?.Dir || installed != game?.BuildVersion || (!launcher && offeredGame != game?.Fingerprint) ||
+                chooser.Visible || searching ||
                 setup.IsOpen || ask.IsOpen || aboutBox.IsOpen || job != null) return;
             var fresh = launcher ? feed?.Launcher : BuildRelease();
             if (fresh?.Tag != shown.Tag) return;
@@ -1085,7 +1101,7 @@ sealed class Launcher
             // Что стоит в копии; копии другой версии игры — и какая сборка ей подойдёт (макет 75b310e: «без модов, подойдёт сборка 0.9.0»).
             string state = c.Kind == CopyKind.Krinik ? (c.BuildVersion != null ? Ui.F("m.krinik", c.BuildVersion) : Ui.T("m.krinik.any"))
                          : c.Kind == CopyKind.OtherMods ? Ui.T("m.other") : Ui.T("m.clean");
-            var r = feed?.BuildFor(c.Fingerprint);
+            var r = feed?.Offer(c);
             if (feed != null && r == null) state = Ui.T("m.none");
             else if (r != null && feed.Build != null && r != feed.Build && c.Kind != CopyKind.Krinik) state = Ui.F("m.fits", state, r.Number);
             if (c.Kind == CopyKind.InvalidJournal) state = Ui.T("v.bad.receipt");
@@ -1276,6 +1292,7 @@ sealed class Launcher
     }
 
     bool installingLocal;
+    string setupFingerprint;
 
     // choice — вариант и язык из окна «Установка сборки»: они едут в BuildUpdate (Target, Language) через скачивание и сборку папки до раскладки
     // (BuildUpdate.Run → KompPlanner.Plan(…, «install», Target, Language)). Без выбора (обновление) вариант и язык берутся из журнала. [NOT-TESTED]
@@ -1323,6 +1340,7 @@ sealed class Launcher
     {
         if (game == null || job != null) return;
         var (t, l, v) = Remembered();
+        setupFingerprint = game.Fingerprint;
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
         setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
@@ -1381,13 +1399,16 @@ sealed class Launcher
     {
         if (job != null || searching) return;
         var origin = game?.Dir;
-        if (origin != null && SameFolder(origin,root)) { action(); return; }
+        if (origin != null && SameFolder(origin,root) && Games.SteamReady(root)) { action(); return; }
         searching = true;
         Refresh();
         ThreadPool.QueueUserWorkItem(_ =>
         {
             bool valid = false;
-            try { valid = Komp.IsGameFolder(root) && Games.ReadFingerprint(root) != null; }
+            try
+            {
+                valid = Komp.IsGameFolder(root) && Games.Describe(root).Fingerprint != null;
+            }
             catch (Exception ex) { MetalWindow.Log("Folder check: " + ex.Message); }
             OnUi(() =>
             {
@@ -1395,6 +1416,7 @@ sealed class Launcher
                 Refresh();
                 if (game?.Dir != origin || job != null) return;
                 if (valid) action();
+                else if (!Games.SteamReady(root)) MessageBox.Show(Form, Ui.T("v.steam.pending"), Ui.T("btn.pick"));
                 else MessageBox.Show(Form, Ui.F("pick.wrong",root),Ui.T("btn.pick"),MessageBoxButtons.OK,MessageBoxIcon.Information);
             });
         });
@@ -1406,7 +1428,7 @@ sealed class Launcher
     // Игрок выбрал в окне другую папку игры: она запоминается, окно смотрит на неё (её версия, что в ней стоит). false — в папке нет игры.
     bool SwitchGame(string dir)
     {
-        if (!File.Exists(Path.Combine(dir, Games.GAME_EXE)))
+        if (!Games.IsGame(dir))
         {
             MessageBox.Show(Form, Ui.F("pick.wrong", dir), Ui.T("btn.pick"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
@@ -1425,12 +1447,14 @@ sealed class Launcher
     {
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
         game = Games.Describe(game.Dir);
+        // Reopen the summary before applying a choice to a different runtime.
+        if (!Komp.Matches(setupFingerprint, game.Fingerprint)) { Refresh(); return; }
         if (game.Kind == CopyKind.Krinik || game.Kind == CopyKind.Interrupted || game.Kind == CopyKind.InvalidJournal)
         { Refresh(); return; }
         if (installingLocal)
         {
             if (game.Kind == CopyKind.Krinik || job != null) return;
-            if (BuildUpdate.LocalBundle(here) == null || Bundle.GameVersion(here) != game.Version)
+            if (BuildUpdate.LocalBundle(here) == null || !game.GameImage)
             { MessageBox.Show(Form, Ui.T("u.unsupported"), Ui.T("box.install")); return; }
             BuildUpdate local;
             try { local = BuildUpdate.PrepareChoice(feed, game.Fingerprint, game.Dir, here, here, c.Target, c.Language, c.Voice, false); }
@@ -1532,7 +1556,12 @@ sealed class Launcher
 
     void UpdateBuild()
     {
-        if (game != null && job == null) game = Games.Describe(game.Dir);
+        if (game != null && job == null)
+        {
+            var previous = game.Fingerprint;
+            game = Games.Describe(game.Dir);
+            if (!Komp.Matches(previous, game.Fingerprint)) { Refresh(); return; }
+        }
         var r = BuildRelease();
         if (!feedDone || r == null || job != null || searching || chooser.Visible ||
             game?.Kind != CopyKind.Krinik || Games.Never(game.Dir) ||
@@ -1559,6 +1588,7 @@ sealed class Launcher
         }
         if (!KrinikOblivionLauncher.UpdateAllowed(Form, title)) return;
         stop = false;
+        u.ExpectedGame = game.Fingerprint;
         job = new Job { Update = update && !u.VerifyInstalled, Version = u.Version };
         // Первый этап — настоящий: новый Job стоит на первом значении перечня, и окно до первого такта таймера рисовало «Установку» вместо
         // скачивания (стенд 2026-11-18 15:47: обрыв на первых 30 000 байт так и не показал полосу скачивания). [NOT-TESTED]

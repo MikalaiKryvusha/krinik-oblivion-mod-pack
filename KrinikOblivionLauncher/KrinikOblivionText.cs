@@ -94,6 +94,7 @@ static class Ui
         S("v.of", "{0} из {1}", "{0} of {1}");
         S("v.search.done", "закончен", "finished");
         // Неразрывные пробелы ( ) держат вместе предлог и слово, как &nbsp; макета (75b310e).
+        S("v.steam.pending", "Игра найдена. Дождитесь, пока Steam завершит установку игры.", "Game found. Wait for Steam to finish installing it.");
         S("v.notfound", "Лаунчер не нашёл игру ни в библиотеках Steam, ни в папках Games на дисках, ни в Program Files.",
                         "The launcher did not find the game in the Steam libraries, in the Games folders of the drives or in Program Files.");
         S("v.pick.hint", "Если игра установлена в другой папке, нажмите «Указать папку игры» и выберите эту папку.",
@@ -109,7 +110,8 @@ static class Ui
         S("v.error.stop", "Лаунчер остановил скачивание из-за ошибки.", "The launcher stopped the download because of an error.");
         S("v.unfinished.stop", "Лаунчер не закончил скачивание сборки.", "The launcher has not finished downloading the build.");
         S("v.kept", "Лаунчер сохранил скачанные файлы и докачает только недостающие.", "The launcher kept the downloaded files and will fetch only the missing ones.");
-        S("v.noversion", "Сборка для игры {0} ещё не вышла.", "No mod pack for game {0} has come out yet.");
+        S("v.untested", "На этой версии игры сборку не проверяли.", "This game version is untested with the mod pack.");
+        S("v.noversion", "Нет доступных выпусков сборки.", "No mod pack release is available.");
         S("v.keep.open", "Не закрывайте лаунчер, пока идёт установка.", "Keep the launcher open while the installation runs.");
         S("v.keep.open.remove", "Не закрывайте лаунчер, пока идёт удаление.", "Keep the launcher open while the removal runs.");
         // Состояния, которых нет на 12 макетах (HOUSE_RULES 23: перечислены в отчёте работы): лента ещё читается и лента не ответила. [NOT-TESTED]
@@ -231,8 +233,8 @@ static class Ui
                        "The update is paused. What was downloaded is kept: the next press continues from the same place.");
         S("u.failed", "Сборка не обновилась: {0}", "The mod pack was not updated: {0}");
         // Раскладка по карте KOMP (KrinikOblivionInstall.cs, план 84 шаг 2). [NOT-TESTED]
-        S("u.unsupported", "Эта копия Oblivion Remastered другой версии, чем та, для которой собрана сборка. Обновите игру или выберите другую копию.",
-                           "This copy of Oblivion Remastered is a different version from the one the mod pack is made for. Update the game or choose another copy.");
+        S("u.unsupported", "Не удалось проверить файлы игры. Проверьте папку игры и наличие дополнений.",
+                           "Could not verify the game files. Check the game folder and required add-ons.");
         S("u.incomplete", "Сборка в этой копии игры повреждена: часть её файлов изменена или удалена. Нажмите «Удалить сборку», а затем установите её заново.",
                           "The mod pack in this copy of the game is damaged: some of its files were changed or removed. Press «Remove mod pack» and install it again.");
         S("u.conflict", "Файл {0} нельзя заменить: {1} Сборка не установлена, игра осталась прежней.",

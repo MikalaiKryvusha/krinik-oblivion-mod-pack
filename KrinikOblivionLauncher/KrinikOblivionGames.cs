@@ -3,9 +3,8 @@
 // раньше (State) → Steam (реестр, оба libraryfolders.vdf, appmanifest_2623190.acf) → на каждом несъёмном диске X:\Games и стандартные папки → обход
 // диска на 4 уровня в пределах 15 с. Копия игры — папка, где лежат OblivionRemastered.exe и
 // OblivionRemastered\Binaries\Win64\OblivionRemastered-Win64-Shipping.exe.
-// Версия: номера в исполняемом файле Oblivion Remastered нет (свойства файла пусты, проверено 2026-12-11 19:58), поэтому копия узнаётся по отпечатку —
-// SHA-256 исполняемого файла, как узнавал её KOMP (catalog.executableSha256). Отпечаток считается один раз на (путь, размер, время записи) и хранится в
-// папке состояния лаунчера: 160 МБ не перечитываются на каждом запуске. Версию по отпечатку лаунчер знает из таблицы known и из выпусков на GitHub.
+// The runtime string is embedded in the game's read-only data, even without a Windows
+// version resource. Keep the SHA-256 for identity and known versions across releases.
 // Стенд подменяет диски (KRINIK_LAUNCHER_SEARCH_ROOTS) и папку Steam (KRINIK_LAUNCHER_STEAM). У игрока этих переменных нет. [NOT-TESTED]
 using System;
 using System.Collections.Generic;
@@ -54,6 +53,7 @@ sealed class GameCopy
     // берёт номер игры отсюда, а не у найденной копии (судья 2026-11-18, круг 2, находка 3: Funcom обновил игру до 3.2.0 — шапка складывалась в
     // «0.9.1 для 3.2.0», хотя 0.9.1 собрана для 3.1.1). [NOT-TESTED]
     public string BuildGame;
+    public bool GameImage;
     public string Version => Games.VersionOf(Fingerprint);
     public string Exe => Path.Combine(Dir, Games.GAME_EXE);
 }
@@ -82,7 +82,7 @@ static class Games
     public static string VersionOf(string fingerprint) { lock (known) return fingerprint != null && known.TryGetValue(fingerprint, out var v) ? v : null; }
 
     // Ход поиска для полосы окна: фон пишет, окно читает по таймеру.
-    public sealed class Progress { public volatile int DrivesDone, DrivesTotal; public volatile string Drive = ""; }
+    public sealed class Progress { public volatile int DrivesDone, DrivesTotal; public volatile string Drive = ""; public volatile bool SteamPending; }
 
     const string FINGERPRINTS_FILE = "fingerprints.txt";
 
@@ -111,8 +111,62 @@ static class Games
             foreach (var kv in scanned) lines.Append(kv.Key).Append('|').Append(kv.Value).Append('\n');
             State.Write(FINGERPRINTS_FILE, lines.ToString());
         }
-        MetalWindow.Log("отпечаток игры " + dir + ": " + found);
         return found;
+    }
+
+    // Issue 1. The signed distribution and another copy of the same runtime can differ.
+    // Read at most the first MiB of .rdata once per distinct file. Unknown versions
+    // remain installable. A truncated image or an unreadable file is a separate failure.
+    static readonly HashSet<string> images = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Regex Runtime = new Regex(@"Release\0[A-Z][a-z]{2} [ 0-9][0-9] [0-9]{4}\0([0-9]{1,5}(?:\.[0-9]{1,5}){3})\0", RegexOptions.CultureInvariant);
+
+    internal static bool GameImage(string dir, string digest)
+    {
+        if (!Komp.IsDigest(digest)) return false;
+        lock (images) if (images.Contains(digest)) return true;
+        try
+        {
+            using var file = File.OpenRead(Path.Combine(dir, SHIPPING));
+            using var reader = new BinaryReader(file);
+            if (reader.ReadUInt16() != 0x5a4d) return false;
+            file.Position = 0x3c;
+            long pe = reader.ReadUInt32();
+            file.Position = pe;
+            if (reader.ReadUInt32() != 0x4550 || reader.ReadUInt16() != 0x8664) return false;
+            int count = reader.ReadUInt16();
+            if (count < 1 || count > 96) return false;
+            file.Position = pe + 20;
+            int optional = reader.ReadUInt16();
+            file.Position = pe + 24;
+            if (reader.ReadUInt16() != 0x20b) return false;
+            long start = 0;
+            int length = 0;
+            bool code = false;
+            for (int i = 0; i < count; i++)
+            {
+                long section = pe + 24 + optional + 40 * i;
+                file.Position = section;
+                string name = Encoding.ASCII.GetString(reader.ReadBytes(8)).TrimEnd('\0');
+                file.Position = section + 16;
+                long size = reader.ReadUInt32(), offset = reader.ReadUInt32();
+                if (offset + size > file.Length) return false;
+                if (name == ".text" && size > 0) code = true;
+                if (name == ".rdata") { start = offset; length = (int)Math.Min(size, 1024 * 1024); }
+            }
+            if (!code || length == 0) return false;
+            file.Position = start;
+            var data = reader.ReadBytes(length);
+            var text = Encoding.Unicode.GetString(data);
+            // A renamed x64 program is not a game. The engine also embeds its
+            // project name independently of the localized version string.
+            if (!text.Contains("AltarExceptionHandler\0") && !Encoding.ASCII.GetString(data).Contains("OblivionRemastered\0")) return false;
+            var match = Runtime.Match(text);
+            if (match.Success) Learn(digest, match.Groups[1].Value);
+            lock (images) if (images.Add(digest))
+                MetalWindow.Log("Game SHA256=" + digest + " version=" + (VersionOf(digest) ?? "unknown"));
+            return true;
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return false; }
     }
 
     static void LoadFingerprints()
@@ -122,15 +176,35 @@ static class Games
         foreach (var line in text.Split('\n'))
         {
             int cut = line.LastIndexOf('|');
-            if (cut > 0 && line.Length - cut - 1 == 64) scanned[line.Substring(0, cut)] = line.Substring(cut + 1).Trim();
+            if (cut > 0 && Komp.IsDigest(line.Substring(cut + 1))) scanned[line.Substring(0, cut)] = line.Substring(cut + 1);
         }
     }
 
     static readonly Dictionary<string, string> scanned = new Dictionary<string, string>(StringComparer.Ordinal);
-    // Папки игры, которые Steam ещё докачивает (StateFlags без «установлено полностью»): поиск их не предлагает.
-    static readonly HashSet<string> incomplete = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    internal static bool IsGame(string dir) =>
+        File.Exists(Path.Combine(dir, GAME_EXE)) && File.Exists(Path.Combine(dir, SHIPPING)) && SteamReady(dir);
 
-    static bool IsGame(string dir) => File.Exists(Path.Combine(dir, GAME_EXE)) && File.Exists(Path.Combine(dir, SHIPPING));
+    // Check the owning library again for remembered paths and manual picks.
+    // Never retain an incomplete status after Steam finishes a download.
+    internal static bool SteamReady(string dir)
+    {
+        var folder = new DirectoryInfo(dir);
+        var common = folder.Parent;
+        if (!Komp.Matches(common?.Name, "common") || !Komp.Matches(common.Parent?.Name, "steamapps")) return true;
+        return !PendingSteamInstall(common.Parent.FullName, folder.Name);
+    }
+
+    static bool PendingSteamInstall(string steamApps, string folder = null)
+    {
+        var file = Path.Combine(steamApps, "appmanifest_" + STEAM_APP + ".acf");
+        if (!File.Exists(file)) return false;
+        var acf = Vdf.Read(file);
+        if (acf == null || !acf.TryGetValue("AppState", out var value) || !(value is Dictionary<string,object> app) ||
+            !app.TryGetValue("installdir", out var path) || !(path is string name)) return false;
+        if (folder != null && !Komp.Matches(name, folder)) return false;
+        return !app.TryGetValue("StateFlags", out var flags) || !int.TryParse(flags as string, out int state) ||
+            (state & STEAM_FULLY_INSTALLED) == 0;
+    }
 
     static string Norm(string dir)
     {
@@ -143,6 +217,7 @@ static class Games
     public static GameCopy Describe(string dir, string unused = null)
     {
         var c = new GameCopy { Dir = dir, Fingerprint = ReadFingerprint(dir) };
+        c.GameImage = GameImage(dir, c.Fingerprint);
         try
         {
             if (File.Exists(Path.Combine(dir, Komp.Pending)))
@@ -155,7 +230,7 @@ static class Games
                 var journal = InstalledJournal(dir);
                 c.Kind = UsableJournal(journal) ? CopyKind.Krinik : CopyKind.InvalidJournal;
                 c.BuildVersion = journal?.Version;
-                c.BuildGame = VersionOf(journal?.Launch?.Fingerprint);
+                c.BuildGame = journal?.TargetGame ?? VersionOf(journal?.Launch?.Fingerprint);
                 return c;
             }
             string mods = Path.Combine(dir, "OblivionRemastered", "Content", "Paks", "~mods");
@@ -211,7 +286,7 @@ static class Games
     {
         var dir = new DirectoryInfo(here);
         for (int i = 0; dir != null && i <= UP_LEVELS; i++, dir = dir.Parent)
-            if (File.Exists(Path.Combine(dir.FullName, GAME_EXE))) return dir.FullName.TrimEnd('\\');
+            if (IsGame(dir.FullName)) return dir.FullName.TrimEnd('\\');
         return null;
     }
 
@@ -219,7 +294,7 @@ static class Games
     public static string Chosen()
     {
         var d = State.Read(CHOSEN_FILE);
-        return !string.IsNullOrEmpty(d) && File.Exists(Path.Combine(d, GAME_EXE)) && !Never(d) ? d : null;
+        return !string.IsNullOrEmpty(d) && IsGame(d) && !Never(d) ? d : null;
     }
 
     // Запретные папки: never.txt в папке состояния лаунчера, одна папка на строку; копия игры в такой папке или под ней не предлагается и не получает
@@ -266,16 +341,22 @@ static class Games
         {
             d = d == null ? null : Norm(d);
             if (d == null || !seen.Add(d) || !IsGame(d)) return;
-            lock (incomplete) if (incomplete.Contains(d)) return;
             if (Never(d)) { MetalWindow.Log("копия игры в запретной папке (never.txt), не предлагается: " + d); return; }
             found.Add(d);
             MetalWindow.Log("найдена игра: " + d);
         };
         // Число дисков известно до Steam: полоса с первого кадра пишет «0 из N», а не «0 из 0» (кадр реального поиска 2026-11-18 15:56).
+        p.DrivesDone = 0;
         var roots = Roots();
         p.DrivesTotal = roots.Count;
         p.Drive = "Steam";
-        foreach (var lib in SteamLibraries()) foreach (var d in SteamGames(lib)) add(d);
+        p.SteamPending = false;
+        foreach (var lib in SteamLibraries())
+        {
+            var apps = Path.Combine(lib, "steamapps");
+            if (PendingSteamInstall(apps)) p.SteamPending = true;
+            foreach (var d in Children(Path.Combine(apps, "common"))) add(d);
+        }
         var clock = Stopwatch.StartNew();
         foreach (var root in roots)
         {
@@ -396,30 +477,7 @@ static class Games
         return list;
     }
 
-    // Игра в библиотеке: appmanifest_440900.acf с «установлено полностью» (StateFlags & 4) и её installdir; без манифеста — папки common\* с игрой.
-    // LastOwner манифеста (SteamID) не читается и не пишется в журнал (правило владельца об анонимности).
-    static IEnumerable<string> SteamGames(string lib)
-    {
-        var list = new List<string>();
-        string common = Path.Combine(lib, "steamapps", "common");
-        var acf = Vdf.Read(Path.Combine(lib, "steamapps", "appmanifest_" + STEAM_APP + ".acf"));
-        Dictionary<string, object> app = null;
-        if (acf != null) foreach (var kv in acf) if (string.Equals(kv.Key, "AppState", StringComparison.OrdinalIgnoreCase)) app = kv.Value as Dictionary<string, object>;
-        if (app != null && app.TryGetValue("installdir", out var dir) && dir is string ds)
-        {
-            int flags = app.TryGetValue("StateFlags", out var f) && f is string fs && int.TryParse(fs, out int fi) ? fi : 0;
-            if ((flags & STEAM_FULLY_INSTALLED) != 0) list.Add(Path.Combine(common, ds));
-            else
-            {
-                // Steam докачивает игру: её папка не предлагается ни здесь, ни обходом диска (судья 2026-11-18, риск 7 — папка common\* и обход диска
-                // добавляли её всё равно). [NOT-TESTED]
-                lock (incomplete) incomplete.Add(Norm(Path.Combine(common, ds)));
-                MetalWindow.Log($"Steam: игра в {lib} установлена не полностью (StateFlags {flags})");
-            }
-        }
-        foreach (var d in Children(common)) list.Add(d);
-        return list;
-    }
+
 }
 
 // Текст KeyValues Valve: строки в кавычках или без, { } вложение, «//» комментарии, «\\» и «\"» внутри строк. Ключи без учёта регистра. Сломанный файл —

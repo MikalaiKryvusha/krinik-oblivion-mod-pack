@@ -45,7 +45,7 @@ sealed class KompLaunch { public string Entry, Fingerprint; public long Shipping
 sealed class KompInstalled
 {
     public string[] AppliedEdits = new string[0];
-    public string Profile, Language, Voice, Version, RecipeId;
+    public string Profile, Language, Voice, Version, RecipeId, TargetGame;
     public KompInstalledFile[] Files = new KompInstalledFile[0];
     public KompLaunch Launch;
     public bool PreserveQuickbar;
@@ -182,7 +182,8 @@ static class Komp
 
     public static bool IsGameFolder(string root)
     {
-        try { return File.Exists(At(root, Bootstrap)) && File.Exists(At(root, Shipping)) && Directory.Exists(At(root, Data)); }
+        try { return File.Exists(At(root, Bootstrap)) && File.Exists(At(root, Shipping)) &&
+                     Directory.Exists(At(root, Data)) && Games.SteamReady(root); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is NotSupportedException) { return false; }
     }
 
@@ -275,7 +276,7 @@ static class Komp
             Profile = KompJson.Str(d, "profile"), Language = KompJson.Str(d, "language"), Version = KompJson.Str(d, "version"),
             Voice = KompJson.Str(d, "voice"), AppliedEdits = SettingsEdit.History(d),
             PreserveQuickbar = d.TryGetValue("preserveQuickbar", out var keep) && keep is bool flag && flag,
-            RecipeId = KompJson.Str(d, "recipeId"),
+            RecipeId = KompJson.Str(d, "recipeId"), TargetGame = KompJson.Str(d, "targetGame"),
             Files = KompJson.Arr(d, "files").Select(f => f as Dictionary<string, object> ?? throw new InvalidDataException("Запись об установке повреждена."))
                 .Select(f => new KompInstalledFile
                 {
@@ -310,6 +311,7 @@ static class Komp
                 ["entry"] = i.Launch.Entry, ["fingerprint"] = i.Launch.Fingerprint,
                 ["shippingSize"] = i.Launch.ShippingSize, ["shippingWriteTime"] = i.Launch.ShippingWriteTime
             };
+        if (i.TargetGame != null) d["targetGame"] = i.TargetGame;
         if (i.RecipeId != null) d["recipeId"] = i.RecipeId;
         return KompJson.Write(d);
     }
@@ -321,6 +323,9 @@ sealed class KompPlanner
     readonly KompCatalog catalog;
     public readonly string BundleDir;   // папка сборки: catalog.json и файлы payload/
     public string RecipeId { get; }
+    // The publisher's feed and catalog still have to describe the same target.
+    internal bool MatchesRelease(Feed.Release release) =>
+        Komp.Matches(catalog.ExecutableSha256, release.GameFingerprint) && catalog.GameVersion == release.GameVersion;
     public IEnumerable<SettingsEdit> SettingsChanges => catalog.Edits;
 
     KompPlanner(KompCatalog c, string bundleDir, string recipeId)
@@ -410,15 +415,15 @@ sealed class KompPlanner
 
     public string SourceOf(KompOperation op) => Komp.At(BundleDir, op.Source);
 
-    public KompInstalled Installation(KompPlan plan, string root)
+    public KompInstalled Installation(KompPlan plan, string root, string fingerprint)
     {
         var profile = Profile(plan.Target, plan.Language, plan.Voice) ?? throw new InvalidDataException(Ui.T("i.no.profile"));
         var files = profile.Artifacts.Select(id => catalog.Artifacts[id]).Select(a => new KompInstalledFile { Path = a.Path, Sha256 = a.Sha256, Original = a.Original }).ToArray();
         var shipping = new FileInfo(Komp.At(root, Komp.Shipping));
         return new KompInstalled
         {
-            Profile = plan.Target, Language = plan.Language, Voice = profile.Voice, Version = plan.Release, Files = files, RecipeId = RecipeId,
-            Launch = new KompLaunch { Entry = LaunchEntry(profile, files), Fingerprint = catalog.ExecutableSha256, ShippingSize = shipping.Length, ShippingWriteTime = shipping.LastWriteTimeUtc.Ticks }
+            Profile = plan.Target, Language = plan.Language, Voice = profile.Voice, Version = plan.Release, Files = files, RecipeId = RecipeId, TargetGame = catalog.GameVersion,
+            Launch = new KompLaunch { Entry = LaunchEntry(profile, files), Fingerprint = fingerprint, ShippingSize = shipping.Length, ShippingWriteTime = shipping.LastWriteTimeUtc.Ticks }
         };
     }
 
@@ -480,7 +485,8 @@ sealed class KompPlanner
     }
 
     bool CompatibleGame(string root, string fingerprint) =>
-        Komp.Matches(fingerprint, catalog.ExecutableSha256) && catalog.RequiredFiles.All(f => File.Exists(Komp.At(root, f)));
+        (Komp.Matches(fingerprint, catalog.ExecutableSha256) || Games.GameImage(root, fingerprint)) &&
+        catalog.RequiredFiles.All(f => File.Exists(Komp.At(root, f)));
 
     internal int PendingEdits(KompInstalled saved) => saved.Profile == "full"
         ? SettingsChanges.Count(edit => !saved.AppliedEdits.Contains(edit.Id)) : 0;
@@ -695,7 +701,7 @@ sealed class KompInstall
                 throw new InvalidOperationException(Ui.T("i.changed"));
             if (!plan.Applicable) return game;
 
-            var next = plan.Target == "clean" ? null : planner.Installation(plan, root);
+            var next = plan.Target == "clean" ? null : planner.Installation(plan, root, game.Fingerprint);
             var oldFiles = (prior?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
             var newFiles = (next?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
             var changes = new List<Change>();
@@ -761,7 +767,8 @@ sealed class KompInstall
                 if (next != null) Save(nextJournal, Komp.WriteInstalled(next));
                 Stage(changes, work, root, Komp.Journal, Komp.TryHash(journal), next == null ? null : nextJournal, Komp.TryHash(nextJournal));
                 if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("i.close.game"));
-                if (planner.Inspect(root).Status != game.Status) throw new InvalidOperationException(Ui.T("i.changed"));
+                var beforeCommit = planner.Inspect(root);
+                if (beforeCommit.Status != game.Status || !Komp.Matches(beforeCommit.Fingerprint, game.Fingerprint)) throw new InvalidOperationException(Ui.T("i.changed"));
 
                 Save(Path.Combine(work, "prepare.json"), WriteChanges(changes));
                 File.Move(Path.Combine(work, "prepare.json"), Komp.At(root, Komp.Pending));
@@ -795,7 +802,7 @@ sealed class KompInstall
                     progress?.Invoke(Math.Min(total, plan.Operations.Length + (index + 1) * plan.Operations.Length / Math.Max(1, changes.Count)), total);
                 }
                 var verified = planner.Inspect(root, verifyPendingResult: true);
-                if (verified.Status != (next == null ? "ready" : "installed"))
+                if (verified.Status != (next == null ? "ready" : "installed") || !Komp.Matches(verified.Fingerprint, game.Fingerprint))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
                 File.Move(Komp.At(root, Komp.Pending), Path.Combine(work, "done.json"));
                 RemoveEmptyFolders(root, changes);

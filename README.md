@@ -89,7 +89,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 ## Install and play
 
-You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. If the game is running, close it first.
+We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.0 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, wait for it to finish and click **Check again**.
 
 1. Download the launcher with the Download button at the top of this page. It is best to put `KrinikOblivionLauncher_0.4.1.exe` in the game folder, but it runs from any other folder too. Run it, and the launcher finds Oblivion Remastered on your computer by itself.
 2. Click “Install mod pack”. Choose the edition, text language and voices.
@@ -432,7 +432,7 @@ Thank you, and enjoy the game!
 
 ## Как установить
 
-Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Если игра запущена, закройте её.
+Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.0 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, дождитесь окончания установки и нажмите «Проверить ещё раз».
 
 1. Скачайте лаунчер кнопкой «Скачать» в начале страницы. Файл `KrinikOblivionLauncher_0.4.1.exe` лучше положить в папку с игрой, но он запустится и из любой другой папки. Запустите его, и лаунчер сам найдёт Oblivion Remastered на компьютере.
 2. Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.
