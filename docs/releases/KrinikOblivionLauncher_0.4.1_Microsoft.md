@@ -8,7 +8,7 @@
 
 ## Русский
 
-Microsoft проверила файл лаунчера и отозвала предупреждение. По оценке Microsoft, файл не соответствует критериям вредоносного или потенциально нежелательного ПО.
+Microsoft сообщает, что при проверке этого файла угроз не обнаружено. По оценке Microsoft, файл не соответствует критериям вредоносного или потенциально нежелательного ПО.
 
 Этот результат относится к файлу с указанной выше контрольной суммой. У других версий лаунчера собственные контрольные суммы.
 
@@ -16,7 +16,7 @@ Microsoft проверила файл лаунчера и отозвала пр�
 
 ## English
 
-After reviewing the file, Microsoft reported that the submitted file did not meet its criteria for malware or potentially unwanted applications. Microsoft removed the detection.
+Microsoft reports that it found no threats in this file. According to Microsoft, the file did not meet its criteria for malware or potentially unwanted applications.
 
 This result applies to the file with the SHA-256 shown above. Other launcher versions have their own checksums.
 
