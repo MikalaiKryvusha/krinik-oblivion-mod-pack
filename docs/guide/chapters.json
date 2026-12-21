@@ -241,7 +241,7 @@
         "sections": [
           {
             "title": "Обновление",
-            "body": "Если доступны оба обновления, сначала нажмите «Обновить лаунчер», а после перезапуска выберите «Обновить сборку». Кнопка «Что нового» под каждым предложением открывает описание соответствующего выпуска на языке лаунчера.\nМожно пропустить несколько выпусков. Лаунчер сверит файлы с выбранной версией. Если часть файлов входит в общий архив, он скачает этот архив целиком."
+            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nМожно пропустить несколько выпусков. Лаунчер сверит файлы с выбранной версией. Если часть файлов входит в общий архив, он скачает этот архив целиком."
           },
           {
             "title": "Как сменить редакцию, текст или озвучку",
@@ -613,7 +613,7 @@
         "sections": [
           {
             "title": "Updates",
-            "body": "If both updates are available, click “Update launcher” first. After it restarts, select “Update mod pack”. Click “What’s new” under either update to read the corresponding release notes in the language of the launcher.\nYou can skip releases. The launcher compares local files with the target version. If a missing file is part of a shared archive, the launcher downloads the whole archive."
+            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares local files with the target version. If a missing file is part of a shared archive, the launcher downloads the whole archive."
           },
           {
             "title": "Changing edition, text or voices",

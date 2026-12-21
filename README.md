@@ -98,7 +98,7 @@ We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit W
 
 If the launcher cannot find the game, click “Choose game folder” and select the folder where Oblivion Remastered is installed.
 
-If both updates are available, click “Update launcher” first. After it restarts, select “Update mod pack”. Click “What’s new” under either update to read the corresponding release notes in the language of the launcher.
+If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.
 
 Close the game and open “Mod pack settings”. To change just the voices, leave the text language as it is, choose the voices you want and click “Apply”. The launcher checks local files and shows the download size and free space required.
 
@@ -445,7 +445,7 @@ Thank you, and enjoy the game!
 
 Если лаунчер не нашёл игру, нажмите «Указать папку игры» и выберите папку, в которой установлен Oblivion Remastered.
 
-Если доступны оба обновления, сначала нажмите «Обновить лаунчер», а после перезапуска выберите «Обновить сборку». Кнопка «Что нового» под каждым предложением открывает описание соответствующего выпуска на языке лаунчера.
+Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.
 
 Закройте игру и откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит местные файлы и покажет, сколько нужно скачать и сколько места потребуется на диске.
 

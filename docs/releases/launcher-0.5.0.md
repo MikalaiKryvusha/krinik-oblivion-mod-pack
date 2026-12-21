@@ -16,15 +16,15 @@
 - На другой версии игры можно установить сборку. В сводке появится предупреждение.
 - Если Steam ещё устанавливает игру, повторить проверку можно прямо в лаунчере.
 - Путь к игре можно ввести с клавиатуры или вставить из буфера обмена.
-- Если доступны оба обновления, лаунчер предложит сначала обновить себя.
-- Лаунчер поддерживает накопительные обновления сборки.
-- В настройках сборки появилась кнопка «Проверить».
-- Перед восстановлением лаунчер сохраняет копии изменённых файлов.
+- Если вышли новые версии лаунчера и сборки, кнопка «Обновить сборку» появится после обновления лаунчера.
+- Можно сразу перейти на последнюю версию сборки. Лаунчер скачает только недостающие файлы и архивы.
+- В настройках сборки можно найти и восстановить пропавшие или изменённые файлы без полной переустановки.
+- Перед заменой изменённых файлов лаунчер сохраняет их резервные копии.
 - Если новый лаунчер не открылся после обновления, вернётся прежняя версия.
-- Перед обновлением лаунчер проверяет свободное место на диске, где он установлен.
+- Если для обновления лаунчера не хватает места на диске, вы узнаете об этом до начала загрузки.
 - При повторном запуске лаунчер выводит своё окно на передний план.
 - Окно «О сборке» закрывается быстрее.
-- В отчёте об ошибке сохраняется контрольная сумма файла игры. Путь к нему скрыт.
+- Отчёт помогает выяснить, почему лаунчер не распознал игру. Путь к файлу остаётся скрытым.
 
 [Как установить и восстановить сборку](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#как-установить) · [Руководство по сборке 0.4.1 в PDF](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf)
 
@@ -46,14 +46,14 @@
 - You can install the pack on other game versions. A warning appears in the summary.
 - If Steam is still installing the game, you can check again right in the launcher.
 - You can type or paste the game folder path.
-- When both updates are available, the launcher updates first.
-- The launcher supports cumulative mod pack updates.
-- “Mod pack settings” now includes a “Verify” button.
-- The launcher backs up modified files before repairing the pack.
+- If the launcher and the mod pack both have updates, “Update mod pack” appears after the launcher restarts.
+- You can skip straight to the latest pack. The launcher downloads only the files and archives you need.
+- You can restore missing or modified files from “Mod pack settings” without reinstalling the whole pack.
+- The launcher backs up your edited files before replacing them.
 - If the updated launcher fails to open, the previous version is restored.
-- Before updating itself, the launcher checks free space on its own drive.
+- If there isn’t enough disk space for a launcher update, you’ll see a warning before the download starts.
 - Starting the launcher again brings the existing window to the front.
 - The “About” window closes faster.
-- Error reports include the game executable’s checksum and hide its path.
+- Error reports now help us identify the game executable the launcher found without revealing its location.
 
 [Install and repair the mod pack](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#install-and-play) · [PDF guide for mod pack 0.4.1](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.1_guide.pdf)
