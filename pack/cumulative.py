@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import zipfile
 
 
 def units(manifest):
@@ -84,10 +85,37 @@ def verify(folder, required):
                 raise ValueError(f"Corrupt {name}")
 
 
+def validate_catalog(folder, manifest):
+    """Match the actual staged catalog to the final payload, including voice variants."""
+    files = {f["path"]: f for f in manifest["files"]}
+    row = files["catalog.json"]
+    if "group" in row:
+        with zipfile.ZipFile(folder / row["group"]) as archive:
+            raw = archive.read("catalog.json")
+    elif "asset" in row:
+        raw = (folder / row["asset"]).read_bytes()
+    else:
+        raw = b"".join((folder / p["asset"]).read_bytes() for p in row["parts"])
+    if len(raw) != row["size"] or hashlib.sha256(raw).hexdigest() != row["sha256"]:
+        raise ValueError("Invalid catalog bytes")
+    catalog = json.loads(raw)
+    if catalog.get("release") != manifest["version"] or not catalog.get("profiles"):
+        raise ValueError("Wrong catalog release or missing profiles")
+    for profile in catalog["profiles"] + catalog.get("voiceVariants", []):
+        if not profile.get("artifacts"):
+            raise ValueError("Empty catalog profile")
+        for key in profile["artifacts"]:
+            item = catalog["artifacts"].get(key)
+            entry = files.get(item["source"]) if item else None
+            if (not entry or item["source"] != "payload/" + item["sha256"] or
+                    entry["size"] != item["size"] or entry["sha256"] != item["sha256"]):
+                raise ValueError(f"Missing or mismatched catalog payload: {key}")
+
+
 def release_notes(body, manifest):
     """Convert the single legacy discovery marker, retaining language and voice metadata."""
     header = re.compile(r"<!-- krinik-game: (\d+(?:\.\d+){1,3}) sha256:([a-f0-9]{64}) -->")
-    if not header.match(body) or "krinik-series:" in body.lower():
+    if not header.match(body) or "krinik-series:" in body.lower() or body.lower().count("krinik-game:") != 1:
         raise ValueError("Missing or ambiguous source marker")
     if manifest["format"] == 2:
         body = header.sub(r"<!-- krinik-series: 2 game:\1 sha256:\2 base:" +
@@ -103,6 +131,7 @@ def stage(full, base, out, notes=None):
     target = json.loads((full / "manifest.json").read_bytes())
     original = (base / "manifest.json").read_bytes() if base else None
     final = plan(original, target)
+    validate_catalog(full, final)
     notes_out = out.with_name(out.name + ".notes.md")
     if notes:
         if notes_out.exists():

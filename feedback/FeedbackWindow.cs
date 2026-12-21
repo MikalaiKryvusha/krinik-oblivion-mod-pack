@@ -193,7 +193,8 @@ namespace Krinik.Feedback
             lines.Append("—\n");
             lines.Append(T("Сборка: Krinik Oblivion Mod Pack ", "Mod pack: Krinik Oblivion Mod Pack ")).Append(pack).Append('\n');
             if (!string.IsNullOrEmpty(gameVersion)) lines.Append(T("Игра: Oblivion Remastered ", "Game: Oblivion Remastered ")).Append(gameVersion).Append('\n');
-            lines.Append(launcherLog == null ? T("Программа отзыва: ", "Feedback tool: ") : T("Лаунчер: ", "Launcher: ")).Append(version).Append('\n');
+            string launcher = launcherLog == null ? null : Environment.GetEnvironmentVariable("KOMP_FEEDBACK_LAUNCHER");
+            lines.Append(string.IsNullOrEmpty(launcher) ? T("Программа отзыва: ", "Feedback tool: ") : T("Лаунчер: ", "Launcher: ")).Append(string.IsNullOrEmpty(launcher) ? version : launcher).Append('\n');
             lines.Append("Windows: ").Append(Environment.OSVersion.Version.ToString()).Append(Environment.Is64BitOperatingSystem ? " x64" : "").Append('\n');
             string name = Path.GetFileName(zip);
             lines.Append(attached

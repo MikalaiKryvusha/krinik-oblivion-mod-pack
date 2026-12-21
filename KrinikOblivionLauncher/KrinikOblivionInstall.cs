@@ -76,10 +76,14 @@ static class KompJson
     public static string Write(object value) => Js.Serialize(value);
 
     public static string Str(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) && v is string s ? s : null;
-    public static long Long(Dictionary<string, object> d, string key) =>
-        d != null && d.TryGetValue(key, out var v) && v != null && !(v is string) && !(v is bool) ? Convert.ToInt64(v, CultureInfo.InvariantCulture) : 0;
-    public static long? LongOrNull(Dictionary<string, object> d, string key) =>
-        d != null && d.TryGetValue(key, out var v) && v != null && !(v is string) && !(v is bool) ? Convert.ToInt64(v, CultureInfo.InvariantCulture) : (long?)null;
+    public static long Long(Dictionary<string, object> d, string key) => LongOrNull(d, key) ?? 0;
+    public static long? LongOrNull(Dictionary<string, object> d, string key)
+    {
+        if (d == null || !d.TryGetValue(key, out var value) || value == null) return null;
+        if (value is int small && small >= 0) return small;
+        if (value is long large && large >= 0) return large;
+        throw new InvalidDataException("Invalid count: " + key);
+    }
     public static Dictionary<string, object> Obj(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) ? v as Dictionary<string, object> : null;
     public static object[] Arr(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) && v is object[] a ? a : new object[0];
     public static string[] Strings(Dictionary<string, object> d, string key) => Arr(d, key).OfType<string>().ToArray();
@@ -373,7 +377,7 @@ sealed class KompPlanner
             if (prior.TryGetValue(a.Path, out var item))
             {
                 prior.Remove(a.Path);
-                if (Komp.Matches(item.Sha256, a.Sha256)) continue;
+                if (Komp.Matches(item.Sha256, a.Sha256) && File.Exists(Komp.At(root,a.Path))) continue;
             }
             else if (a.Original != null) bytes += Existing(a.Path);
             verify.Add(a.Sha256);
@@ -477,12 +481,13 @@ sealed class KompPlanner
 
     public KompPlan PlanVoice(KompGame game, string intent, string target, string language, string voice)
     {
-        bool cleanIncomplete = game.Status == "incomplete" && intent == "remove" && target == "clean";
-        if (catalog == null || game.Root == null || !(game.Status == "ready" || game.Status == "installed" || game.Status == "outdated" || cleanIncomplete))
+        bool validateReceipt = game.Status == "incomplete" &&
+            ((intent == "remove" && target == "clean") || (intent == "install" && game.Installed != null));
+        if (catalog == null || game.Root == null || !(game.Status == "ready" || game.Status == "installed" || game.Status == "outdated" || validateReceipt))
             throw new InvalidOperationException(Ui.T("i.pick.supported"));
         var current = Inspect(game.Root);
         if (current.Status != game.Status || !Komp.Matches(current.Fingerprint, game.Fingerprint)) throw new InvalidOperationException(Ui.T("i.changed"));
-        if (cleanIncomplete)
+        if (validateReceipt)
         {
             // Validate every journal claim against this exact recipe before accepting absent pack-only files.
             var installedProfile = Profile(current.Installed?.Profile, current.Installed?.Language, current.Installed?.Voice);
@@ -534,6 +539,9 @@ sealed class KompPlanner
             return new KompOperation { Kind = "keep", Path = path, Sha256 = needed.Sha256 };
         if (needed != null)
         {
+            // Restore only absent pack-owned files. An edited file or missing stock replacement stays a conflict.
+            if (prior != null && current == null && prior.Original == null)
+                return new KompOperation { Kind = "write", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
             if (prior != null && !Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.changed") };
             if (prior == null && !Komp.Matches(current, needed.Original)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.foreign") };
             return new KompOperation { Kind = current == null ? "write" : "replace", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
@@ -592,7 +600,7 @@ sealed class KompInstall
                         case "absent": RequireHash(target, null); break;
                         case "keep": RequireHash(target, oldFile.Sha256); break;
                         case "write":
-                        case "replace": Stage(changes, work, root, op.Path, oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256); break;
+                        case "replace": Stage(changes, work, root, op.Path, op.Kind == "write" ? null : oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256); break;
                         case "remove":
                         case "restore":
                             Stage(changes, work, root, op.Path, oldFile.Sha256, op.Kind == "restore" ? backup : null, op.Sha256);
@@ -652,11 +660,13 @@ sealed class KompInstall
                     RequireHash(destination, change.After);
                     progress?.Invoke(Math.Min(total, plan.Operations.Length + (index + 1) * plan.Operations.Length / Math.Max(1, changes.Count)), total);
                 }
-                if (planner.Inspect(root, verifyPendingResult: true).Status != (next == null ? "ready" : "installed"))
+                var verified = planner.Inspect(root, verifyPendingResult: true);
+                if (verified.Status != (next == null ? "ready" : "installed"))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
                 File.Move(Komp.At(root, Komp.Pending), Path.Combine(work, "done.json"));
                 RemoveEmptyFolders(root, changes);
                 progress?.Invoke(total, total);
+                return verified;
             }
             catch
             {
@@ -668,7 +678,6 @@ sealed class KompInstall
                 if (!File.Exists(Komp.At(root, Komp.Pending))) TryRemoveWork(work);
             }
         }
-        return planner.Inspect(root);
     }
 
     // The edit and the updated receipt are part of the same undo record. A user's
@@ -800,16 +809,14 @@ sealed class KompInstall
         for (int index = restore.Count - 1; index >= 0; index--)
         {
             var change = restore[index];
-            var temporary = Path.Combine(work, index + ".undo");
-            if (change.Before != null)
-            {
-                if (File.Exists(temporary)) File.Delete(temporary);
-                CopyVerified(change.Previous, temporary, change.Before);
-            }
+            // The previous file is already on this volume. A retry recognises restored
+            // destinations by their before hash, even if the backup was consumed.
+            if (change.Before != null) RequireHash(change.Previous, change.Before);
             RequireHash(change.Destination, change.After);
             if (change.Before == null) File.Delete(change.Destination);
-            else if (change.After == null) File.Move(temporary, change.Destination);
-            else File.Replace(temporary, change.Destination, null);
+            else if (change.After == null) File.Move(change.Previous, change.Destination);
+            else File.Replace(change.Previous, change.Destination, null);
+            RequireHash(change.Destination, change.Before);
         }
         File.Move(pending, Path.Combine(work, "done.json"));
     }

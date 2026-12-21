@@ -1,4 +1,6 @@
-# Cumulative packs for Launcher 0.4.2
+# Cumulative packs for Launcher 0.5.0
+
+The launcher and pack have independent version sequences. For example, launcher-v0.5.0 can install the standalone pack v0.4.1. Only pack versions define base and patch relationships.
 
 The existing full export remains the reference for a clean installation. Generate the complete transport inventory with make_manifest.py in an empty staging directory. For a patch, pass the **series base** manifest as --previous to keep unchanged small files separate from new content. The first public 0.4.1 release predates this protocol and remains standalone.
 

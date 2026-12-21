@@ -11,7 +11,13 @@ static class Delivery
     {
         if (feed == null || Feed.ParseVersion(current) == null) return Action.Unavailable;
         if (feed.Launcher != null && Feed.Newer(feed.Launcher.Number, current))
-            return Action.Launcher;
+        {
+            // A newer tag without a usable executable cannot unlock a pack upgrade.
+            var file = SelfUpdate.LauncherAsset(feed.Launcher);
+            return file != null && Valid(file) &&
+                feed.Launcher.Assets.Count(a => string.Equals(a.Name, file.Name, StringComparison.OrdinalIgnoreCase)) == 1
+                ? Action.Launcher : Action.Unavailable;
+        }
         if (target == null || !Feed.Newer(target.Number, installed)) return Action.None;
         return Available(target) ? Action.Pack : Action.Unavailable;
     }

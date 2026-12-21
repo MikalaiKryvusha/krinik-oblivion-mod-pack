@@ -568,6 +568,7 @@ sealed class Launcher
             var start = new ProcessStartInfo(exe, Ui.Current == Ui.Lang.En ? "--launcher --en" : "--launcher")
                 { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) };
             start.EnvironmentVariables["KOMP_FEEDBACK_GAME"] = game?.Dir ?? "";
+            start.EnvironmentVariables["KOMP_FEEDBACK_LAUNCHER"] = BuildInfo.LauncherVersion;
             start.EnvironmentVariables["KOMP_FEEDBACK_VERSION"] = game?.Version ?? "";
             start.EnvironmentVariables["KOMP_FEEDBACK_ZOOM"] = (.75f * Form.Zoom).ToString(System.Globalization.CultureInfo.InvariantCulture);
             using (var veil = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
@@ -1284,11 +1285,8 @@ sealed class Launcher
         Install(r, false, c);
     }
 
-    // «Применить» настроек: другой вариант или язык — сборка перекладывается картой раскладки папки сборки в игре (KompInstall, намерение install к новой
-    // цели: файлы прежнего варианта уходят или возвращаются к чистой игре, файлы нового встают, журнал переписывается); то же — закрыть окно. Фоновое дело
-    // с полосой «Установка сборки», как удаление. Шесть ответов EFFICIENT_CODE: событие — «Применить»; входы — журнал, карта, выбор; N — файлы обоих
-    // вариантов, один раз; постоянного нет; бюджет — фоновое дело; замер — строка журнала лаунчера с временем и числом операций. [NOT-TESTED]
-    void ApplySettings(SetupChoice c)
+    // Reapplying the same profile also restores missing pack-only files from the pinned recipe.
+    async void ApplySettings(SetupChoice c)
     {
         if (!SameFolder(c.Folder, game.Dir) && (!SwitchGame(c.Folder) || game.Kind != CopyKind.Krinik)) return;
         if (job != null) return;
@@ -1296,7 +1294,22 @@ sealed class Launcher
         try { now = KompPlanner.ReadJournal(game.Dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        if (now != null && now.Profile == c.Target && now.Language == c.Language && (c.Voice == null || c.Voice == now.Voice)) { MetalWindow.Log("настройки сборки: вариант и язык прежние, раскладка не нужна"); return; }
+        if (now != null && now.Profile == c.Target && now.Language == c.Language && (c.Voice == null || c.Voice == now.Voice))
+        {
+            // An unchanged selection normally does nothing. Check for missing pack files off the UI thread.
+            string root = game.Dir;
+            try
+            {
+                bool missing = await System.Threading.Tasks.Task.Run(() => Array.Exists(now.Files, f =>
+                    f.Original == null && !File.Exists(Komp.At(root, f.Path))));
+                if (!missing || Form.IsDisposed || job != null || game == null || !SameFolder(root, game.Dir)) return;
+                var fresh = KompPlanner.ReadJournal(root);
+                if (fresh == null || Komp.WriteInstalled(fresh) != Komp.WriteInstalled(now)) return;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                       ex is ArgumentException || ex is InvalidOperationException)
+            { MetalWindow.Log(ex.Message); return; }
+        }
         string title = Ui.T("setup.title.settings"), map = BundleMap();
         MetalWindow.Log($"настройки сборки: {now?.Profile ?? "?"} {now?.Language ?? "?"} → {c.Target} {c.Language}, карта {map ?? "не найдена"}");
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("setup.apply")), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -1451,14 +1464,9 @@ sealed class Launcher
         }
         if (error == null)
         {
-            // Сборка из архива встала в папку игры со своим лаунчером: дальше работает он (его ярлык на рабочем столе ставит install.ps1).
+            // Only explicit self-update may replace this launcher. Bundle files belong to the pack.
             if (u.Target != null && u.Language != null)
                 State.Write(SETUP_FILE, u.Target + "|" + u.Language + "|" + u.Voice);
-            if (u.Local == null && File.Exists(u.NewLauncher)
-                && KrinikOblivionLauncher.Start(u.NewLauncher, update ? KrinikOblivionLauncher.OLD_BUNDLE_ARG + " \"" + Path.GetFullPath(here).TrimEnd('\\') + "\"" : ""))
-            { Form.Close(); return; }
-            // В папке сборки KOMP нет своего лаунчера: после установки окно само показывает «Играть», сообщение Conan «Лаунчер новой сборки лежит в …»
-            // было ложным (TC L23, окно после обновления 2026-12-11 23:31). [NOT-TESTED]
             MetalWindow.Log($"сборка {u.Version} поставлена: {u.BundleDir}");
             Refresh();
             return;

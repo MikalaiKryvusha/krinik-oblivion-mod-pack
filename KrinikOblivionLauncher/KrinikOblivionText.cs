@@ -215,7 +215,7 @@ static class Ui
         S("u.twice", "{0} дважды скачалась с ошибкой. Проверьте сеть и нажмите «{1}» ещё раз.", "{0} downloaded with an error twice. Check the network and press «{1}» again.");
         S("u.beside.bad", "Файл {0} рядом с лаунчером не совпал с выпуском {1} по контрольной сумме. Удалите его, и лаунчер скачает этот файл заново.",
                           "The file {0} next to the launcher does not match release {1} by its checksum. Delete it, and the launcher downloads the file again.");
-        S("u.no.installer", "В архиве сборки нет install.ps1. Распакованная сборка лежит в {0}.", "The mod pack archive has no install.ps1. The unpacked mod pack is in {0}.");
+        S("u.no.installer", "В архиве сборки отсутствует файл catalog.json.", "The mod pack archive is missing catalog.json.");
         S("u.wrong.version", "В архиве выпуска {0} лежит сборка «{1}». Прежняя сборка не тронута; сообщите автору сборки.",
                              "The archive of release {0} holds mod pack «{1}». The previous mod pack is untouched; please tell the author of the mod pack.");
         S("u.not.removed", "Прежняя сборка не удалилась. Запустите {0} в папке игры, потом install.cmd в {1}.",

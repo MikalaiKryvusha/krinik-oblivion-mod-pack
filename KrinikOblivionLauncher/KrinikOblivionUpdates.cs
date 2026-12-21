@@ -43,7 +43,14 @@ sealed class Job
         Interlocked.CompareExchange(ref sessionStart, d, -1);
     }
     public void Enter(Stage s, long d = 0, long t = 0) { Now = s; Interlocked.Exchange(ref sessionStart, -1); Set(d, t); }
-    public int Percent => Total > 0 ? (int)Math.Min(100, Done * 100 / Total) : 0;
+    public int Percent
+    {
+        get
+        {
+            long size = Total;
+            return size > 0 ? (int)Math.Min(100, Done * 100 / size) : 0;
+        }
+    }
 }
 
 // Скорость и оставшееся время, как у wget и tqdm (разведка §2.5): выборка счётчика по таймеру окна, скорость — экспонента с α 0,3 за секунду,
@@ -253,9 +260,10 @@ static class Feed
                     {
                         string digest = Str(a, "digest");
                         if (a.ContainsKey("state") && Str(a,"state") != "uploaded") continue;
+                        if (!a.TryGetValue("size", out var size) || !(size is int || size is long)) continue;
                         release.Assets.Add(new Asset
                         {
-                            Name = Str(a, "name"), Url = Str(a, "browser_download_url"), Size = a.TryGetValue("size", out var size) ? Convert.ToInt64(size, CultureInfo.InvariantCulture) : 0,
+                            Name = Str(a, "name"), Url = Str(a, "browser_download_url"), Size = Convert.ToInt64(size, CultureInfo.InvariantCulture),
                             Sha256 = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest.Substring(7).ToLowerInvariant() : ""
                         });
                     }
@@ -961,7 +969,7 @@ sealed class BuildUpdate
         return code >= 500 || code == 408 || code == 429;
     }
 
-    // Работает в фоне. null — сборка стоит (путь нового лаунчера — NewLauncher); иначе — текст для игрока. stoppable(false) — дальше остановить
+    // Работает в фоне. null — сборка стоит; иначе — текст для игрока. stoppable(false) — дальше остановить
     // нельзя: снятие и установка сборки идут до конца (судья: «Остановить» после распаковки ничего не останавливал). press — подпись кнопки, которую
     // игрок нажмёт ещё раз.
     // confirm — вопрос игроку с настоящим размером скачивания (байты, файлы) после сверки файлов; null — не спрашивать (первая установка).
@@ -1109,7 +1117,7 @@ sealed class BuildUpdate
             var state = planner.Inspect(GameDir);
             if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
             if (state.Status == "unsupported") return Ui.T("u.unsupported");
-            if (state.Status == "incomplete") return Ui.T("u.incomplete");
+            if (state.Status == "incomplete" && state.Installed == null) return Ui.T("u.incomplete");
             string target = Target ?? state.Installed?.Profile ?? "full", lang = Language ?? state.Installed?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
             var requestedVoice = Voice ?? (Language == null ? state.Installed?.Voice : null);
             var plan = planner.PlanVoice(state, "install", target, lang, requestedVoice);
@@ -1250,7 +1258,7 @@ sealed class BuildUpdate
             var current = catalogue.Inspect(GameDir, startup: true);
             if (current.Status == "interrupted") current = new KompInstall(catalogue).Recover(current);
             if (current.Status == "unsupported" || current.Status == "invalid") return Ui.T("u.unsupported");
-            if (current.Status == "incomplete") return Ui.T("u.incomplete");
+            if (current.Status == "incomplete" && current.Installed == null) return Ui.T("u.incomplete");
             saved = current.Installed;
             Target = Target ?? saved?.Profile ?? "full";
             if (Language == null) Voice = Voice ?? saved?.Voice;
@@ -1344,8 +1352,6 @@ sealed class BuildUpdate
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("папка обновления не убрана: " + ex.Message); }
     }
-
-    public string NewLauncher => Path.Combine(BundleDir, "KrinikOblivionLauncher.exe");
 
     // Уборка частей — не условие успеха (судья 2026-11-17). Все части выпуска по именам: после пропущенной загрузки (Ready) в папке могут лежать
     // части прошлой попытки.
