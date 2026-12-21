@@ -1,4 +1,4 @@
-# Krinik Oblivion Mod Pack Launcher 0.4.1
+<p align="center"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/komp-cover.webp" width="960" alt="Krinik Oblivion Launcher 0.4.1"></p>
 
 ## Русский
 
