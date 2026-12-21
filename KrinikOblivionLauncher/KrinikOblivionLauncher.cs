@@ -345,9 +345,13 @@ sealed class Launcher
         about.Click += (s, e) => aboutBox.Show(Form.Picture(aboutBox), Form.Zoom);
         aboutBox.LinkOpened += OpenAuthorLink;
         setup.Browse = BrowseGameFolder;
-        setup.Submitted += c => { if (setup.Installing) SetupInstall(c); else ApplySettings(c); };
-        setup.RemoveRequested += Uninstall;
-        setup.VerifyRequested += VerifyInstalled;
+        setup.Submitted += c =>
+        {
+            bool installing = setup.Installing;
+            PrepareFolder(c.Folder, () => { if (installing) SetupInstall(c); else ApplySettings(c); });
+        };
+        setup.RemoveRequested += root => PrepareFolder(root, () => Uninstall(root));
+        setup.VerifyRequested += root => PrepareFolder(root, () => VerifyInstalled(root));
         // Окно лаунчера сменило размер или масштаб, пока бумажное окно открыто: его подложка — новая картина окна.
         Form.Resize += (s, e) => { foreach (var d in new PaperDialog[] { setup, ask, aboutBox }) if (d.IsOpen) d.Rearrange(Form.Picture(d), Form.Zoom); };
         if (MetalWindow.SnapshotMode && SetupDialog.SnapshotScreen != null) Form.Load += (s, e) => Form.BeginInvoke((Action)OpenForSnapshot);
@@ -669,7 +673,7 @@ sealed class Launcher
             // Сборка в запретной папке (never.txt): «Играть» и «Удалить сборку» остаются, плашки обновления нет — каждое «Обновить сборку» кончалось бы
             // отказом u.never (судья 2026-11-20, круг 3, находка 4). [NOT-TESTED]
             if (Games.Never(game.Dir)) r = null;
-            if (feedDone && r != null && r.VoiceChoices && !r.CheckingInventory && !r.RejectedInventory &&
+            if (feedDone && r != null && r.HasInventory && !r.CheckingInventory && !r.RejectedInventory &&
                 r.CheckedInventory == null && Feed.Newer(r.Number, installed) && feed?.Launcher != null &&
                 !Feed.Newer(feed.Launcher.Number, BuildInfo.LauncherVersion) && Delivery.Available(r))
                 CheckInventoryAsync(r);
@@ -680,7 +684,7 @@ sealed class Launcher
                 (! (r?.CheckingInventory ?? false) &&
                  Delivery.Decide(feed, BuildInfo.LauncherVersion, r, installed) == Delivery.Action.Unavailable)))
             {
-                rows.Add(new StatePanel.Row(null, Ui.T(feed == null ? "v.feed.none" : "u.offer.unavailable"), warn:true));
+                rows.Add(new StatePanel.Row(null, Ui.T(feed == null ? "v.feed.none" : r?.RefusalKey ?? "u.offer.unavailable"), warn:true));
                 retry.Text = Ui.T("btn.retry");
                 mid.Add(retry);
             }
@@ -756,14 +760,14 @@ sealed class Launcher
             if (latest != null) rows.Add(new StatePanel.Row(Ui.T("st.latest"), latest.GameVersion != null ? Ui.F("v.build.for", latest.Number, latest.GameVersion) : latest.Number.ToString()));
             return "noversion";
         }
-        if (r.VoiceChoices && r.CheckedInventory == null)
+        if (r.HasInventory && r.CheckedInventory == null)
         {
             if (!r.CheckingInventory && !r.RejectedInventory && Delivery.Available(r)) CheckInventoryAsync(r);
             gold = main;
             goldOn = !r.CheckingInventory;
             main.Text = Ui.T(goldOn ? "btn.retry" : "btn.install");
             mainAction = ReadFeedAsync;
-            rows.Add(new StatePanel.Row(null, Ui.T(goldOn ? "u.offer.unavailable" : "v.feed.wait"), warn: goldOn));
+            rows.Add(new StatePanel.Row(null, Ui.T(goldOn ? r.RefusalKey : "v.feed.wait"), warn: goldOn));
             return "checking-inventory";
         }
         var u = BuildUpdate.Prepare(r, game.Dir, here, out var why);
@@ -965,13 +969,19 @@ sealed class Launcher
         ThreadPool.QueueUserWorkItem(_ =>
         {
             byte[] data = null;
+            bool unsupported = false;
             try { data = Feed.CheckInventory(target, null); }
-            catch (Exception ex) { MetalWindow.Log("Patch unavailable: " + ex.Message); }
+            catch (Exception ex)
+            {
+                unsupported = ex is Delta.UnsupportedOperations;
+                MetalWindow.Log("Inventory unavailable: " + ex.Message);
+            }
             OnUi(() =>
             {
                 target.CheckingInventory = false;
                 target.CheckedInventory = data;
                 target.RejectedInventory = data == null;
+                target.Unsupported = unsupported;
                 if (target == BuildRelease() && job == null) Refresh();
             });
         });
@@ -1015,10 +1025,10 @@ sealed class Launcher
                 !Feed.Newer(answer.Launcher.Number, BuildInfo.LauncherVersion))
             {
                 var fresh = answer.BuildFor(previous.GameFingerprint);
-                if (fresh?.Tag == previous.Tag && fresh.VoiceChoices)
+                if (fresh?.Tag == previous.Tag && fresh.HasInventory)
                 {
                     try { fresh.CheckedInventory = Feed.CheckInventory(fresh, previous.CheckedInventory); }
-                    catch (Exception ex) { fresh.RejectedInventory = true; MetalWindow.Log(ex.Message); }
+                    catch (Exception ex) { fresh.RejectedInventory = true; fresh.Unsupported = ex is Delta.UnsupportedOperations; MetalWindow.Log(ex.Message); }
                 }
             }
             OnUi(() =>
@@ -1110,11 +1120,7 @@ sealed class Launcher
                 string dir = dlg.SelectedPath.TrimEnd('\\');
                 if (File.Exists(Path.Combine(dir, Games.GAME_EXE)))
                 {
-                    Games.Choose(dir);
-                    game = Games.Describe(dir);
-                    copies = new List<GameCopy> { game };
-                    Refresh();
-                    OfferCrash();
+                    PrepareFolder(dir, () => { if (SwitchGame(dir)) OfferCrash(); });
                     return;
                 }
                 MessageBox.Show(Form, Ui.F("pick.wrong", dir), Ui.T("btn.pick"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1369,6 +1375,31 @@ sealed class Launcher
         return null;
     }
 
+    // Resolve a cold game fingerprint before dispatching a folder action. The existing
+    // action still rechecks the selected game and receipt at the point of use.
+    void PrepareFolder(string root, Action action)
+    {
+        if (job != null || searching) return;
+        var origin = game?.Dir;
+        if (origin != null && SameFolder(origin,root)) { action(); return; }
+        searching = true;
+        Refresh();
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            bool valid = false;
+            try { valid = Komp.IsGameFolder(root) && Games.ReadFingerprint(root) != null; }
+            catch (Exception ex) { MetalWindow.Log("Folder check: " + ex.Message); }
+            OnUi(() =>
+            {
+                searching = false;
+                Refresh();
+                if (game?.Dir != origin || job != null) return;
+                if (valid) action();
+                else MessageBox.Show(Form, Ui.F("pick.wrong",root),Ui.T("btn.pick"),MessageBoxButtons.OK,MessageBoxIcon.Information);
+            });
+        });
+    }
+
     static bool SameFolder(string a, string b) =>
         string.Equals(Path.GetFullPath(a ?? ".").TrimEnd('\\'), Path.GetFullPath(b ?? ".").TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
@@ -1410,6 +1441,8 @@ sealed class Launcher
             return;
         }
         var r = BuildRelease();
+        // A newly selected folder may require a different inventory. Wait for its own decision.
+        if (r != null && r.HasInventory && r.CheckedInventory == null) { Refresh(); return; }
         if (r == null || game.Kind == CopyKind.Krinik || job != null) { MetalWindow.Log("установка из окна не начата: экран " + screen); return; }
         chosen = c;
         Install(r, false, c);
@@ -1519,14 +1552,14 @@ sealed class Launcher
     void RunJob(BuildUpdate u, bool update)
     {
         string title = Ui.T(u.Settings ? "setup.title.settings" : update ? "box.update" : "box.install");
-        if (u.FreeKnown && u.Free < u.Need)
+        if (!u.VerifyInstalled && u.FreeKnown && u.Free < u.Need)
         {
             MessageBox.Show(Form, Ui.F("box.space", Path.GetPathRoot(u.GameDir).TrimEnd('\\'), Ui.Size(u.Need), Ui.Size(u.Free)), title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (!KrinikOblivionLauncher.UpdateAllowed(Form, title)) return;
         stop = false;
-        job = new Job { Update = update, Version = u.Version };
+        job = new Job { Update = update && !u.VerifyInstalled, Version = u.Version };
         // Первый этап — настоящий: новый Job стоит на первом значении перечня, и окно до первого такта таймера рисовало «Установку» вместо
         // скачивания (стенд 2026-11-18 15:47: обрыв на первых 30 000 байт так и не показал полосу скачивания). [NOT-TESTED]
         // По списку файлов размер ещё не известен: полоса начинается с нуля, без размера архива (судья 2026-11-21, косметика).
@@ -1576,7 +1609,7 @@ sealed class Launcher
                             text = Ui.F("verify.ask", audit.Files.Count - audit.Changed, audit.Changed, audit.Edits)
                                 + Ui.F("box.delta.sizes", Ui.Size(bytes), Ui.Size(u.RequiredSpace));
                             if (audit.Changed != 0)
-                                text += "\n\n" + Ui.F("verify.backup", Path.Combine(u.GameDir, audit.BackupDir));
+                                text += "\n\n" + Ui.F("verify.backup", Komp.At(u.GameDir, audit.BackupDir));
                         }
                         var held = job;
                         job = null; tick.Stop(); Refresh();
@@ -1622,9 +1655,13 @@ sealed class Launcher
         if (error == null)
         {
             // Only explicit self-update may replace this launcher. Bundle files belong to the pack.
-            if (u.Target != null && u.Language != null)
-                State.Write(SETUP_FILE, u.Target + "|" + u.Language + "|" + u.Voice);
-            MetalWindow.Log($"сборка {u.Version} поставлена: {u.BundleDir}");
+            if (u.Audit == null)
+            {
+                if (u.Target != null && u.Language != null)
+                    State.Write(SETUP_FILE, u.Target + "|" + u.Language + "|" + u.Voice);
+                MetalWindow.Log($"сборка {u.Version} поставлена: {u.BundleDir}");
+            }
+            else MetalWindow.Log("Verification: " + (u.Audit.Clean ? "intact" : "repaired"));
             Refresh();
             if (u.Audit != null)
                 MessageBox.Show(Form, Ui.T(u.Audit.Clean ? "verify.clean" : "verify.done"), Ui.T("setup.verify"),

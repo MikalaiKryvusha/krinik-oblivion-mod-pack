@@ -21,7 +21,7 @@ static class Delivery
         }
         if (target == null || !Feed.Newer(target.Number, installed)) return Action.None;
         if (!Available(target) || target.RejectedInventory) return Action.Unavailable;
-        return target.VoiceChoices && target.CheckedInventory == null ? Action.Unavailable : Action.Pack;
+        return target.HasInventory && target.CheckedInventory == null ? Action.Unavailable : Action.Pack;
     }
 
     static bool LauncherUrl(Feed.Release release, Feed.Asset file)
@@ -51,23 +51,28 @@ static class Delivery
     // a source by falling through to an arbitrary older release with a similar name.
     public static Feed.Release Resolve(Feed.Release target, Delta.Manifest m)
     {
-        if (!target.Cumulative && m.Inherited == null) return target;
-        var basis = target.Basis;
-        if (!target.Cumulative || m.Inherited == null || basis == null || basis.Cumulative ||
-            basis.Tag != m.BaseTag || target.BaseDigest != m.BaseDigest ||
-            target.Tag != m.Tag || basis.GameFingerprint != target.GameFingerprint)
-            throw new InvalidDataException(Ui.T("u.base.invalid"));
-        var old = Index(basis);
+        if (!target.VoiceChoices && m.Required != null) throw new Delta.UnsupportedOperations();
+        if (!target.VoiceChoices && !target.Cumulative && m.Inherited == null) return target;
+        if (target.Cumulative != (m.Inherited != null) || target.Tag != m.Tag ||
+            !m.Files.Any(f => f.Path == "catalog.json")) throw new InvalidDataException(Ui.T("u.base.invalid"));
         var patch = Index(target);
-        if (!old.TryGetValue(Delta.MANIFEST, out var pin) || pin.Sha256 != m.BaseDigest ||
-            !patch.ContainsKey(Delta.PATCH) || patch.ContainsKey(Delta.MANIFEST))
-            throw new InvalidDataException(Ui.T("u.base.invalid"));
+        Dictionary<string,Feed.Asset> old = null;
+        if (target.Cumulative)
+        {
+            var basis = target.Basis;
+            if (basis == null || basis.Cumulative || basis.Tag != m.BaseTag || target.BaseDigest != m.BaseDigest ||
+                basis.GameFingerprint != target.GameFingerprint || !patch.ContainsKey(Delta.PATCH) || patch.ContainsKey(Delta.MANIFEST))
+                throw new InvalidDataException(Ui.T("u.base.invalid"));
+            old = Index(basis);
+            if (!old.TryGetValue(Delta.MANIFEST, out var pin) || pin.Sha256 != m.BaseDigest)
+                throw new InvalidDataException(Ui.T("u.base.invalid"));
+        }
         var combined = new Feed.Release { Tag = target.Tag, Number = target.Number, VoiceChoices = true };
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         int inherited = 0;
         void Require(string name, string hash, long size, bool catalog)
         {
-            bool reuse = m.Inherited.Contains(name);
+            bool reuse = m.Inherited?.Contains(name) == true;
             if (!Delta.SafeUnitName(name) || name == Delta.MANIFEST || name == Delta.PATCH ||
                 (reuse && (catalog || patch.ContainsKey(name))) ||
                 !(reuse ? old : patch).TryGetValue(name, out var asset) || asset.Size != size ||
@@ -100,7 +105,7 @@ static class Delivery
                 if (sum != entry.Size) throw new InvalidDataException(Ui.T("u.base.invalid"));
             }
         }
-        if (inherited != m.Inherited.Count) throw new InvalidDataException(Ui.T("u.base.invalid"));
+        if (inherited != (m.Inherited?.Count ?? 0)) throw new InvalidDataException(Ui.T("u.base.invalid"));
         return combined;
     }
 

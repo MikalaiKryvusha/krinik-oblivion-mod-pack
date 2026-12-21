@@ -24,6 +24,10 @@ static class Delta
     const string TMP = ".krinik_tmp";
     // Стенд без FAT-тома: «1» — проба ссылки отвечает «нельзя», и файлы прежней сборки копируются (путь флешки и exFAT, судья 2026-11-21, круг 2, R3).
     const string NO_LINKS_VARIABLE = "KRINIK_LAUNCHER_NO_HARDLINKS";
+    internal sealed class UnsupportedOperations : InvalidOperationException
+    {
+        internal UnsupportedOperations() : base(Ui.T("u.operations")) { }
+    }
     const int FORMAT = 1;
     const int COPY_BUFFER = 1 << 20;
     // Переименование и удаление папки Windows отказывает, пока в ней открыт файл (антивирус проверяет свежий exe, открыт проводник): 20 попыток за 10 с —
@@ -72,7 +76,7 @@ static class Delta
             if (Required == null) return; // Standalone releases predating declarations.
             if (Required.Contains("voiceVariants") != (catalog.Profiles.Length == 8) ||
                 Required.Contains("mspr.quickbar.setBooleanOnce") != catalog.SettingsChanges.Any())
-                throw new InvalidDataException(Ui.T("u.operations"));
+                throw new UnsupportedOperations();
         }
         public long Total;
         public readonly List<Entry> Files = new List<Entry>();
@@ -105,14 +109,14 @@ static class Delta
         var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root") };
         if (d.TryGetValue("requiredOperations", out var raw))
         {
-            if (!(raw is object[] operations)) throw new InvalidDataException(Ui.T("u.operations"));
+            if (!(raw is object[] operations)) throw new UnsupportedOperations();
             m.Required = new HashSet<string>(StringComparer.Ordinal);
             foreach (var op in operations)
                 if (!(op is string code) || (code != "voiceVariants" && code != "mspr.quickbar.setBooleanOnce") || !m.Required.Add(code))
-                    throw new InvalidDataException(Ui.T("u.operations"));
-            if (format == 2 && !m.Required.Contains("voiceVariants")) throw new InvalidDataException(Ui.T("u.operations"));
+                    throw new UnsupportedOperations();
+            if (format == 2 && !m.Required.Contains("voiceVariants")) throw new UnsupportedOperations();
         }
-        else if (format == 2) throw new InvalidDataException(Ui.T("u.operations"));
+        else if (format == 2) throw new UnsupportedOperations();
         if (m.Root == null || !ROOT.IsMatch(m.Root)) throw new InvalidDataException("manifest: a bad root «" + m.Root + "»");
         if (d.TryGetValue("groups", out var gs) && gs is object[] groups)
             foreach (var g in groups) { var u = ReadUnit(g); m.Groups.Add(u.Asset, u); }

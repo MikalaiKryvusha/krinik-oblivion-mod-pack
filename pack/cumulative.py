@@ -125,6 +125,9 @@ def validate_catalog(folder, manifest):
             if dest in destinations:
                 raise ValueError(f"Duplicate catalog destination: {dest}")
             destinations.add(dest)
+        if (profile["id"] == "full" and catalog.get("configEdits") and
+                "oblivionremastered/binaries/win64/mspr/mods/msprquickbar.dll" not in destinations):
+            raise ValueError("Missing catalog dependency for Quickbar")
         launch = (profile.get("launch") or "OblivionRemastered.exe").casefold()
         if not launch.endswith(".exe") or launch != "oblivionremastered.exe" and launch not in destinations:
             raise ValueError("Invalid catalog launch entry")
@@ -158,7 +161,11 @@ def required_operations(catalog):
     """Derive transport prerequisites directly from the validated recipe."""
     required = {"voiceVariants"} if catalog.get("voiceVariants") else set()
     ids = set()
+    if not isinstance(catalog.get("configEdits", []), list):
+        raise ValueError("Invalid catalog operations")
     for edit in catalog.get("configEdits", []):
+        if not isinstance(edit, dict):
+            raise ValueError("Invalid catalog operation")
         key = edit.get("id", "")
         if (len(edit) != 6 or not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,95}", key) or key in ids or
                 edit.get("operation") != "setBooleanOnce" or edit.get("edition") != "full" or

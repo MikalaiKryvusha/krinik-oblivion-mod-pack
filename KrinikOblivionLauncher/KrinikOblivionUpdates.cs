@@ -92,10 +92,12 @@ static class Feed
         public bool VoiceChoices, Cumulative;
         public Release Basis;
         public byte[] CheckedInventory;
-        public bool CheckingInventory, RejectedInventory;
+        public bool CheckingInventory, RejectedInventory, Unsupported;
+        public string RefusalKey => Unsupported ? "u.operations" : "u.offer.unavailable";
         public string Tag, Page, GameVersion, GameFingerprint, BaseDigest;
         public ReleaseNumber Number;
         public readonly List<Asset> Assets = new List<Asset>();
+        public bool HasInventory => VoiceChoices || Cumulative || Assets.Any(a => a.Name == Inventory);
         public string Inventory => Cumulative ? Delta.PATCH : Delta.MANIFEST;
     }
     public sealed class Answer
@@ -291,7 +293,7 @@ static class Feed
     // Fetch metadata only. Revalidate it against the current release and base even on cache hits.
     internal static byte[] CheckInventory(Release target, byte[] cached)
     {
-        if (!target.VoiceChoices || !Delivery.Available(target)) throw new InvalidDataException("Unavailable patch");
+        if (!target.HasInventory || !Delivery.Available(target)) throw new InvalidDataException("Unavailable patch");
         var file = target.Assets.Single(a => a.Name == target.Inventory);
         if (file.Size > 32L * 1024 * 1024) throw new InvalidDataException("Oversized inventory");
         if (cached == null || cached.Length != file.Size || Komp.HashBytes(cached) != file.Sha256)
@@ -523,7 +525,13 @@ static class SelfUpdate
     public static bool Begin(string[] args)
     {
         for (int i = 0; i + 1 < args.Length; i++)
-            if (args[i] == AFTER && int.TryParse(args[i + 1], out var p)) afterPid = p;
+            if (args[i] == AFTER && int.TryParse(args[i + 1], out var p) && p > 0 &&
+                EventWaitHandle.TryOpenExisting(ReadyName(p), out var ready))
+            {
+                ready.Dispose();
+                afterPid = p;
+                break;
+            }
         string self = Application.ExecutablePath, old = self + OLD, mark = self + MARK;
         if (!File.Exists(old)) { TryDelete(mark); return false; }
         int count = 0;
@@ -813,7 +821,7 @@ sealed class BuildUpdate
     // Release metadata supplies the manifest URL and digest.
     public Feed.Asset ManifestAsset;
     // Legacy downloads may resume archive parts. Selected delivery always uses the manifest.
-    public bool ByManifest => ManifestAsset != null && (Release.VoiceChoices || (!Beside && Local == null && Have == 0));
+    public bool ByManifest => ManifestAsset != null;
     string expectedRecipe;
     public bool Settings { get; private set; }
     public bool VerifyInstalled;
@@ -823,8 +831,6 @@ sealed class BuildUpdate
     public string Here; // Additional source beside the running launcher, possibly outside the game.
     // Игрок ответил «Нет» на вопрос с настоящим размером скачивания: не ошибка и не остановка — окно просто возвращается к прежнему экрану.
     public const string DECLINED = "\u0001declined";
-    // Список файлов выпуска негоден (не читается, другой корень, другая версия), а части архива в выпуске есть: обновление идёт частями (судья, R9).
-    const string FALLBACK = "\u0001fallback";
     // Сколько места ещё нужно: недокачанное + распаковка + копия модов в игру, когда прежней сборки нет (её снятие иначе освобождает примерно столько же)
     // + запас. Папка, оставшаяся от остановленной распаковки, перепишется целиком (судья B7, круг 2, R4). По списку файлов размер известен только после
     // сверки с прежними сборками: здесь запас, настоящая проверка места — в RunByManifest. [NOT-TESTED]
@@ -926,8 +932,8 @@ sealed class BuildUpdate
         // Список файлов выпуска — с дайджестом GitHub, иначе ему нельзя верить. Выпуск без частей архива (или с частями не по порядку) со списком
         // файлов годится: корень сборки — по номеру выпуска, как его режет make_release.sh. [NOT-TESTED]
         u.ManifestAsset = release.Assets.Find(a => a.Name == release.Inventory && Komp.IsDigest(a.Sha256) && a.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase));
-        if (release.VoiceChoices && u.ManifestAsset == null) { why = Ui.F("u.delta.bad.list", release.Number); return null; }
-        if ((u.Stem == null || release.VoiceChoices) && u.ManifestAsset != null) { u.Stem = Delta.Stem(release.Number); u.Parts.Clear(); }
+        if (release.HasInventory && (u.ManifestAsset == null || !Delivery.Available(release))) { why = Ui.F("u.delta.bad.list", release.Number); return null; }
+        if (u.ManifestAsset != null) { u.Stem = Delta.Stem(release.Number); u.Parts.Clear(); }
         if (u.Stem == null || (u.Parts.Count == 0 && u.ManifestAsset == null)) { why = Ui.F("u.no.archive", release.Number); return null; }
         u.BundleDir = Path.Combine(u.GameDir, u.Stem);
         if (string.Equals(Path.GetFullPath(u.BundleDir).TrimEnd('\\'), Path.GetFullPath(here).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
@@ -943,7 +949,7 @@ sealed class BuildUpdate
             if (File.Exists(f)) u.Have += Math.Min(p.Size, new FileInfo(f).Length);
         }
         Bundle.Forget(u.BundleDir);
-        u.Ready = !release.VoiceChoices && u.Unpacked;
+        u.Ready = !u.ByManifest && u.Unpacked;
         u.Here = Path.GetFullPath(here).TrimEnd('\\');
         // Выпуск без частей архива здесь всегда идёт по списку: список у него есть (выше), Beside требует частей, Have считает части (судья, круг 5, NIT 3:
         // прежняя проверка «список годится лишь для обновления» стала недостижимой).
@@ -1052,8 +1058,7 @@ sealed class BuildUpdate
                     if (!Settings || installed == null || installed.Profile != Target || installed.Language != Language ||
                         (installed.Voice != null && installed.Voice != Voice) || confirm == null)
                         return Ui.T("i.changed");
-                    job.Enter(Job.Stage.Verify);
-                    Audit = local.Verify(GameDir, installed, cancelled);
+                    Audit = local.Verify(GameDir, installed, job, cancelled);
                     if (Audit.Clean) return null;
                     payload = payload.Where(a => Audit.Files.ContainsKey(a.Path)).ToArray();
                     foreach (var entry in payload) verify.Add(entry.Sha256);
@@ -1090,28 +1095,14 @@ sealed class BuildUpdate
             }
             else if (Ready)
                 MetalWindow.Log($"архив {Release.Number} уже распакован в {BundleDir} — скачивание и распаковка пропущены");
-            else if (ByManifest && (viaList = RunByManifest(job, cancelled, press, confirm)) != FALLBACK)
+            else if (ByManifest)
             {
+                viaList = RunByManifest(job, cancelled, press, confirm);
                 if (viaList != null) return viaList;
             }
             else
             {
-                // Список файлов негоден, идём частями: вопрос с размером архива и место на диске — до первой части, как на прежнем пути (судья 2026-11-21,
-                // круг 2, дефект 1: UpdateBuild пропустил вопрос, а Need для пути по списку — только запас). [NOT-TESTED]
-                if (viaList == FALLBACK)
-                {
-                    // Папки .staging (этой и других версий) части архива не используют, а на томе без ссылок (exFAT, флешка) в них лежат копии прежней
-                    // сборки — до 13,7 ГБ: проверка места отказывала на каждом нажатии (судья 2026-11-21, круг 3, RISK 3). Их собственные байты (файлы с одним
-                    // именем) считаются свободным местом; сами папки уходят только после «Да»: при «Нет» скачанное по списку остаётся для следующей
-                    // попытки (круг 4, находка 3). Удаляются имена, байты прежней сборки остаются у её имён.
-                    long reclaim = 0;
-                    foreach (var dir in Delta.StagingDirs(GameDir)) reclaim += Delta.OwnBytes(dir);
-                    ReadFree();
-                    long need = (Beside ? 0 : Total - Have) + Total + (Installed ? 0 : Total) + RESERVE;
-                    if (FreeKnown && Free + reclaim < need) return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(need), Ui.Size(Free + reclaim));
-                    if (confirm != null && !confirm(Total - Have, Parts.Count, true)) { MetalWindow.Log("игрок отказался от обновления частями архива"); return DECLINED; }
-                    Delta.ForgetOtherStaging(GameDir, null);
-                }
+                // Only an archive-only release may take this path. An invalid manifest must fail closed.
                 if (!Beside)
                 {
                     var last = Parts[Parts.Count - 1];
@@ -1151,7 +1142,6 @@ sealed class BuildUpdate
                 }
                 Unpack(files, job, cancelled);
                 // Сборка встала частями после негодного списка: папки .staging этой версии и прежних попыток больше не нужны (судья 2026-11-21, круг 2). [NOT-TESTED]
-                if (viaList == FALLBACK) Delta.ForgetOtherStaging(GameDir, null);
             }
             // Вместо установщика PowerShell Conan — карта раскладки KOMP в корне папки сборки (catalog.json, план 84 «Как устроено» п. 4).
             if (!File.Exists(Manifest)) return Ui.F("u.no.installer", BundleDir);
@@ -1399,13 +1389,11 @@ sealed class BuildUpdate
         return null;
     }
 
-    // An invalid manifest is discarded. Only legacy releases can fall back to archive parts.
+    // A published inventory cannot be bypassed by retrying the same release as a ZIP.
     string Unusable(string staging, string dl, string file, string why)
     {
         Tidy(staging, dl, file);
-        if (Release.VoiceChoices || Parts.Count == 0) return why;
-        MetalWindow.Log("путь по списку файлов негоден, обновление идёт частями архива: " + why);
-        return FALLBACK;
+        return why;
     }
 
     static void Tidy(string staging, string dl, string file)

@@ -339,6 +339,8 @@ sealed class KompPlanner
                 p.Artifacts.Length == 0 || p.Artifacts.Any(id => id == null || !c.Artifacts.ContainsKey(id)))
                 throw new InvalidDataException("Проверьте варианты сборки в каталоге.");
             var paths = p.Artifacts.Select(id => c.Artifacts[id].Path).ToArray();
+            if (p.Id == "full" && c.Edits.Length != 0 && !paths.Contains(SettingsEdit.Plugin, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException(Ui.T("i.settings.invalid"));
             // Чем запускать игру, говорит карта (Николай 19:56): путь в игре — исполняемый файл игры или файл этого же варианта (загрузчик OBSE).
             if (p.Launch != null && !Komp.Matches(p.Launch, Komp.Bootstrap) &&
                 !(paths.Contains(p.Launch, StringComparer.OrdinalIgnoreCase) && p.Launch.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)))
@@ -445,7 +447,7 @@ sealed class KompPlanner
             game.Installed = saved;
             return game;
         }
-        if (!Komp.Matches(fingerprint, catalog.ExecutableSha256) || catalog.RequiredFiles.Any(f => !File.Exists(Komp.At(root, f))))
+        if (!CompatibleGame(root, fingerprint))
         { game.Status = "unsupported"; game.Installed = saved; return game; }
         if (saved == null)
         {
@@ -471,17 +473,32 @@ sealed class KompPlanner
         return game;
     }
 
+    bool CompatibleGame(string root, string fingerprint) =>
+        Komp.Matches(fingerprint, catalog.ExecutableSha256) && catalog.RequiredFiles.All(f => File.Exists(Komp.At(root, f)));
+
     internal int PendingEdits(KompInstalled saved) => saved.Profile == "full"
         ? SettingsChanges.Count(edit => !saved.AppliedEdits.Contains(edit.Id)) : 0;
 
-    internal RepairAudit Verify(string root, KompInstalled saved, Func<bool> cancelled)
+    internal RepairAudit Verify(string root, KompInstalled saved, Job job, Func<bool> cancelled)
     {
         if (saved == null || saved.Version != Release || !Komp.Matches(saved.RecipeId, RecipeId))
             throw new InvalidDataException(Ui.T("setup.no.map"));
         var profile = Profile(saved.Profile, saved.Language, saved.Voice);
-        if (profile == null || !ValidJournal(root, saved, profile, true, metadataOnly:true))
+        if (!Komp.IsGameFolder(root)) throw new InvalidDataException(Ui.T("u.unsupported"));
+        if (profile == null) throw new InvalidDataException(Ui.T("i.bad.receipt"));
+        string shipping = Komp.At(root, Komp.Shipping);
+        long shippingBytes = new FileInfo(shipping).Length;
+        long done = 0, total = checked(shippingBytes + ProfileBytes(saved.Profile, saved.Language, saved.Voice));
+        job.Enter(Job.Stage.Verify, 0, total);
+        void Progress(long bytes) => job.Set(Math.Min(total, done + bytes), total);
+        if (!CompatibleGame(root, Feed.Sha256(shipping, Progress, cancelled)))
+            throw new InvalidDataException(Ui.T("u.unsupported"));
+        done = shippingBytes;
+        if (!ValidJournal(root, saved, profile, true, metadataOnly:true) ||
+            saved.Launch != null && !Komp.Matches(saved.Launch.Entry, LaunchEntry(profile, saved.Files)))
             throw new InvalidDataException(Ui.T("i.bad.receipt"));
         var result = new RepairAudit { Edits = PendingEdits(saved) };
+        var byPath = saved.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         foreach (var item in Payload(saved.Profile, saved.Language, saved.Voice))
         {
             if (cancelled()) throw new OperationCanceledException();
@@ -493,7 +510,12 @@ sealed class KompPlanner
                 if (!File.Exists(backup) || !Komp.Matches(item.Original, Feed.Sha256(backup, null, cancelled)))
                     throw new InvalidDataException(Ui.T("i.c.backup"));
             }
-            string actual = File.Exists(path) ? Feed.Sha256(path, null, cancelled) : null;
+            string actual = File.Exists(path) ? Feed.Sha256(path, Progress, cancelled) : null;
+            done += item.Size;
+            job.Set(done, total);
+            var receipt = byPath[item.Path];
+            if (receipt.Bytes.HasValue && receipt.Bytes.Value != item.Size)
+                throw new InvalidDataException(Ui.T("i.bad.receipt"));
             if (Komp.Matches(actual, item.Sha256)) continue;
             result.Files.Add(item.Path, actual);
             result.StageBytes = checked(result.StageBytes + item.Size);

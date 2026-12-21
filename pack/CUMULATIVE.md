@@ -2,6 +2,8 @@
 
 The launcher and pack have independent version sequences. For example, launcher-v0.5.0 can install the standalone pack v0.4.1. Only pack versions define base and patch relationships.
 
+The staging tool writes requiredOperations from the validated catalog into both complete and cumulative manifests. Keep the staged X.Y.0 manifest as the base for future patches. The input export manifest has different bytes. The launcher checks declared operations before offering a transfer. Unknown operations block the transfer, even if a ZIP is also present. Existing standalone format 1 manifests without this field remain readable. A current cumulative release requires an explicit declaration.
+
 The existing full export remains the reference for a clean installation. Generate the complete transport inventory with make_manifest.py in an empty staging directory. For a patch, pass the **series base** manifest as --previous to keep unchanged small files separate from new content. The first public 0.4.1 release predates this protocol and remains standalone.
 
 Run these examples from the public repository. Use a new output directory for each run. All paths are local. Neither command publishes anything.
