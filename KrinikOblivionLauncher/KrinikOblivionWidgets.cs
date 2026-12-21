@@ -880,7 +880,7 @@ sealed class ChooserOverlay : Control
         int okW = (int)Math.Round(OK_W * s), cW = (int)Math.Round(CANCEL_W * s), bh = (int)Math.Round(BTN_H * s), right = left + (int)Math.Round(inner);
         Ok.Bounds = new Rectangle(right - okW, (int)Math.Round(top + btnTop), okW, bh);
         Cancel.Bounds = new Rectangle(Ok.Left - (int)Math.Round(BTN_GAP * s) - cW, Ok.Top, cW, bh);
-        foreach (var b in new[] { Ok, Cancel }) b.Font = new Font("Georgia", 18.7f * s, FontStyle.Bold, GraphicsUnit.Pixel);
+        foreach (var b in new[] { Ok, Cancel }) MetalWindow.SetPixelFont(b, 18.7f * s);
         List.Zoom = s;
         Invalidate(true);
     }
@@ -923,9 +923,11 @@ sealed class CopyList : Control
     const float PAD_Y = 9f, PAD_X = 12f, RADIO_COL = 26f, NAME_PX = 14.5f, PATH_PX = 12f, SB = 10f;
     public sealed class Item { public string Name, State, Path; }
     public readonly List<Item> Items = new List<Item>();
-    public int Selected;
+    int selected;
+    float zoom = 1f;
+    public int Selected { get => selected; set { selected = value; Reveal(); } }
     public event Action Chosen;
-    public float Zoom = 1f;
+    public float Zoom { get => zoom; set { if (zoom == value) return; zoom = value; Reveal(); } }
     int top;   // прокрутка, пиксели
 
     public CopyList()
@@ -942,8 +944,14 @@ sealed class CopyList : Control
     public void Scroll(int pixels) { top = Math.Max(0, Math.Min(Math.Max(0, Content - Height), top + pixels)); Invalidate(); }
 
     protected override void OnMouseWheel(MouseEventArgs e) { Scroll(-e.Delta * (int)RowH / 120); base.OnMouseWheel(e); }
-    protected override void OnMouseDown(MouseEventArgs e) { int i = (int)((e.Y + top) / RowH); if (i >= 0 && i < Items.Count) { Selected = i; Invalidate(); } Focus(); base.OnMouseDown(e); }
-    protected override void OnMouseDoubleClick(MouseEventArgs e) { base.OnMouseDoubleClick(e); Chosen?.Invoke(); }
+    protected override void OnMouseDown(MouseEventArgs e) { int i = (int)((e.Y + top) / RowH); if (e.Button == MouseButtons.Left && i >= 0 && i < Items.Count) Selected = i; Focus(); base.OnMouseDown(e); }
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+        base.OnMouseDoubleClick(e);
+        int row = (int)((e.Y + top) / RowH);
+        if (e.Button == MouseButtons.Left && ClientRectangle.Contains(e.Location) && row < Items.Count && row == Selected)
+            Chosen?.Invoke();
+    }
     protected override bool IsInputKey(Keys k) => k == Keys.Up || k == Keys.Down || base.IsInputKey(k);
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -951,9 +959,14 @@ sealed class CopyList : Control
         else if (e.KeyCode == Keys.Up && Selected > 0) Selected--;
         else if (e.KeyCode == Keys.Enter) { Chosen?.Invoke(); return; }
         else { base.OnKeyDown(e); return; }
+    }
+
+    void Reveal()
+    {
         float y = Selected * RowH;
-        if (y < top) top = (int)y; else if (y + RowH > top + Height) top = (int)(y + RowH - Height);
-        Invalidate();
+        if (y < top) top = (int)y;
+        else if (y + RowH > top + Height) top = (int)Math.Ceiling(y + RowH - Height);
+        Scroll(0);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -1176,7 +1189,7 @@ class PaperDialog : Control
         {
             var b = Buttons[i];
             b.Gold = false;
-            b.Font = new Font("Georgia", px, FontStyle.Bold, GraphicsUnit.Pixel);
+            MetalWindow.SetPixelFont(b, px);
             bx -= w;
             Place(b, new RectangleF(bx, y, w, PLATE_H * u));
             bx -= PLATE_GAP * u;

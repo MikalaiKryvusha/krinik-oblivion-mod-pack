@@ -292,6 +292,8 @@ static class Ui
         S("u.delta.bad","контрольная сумма файла {0} новой сборки не совпала с указанной в списке файлов выпуска",
                          "the checksum of the file {0} of the new mod pack does not match the one in the file list of the release");
         // --- итоги самообновления (SelfUpdate.Run)
+        S("s.wrong.version", "Скачанный файл не соответствует версии лаунчера {0}. Прежний лаунчер остался на месте.",
+            "The downloaded file does not match launcher version {0}. The previous launcher is unchanged.");
         S("s.no.asset", "В выпуске лаунчера {0} нет файла {1}.", "Launcher release {0} has no file {1}.");
         S("s.no.digest", "У файла {0} в выпуске нет контрольной суммы. Файл без контрольной суммы лаунчер не скачивает.", "The file {0} of the release has no checksum. The launcher does not download a file without one.");
         S("s.keep.old", "Лаунчер сначала должен вернуться на прежнюю версию. Закройте его, откройте заново и проверьте обновления ещё раз.",

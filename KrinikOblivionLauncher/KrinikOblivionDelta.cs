@@ -75,7 +75,7 @@ static class Delta
     public static string Stem(ReleaseNumber number) => "Krinik_Oblivion_Mod_Pack_" + number.ToString().Replace('.', '_').Replace('-', '_');
 
     static string Str(Dictionary<string, object> d, string k) => d != null && d.TryGetValue(k, out var v) && v is string s ? s : null;
-    static long Num(Dictionary<string, object> d, string k) => d != null && d.TryGetValue(k, out var v) && v != null ? Convert.ToInt64(v, CultureInfo.InvariantCulture) : -1;
+    static long Num(Dictionary<string, object> d, string k) => KompJson.LongOrNull(d, k) ?? -1;
 
     static Unit ReadUnit(object o)
     {
@@ -106,7 +106,11 @@ static class Delta
             if (e.Path == null || e.Path.Length == 0 || e.Path.StartsWith("/") || e.Path.Contains("\\") || e.Path.Contains(":") || Array.IndexOf(e.Path.Split('/'), "..") >= 0
                 || e.Size < 0 || e.Sha256 == null || !HEX.IsMatch(e.Sha256) || !seen.Add(e.Path))
                 throw new InvalidDataException("manifest: a bad file entry «" + e.Path + "»");
-            if (f.TryGetValue("parts", out var ps) && ps is object[] parts) foreach (var p in parts) e.Parts.Add(ReadUnit(p));
+            if (f.TryGetValue("parts", out var ps))
+            {
+                if (!(ps is object[] parts) || parts.Length == 0) throw new InvalidDataException("manifest: invalid parts");
+                foreach (var p in parts) e.Parts.Add(ReadUnit(p));
+            }
             int ways = (e.Asset != null ? 1 : 0) + (e.Parts.Count > 0 ? 1 : 0) + (e.Group != null ? 1 : 0);
             if (ways != 1 || (e.Group != null && !m.Groups.ContainsKey(e.Group))) throw new InvalidDataException("manifest: «" + e.Path + "» has no single source");
             m.Total += e.Size;

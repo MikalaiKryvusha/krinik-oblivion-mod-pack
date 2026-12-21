@@ -80,6 +80,12 @@ sealed class SetupDialog : PaperDialog
         Controls.Add(voice);
         Controls.Add(remove);
         Controls.Add(primary);
+        browse.TabIndex = 0;
+        language.TabIndex = 1;
+        voice.TabIndex = 2;
+        for (int i = 0; i < rows.Count; i++) rows[i].TabIndex = 3 + i;
+        remove.TabIndex = 3 + rows.Count;
+        primary.TabIndex = remove.TabIndex + 1;
         browse.Activated += () =>
         {
             CloseList();
@@ -186,11 +192,29 @@ sealed class SetupDialog : PaperDialog
     {
         if (!Visible || Parent == null || chooseVoice && !SeparateVoice) return;
         ChoosingVoice = chooseVoice;
+        PendingCode = ChoosingVoice ? VoiceCode : Language;
         if (list.Parent != Parent) Parent.Controls.Add(list);
         PlaceList();
         list.Visible = true;
         list.BringToFront();
         ActiveField.Invalidate();
+    }
+
+    internal string PendingCode { get; private set; }
+
+    internal bool ListKey(bool forVoice, Keys key)
+    {
+        if (key == Keys.Tab || key == (Keys.Shift | Keys.Tab)) { CloseList(); return false; }
+        if (key != Keys.Enter && key != Keys.Space && key != Keys.Down && key != Keys.Up) return false;
+        if (!list.Visible || ChoosingVoice != forVoice) OpenList(forVoice);
+        else if (key == Keys.Enter || key == Keys.Space) PickItem(PendingCode);
+        else
+        {
+            var codes = forVoice ? Languages : LanguagesShown.ToArray();
+            int i = Array.IndexOf(codes, PendingCode) + (key == Keys.Down ? 1 : -1);
+            if (i >= 0 && i < codes.Length) { PendingCode = codes[i]; list.Invalidate(true); }
+        }
+        return true;
     }
 
     void CloseList()
@@ -253,7 +277,7 @@ sealed class SetupDialog : PaperDialog
     {
         y += GAP * u;
         primary.Text = Ui.T(installing ? "btn.install" : "setup.apply");
-        primary.Font = new Font("Georgia", PRIMARY_PX * u, FontStyle.Bold, GraphicsUnit.Pixel);
+        MetalWindow.SetPixelFont(primary, PRIMARY_PX * u);
         float pw = Math.Max(PRIMARY_MIN_W * u, Lettering.Advance(primary.Text, Serif, FontStyle.Bold, PRIMARY_PX * u) + 2 * (PRIMARY_PAD_X + PRIMARY_BORDER) * u);
         // Высота — как у браузера листа: строка 18 × 1.18 и поля .plate 10 + 10 и рамка 7 + 7 = 55.2 больше min-height 49.
         float ph = Math.Max(PRIMARY_H, PRIMARY_PX * PLATE_LINE + 2 * (PRIMARY_PAD_Y + PRIMARY_BORDER));
@@ -263,7 +287,7 @@ sealed class SetupDialog : PaperDialog
         if (!installing)
         {
             remove.Text = Ui.T("btn.uninstall");
-            remove.Font = new Font("Georgia", PLATE_PX * u, FontStyle.Bold, GraphicsUnit.Pixel);
+            MetalWindow.SetPixelFont(remove, PLATE_PX * u);
             float rw = Lettering.Advance(remove.Text, Serif, FontStyle.Bold, PLATE_PX * u) + 40f * u;
             Place(remove, new RectangleF(x, y + (ph - PLATE_H) / 2 * u, rw, PLATE_H * u));
         }
@@ -275,11 +299,12 @@ sealed class SetupDialog : PaperDialog
 abstract class PaperPart : Control
 {
     protected bool Hover;
-    protected PaperPart()
+    protected PaperPart(bool interactive = true)
     {
         SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-        SetStyle(ControlStyles.Selectable, false);
+        SetStyle(ControlStyles.Selectable, interactive);
+        TabStop = interactive;
         BackColor = Color.Transparent;
     }
 
@@ -289,6 +314,19 @@ abstract class PaperPart : Control
     }
 
     protected virtual void Activate() { }
+    protected abstract void PaintPart(PaintEventArgs e);
+    protected sealed override void OnPaint(PaintEventArgs e)
+    {
+        PaintPart(e);
+        if (Focused) ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(ClientRectangle, -2, -2));
+    }
+    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+    protected override bool ProcessCmdKey(ref Message msg, Keys key)
+    {
+        if (TabStop && (key == Keys.Enter || key == Keys.Space)) { Activate(); return true; }
+        return base.ProcessCmdKey(ref msg, key);
+    }
 
     protected override void OnMouseClick(MouseEventArgs e) { base.OnMouseClick(e); if (e.Button == MouseButtons.Left) Activate(); }
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Hover = true; Invalidate(); }
@@ -305,9 +343,10 @@ abstract class PaperPart : Control
 // Папка игры (.game-folder-field input, только для чтения, как у окна 0.2.0): путь шире поля — видна его концовка за «…», как в списке копий.
 sealed class PaperField : PaperPart
 {
+    public PaperField() : base(false) { }
     const float PX = 13f, PAD = 9f;   // 1 px рамки + 8 px поля
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U, px = PX * u;
@@ -331,7 +370,7 @@ sealed class PaperButton : PaperPart
     public PaperButton() { Cursor = Metal.Hand; AccessibleRole = AccessibleRole.PushButton; }
     protected override void Activate() => Activated?.Invoke();
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U, px = 13f * u;
@@ -351,8 +390,10 @@ sealed class PaperSelect : PaperPart
     readonly bool voice;
     public PaperSelect(SetupDialog d, bool isVoice = false) { dialog = d; voice = isVoice; Cursor = Metal.Hand; AccessibleRole = AccessibleRole.ComboBox; }
     protected override void Activate() => dialog.ToggleList(voice);
+    protected override bool ProcessCmdKey(ref Message msg, Keys key) =>
+        dialog.ListKey(voice, key) || base.ProcessCmdKey(ref msg, key);
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U;
@@ -412,15 +453,15 @@ sealed class PaperItem : PaperPart
 {
     readonly SetupDialog dialog;
     public readonly string Code;
-    public PaperItem(SetupDialog d, string code) { dialog = d; Code = code; Cursor = Metal.Hand; AccessibleRole = AccessibleRole.ListItem; }
+    public PaperItem(SetupDialog d, string code) : base(false) { dialog = d; Code = code; Cursor = Metal.Hand; AccessibleRole = AccessibleRole.ListItem; }
     protected override float U => dialog.U;   // список стоит на окне лаунчера, не в диалоге
     protected override void Activate() => dialog.PickItem(Code);
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U;
-        bool on = (dialog.ChoosingVoice ? dialog.VoiceCode : dialog.Language) == Code;
+        bool on = dialog.PendingCode == Code;
         if (on || Hover) using (var b = new SolidBrush(PaperDialog.Hex(on ? "#e1c995" : "#ead6a8"))) g.FillRectangle(b, 0, 0, Width, Height);
         if (on) using (var b = new SolidBrush(PaperDialog.Accent)) g.FillRectangle(b, 0, 0, 3f * u, Height);
         PaperDialog.Line(g, Text, PaperDialog.Sans, FontStyle.Regular, 14f * u, 8f * u, 0, Height, PaperDialog.FieldInk);
@@ -449,7 +490,7 @@ sealed class ProfileRow : PaperPart
                + noteLines.Count * npx * Look.LineHeight(PaperDialog.Sans, FontStyle.Regular);
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U, t = Math.Max(1f, (float)Math.Round(u));
@@ -556,7 +597,7 @@ sealed class PaperLink : PaperPart
     public PaperLink() { Cursor = Metal.Hand; AccessibleRole = AccessibleRole.Link; }
     protected override void Activate() => Activated?.Invoke();
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U, px = 14f * u, t = Math.Max(1f, (float)Math.Round(u));

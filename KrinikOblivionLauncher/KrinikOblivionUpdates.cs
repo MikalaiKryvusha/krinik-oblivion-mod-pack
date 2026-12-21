@@ -91,6 +91,8 @@ static class Feed
     {
         public bool VoiceChoices, Cumulative;
         public Release Basis;
+        public byte[] CheckedInventory;
+        public bool CheckingInventory, RejectedInventory;
         public string Tag, Page, GameVersion, GameFingerprint, BaseDigest;
         public ReleaseNumber Number;
         public readonly List<Asset> Assets = new List<Asset>();
@@ -259,7 +261,7 @@ static class Feed
                     if (f is Dictionary<string, object> a)
                     {
                         string digest = Str(a, "digest");
-                        if (a.ContainsKey("state") && Str(a,"state") != "uploaded") continue;
+                        if ((launcher || a.ContainsKey("state")) && Str(a,"state") != "uploaded") continue;
                         if (!a.TryGetValue("size", out var size) || !(size is int || size is long)) continue;
                         release.Assets.Add(new Asset
                         {
@@ -284,6 +286,25 @@ static class Feed
                 target.Basis = bases[0];
         }
         return answer;
+    }
+
+    // Fetch metadata only. Revalidate it against the current release and base even on cache hits.
+    internal static byte[] CheckInventory(Release target, byte[] cached)
+    {
+        if (!target.Cumulative || !Delivery.Available(target)) throw new InvalidDataException("Unavailable patch");
+        var file = target.Assets.Single(a => a.Name == target.Inventory);
+        if (file.Size > 32L * 1024 * 1024) throw new InvalidDataException("Oversized inventory");
+        if (cached == null || cached.Length != file.Size || Komp.HashBytes(cached) != file.Sha256)
+        {
+            using var response = Respond(Request(file.Url, FEED_TIMEOUT_MS));
+            using var stream = response.GetResponseStream();
+            using var reader = new BinaryReader(stream);
+            cached = reader.ReadBytes((int)file.Size + 1);
+            if (cached.Length != file.Size || Komp.HashBytes(cached) != file.Sha256)
+                throw new InvalidDataException("Inventory identity mismatch");
+        }
+        Delivery.Resolve(target, Delta.Parse(Encoding.UTF8.GetString(cached).TrimStart('\uFEFF')));
+        return cached;
     }
 
     static bool Flag(Dictionary<string, object> d, string key) => d.TryGetValue(key, out var v) && v is bool b && b;
@@ -504,8 +525,7 @@ static class SelfUpdate
             try
             {
                 TryDelete(self + BAD);
-                File.Move(self, self + BAD);
-                File.Move(old, self);
+                File.Replace(old, self, self + BAD);
                 TryDelete(mark);
                 Process.Start(new ProcessStartInfo(self) { WorkingDirectory = Path.GetDirectoryName(self), UseShellExecute = false });
                 return true;
@@ -666,10 +686,16 @@ static class SelfUpdate
                 MetalWindow.Log("лаунчер " + release.Number + ": контрольная сумма не совпала, прежний оставлен");
                 return Ui.T("s.digest.bad");
             }
+            // The release digest identifies the bytes, independently of their embedded version.
+            var identity = FileVersionInfo.GetVersionInfo(fresh);
+            if (identity.FileDescription != "Krinik Oblivion Launcher" || identity.ProductName != "Krinik Oblivion Mod Pack" ||
+                Feed.ParseVersion(identity.ProductVersion) != release.Number)
+            {
+                TryDelete(fresh);
+                return Ui.F("s.wrong.version", release.Number);
+            }
             if (File.Exists(old)) File.Delete(old);
-            File.Move(self, old);
-            try { File.Move(fresh, self); }
-            catch { File.Move(old, self); throw; }
+            File.Replace(fresh, self, old);
             int me = Process.GetCurrentProcess().Id;
             using (var ready = new EventWaitHandle(false, EventResetMode.ManualReset, ReadyName(me)))
             {
@@ -715,12 +741,17 @@ static class SelfUpdate
         }
     }
 
+    // The original executable still runs from .old. ReplaceFile needs write access
+    // to its source, whereas a same-volume rename needs only rename access.
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    static extern bool MoveFileEx(string from, string to, int flags);
     static string RollBack(string self, string old, string fresh, string said)
     {
         try
         {
-            if (File.Exists(self)) File.Move(self, fresh);
-            File.Move(old, self);
+            const int ReplaceExisting = 1, WriteThrough = 8;
+            if (!MoveFileEx(old, self, ReplaceExisting | WriteThrough))
+                throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
             try { File.Delete(fresh); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             return said;
         }
@@ -986,6 +1017,10 @@ sealed class BuildUpdate
             if (GameRunning()) return Ui.F("u.game.running", press);
             if (Children.AnyAlive) return Ui.F("u.console", press);
             using var transfer = Local == null || ByManifest ? LockTransfer(GameDir) : null;
+            if (File.Exists(Komp.At(GameDir, Komp.Pending))) return Ui.T("i.recover.first");
+            var previous = KompPlanner.ReadJournal(GameDir);
+            if (previous != null && Feed.ParseVersion(previous.Version) > Feed.ParseVersion(Version))
+                return Ui.T("i.changed");
             if (Local == null) RecoverBundle(BundleDir);
             Started = true;
             // Прежняя причина остановки стирается только здесь, после отказов: стёртая до них (в RunJob), она пропадала и на отказе — игрок остановил
@@ -1116,11 +1151,18 @@ sealed class BuildUpdate
             var install = new KompInstall(planner);
             var state = planner.Inspect(GameDir);
             if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
+            if ((previous == null) != (state.Installed == null) ||
+                previous != null && Komp.WriteInstalled(previous) != Komp.WriteInstalled(state.Installed))
+                return Ui.T("i.changed");
             if (state.Status == "unsupported") return Ui.T("u.unsupported");
             if (state.Status == "incomplete" && state.Installed == null) return Ui.T("u.incomplete");
             string target = Target ?? state.Installed?.Profile ?? "full", lang = Language ?? state.Installed?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
             var requestedVoice = Voice ?? (Language == null ? state.Installed?.Voice : null);
-            var plan = planner.PlanVoice(state, "install", target, lang, requestedVoice);
+            job.Enter(Job.Stage.Install);
+            job.ModsDone = job.ModsTotal = 0;
+            var clock = Stopwatch.StartNew();
+            var plan = install.InstallChoice(state, target, lang, requestedVoice,
+                (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
             if (!plan.Applicable)
             {
                 var c = plan.Operations.First(o => o.Kind == "conflict");
@@ -1128,10 +1170,6 @@ sealed class BuildUpdate
                 return Ui.F("u.conflict", c.Path, c.Reason);
             }
             Voice = plan.Voice;
-            job.Enter(Job.Stage.Install);
-            job.ModsDone = 0; job.ModsTotal = plan.Operations.Length;
-            var clock = Stopwatch.StartNew();
-            install.Apply(state, "install", plan, (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
             MetalWindow.Log($"сборка {Version} ({target} {lang}) разложена из {BundleDir} за {clock.ElapsedMilliseconds} мс: операций {plan.Operations.Length}");
             return null;
         }
@@ -1200,6 +1238,8 @@ sealed class BuildUpdate
             file = Path.Combine(dl, Delta.MANIFEST);
         }
         Directory.CreateDirectory(dl);
+        if (selective && Release.CheckedInventory != null && !File.Exists(file))
+            File.WriteAllBytes(file, Release.CheckedInventory);
         try
         {
             for (int attempt = 1; ; attempt++)

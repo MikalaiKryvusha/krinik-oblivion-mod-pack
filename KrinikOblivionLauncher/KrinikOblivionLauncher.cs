@@ -40,7 +40,7 @@ static class KrinikOblivionLauncher
     internal static readonly Color Ink = Metal.Html("#f7ecd6"), Muted = Metal.Html("#e4d6bd"), Gold = Metal.Html("#f2c977");
 
     internal const string REPORT_CMD = "collect_report.cmd";
-    // Проверка без браузера: KRINIK_LAUNCHER_DRY=1 — ссылки и запуски пишутся в журнал, а не открываются. У игрока этой переменной нет.
+    // Dry mode suppresses external UI launches. Install and self-update test hosts still need disposable roots.
     internal static readonly bool Dry = Environment.GetEnvironmentVariable("KRINIK_LAUNCHER_DRY") == "1";
 
     [STAThread]
@@ -349,8 +349,14 @@ sealed class Launcher
         if (MetalWindow.SnapshotMode && SetupDialog.SnapshotScreen != null) Form.Load += (s, e) => Form.BeginInvoke((Action)OpenForSnapshot);
         gameNotes.Click += (s, e) => KrinikOblivionLauncher.Open(Bundle.GameNotes(here));
         packNotes.Click += (s, e) => KrinikOblivionLauncher.Open(BuildRelease()?.Page is string page && page.Length > 0 ? page : feed?.Build?.Page ?? Feed.LatestBuildPage);
-        plate.BuildButton.Click += (s, e) => UpdateBuild();
-        plate.LauncherButton.Click += (s, e) => UpdateLauncher();
+        plate.BuildButton.Click += (s, e) => RecheckOffer(false);
+        plate.LauncherButton.Click += (s, e) => RecheckOffer(true);
+        Form.KeyPreview = true;
+        Form.KeyDown += (s,e) =>
+        {
+            if (e.KeyCode == Keys.F5 && feedDone && job == null && !chooser.Visible)
+            { e.Handled = true; ReadFeedAsync(); }
+        };
         chooser.Ok.Click += (s, e) => Picked();
         chooser.List.Chosen += Picked;
         chooser.List.AccessibleRole = AccessibleRole.List;
@@ -484,7 +490,6 @@ sealed class Launcher
 
     string LocalGuide(ReleaseNumber release, string name)
     {
-        bool installed = game?.Kind == CopyKind.Krinik;
         var dirs = new List<string>();
         if (game != null)
         {
@@ -500,7 +505,7 @@ sealed class Launcher
         try
         {
             var file = Path.Combine(State.Dir(), name);
-            if (installed && release == Feed.ParseVersion(BuildInfo.PackVersion))
+            if (release == Feed.ParseVersion(BuildInfo.PackVersion))
                 return ExtractResource("guide.pdf", file);
             return IsPdf(file) ? file : null;
         }
@@ -562,6 +567,7 @@ sealed class Launcher
 
     void OpenFeedback()
     {
+        if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: feedback"); return; }
         try
         {
             var exe = FeedbackProgram();
@@ -662,6 +668,10 @@ sealed class Launcher
             // Сборка в запретной папке (never.txt): «Играть» и «Удалить сборку» остаются, плашки обновления нет — каждое «Обновить сборку» кончалось бы
             // отказом u.never (судья 2026-11-20, круг 3, находка 4). [NOT-TESTED]
             if (Games.Never(game.Dir)) r = null;
+            if (feedDone && r != null && r.Cumulative && !r.CheckingInventory && !r.RejectedInventory &&
+                r.CheckedInventory == null && Feed.Newer(r.Number, installed) && feed?.Launcher != null &&
+                !Feed.Newer(feed.Launcher.Number, BuildInfo.LauncherVersion) && Delivery.Available(r))
+                CheckPatchAsync(r);
             if (feedDone && r != null && Feed.Newer(r.Number, installed) &&
                 Delivery.Decide(feed, BuildInfo.LauncherVersion, r, installed) != Delivery.Action.Unavailable)
             { id = "update"; plateBuild = r; }
@@ -907,20 +917,75 @@ sealed class Launcher
         if (copies.Count == 1) { game = copies[0]; Games.Choose(game.Dir); }
     }
 
-    void ReadFeedAsync()
+    void CheckPatchAsync(Feed.Release target)
+    {
+        target.CheckingInventory = true;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            byte[] data = null;
+            try { data = Feed.CheckInventory(target, null); }
+            catch (Exception ex) { MetalWindow.Log("Patch unavailable: " + ex.Message); }
+            OnUi(() =>
+            {
+                target.CheckingInventory = false;
+                target.CheckedInventory = data;
+                target.RejectedInventory = data == null;
+                if (target == BuildRelease() && job == null) Refresh();
+            });
+        });
+    }
+
+    void RecheckOffer(bool launcher)
+    {
+        if (!feedDone || job != null || chooser.Visible || searching) return;
+        var pack = BuildRelease();
+        var shown = launcher ? feed?.Launcher : pack;
+        var folder = game?.Dir;
+        var installed = game?.BuildVersion;
+        if (shown == null) return;
+        ReloadFeed(() =>
+        {
+            if (folder != game?.Dir || installed != game?.BuildVersion || chooser.Visible || searching ||
+                setup.IsOpen || ask.IsOpen || aboutBox.IsOpen || job != null) return;
+            var fresh = launcher ? feed?.Launcher : BuildRelease();
+            if (fresh?.Tag != shown.Tag) return;
+            if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: update " + fresh.Tag); return; }
+            if (launcher)
+            {
+                var oldFile = SelfUpdate.LauncherAsset(shown);
+                if (oldFile != null && oldFile.Sha256 == SelfUpdate.LauncherAsset(fresh)?.Sha256) UpdateLauncher();
+            }
+            else if (fresh.Assets.Find(a => a.Name == fresh.Inventory)?.Sha256 ==
+                     shown.Assets.Find(a => a.Name == shown.Inventory)?.Sha256) UpdateBuild();
+        }, pack);
+    }
+
+    void ReadFeedAsync() => ReloadFeed(null, null);
+
+    void ReloadFeed(Action after, Feed.Release previous)
     {
         feedDone = false;
         if (searching || job != null) { } else Refresh();
         ThreadPool.QueueUserWorkItem(_ =>
         {
             var answer = KrinikOblivionLauncher.ReadFeed();
+            if (previous?.CheckedInventory != null && answer?.Launcher != null &&
+                !Feed.Newer(answer.Launcher.Number, BuildInfo.LauncherVersion))
+            {
+                var fresh = answer.BuildFor(previous.GameFingerprint);
+                if (fresh?.Tag == previous.Tag && fresh.Cumulative)
+                {
+                    try { fresh.CheckedInventory = Feed.CheckInventory(fresh, previous.CheckedInventory); }
+                    catch (Exception ex) { fresh.RejectedInventory = true; MetalWindow.Log(ex.Message); }
+                }
+            }
             OnUi(() =>
             {
                 feed = answer; feedDone = true;
                 MetalWindow.Log($"лента: сборок {answer?.Builds.Count ?? 0}, новейшая {answer?.Build?.Number?.ToString() ?? "—"} (у нас {PackShown()}), " +
                                 $"для этой игры {BuildRelease()?.Number?.ToString() ?? "—"}, лаунчер {answer?.Launcher?.Number?.ToString() ?? "—"} (у нас {BuildInfo.LauncherVersion})");
                 if (chooser.Visible) FillChooser();
-                if (job == null) Refresh();
+                if (job == null) { Refresh(); after?.Invoke(); }
             });
         });
     }
@@ -1053,6 +1118,7 @@ sealed class Launcher
         {
             bool started = KompInstall.Launch(game.Dir, exe =>
             {
+                if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: play " + exe); return true; }
                 MetalWindow.Log("запуск игры: " + exe);
                 using (var child = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true }))
                     return child != null;
@@ -1266,6 +1332,9 @@ sealed class Launcher
     void SetupInstall(SetupChoice c)
     {
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
+        game = Games.Describe(game.Dir);
+        if (game.Kind == CopyKind.Krinik || game.Kind == CopyKind.Interrupted || game.Kind == CopyKind.InvalidJournal)
+        { Refresh(); return; }
         if (installingLocal)
         {
             if (game.Kind == CopyKind.Krinik || job != null) return;
@@ -1354,6 +1423,7 @@ sealed class Launcher
 
     void UpdateBuild()
     {
+        if (game != null && job == null) game = Games.Describe(game.Dir);
         var r = BuildRelease();
         if (!feedDone || r == null || job != null || searching || chooser.Visible ||
             game?.Kind != CopyKind.Krinik || Games.Never(game.Dir) ||
@@ -2227,8 +2297,8 @@ sealed class MetalButton : Button
                 TextRenderer.DrawText(g, Text, Font, text, ink, flags);
             }
         }
-        // Пунктир фокуса Conan ложится на бумажную плашку поперёк надписи (снимок 22:35) — в виде Обливиона его нет. [NOT-TESTED]
-        if (Focused && ShowFocusCues && !Skin.On)
+        // Keep the keyboard focus cue inside the button edge.
+        if (Focused && ShowFocusCues)
             using (var pen = new Pen(Color.FromArgb(150, Gold && Enabled ? Metal.Html("#2a1606") : Metal.Html("#f6e4bc")), 1f) { DashStyle = DashStyle.Dot })
                 g.DrawRectangle(pen, Rectangle.Inflate(Rectangle.Round(face), -(int)(3 * scale), -(int)(3 * scale)));
     }
@@ -2672,7 +2742,7 @@ sealed class MetalWindow : Form
     {
         base.OnMouseClick(e);
         int i = e.Button == MouseButtons.Left ? LinkAt(e.Location) : -1;
-        if (i >= 0) Process.Start(new ProcessStartInfo(links[i].Url) { UseShellExecute = true });
+        if (i >= 0) KrinikOblivionLauncher.OpenTarget(links[i].Url);
     }
 
     // Масштаб окна — Windows (DPI своего монитора) или стенд: снимок и кадры раскладываются под заданный DPI.
@@ -2779,9 +2849,9 @@ sealed class MetalWindow : Form
         {
             float s = Zoom;
             int w = Px(WIN_W), h = Px(WIN_H);
-            foreach (var b in parts) SetPixelFont(b, BUTTON_FONT * s);
+            if (!Skin.On) foreach (var b in parts) if (b != gold) SetPixelFont(b, BUTTON_FONT * s);
             // Длинная надпись золотой кнопки — кеглем 22 вместо 28 (макет: .gold.long у надписи длиннее 8 букв).
-            if (gold != null) SetPixelFont(gold, (gold.Text.Length > 8 ? INSTALL_FONT : PLAY_FONT) * s);
+            if (!Skin.On && gold != null) SetPixelFont(gold, (gold.Text.Length > 8 ? INSTALL_FONT : PLAY_FONT) * s);
             string hk = string.Join("|", s, Title, GameName, GameVersion, PackVersion, gameNotes?.Text, packNotes?.Text);
             if (hk != headKey)
             {
@@ -2991,7 +3061,7 @@ sealed class MetalWindow : Form
     static Padding ScalePadding(Padding p, float s) =>
         new Padding((int)Math.Round(p.Left * s), (int)Math.Round(p.Top * s), (int)Math.Round(p.Right * s), (int)Math.Round(p.Bottom * s));
 
-    static void SetPixelFont(Control c, float px)
+    internal static void SetPixelFont(Control c, float px)
     {
         if (c.Font.Unit == GraphicsUnit.Pixel && Math.Abs(c.Font.Size - px) < .01f) return;
         c.Font = new Font("Georgia", px, FontStyle.Bold, GraphicsUnit.Pixel);

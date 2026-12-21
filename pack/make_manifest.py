@@ -219,7 +219,11 @@ def group_small(export, small, previous):
     for p in data["profiles"] + data.get("voiceVariants", []):
         key = (p["id"], p["language"], p.get("voice", "original"))
         for ref in p["artifacts"]:
-            consumers.setdefault(data["artifacts"][ref]["source"], set()).add(key)
+            source = data["artifacts"][ref]["source"]
+            # The archive-based 0.1.0 builder prefixes every source while exporting.
+            if data.get("release") == "0.1.0" and "archives" in data and not source.startswith("payload/"):
+                source = "payload/" + source
+            consumers.setdefault(source, set()).add(key)
     reused = {e["sha256"] for e in previous["files"]} if previous else set()
     grouped = {}
     for rel, path, sha in small:

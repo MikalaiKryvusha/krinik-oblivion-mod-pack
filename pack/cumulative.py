@@ -101,7 +101,18 @@ def validate_catalog(folder, manifest):
     catalog = json.loads(raw)
     if catalog.get("release") != manifest["version"] or not catalog.get("profiles"):
         raise ValueError("Wrong catalog release or missing profiles")
-    for profile in catalog["profiles"] + catalog.get("voiceVariants", []):
+    fingerprint = catalog.get("executableSha256", "")
+    if not re.fullmatch("[a-f0-9]{64}", fingerprint):
+        raise ValueError("Invalid catalog game fingerprint")
+    profiles = catalog["profiles"] + catalog.get("voiceVariants", [])
+    expected = {(e, lang, voice) for e in ("fixed", "full") for lang in ("ru", "en")
+                for voice in ("original", "SynthVoiceRu")}
+    actual = {(p.get("id"), p.get("language"), p.get("voice")) for p in profiles}
+    if (actual != expected or len(profiles) != len(expected) or len(catalog["profiles"]) != 4 or
+            any((p["language"] == "ru") != (p["voice"] == "SynthVoiceRu") for p in catalog["profiles"])):
+        raise ValueError("Invalid catalog profile matrix")
+    for profile in profiles:
+        destinations = set()
         if not profile.get("artifacts"):
             raise ValueError("Empty catalog profile")
         for key in profile["artifacts"]:
@@ -110,6 +121,37 @@ def validate_catalog(folder, manifest):
             if (not entry or item["source"] != "payload/" + item["sha256"] or
                     entry["size"] != item["size"] or entry["sha256"] != item["sha256"]):
                 raise ValueError(f"Missing or mismatched catalog payload: {key}")
+            dest = item["path"].casefold()
+            if dest in destinations:
+                raise ValueError(f"Duplicate catalog destination: {dest}")
+            destinations.add(dest)
+        launch = (profile.get("launch") or "OblivionRemastered.exe").casefold()
+        if not launch.endswith(".exe") or launch != "oblivionremastered.exe" and launch not in destinations:
+            raise ValueError("Invalid catalog launch entry")
+    return catalog
+
+
+def verify_members(manifest, full, base):
+    """Reconstruct every ZIP member from its declared transport before publishing."""
+    grouped = {}
+    inherited = set(manifest.get("base", {}).get("assets", []))
+    for row in manifest["files"]:
+        if "group" in row:
+            grouped.setdefault(row["group"], []).append(row)
+    for name, rows in grouped.items():
+        folder = base if name in inherited else full
+        with zipfile.ZipFile(folder / name) as archive:
+            members = archive.namelist()
+            if len(members) != len(set(members)):
+                raise ValueError(f"Duplicate member in {name}")
+            for row in rows:
+                try:
+                    info = archive.getinfo(row["path"])
+                except KeyError as error:
+                    raise ValueError(f"Missing member in {name}") from error
+                with archive.open(info) as stream:
+                    if info.file_size != row["size"] or hashlib.file_digest(stream, "sha256").hexdigest() != row["sha256"]:
+                        raise ValueError(f"Invalid member in {name}")
 
 
 def release_notes(body, manifest):
@@ -131,12 +173,17 @@ def stage(full, base, out, notes=None):
     target = json.loads((full / "manifest.json").read_bytes())
     original = (base / "manifest.json").read_bytes() if base else None
     final = plan(original, target)
-    validate_catalog(full, final)
+    catalog = validate_catalog(full, final)
+    verify_members(final, full, base)
     notes_out = out.with_name(out.name + ".notes.md")
     if notes:
         if notes_out.exists():
             raise ValueError(f"Existing release notes: {notes_out}")
-        text = release_notes(notes.read_text("utf8"), final)
+        body = notes.read_text("utf8")
+        text = release_notes(body, final)
+        marker = f'<!-- krinik-game: {catalog["gameVersion"]} sha256:{catalog["executableSha256"]} -->'
+        if not body.startswith(marker) or "<!-- krinik-voice: independent -->" not in body:
+            raise ValueError("Release notes do not identify the catalog game and voice choices")
         if notes.resolve().is_relative_to(out.resolve()):
             raise ValueError("Store release notes outside the asset directory")
     inherited = set(final.get("base", {}).get("assets", []))

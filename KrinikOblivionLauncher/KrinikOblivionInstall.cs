@@ -479,14 +479,37 @@ sealed class KompPlanner
     public KompPlan Plan(KompGame game, string intent, string target, string language) =>
         PlanVoice(game, intent, target, language, null);
 
-    public KompPlan PlanVoice(KompGame game, string intent, string target, string language, string voice)
+    public KompPlan PlanVoice(KompGame game, string intent, string target, string language, string voice) =>
+        PlanSnapshot(game, intent, target, language, voice, out _);
+
+    internal KompPlan PlanSnapshot(KompGame game, string intent, string target, string language, string voice, out KompInstalled receipt)
     {
         bool validateReceipt = game.Status == "incomplete" &&
             ((intent == "remove" && target == "clean") || (intent == "install" && game.Installed != null));
         if (catalog == null || game.Root == null || !(game.Status == "ready" || game.Status == "installed" || game.Status == "outdated" || validateReceipt))
             throw new InvalidOperationException(Ui.T("i.pick.supported"));
         var current = Inspect(game.Root);
+        receipt = current.Installed;
+        if ((receipt == null) != (game.Installed == null) ||
+            receipt != null && Komp.WriteInstalled(receipt) != Komp.WriteInstalled(game.Installed))
+            throw new InvalidOperationException(Ui.T("i.changed"));
+        if (intent == "install" && current.Status == "outdated" && Komp.IsDigest(receipt?.RecipeId))
+        {
+            // Validate ownership against the original recipe when it is still in the local cache.
+            var map = Launcher.InstalledMap(game.Root, BundleDir);
+            if (map != null)
+            {
+                var old = Load(map);
+                var original = old.Profile(receipt.Profile, receipt.Language, receipt.Voice);
+                if (old.RecipeId != receipt.RecipeId || original == null ||
+                    !old.ValidJournal(game.Root, receipt, original, true, metadataOnly: true))
+                    throw new InvalidDataException(Ui.T("i.bad.receipt"));
+            }
+        }
         if (current.Status != game.Status || !Komp.Matches(current.Fingerprint, game.Fingerprint)) throw new InvalidOperationException(Ui.T("i.changed"));
+        if (intent == "install" && current.Installed != null &&
+            ReleaseNumber.Parse(current.Installed.Version) > ReleaseNumber.Parse(catalog.Release))
+            throw new InvalidOperationException(Ui.T("i.changed"));
         if (validateReceipt)
         {
             // Validate every journal claim against this exact recipe before accepting absent pack-only files.
@@ -511,7 +534,7 @@ sealed class KompPlanner
             Komp.CheckArtifactPath(path);
             wanted.TryGetValue(path, out var item);
             installed.TryGetValue(path, out var prior);
-            work.Add(Compare(game.Root, path, item, prior));
+            work.Add(Compare(game.Root, path, item, prior, current.Status == "installed"));
         }
         var shipped = new HashSet<string>(catalog.Profiles.SelectMany(p => p.Plugins).Concat(catalog.StockPlugins), StringComparer.OrdinalIgnoreCase);
         var foreign = Directory.EnumerateFiles(Komp.At(game.Root, Komp.Data))
@@ -525,11 +548,12 @@ sealed class KompPlanner
         };
     }
 
-    KompOperation Compare(string root, string path, KompArtifact needed, KompInstalledFile prior)
+    KompOperation Compare(string root, string path, KompArtifact needed, KompInstalledFile prior, bool inspected)
     {
         var target = Komp.At(root, path);
         if (Directory.Exists(target)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.folder") };
-        var current = Komp.TryHash(target);
+        // A full Inspect just verified every installed entry. Never use a startup-only result here.
+        var current = inspected && prior != null ? prior.Sha256 : Komp.TryHash(target);
         var backup = Komp.Originals + path;
         if (prior?.Original != null && !Komp.Matches(Komp.TryHash(Komp.At(root, backup)), prior.Original))
             return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.backup") };
@@ -563,17 +587,31 @@ sealed class KompInstall
     public KompInstall(KompPlanner planner) { this.planner = planner; }
 
     // progress(сделано, всего) — для полосы «Устанавливаем сборку»: операции плана, затем записи файлов.
-    public KompGame Apply(KompGame game, string intent, KompPlan confirmed, Action<int, int> progress = null)
+    public KompGame Apply(KompGame game, string intent, KompPlan confirmed, Action<int, int> progress = null) =>
+        ApplyCore(game, intent, confirmed.Target, confirmed.Target == "clean" ? game.Installed.Language : confirmed.Language,
+                  confirmed.Voice, confirmed, progress, out _);
+
+    // Network installation confirms the transfer separately. Build the actual operations
+    // once, under the writer lock. Callers with an explicit plan still compare its key.
+    internal KompPlan InstallChoice(KompGame game, string target, string language, string voice, Action<int,int> progress)
+    {
+        ApplyCore(game, "install", target, language, voice, null, progress, out var plan);
+        return plan;
+    }
+
+    KompGame ApplyCore(KompGame game, string intent, string edition, string language, string voice, KompPlan confirmed,
+                       Action<int,int> progress, out KompPlan applied)
     {
         var root = game.Root ?? throw new InvalidOperationException(Ui.T("i.pick.supported"));
         using (Lock(root))
         {
             if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("i.close.game"));
             if (File.Exists(Komp.At(root, Komp.Pending))) throw new InvalidOperationException(Ui.T("i.recover.first"));
-            var plan = planner.PlanVoice(game, intent, confirmed.Target, confirmed.Target == "clean" ? game.Installed.Language : confirmed.Language, confirmed.Voice);
-            if (!plan.Applicable || plan.Key() != confirmed.Key()) throw new InvalidOperationException(Ui.T("i.changed"));
+            var plan = applied = planner.PlanSnapshot(game, intent, edition, language, voice, out var prior);
+            if (confirmed != null && (!plan.Applicable || plan.Key() != confirmed.Key()))
+                throw new InvalidOperationException(Ui.T("i.changed"));
+            if (!plan.Applicable) return game;
 
-            var prior = planner.Inspect(root).Installed;
             var next = plan.Target == "clean" ? null : planner.Installation(plan, root);
             var oldFiles = (prior?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
             var newFiles = (next?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
@@ -598,7 +636,7 @@ sealed class KompInstall
                     switch (op.Kind)
                     {
                         case "absent": RequireHash(target, null); break;
-                        case "keep": RequireHash(target, oldFile.Sha256); break;
+                        case "keep": break; // Verified by the locked plan and checked again before commit.
                         case "write":
                         case "replace": Stage(changes, work, root, op.Path, op.Kind == "write" ? null : oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256); break;
                         case "remove":

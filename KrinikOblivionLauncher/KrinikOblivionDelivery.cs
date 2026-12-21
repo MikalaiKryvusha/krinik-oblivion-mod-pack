@@ -10,16 +10,26 @@ static class Delivery
     internal static Action Decide(Feed.Answer feed, string current, Feed.Release target, string installed)
     {
         if (feed == null || Feed.ParseVersion(current) == null) return Action.Unavailable;
-        if (feed.Launcher != null && Feed.Newer(feed.Launcher.Number, current))
+        if (feed.Launcher == null) return Action.Unavailable;
+        if (Feed.Newer(feed.Launcher.Number, current))
         {
             // A newer tag without a usable executable cannot unlock a pack upgrade.
             var file = SelfUpdate.LauncherAsset(feed.Launcher);
-            return file != null && Valid(file) &&
+            return file != null && Valid(file) && LauncherUrl(feed.Launcher, file) &&
                 feed.Launcher.Assets.Count(a => string.Equals(a.Name, file.Name, StringComparison.OrdinalIgnoreCase)) == 1
                 ? Action.Launcher : Action.Unavailable;
         }
         if (target == null || !Feed.Newer(target.Number, installed)) return Action.None;
-        return Available(target) ? Action.Pack : Action.Unavailable;
+        if (!Available(target) || target.RejectedInventory) return Action.Unavailable;
+        return target.Cumulative && target.CheckedInventory == null ? Action.Unavailable : Action.Pack;
+    }
+
+    static bool LauncherUrl(Feed.Release release, Feed.Asset file)
+    {
+        var url = new Uri(file.Url);
+        if (url.IsLoopback && KrinikOblivionLauncher.Dry) return true;
+        return url.Host == "github.com" && url.IsDefaultPort &&
+            url.AbsolutePath == "/" + BuildInfo.FeedRepo + "/releases/download/" + release.Tag + "/" + file.Name;
     }
 
     static bool Valid(Feed.Asset file) => file.Size > 0 && Komp.IsDigest(file.Sha256) &&
