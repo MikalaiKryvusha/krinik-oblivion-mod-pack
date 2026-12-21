@@ -696,7 +696,13 @@ static class SelfUpdate
         {
             // Старый .new от прежней попытки мог совпасть с выпуском по размеру — тогда докачка его пропустила бы и сумма не сошлась бы (судья).
             if (File.Exists(fresh)) File.Delete(fresh);
-            Feed.Download(asset.Url, fresh, asset.Size, done => job.Set(done, asset.Size), () => false);
+            // A failed self-update never resumes a partial executable. Refuse predictable
+            // capacity failures before making a request and discard incomplete bytes on a late failure.
+            long free = BuildUpdate.AvailableSpace(self);
+            if (free >= 0 && free < asset.Size)
+                return Ui.F("box.space", Path.GetPathRoot(self).TrimEnd('\\'), Ui.Size(asset.Size), Ui.Size(free));
+            try { Feed.Download(asset.Url, fresh, asset.Size, done => job.Set(done, asset.Size), () => false); }
+            catch { TryDelete(fresh); throw; }
             if (Feed.Sha256(fresh, null, () => false) != asset.Sha256)
             {
                 File.Delete(fresh);
@@ -957,7 +963,7 @@ sealed class BuildUpdate
         return u;
     }
 
-    static long AvailableSpace(string path)
+    internal static long AvailableSpace(string path)
     {
         try { return new DriveInfo(Path.GetPathRoot(path)).AvailableFreeSpace; }
         catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException)
