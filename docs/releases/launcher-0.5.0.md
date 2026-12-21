@@ -2,7 +2,7 @@
 
 ## Русский
 
-**Если лаунчер нашёл папку игры в Steam, но не распознал версию, нажмите «Обновить лаунчер».** После перезапуска вы сможете установить сборку. Если сборка 0.4.1 уже установлена, можно сразу нажать «Играть».
+**Если лаунчер нашёл папку игры в Steam, но не распознал версию, нажмите «Обновить лаунчер».** После перезапуска лаунчер предложит установить сборку. Если сборка 0.4.1 уже установлена, можно сразу нажать «Играть».
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.0/KrinikOblivionLauncher_0.5.0.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.5.0"></a></p>
 
@@ -13,7 +13,7 @@
 ### Что нового
 
 - Лаунчер распознаёт оригинальную версию Oblivion Remastered из Steam.
-- На другой версии игры можно установить сборку. В сводке появится предупреждение.
+- Если версия игры отличается от проверенной, лаунчер показывает предупреждение и разрешает установить сборку.
 - Если Steam ещё устанавливает игру, повторить проверку можно прямо в лаунчере.
 - Путь к игре можно ввести с клавиатуры или вставить из буфера обмена.
 - Если вышли новые версии лаунчера и сборки, кнопка «Обновить сборку» появится после обновления лаунчера.
@@ -21,7 +21,7 @@
 - В настройках сборки можно найти и восстановить пропавшие или изменённые файлы без полной переустановки.
 - Перед заменой изменённых файлов лаунчер сохраняет их резервные копии.
 - Если новый лаунчер не открылся после обновления, вернётся прежняя версия.
-- Если для обновления лаунчера не хватает места на диске, вы узнаете об этом до начала загрузки.
+- Перед загрузкой обновления лаунчер проверяет свободное место на диске и предупреждает, если его не хватает.
 - При повторном запуске лаунчер выводит своё окно на передний план.
 - Окно «О сборке» закрывается быстрее.
 - Отчёт помогает выяснить, почему лаунчер не распознал игру. Путь к файлу остаётся скрытым.
@@ -32,7 +32,7 @@
 
 ## English
 
-**If the launcher found your Oblivion Remastered game folder in Steam but couldn’t identify the game version, click “Update launcher”.** After it restarts, you can install the mod pack. If you already have mod pack 0.4.1, click “Play”.
+**If the launcher found your Oblivion Remastered game folder in Steam but couldn’t identify the game version, click “Update launcher”.** After it restarts, the launcher offers to install the mod pack. If you already have mod pack 0.4.1, click “Play”.
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.0/KrinikOblivionLauncher_0.5.0.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.5.0"></a></p>
 
@@ -43,7 +43,7 @@
 ### What’s new
 
 - The launcher recognizes the original Steam version of Oblivion Remastered.
-- You can install the pack on other game versions. A warning appears in the summary.
+- If the game version differs from the tested version, the launcher displays a warning and still allows installation.
 - If Steam is still installing the game, you can check again right in the launcher.
 - You can type or paste the game folder path.
 - If the launcher and the mod pack both have updates, “Update mod pack” appears after the launcher restarts.
@@ -51,7 +51,7 @@
 - You can restore missing or modified files from “Mod pack settings” without reinstalling the whole pack.
 - The launcher backs up your edited files before replacing them.
 - If the updated launcher fails to open, the previous version is restored.
-- If there isn’t enough disk space for a launcher update, you’ll see a warning before the download starts.
+- The launcher checks free disk space before downloading an update and warns if space is low.
 - Starting the launcher again brings the existing window to the front.
 - The “About” window closes faster.
 - Error reports now help us identify the game executable the launcher found without revealing its location.
