@@ -367,7 +367,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 126 модов, а с английским текстом и оригинальными голосами их 117. Сначала идут моды Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 126 модов, а с английским текстом и оригинальными голосами их 117. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -388,11 +388,11 @@
         "Исправления и загрузчики модов"
       ],
       "russianVoice": "только с русской озвучкой",
-      "krinik": "Моды Криника",
-      "bundled": "Встроенные компоненты",
+      "krinik": "Моды и доработки Криника",
+      "bundled": "Встроенный компонент",
       "builds": {
         "columns": [
-          "Мод",
+          "Название",
           "Что делает",
           "Версия",
           "Дата сборки"
@@ -739,7 +739,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 126 mods with Russian text and voices, or 117 with English text and the original voices. Krinik mods come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 126 mods with Russian text and voices, or 117 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -760,11 +760,11 @@
         "Fixes and mod loaders"
       ],
       "russianVoice": "Russian voices only",
-      "krinik": "Krinik mods",
-      "bundled": "Bundled components",
+      "krinik": "Krinik mods and adaptations",
+      "bundled": "Bundled component",
       "builds": {
         "columns": [
-          "Mod",
+          "Name",
           "What it does",
           "Version",
           "Built"
@@ -818,18 +818,18 @@
   "krinikComponents": [
     {
       "name": "KrinikCast",
-      "ru": "За удачное сотворение заклинания вы получаете опыт его школы, даже если промахнулись.",
-      "en": "Earn experience in the spell’s school when you cast it successfully, even if you miss."
+      "ru": "Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе.",
+      "en": "An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss."
     },
     {
       "name": "KrinikFourRings",
-      "ru": "Наденьте до четырёх колец и сочетайте их чары. Чтобы сменить кольцо, сначала снимите одно из четырёх.",
-      "en": "Wear up to four rings and combine their enchantments. Take one off before equipping a fifth."
+      "ru": "Доработка Unlimited Rings Redux автора Mandrasath. Герой может носить четыре кольца. Чтобы надеть пятое, сначала снимите одно из четырёх.",
+      "en": "An adaptation of Unlimited Rings Redux by Mandrasath. You can wear four rings. Take one off before equipping a fifth."
     },
     {
       "name": "KrinikQuestCompatibility",
-      "ru": "Сохраняет нужные для заданий изменения персонажей из Basic Bounty System и Little Locations при совместной игре с неофициальным патчем.",
-      "en": "Preserves quest-related changes to characters from Basic Bounty System and Little Locations when the unofficial patch is installed."
+      "ru": "Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations.",
+      "en": "A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch."
     }
   ]
 }
