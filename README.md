@@ -41,6 +41,8 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
+Microsoft removed the detection for this file. [Microsoft’s response](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/releases/KrinikOblivionLauncher_0.4.1_Microsoft.md#english)
+
 [Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
 ## What’s new in 0.4.1
@@ -383,6 +385,8 @@ Thank you, and enjoy the game!
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
+
+Microsoft отозвала предупреждение об этом файле. [Ответ Microsoft](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/releases/KrinikOblivionLauncher_0.4.1_Microsoft.md#русский)
 
 [Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.4.1/docs/releases/KrinikOblivionLauncher_0.4.1_Defender.txt)
 
