@@ -308,6 +308,14 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .release-notes:focus-visible { outline: 1px dotted currentColor; outline-offset: -2px; }
 .release-notes:active { color: #8a4319; }
 .update-list.update-notices p, .update-list.update-notices strong { color: #412e1e; text-shadow: none; }
+.pack-waiting .update-requirement {
+  display: block;
+  width: 100%;
+  padding: 9px 0 3px;
+  background: linear-gradient(90deg, transparent, #9e7547 26% 74%, transparent) center top / 87% 1px no-repeat;
+  color: #57391f;
+  font: 500 16px/1.35 var(--serif);
+}
 .update-notices p { color: #eee0be; font: 500 17px var(--serif); margin: 0 0 6px; }
 .update-notices strong { color: #f4d18e; }
 .update-notices .plate {

@@ -21,6 +21,8 @@ const status = `
 const install = '<button class="plate primary" type="button" data-action="install">Установить сборку</button>';
 const route = new URLSearchParams(location.search);
 const previewState = route.get('state');
+// Replay a known pair of releases for the next launcher's KUIPS comparison.
+const priorityDemo = ['notice', 'compact'].includes(route.get('priority'));
 const modes = [
   ['mods', 'Моды'],
   ['updates', 'Обновления'],
@@ -56,7 +58,8 @@ function updateNotices({ packVersion, launcherVersion }) {
   // Prototype 1.1.0. GitHub renders release headings without IDs.
   // The interface picker sets the matching fragment on every language change.
   const notes = tag => `<a class="release-notes" data-tag="${tag}" target="_blank" rel="noopener noreferrer">Что нового</a>`;
-  if (packVersion) notices.push(`
+  const waiting = priorityDemo && packVersion && launcherVersion;
+  if (packVersion && !waiting) notices.push(`
     <li><p>Новая версия сборки <strong>${packVersion}</strong></p>
     <button class="plate" type="button" data-action="pack-update">Обновить сборку</button>
     ${notes('v' + packVersion)}</li>`);
@@ -64,13 +67,19 @@ function updateNotices({ packVersion, launcherVersion }) {
     <li><p>Новая версия лаунчера <strong>${launcherVersion}</strong></p>
     <button class="plate" type="button" data-action="launcher-update">Обновить лаунчер</button>
     ${notes('launcher-v' + launcherVersion)}</li>`);
+  if (waiting && route.get('priority') === 'notice') notices.push(`
+    <li class="pack-waiting">
+      <p>Новая версия сборки <strong>${packVersion}</strong></p>
+      <span class="update-requirement">Требуется обновление лаунчера</span>
+      ${notes('v' + packVersion)}
+    </li>`);
   return notices.length
     ? `<ul class="update-notices update-list" aria-label="Доступные обновления">${notices.join('')}</ul>`
     : '';
 }
 
 function stronghold() {
-  const installed = ['installed', 'installed-updates', 'pack-update'].includes(previewState);
+  const installed = priorityDemo || ['installed', 'installed-updates', 'pack-update'].includes(previewState);
   // Николай 2026-12-11 22:58 (кадр окна 0.2.0) и 22:59 «другие убирай»: у установленной сборки один расклад — «⚙ Настройки сборки» узкой
   // плашкой по центру над «Играть»; варианты «Две кнопки рядом» и «Играть и шестерёнка» сняты с листа.
   const playButton = '<button class="plate primary menu-play" type="button" data-action="play">Играть</button>';
@@ -81,9 +90,9 @@ function stronghold() {
   const publishedExample = route.get('example') === 'published';
   return `
     <div class="stronghold-heading">
-      ${brand(publishedExample ? '0.3.0' : '0.4.0')}
+      ${brand(priorityDemo && previewState === 'installed' ? '0.4.1' : publishedExample ? '0.3.0' : '0.4.0')}
       ${updateNotices({ packVersion: matchPackUpdate ? (publishedExample ? '0.4.0' : '0.4.1') : null,
-        launcherVersion: hasLauncherUpdate ? (publishedExample ? '0.4.0' : '1.1.0') : null })}
+        launcherVersion: hasLauncherUpdate ? (priorityDemo ? '0.4.1' : publishedExample ? '0.4.0' : '1.1.0') : null })}
     </div>
     <div class="stronghold-status">
       <div class="window-controls" aria-hidden="true">
@@ -91,7 +100,7 @@ function stronghold() {
         <span class="window-control"><span class="window-icon icon-minimize"></span></span>
         <span class="window-control"><span class="window-icon icon-close"></span></span>
       </div>
-      <p class="launcher-version">Лаунчер <span>${publishedExample ? '0.3.0' : hasLauncherUpdate ? '0.4.0' : '1.1.0'}</span></p>
+      <p class="launcher-version">Лаунчер <span>${publishedExample ? '0.3.0' : hasLauncherUpdate ? '0.4.0' : priorityDemo ? '0.4.1' : '1.1.0'}</span></p>
     </div>
     ${actionMenu || `<div class="rail" aria-label="Установка и действия со сборкой">
       <div class="install-status${installed ? ' installed-status' : ''}">
@@ -397,6 +406,14 @@ previewRoot.addEventListener('click', event => {
   if (!button) return;
   const launcher = button.closest('.launcher');
   const { action } = button.dataset;
+  if (priorityDemo && ['launcher-update', 'pack-update'].includes(action)) {
+    const next = new URL(location.href);
+    const pendingPack = previewState === 'installed-updates';
+    next.searchParams.set('state', pendingPack ? 'pack-update' : 'installed');
+    next.searchParams.set('ui', document.documentElement.lang);
+    location.assign(next);
+    return;
+  }
   if (action === 'setup') {
     showSetup(launcher);
   } else if (action === 'install' && launcher.matches('.stronghold')) {

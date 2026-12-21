@@ -12,6 +12,7 @@
   const savedLanguage = new URLSearchParams(location.search).get('ui') || localStorage.getItem('komp.interfaceLanguage');
   let language = ['ru', 'en'].includes(savedLanguage) ? savedLanguage : (navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en');
   const labels = new Map(Object.entries({
+    'Требуется обновление лаунчера':'Launcher update required',
     'Что нового':'What’s new', 'Язык текста':'Text language', 'Руководство':'Guide',
     'Новая версия сборки':'New mod pack version', 'Новая версия лаунчера':'New launcher version',
     'Английская (оригинал)':'English (original)', 'Русская (SynthVoiceRu)':'Russian (SynthVoiceRu)',
