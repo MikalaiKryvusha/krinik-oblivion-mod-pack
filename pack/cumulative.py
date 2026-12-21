@@ -85,6 +85,19 @@ def verify(folder, required):
                 raise ValueError(f"Corrupt {name}")
 
 
+def check_destination(path):
+    """Mirror Komp.CheckArtifactPath before producing player-facing assets."""
+    if (not path.startswith(("OblivionRemastered/", "MagicLoader/", "KrinikOblivionModPack/")) or
+            path.casefold() == "oblivionremastered/binaries/win64/oblivionremastered-win64-shipping.exe"):
+        raise ValueError(f"Outside the managed game paths: {path}")
+    for part in path.split("/"):
+        stem = part.partition(".")[0].rstrip().upper()
+        if (not part or part.endswith((" ", ".")) or re.search(r'[\x00-\x1f<>:"\\|?*]', part) or
+                "~" in part and part != "~mods" or
+                re.fullmatch(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³]", stem)):
+            raise ValueError(f"Invalid Windows destination: {path}")
+
+
 def validate_catalog(folder, manifest):
     """Match the actual staged catalog to the final payload, including voice variants."""
     files = {f["path"]: f for f in manifest["files"]}
@@ -104,6 +117,8 @@ def validate_catalog(folder, manifest):
     fingerprint = catalog.get("executableSha256", "")
     if not re.fullmatch("[a-f0-9]{64}", fingerprint):
         raise ValueError("Invalid catalog game fingerprint")
+    for item in catalog["artifacts"].values():
+        check_destination(item["path"])
     profiles = catalog["profiles"] + catalog.get("voiceVariants", [])
     expected = {(e, lang, voice) for e in ("fixed", "full") for lang in ("ru", "en")
                 for voice in ("original", "SynthVoiceRu")}
@@ -135,12 +150,22 @@ def validate_catalog(folder, manifest):
 
 
 def verify_members(manifest, full, base):
-    """Reconstruct every ZIP member from its declared transport before publishing."""
+    """Check assembled content using the staged files and the actual inherited units."""
     grouped = {}
     inherited = set(manifest.get("base", {}).get("assets", []))
     for row in manifest["files"]:
         if "group" in row:
             grouped.setdefault(row["group"], []).append(row)
+        elif "parts" in row:
+            assembled = hashlib.sha256()
+            for part in row["parts"]:
+                asset = part["asset"]
+                folder = base if asset in inherited else full
+                with (folder / asset).open("rb") as stream:
+                    while block := stream.read(1024 * 1024):
+                        assembled.update(block)
+            if assembled.hexdigest() != row["sha256"]:
+                raise ValueError(f"Invalid assembled file: {row['path']}")
     for name, rows in grouped.items():
         folder = base if name in inherited else full
         with zipfile.ZipFile(folder / name) as archive:
@@ -201,7 +226,6 @@ def stage(full, base, out, notes=None):
     if "requiredOperations" in final and final["requiredOperations"] != required:
         raise ValueError("The manifest and catalog operations differ")
     final = dict(final, requiredOperations=required)
-    verify_members(final, full, base)
     notes_out = out.with_name(out.name + ".notes.md")
     if notes:
         if notes_out.exists():
@@ -229,6 +253,7 @@ def stage(full, base, out, notes=None):
                 raise ValueError(name)
             shutil.copyfile(full / name, folder / name)
         verify(folder, send)
+        verify_members(final, folder, base)
         meta = json.dumps(final, ensure_ascii=False, separators=(",", ":")).encode()
         (folder / ("cumulative.json" if base else "manifest.json")).write_bytes(meta)
         if notes:

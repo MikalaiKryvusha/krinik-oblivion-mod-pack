@@ -430,6 +430,46 @@ sealed class KompPlanner
     // Программа запуска — из карты; карта её не называет — исполняемый файл игры.
     static string LaunchEntry(KompProfile profile, KompInstalledFile[] files) => profile.Launch ?? Komp.Bootstrap;
 
+    // Multiple releases can be cached. Match the journal before offering to change the installed edition.
+    internal static string InstalledMap(string root, string local)
+    {
+        KompInstalled journal;
+        try { journal = KompPlanner.ReadJournal(root); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                    ex is ArgumentException || ex is InvalidOperationException)
+        { MetalWindow.Log("Ошибка чтения журнала: " + ex.Message); return null; }
+        if (journal == null) return null;
+        var dirs = new List<string>();
+        try { dirs.AddRange(Directory.GetDirectories(root, "Krinik_*")); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log("Ошибка чтения папок сборки: " + ex.Message); }
+        if (BuildUpdate.LocalBundle(local) != null) dirs.Add(local);
+        // A hand-unpacked copy can lack the downloader marker. Accept the canonical
+        // directory only when its catalogue matches the digest in the installed receipt.
+        // [TESTED: 2026-12-20 · komp110_extension.py, InstalledMap without a marker]
+        var number = Feed.ParseVersion(journal.Version);
+        string canonical = number != null && Komp.IsDigest(journal.RecipeId) ? Delta.Stem(number) : null;
+        foreach (var dir in dirs)
+        {
+            if (dir != local && !string.Equals(Path.GetFileName(dir), canonical, StringComparison.OrdinalIgnoreCase) &&
+                !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
+            try
+            {
+                var file = Path.Combine(dir, "catalog.json");
+                if (!File.Exists(file)) continue;
+                if (Komp.IsDigest(journal.RecipeId))
+                {
+                    if (Komp.Matches(Komp.Hash(file), journal.RecipeId)) return dir;
+                }
+                else if (KompPlanner.Load(dir).Release == journal.Version) return dir;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                        ex is ArgumentException || ex is InvalidOperationException)
+            { MetalWindow.Log("Ошибка чтения карты: " + ex.Message); }
+        }
+        return null;
+    }
+
     public static KompInstalled ReadJournal(string root)
     {
         var journal = Komp.At(root, Komp.Journal);
@@ -575,7 +615,7 @@ sealed class KompPlanner
         if (intent == "install" && current.Status == "outdated" && Komp.IsDigest(receipt?.RecipeId))
         {
             // Validate ownership against the original recipe when it is still in the local cache.
-            var map = Launcher.InstalledMap(game.Root, BundleDir);
+            var map = InstalledMap(game.Root, BundleDir);
             if (map != null)
             {
                 var old = Load(map);

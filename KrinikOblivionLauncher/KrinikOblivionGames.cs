@@ -89,13 +89,27 @@ static class Games
     // Отпечаток игры: SHA-256 исполняемого файла (160 МБ, ≈ 0,3 с через SHA256Cng). Describe зовётся на каждом Refresh окна, поэтому отпечаток
     // запоминается по (путь, размер, время записи) в памяти и в папке состояния (fingerprints.txt: строка «ключ|отпечаток»); прочитанный файл другого
     // размера или времени — пересчёт. Эффективность: один хеш на копию игры за всю жизнь её исполняемого файла. [NOT-TESTED]
+    static string FingerprintKey(string shipping)
+    {
+        try
+        {
+            var fi = new FileInfo(shipping);
+            return fi.Exists ? shipping.ToLowerInvariant() + "|" + fi.Length + "|" + fi.LastWriteTimeUtc.Ticks : null;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return null; }
+    }
+
+    internal static bool HasCachedFingerprint(string dir, string expected)
+    {
+        var key = FingerprintKey(Path.Combine(dir, SHIPPING));
+        lock (scanned) return key != null && scanned.TryGetValue(key, out var digest) && Komp.Matches(expected, digest);
+    }
+
     public static string ReadFingerprint(string dir)
     {
         var shipping = Path.Combine(dir, SHIPPING);
-        if (!File.Exists(shipping)) return null;
-        string key;
-        try { var fi = new FileInfo(shipping); key = shipping.ToLowerInvariant() + "|" + fi.Length + "|" + fi.LastWriteTimeUtc.Ticks; }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return null; }
+        string key = FingerprintKey(shipping);
+        if (key == null) return null;
         lock (scanned)
         {
             if (scanned.Count == 0) LoadFingerprints();

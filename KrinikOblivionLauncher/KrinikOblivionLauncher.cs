@@ -1032,8 +1032,12 @@ sealed class Launcher
 
     void ReloadFeed(Action after, Feed.Release previous)
     {
+        // A paused selection belongs only to the offer the player saw. Reloading
+        // may change the inventory or voice options even if the tag stays the same.
+        chosen = null;
+        var selected = game;
         feedDone = false;
-        if (searching || job != null) { } else Refresh();
+        if (!searching && job == null) Refresh();
         ThreadPool.QueueUserWorkItem(_ =>
         {
             var answer = KrinikOblivionLauncher.ReadFeed();
@@ -1047,13 +1051,24 @@ sealed class Launcher
                     catch (Exception ex) { fresh.RejectedInventory = true; fresh.Unsupported = ex is Delta.UnsupportedOperations; MetalWindow.Log(ex.Message); }
                 }
             }
+            // Steam can replace Shipping while this window is open. Re-read the
+            // selected copy off the UI thread and discard a superseded result.
+            GameCopy refreshed = null;
+            try { if (selected != null) refreshed = Games.Describe(selected.Dir); }
+            catch (Exception ex) { MetalWindow.Log("Game refresh: " + ex.Message); }
             OnUi(() =>
             {
+                bool current = job == null && !searching && game == selected && refreshed != null;
+                if (current) game = refreshed;
                 feed = answer; feedDone = true;
                 MetalWindow.Log($"лента: сборок {answer?.Builds.Count ?? 0}, новейшая {answer?.Build?.Number?.ToString() ?? "—"} (у нас {PackShown()}), " +
                                 $"для этой игры {BuildRelease()?.Number?.ToString() ?? "—"}, лаунчер {answer?.Launcher?.Number?.ToString() ?? "—"} (у нас {BuildInfo.LauncherVersion})");
                 if (chooser.Visible) FillChooser();
-                if (job == null) { RefreshGame(); after?.Invoke(); }
+                if (job == null)
+                {
+                    Refresh();
+                    if (current || selected == null && game == null) after?.Invoke();
+                }
             });
         });
     }
@@ -1210,54 +1225,14 @@ sealed class Launcher
                 Ui.T("setup.yes"), Ui.T("setup.no"), () => RemovePack(root));
     }
 
-    string BundleMap() => InstalledMap(game.Dir, here);
-
-    // Multiple releases can be cached. Match the journal before offering to change the installed edition.
-    internal static string InstalledMap(string root, string local)
-    {
-        KompInstalled journal;
-        try { journal = KompPlanner.ReadJournal(root); }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
-                                    ex is ArgumentException || ex is InvalidOperationException)
-        { MetalWindow.Log("Ошибка чтения журнала: " + ex.Message); return null; }
-        if (journal == null) return null;
-        var dirs = new List<string>();
-        try { dirs.AddRange(Directory.GetDirectories(root, "Krinik_*")); }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-        { MetalWindow.Log("Ошибка чтения папок сборки: " + ex.Message); }
-        if (BuildUpdate.LocalBundle(local) != null) dirs.Add(local);
-        // A hand-unpacked copy can lack the downloader marker. Accept the canonical
-        // directory only when its catalogue matches the digest in the installed receipt.
-        // [TESTED: 2026-12-20 · komp110_extension.py, InstalledMap without a marker]
-        var number = Feed.ParseVersion(journal.Version);
-        string canonical = number != null && Komp.IsDigest(journal.RecipeId) ? Delta.Stem(number) : null;
-        foreach (var dir in dirs)
-        {
-            if (dir != local && !string.Equals(Path.GetFileName(dir), canonical, StringComparison.OrdinalIgnoreCase) &&
-                !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
-            try
-            {
-                var file = Path.Combine(dir, "catalog.json");
-                if (!File.Exists(file)) continue;
-                if (Komp.IsDigest(journal.RecipeId))
-                {
-                    if (Komp.Matches(Komp.Hash(file), journal.RecipeId)) return dir;
-                }
-                else if (KompPlanner.Load(dir).Release == journal.Version) return dir;
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
-                                        ex is ArgumentException || ex is InvalidOperationException)
-            { MetalWindow.Log("Ошибка чтения карты: " + ex.Message); }
-        }
-        return null;
-    }
+    string BundleMap() => KompPlanner.InstalledMap(game.Dir, here);
 
     void RemovePack(string gameDir)
     {
         if (job != null || game == null || !SameFolder(gameDir, game.Dir)) return;
         if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { RefreshGame(); return; }
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        string map = InstalledMap(gameDir, here);
+        string map = KompPlanner.InstalledMap(gameDir, here);
         if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         job = new Job { Version = game.BuildVersion ?? "" };
         job.Enter(Job.Stage.Remove);
@@ -1293,6 +1268,7 @@ sealed class Launcher
 
     bool installingLocal;
     string setupFingerprint;
+    Feed.Release setupOffer;
 
     // choice — вариант и язык из окна «Установка сборки»: они едут в BuildUpdate (Target, Language) через скачивание и сборку папки до раскладки
     // (BuildUpdate.Run → KompPlanner.Plan(…, «install», Target, Language)). Без выбора (обновление) вариант и язык берутся из журнала. [NOT-TESTED]
@@ -1341,6 +1317,7 @@ sealed class Launcher
         if (game == null || job != null) return;
         var (t, l, v) = Remembered();
         setupFingerprint = game.Fingerprint;
+        setupOffer = r;
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
         setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
@@ -1355,7 +1332,7 @@ sealed class Launcher
             var copy = Games.Describe(root);
             if (copy.Kind != CopyKind.Krinik) throw new InvalidDataException(Ui.T("setup.no.map"));
             var now = KompPlanner.ReadJournal(root);
-            var map = InstalledMap(root, here);
+            var map = KompPlanner.InstalledMap(root, here);
             var update = BuildUpdate.PrepareChoice(feed, copy.Fingerprint, root, map, here, now.Profile, now.Language, now.Voice, true);
             update.VerifyInstalled = true;
             if (!SameFolder(root, game.Dir) && !SwitchGame(root)) return;
@@ -1399,7 +1376,8 @@ sealed class Launcher
     {
         if (job != null || searching) return;
         var origin = game?.Dir;
-        if (origin != null && SameFolder(origin,root) && Games.SteamReady(root)) { action(); return; }
+        if (origin != null && SameFolder(origin,root) && Games.SteamReady(root) &&
+            Games.HasCachedFingerprint(root, game.Fingerprint)) { action(); return; }
         searching = true;
         Refresh();
         ThreadPool.QueueUserWorkItem(_ =>
@@ -1448,7 +1426,8 @@ sealed class Launcher
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
         game = Games.Describe(game.Dir);
         // Reopen the summary before applying a choice to a different runtime.
-        if (!Komp.Matches(setupFingerprint, game.Fingerprint)) { Refresh(); return; }
+        if (!Komp.Matches(setupFingerprint, game.Fingerprint) ||
+            !installingLocal && (!feedDone || setupOffer != BuildRelease())) { Refresh(); return; }
         if (game.Kind == CopyKind.Krinik || game.Kind == CopyKind.Interrupted || game.Kind == CopyKind.InvalidJournal)
         { Refresh(); return; }
         if (installingLocal)
@@ -1669,7 +1648,7 @@ sealed class Launcher
         job = null; Form.Busy = false; tick.Stop(); cancel.Enabled = true;
         if (game != null) game = Games.Describe(game.Dir);
         // Выбор окна «Установка сборки» живёт только до конца этой установки: остановленное скачивание продолжится с ним, иначе окно спросит снова.
-        if (u.Stop == null) chosen = null;
+        if (u.Stop == null || game == null || !Komp.Matches(game.Fingerprint, setupFingerprint)) chosen = null;
         if (error == BuildUpdate.DECLINED) { Refresh(); return; }
         if (u.Stop != null)
         {
