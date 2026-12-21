@@ -291,7 +291,7 @@ static class Feed
     // Fetch metadata only. Revalidate it against the current release and base even on cache hits.
     internal static byte[] CheckInventory(Release target, byte[] cached)
     {
-        if (!target.Cumulative || !Delivery.Available(target)) throw new InvalidDataException("Unavailable patch");
+        if (!target.VoiceChoices || !Delivery.Available(target)) throw new InvalidDataException("Unavailable patch");
         var file = target.Assets.Single(a => a.Name == target.Inventory);
         if (file.Size > 32L * 1024 * 1024) throw new InvalidDataException("Oversized inventory");
         if (cached == null || cached.Length != file.Size || Komp.HashBytes(cached) != file.Sha256)
@@ -303,7 +303,10 @@ static class Feed
             if (cached.Length != file.Size || Komp.HashBytes(cached) != file.Sha256)
                 throw new InvalidDataException("Inventory identity mismatch");
         }
-        Delivery.Resolve(target, Delta.Parse(Encoding.UTF8.GetString(cached).TrimStart('\uFEFF')));
+        var inventory = Delta.Parse(Encoding.UTF8.GetString(cached).TrimStart('\uFEFF'));
+        if (inventory.Tag != target.Tag || inventory.Root != Delta.Stem(target.Number) ||
+            ParseVersion(inventory.Version) != target.Number) throw new InvalidDataException("Wrong inventory");
+        Delivery.Resolve(target, inventory);
         return cached;
     }
 
@@ -473,10 +476,16 @@ static class Children
     public static bool TakeUpdate()
     {
         if (updating == null) updating = new Mutex(false, @"Local\KrinikOblivionLauncherUpdate");
+        MetalWindow.Log("Update lock request on thread " + Thread.CurrentThread.ManagedThreadId);
         try { return updating.WaitOne(0); }
         catch (AbandonedMutexException) { return true; }   // прежний владелец умер посреди обновления — мьютекс наш
     }
-    public static void ReleaseUpdate() { try { updating?.ReleaseMutex(); } catch (ApplicationException) { } }
+    public static void ReleaseUpdate()
+    {
+        if (updating == null) return;
+        try { updating.ReleaseMutex(); MetalWindow.Log("Update lock released on thread " + Thread.CurrentThread.ManagedThreadId); }
+        catch (ApplicationException ex) { MetalWindow.Log("Update lock release failed on thread " + Thread.CurrentThread.ManagedThreadId + ": " + ex.Message); }
+    }
 }
 
 // «Обновить лаунчер»: скачать exe выпуска рядом с собой, сверить SHA-256, переименовать себя в .old (Windows не даёт перезаписать запущенный exe,
@@ -527,7 +536,7 @@ static class SelfUpdate
                 TryDelete(self + BAD);
                 File.Replace(old, self, self + BAD);
                 TryDelete(mark);
-                Process.Start(new ProcessStartInfo(self) { WorkingDirectory = Path.GetDirectoryName(self), UseShellExecute = false });
+                LauncherInstance.StartSuccessor(new ProcessStartInfo(self) { WorkingDirectory = Path.GetDirectoryName(self), UseShellExecute = false });
                 return true;
             }
             catch (Exception ex)
@@ -702,7 +711,7 @@ static class SelfUpdate
                 Process proc;
                 try
                 {
-                    proc = Process.Start(new ProcessStartInfo(self, AFTER + " " + me) { WorkingDirectory = Path.GetDirectoryName(self), UseShellExecute = false });
+                    proc = LauncherInstance.StartSuccessor(new ProcessStartInfo(self, AFTER + " " + me) { WorkingDirectory = Path.GetDirectoryName(self), UseShellExecute = false });
                 }
                 catch (Exception start)
                 {
@@ -807,6 +816,8 @@ sealed class BuildUpdate
     public bool ByManifest => ManifestAsset != null && (Release.VoiceChoices || (!Beside && Local == null && Have == 0));
     string expectedRecipe;
     public bool Settings { get; private set; }
+    public bool VerifyInstalled;
+    public RepairAudit Audit { get; private set; }
     public bool Choice => Local != null && expectedRecipe != null;
     public long RequiredSpace { get; private set; }
     public string Here; // Additional source beside the running launcher, possibly outside the game.
@@ -1036,7 +1047,19 @@ sealed class BuildUpdate
                 var payload = local.Payload(Target, Language, Voice).ToArray();
                 var installed = KompPlanner.ReadJournal(GameDir);
                 var verify = new HashSet<string>(StringComparer.Ordinal);
-                RequiredSpace = KompPlanner.StagingBytes(GameDir, payload, installed, verify) + RESERVE;
+                if (VerifyInstalled)
+                {
+                    if (!Settings || installed == null || installed.Profile != Target || installed.Language != Language ||
+                        (installed.Voice != null && installed.Voice != Voice) || confirm == null)
+                        return Ui.T("i.changed");
+                    job.Enter(Job.Stage.Verify);
+                    Audit = local.Verify(GameDir, installed, cancelled);
+                    if (Audit.Clean) return null;
+                    payload = payload.Where(a => Audit.Files.ContainsKey(a.Path)).ToArray();
+                    foreach (var entry in payload) verify.Add(entry.Sha256);
+                    RequiredSpace = checked(Audit.StageBytes + Audit.BackupBytes + RESERVE);
+                }
+                else RequiredSpace = KompPlanner.StagingBytes(GameDir, payload, installed, verify) + RESERVE;
                 ReadFree();
                 if (FreeKnown && Free < RequiredSpace)
                     return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(RequiredSpace), Ui.Size(Free));
@@ -1162,7 +1185,7 @@ sealed class BuildUpdate
             job.ModsDone = job.ModsTotal = 0;
             var clock = Stopwatch.StartNew();
             var plan = install.InstallChoice(state, target, lang, requestedVoice,
-                (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
+                (d, t) => { job.ModsTotal = t; job.ModsDone = d; }, Audit);
             if (!plan.Applicable)
             {
                 var c = plan.Operations.First(o => o.Kind == "conflict");
@@ -1293,6 +1316,7 @@ sealed class BuildUpdate
                 Delta.Assemble(bootstrap, sources, staging, job, cancelled, press, dl);
             }
             var catalogue = KompPlanner.Load(staging);
+            m.CheckRecipe(catalogue);
             if (!Komp.Matches(catalogue.RecipeId, expectedRecipe) || Feed.ParseVersion(catalogue.Release) != Release.Number)
                 return Ui.F("u.delta.bad.list", Release.Number);
             var current = catalogue.Inspect(GameDir, startup: true);
@@ -1304,8 +1328,10 @@ sealed class BuildUpdate
             if (Language == null) Voice = Voice ?? saved?.Voice;
             Language = Language ?? saved?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
             var payload = catalogue.Payload(Target, Language, Voice).ToArray();
+            if (Audit != null) payload = payload.Where(a => Audit.Files.ContainsKey(a.Path)).ToArray();
             m = Delta.Select(m, payload);
-            installBytes = KompPlanner.StagingBytes(GameDir, payload, saved, verify);
+            installBytes = Audit == null ? KompPlanner.StagingBytes(GameDir, payload, saved, verify) :
+                checked(Audit.StageBytes + Audit.BackupBytes);
         }
         if (reuse != null) reuse.Bind(m);
         var plan = reuse ?? Delta.MakePlan(m, GameDir, staging, Here, job, cancelled, saved, verify);

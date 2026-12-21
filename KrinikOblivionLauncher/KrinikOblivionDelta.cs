@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -65,6 +66,14 @@ static class Delta
         public string Version, Tag, Root;
         public string BaseTag, BaseDigest;
         public HashSet<string> Inherited;
+        public HashSet<string> Required;
+        public void CheckRecipe(KompPlanner catalog)
+        {
+            if (Required == null) return; // Standalone releases predating declarations.
+            if (Required.Contains("voiceVariants") != (catalog.Profiles.Length == 8) ||
+                Required.Contains("mspr.quickbar.setBooleanOnce") != catalog.SettingsChanges.Any())
+                throw new InvalidDataException(Ui.T("u.operations"));
+        }
         public long Total;
         public readonly List<Entry> Files = new List<Entry>();
         public readonly Dictionary<string, Unit> Groups = new Dictionary<string, Unit>(StringComparer.Ordinal);
@@ -94,6 +103,16 @@ static class Delta
         if (d == null || (format != FORMAT && format != 2) || d.ContainsKey("base") != (format == 2))
             throw new InvalidDataException("manifest: an unknown format");
         var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root") };
+        if (d.TryGetValue("requiredOperations", out var raw))
+        {
+            if (!(raw is object[] operations)) throw new InvalidDataException(Ui.T("u.operations"));
+            m.Required = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var op in operations)
+                if (!(op is string code) || (code != "voiceVariants" && code != "mspr.quickbar.setBooleanOnce") || !m.Required.Add(code))
+                    throw new InvalidDataException(Ui.T("u.operations"));
+            if (format == 2 && !m.Required.Contains("voiceVariants")) throw new InvalidDataException(Ui.T("u.operations"));
+        }
+        else if (format == 2) throw new InvalidDataException(Ui.T("u.operations"));
         if (m.Root == null || !ROOT.IsMatch(m.Root)) throw new InvalidDataException("manifest: a bad root «" + m.Root + "»");
         if (d.TryGetValue("groups", out var gs) && gs is object[] groups)
             foreach (var g in groups) { var u = ReadUnit(g); m.Groups.Add(u.Asset, u); }
@@ -139,7 +158,7 @@ static class Delta
     public static Manifest Select(Manifest source, IEnumerable<KompArtifact> payload)
     {
         var selected = new Manifest { Root = source.Root, Tag = source.Tag, Version = source.Version,
-                                      BaseTag = source.BaseTag, BaseDigest = source.BaseDigest, Inherited = source.Inherited };
+                                      BaseTag = source.BaseTag, BaseDigest = source.BaseDigest, Inherited = source.Inherited, Required = source.Required };
         var byPath = new Dictionary<string, Entry>(StringComparer.Ordinal);
         foreach (var e in source.Files) byPath.Add(e.Path, e);
         var paths = new HashSet<string>(StringComparer.Ordinal);

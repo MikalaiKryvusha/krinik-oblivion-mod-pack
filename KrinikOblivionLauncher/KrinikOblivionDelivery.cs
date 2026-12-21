@@ -21,7 +21,7 @@ static class Delivery
         }
         if (target == null || !Feed.Newer(target.Number, installed)) return Action.None;
         if (!Available(target) || target.RejectedInventory) return Action.Unavailable;
-        return target.Cumulative && target.CheckedInventory == null ? Action.Unavailable : Action.Pack;
+        return target.VoiceChoices && target.CheckedInventory == null ? Action.Unavailable : Action.Pack;
     }
 
     static bool LauncherUrl(Feed.Release release, Feed.Asset file)

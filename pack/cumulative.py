@@ -154,6 +154,22 @@ def verify_members(manifest, full, base):
                         raise ValueError(f"Invalid member in {name}")
 
 
+def required_operations(catalog):
+    """Derive transport prerequisites directly from the validated recipe."""
+    required = {"voiceVariants"} if catalog.get("voiceVariants") else set()
+    ids = set()
+    for edit in catalog.get("configEdits", []):
+        key = edit.get("id", "")
+        if (len(edit) != 6 or not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,95}", key) or key in ids or
+                edit.get("operation") != "setBooleanOnce" or edit.get("edition") != "full" or
+                edit.get("config") != "mspr.quickbar" or edit.get("key") not in ("bHideSheathed", "bNumbers") or
+                type(edit.get("value")) is not int or edit["value"] not in (0, 1)):
+            raise ValueError(f"Unsupported catalog operation: {key}")
+        ids.add(key)
+        required.add("mspr.quickbar.setBooleanOnce")
+    return sorted(required)
+
+
 def release_notes(body, manifest):
     """Convert the single legacy discovery marker, retaining language and voice metadata."""
     header = re.compile(r"<!-- krinik-game: (\d+(?:\.\d+){1,3}) sha256:([a-f0-9]{64}) -->")
@@ -174,6 +190,10 @@ def stage(full, base, out, notes=None):
     original = (base / "manifest.json").read_bytes() if base else None
     final = plan(original, target)
     catalog = validate_catalog(full, final)
+    required = required_operations(catalog)
+    if "requiredOperations" in final and final["requiredOperations"] != required:
+        raise ValueError("The manifest and catalog operations differ")
+    final = dict(final, requiredOperations=required)
     verify_members(final, full, base)
     notes_out = out.with_name(out.name + ".notes.md")
     if notes:
@@ -202,12 +222,8 @@ def stage(full, base, out, notes=None):
                 raise ValueError(name)
             shutil.copyfile(full / name, folder / name)
         verify(folder, send)
-        if base:
-            meta = json.dumps(final, ensure_ascii=False, separators=(",", ":")).encode()
-            (folder / "cumulative.json").write_bytes(meta)
-        else:
-            meta = (full / "manifest.json").read_bytes()
-            (folder / "manifest.json").write_bytes(meta)
+        meta = json.dumps(final, ensure_ascii=False, separators=(",", ":")).encode()
+        (folder / ("cumulative.json" if base else "manifest.json")).write_bytes(meta)
         if notes:
             with notes_out.open("x", encoding="utf8", newline="\n") as stream:
                 stream.write(text)

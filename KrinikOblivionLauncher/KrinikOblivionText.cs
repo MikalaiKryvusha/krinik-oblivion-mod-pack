@@ -53,6 +53,8 @@ static class Ui
         S("v.bad.receipt", "Журнал установки повреждён", "Invalid installation record");
         S("v.bad.help", "Откройте «Отзыв» или выберите другую копию игры.", "Open Feedback or select another copy of the game.");
         S("i.bad.receipt", "Не удалось проверить журнал установки. Откройте «Отзыв» и приложите отчёт.", "Could not verify the installation record. Open Feedback and attach the report.");
+        S("u.operations", "Эта версия лаунчера не поддерживает все действия, необходимые для установки сборки.", "This launcher does not support all operations required by the pack.");
+        S("u.offer.unavailable", "Не удалось проверить файлы обновления. Попробуйте ещё раз.", "Could not verify the update files. Please try again.");
         S("btn.retry", "Проверить ещё раз", "Check again");
         S("btn.stop", "Остановить", "Stop");
         S("btn.guide", "Руководство", "User guide");
@@ -332,6 +334,11 @@ static class Ui
         S("setup.full", "Полная сборка Krinik Oblivion Mod Pack", "Full Krinik Oblivion Mod Pack");
         S("setup.full.note", "Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.",
                              "Expands gameplay and gives you more freedom to explore Cyrodiil.");
+        S("setup.verify", "Проверить", "Verify");
+        S("verify.clean", "Все файлы сборки на месте. Восстановление не требуется.", "All pack files are intact. No repair is needed.");
+        S("verify.ask", "Отсутствует файлов: {0}. Изменено файлов: {1}. Настроек для проверки: {2}.\nВосстановить сборку?", "Missing files: {0}. Changed files: {1}. Settings to check: {2}.\nRepair the mod pack?");
+        S("verify.backup", "Лаунчер сохранит копии изменённых файлов в папке {0}.", "The launcher will back up changed files in {0}.");
+        S("verify.done", "Сборка восстановлена.", "The mod pack has been repaired.");
         S("setup.apply", "Применить", "Apply");
         S("setup.remove.title", "Удаление сборки", "Remove the mod pack");
         S("setup.remove.ask", "Удалить сборку из этой папки и восстановить игру?\n{0}\nСохранения останутся на месте. Перед удалением закройте игру.",

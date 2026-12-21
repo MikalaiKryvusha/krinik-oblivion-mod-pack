@@ -60,6 +60,8 @@ sealed class SetupDialog : PaperDialog
     public string Language { get; private set; } = "ru";
     public bool Installing => installing;   // окно открыто как «Установка сборки» (иначе — «Настройки сборки»)
     public event Action<SetupChoice> Submitted;
+    readonly MetalButton verify = new MetalButton { Cursor = Metal.Hand, Spacing = 0 };
+    public event Action<string> VerifyRequested;
     public event Action<string> RemoveRequested;
     // Выбор папки Windows: возвращает папку игры или null (игрок закрыл окно выбора). Проверку «это игра» делает лаунчер.
     public Func<string, string> Browse;
@@ -79,27 +81,59 @@ sealed class SetupDialog : PaperDialog
         Controls.Add(language);
         Controls.Add(voice);
         Controls.Add(remove);
+        Controls.Add(verify);
         Controls.Add(primary);
-        browse.TabIndex = 0;
-        language.TabIndex = 1;
-        voice.TabIndex = 2;
-        for (int i = 0; i < rows.Count; i++) rows[i].TabIndex = 3 + i;
-        remove.TabIndex = 3 + rows.Count;
-        primary.TabIndex = remove.TabIndex + 1;
+        folder.TabIndex = 0;
+        browse.TabIndex = 1;
+        language.TabIndex = 2;
+        voice.TabIndex = 3;
+        for (int i = 0; i < rows.Count; i++) rows[i].TabIndex = 4 + i;
+        remove.TabIndex = 4 + rows.Count;
+        verify.TabIndex = remove.TabIndex + 1;
+        primary.TabIndex = verify.TabIndex + 1;
         browse.Activated += () =>
         {
             CloseList();
             var picked = Browse?.Invoke(folder.Text);
             if (picked != null) { folder.Text = picked; folder.Invalidate(); MetalWindow.Log("окно «" + Title + "»: выбрана папка игры " + picked); }
         };
-        remove.Click += (s, e) => { string selected = folder.Text; Close(); RemoveRequested?.Invoke(selected); };
+        verify.Click += (s,e) => { if (!ValidatedFolder()) return; string path = folder.Text; Close(); VerifyRequested?.Invoke(path); };
+        remove.Click += (s, e) => { if (!ValidatedFolder()) return; string selected = folder.Text; Close(); RemoveRequested?.Invoke(selected); };
         primary.Click += (s, e) =>
         {
+            if (!ValidatedFolder()) return;
             var choice = new SetupChoice(folder.Text, Target, Language, SeparateVoice ? Voice : null);
             MetalWindow.Log($"окно «{Title}»: нажата «{primary.Text}» — папка {choice.Folder}, вариант {choice.Target}, язык {choice.Language}");
             Close();
             Submitted?.Invoke(choice);
         };
+    }
+
+    bool ValidatedFolder()
+    {
+        var path = NormalizeFolder(folder.Text);
+        if (path == null)
+        {
+            MessageBox.Show(FindForm(), Ui.F("pick.wrong",folder.Text),Title,MessageBoxButtons.OK,MessageBoxIcon.Information);
+            folder.Edit.Focus();
+            return false;
+        }
+        folder.Text = path;
+        return true;
+    }
+
+    internal static string NormalizeFolder(string text)
+    {
+        try
+        {
+            string path = (text ?? "").Trim().Trim('"').Replace('/', '\\');
+            if (path.Length < 3 || !(path[1] == ':' && path[2] == '\\' || path.StartsWith(@"\\"))) return null;
+            path = System.IO.Path.GetFullPath(path);
+            if (path.Length > System.IO.Path.GetPathRoot(path).Length) path = path.TrimEnd('\\');
+            return Komp.IsGameFolder(path) ? path : null;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException || ex is ArgumentException || ex is UnauthorizedAccessException ||
+                                   ex is NotSupportedException || ex is System.IO.InvalidDataException) { return null; }
     }
 
     // install — «Установка сборки», иначе «Настройки сборки»; choices — пары «вариант, язык» карты раскладки (пусто — все четыре).
@@ -223,7 +257,11 @@ sealed class SetupDialog : PaperDialog
         ActiveField.Invalidate();
     }
 
-    protected override void Arranged() { if (list.Visible) PlaceList(); }
+    protected override void Arranged()
+    {
+        if (list.Visible) PlaceList();
+        if (!folder.Edit.Focused) folder.Edit.ScrollToCaret();
+    }
 
     // .dialog-form: подпись и поле папки, подпись и поле языка, «Вариант сборки» и строки вариантов; промежутки 16.
     protected override float Content(float x, float y, float width, float u)
@@ -278,18 +316,21 @@ sealed class SetupDialog : PaperDialog
         y += GAP * u;
         primary.Text = Ui.T(installing ? "btn.install" : "setup.apply");
         MetalWindow.SetPixelFont(primary, PRIMARY_PX * u);
-        float pw = Math.Max(PRIMARY_MIN_W * u, Lettering.Advance(primary.Text, Serif, FontStyle.Bold, PRIMARY_PX * u) + 2 * (PRIMARY_PAD_X + PRIMARY_BORDER) * u);
+        float pw = Math.Max((installing ? PRIMARY_MIN_W : 144f) * u, Lettering.Advance(primary.Text, Serif, FontStyle.Bold, PRIMARY_PX * u) + 2 * (PRIMARY_PAD_X + PRIMARY_BORDER) * u);
         // Высота — как у браузера листа: строка 18 × 1.18 и поля .plate 10 + 10 и рамка 7 + 7 = 55.2 больше min-height 49.
         float ph = Math.Max(PRIMARY_H, PRIMARY_PX * PLATE_LINE + 2 * (PRIMARY_PAD_Y + PRIMARY_BORDER));
         float inset = PRIMARY_BORDER * u;
         Place(primary, new RectangleF(x + width - pw + inset, y + inset, pw - 2 * inset, ph * u - 2 * inset));
-        remove.Visible = !installing;
+        verify.Visible = remove.Visible = !installing;
         if (!installing)
         {
             remove.Text = Ui.T("btn.uninstall");
             MetalWindow.SetPixelFont(remove, PLATE_PX * u);
             float rw = Lettering.Advance(remove.Text, Serif, FontStyle.Bold, PLATE_PX * u) + 40f * u;
             Place(remove, new RectangleF(x, y + (ph - PLATE_H) / 2 * u, rw, PLATE_H * u));
+            verify.Text = Ui.T("setup.verify");
+            MetalWindow.SetPixelFont(verify, PLATE_PX * u);
+            Place(verify, new RectangleF(x + rw + 8 * u, y + (ph - PLATE_H) / 2 * u, width - rw - pw - 9 * u, PLATE_H * u));
         }
         return y + ph * u;
     }
@@ -340,27 +381,42 @@ abstract class PaperPart : Control
     }
 }
 
-// Папка игры (.game-folder-field input, только для чтения, как у окна 0.2.0): путь шире поля — видна его концовка за «…», как в списке копий.
+// Keep the paper border while native editing owns selection, clipboard, caret and IME.
 sealed class PaperField : PaperPart
 {
-    public PaperField() : base(false) { }
-    const float PX = 13f, PAD = 9f;   // 1 px рамки + 8 px поля
-
-    protected override void PaintPart(PaintEventArgs e)
+    internal readonly TextBox Edit = new TextBox { BorderStyle = BorderStyle.None, BackColor = PaperDialog.FieldFace,
+        ForeColor = PaperDialog.FieldInk, AutoSize = true, MaxLength = 32767 };
+    Font owned;
+    public PaperField() : base(false) { Controls.Add(Edit); }
+    public override string Text
     {
-        var g = e.Graphics;
-        float u = U, px = PX * u;
-        PaperDialog.Field(g, new RectangleF(0, 0, Width, Height), u);
-        string shown = Text;
-        float room = Width - 2 * PAD * u;
-        if (Lettering.Advance(shown, PaperDialog.Sans, FontStyle.Regular, px) > room)
+        get => Edit?.Text ?? "";
+        set
         {
-            int cut = 0;
-            while (cut < shown.Length - 1 && Lettering.Advance("…" + shown.Substring(cut), PaperDialog.Sans, FontStyle.Regular, px) > room) cut++;
-            shown = "…" + shown.Substring(cut);
+            if (Edit == null) return;
+            Edit.Text = value ?? "";
+            Edit.Select(0,0);
+            if (Edit.IsHandleCreated) Edit.ScrollToCaret();
         }
-        PaperDialog.Line(g, shown, PaperDialog.Sans, FontStyle.Regular, px, PAD * u, 0, Height, PaperDialog.FieldInk);
     }
+
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        if (Edit == null) return;
+        float px = 13f * U;
+        if (owned == null || Math.Abs(owned.Size - px) > .01f)
+        {
+            var previous = owned;
+            Edit.Font = owned = new Font(PaperDialog.Sans, px, FontStyle.Regular, GraphicsUnit.Pixel);
+            previous?.Dispose();
+        }
+        int pad = (int)Math.Round(9f * U);
+        Edit.Bounds = new Rectangle(pad, (Height - Edit.PreferredHeight) / 2, Math.Max(1,Width - 2*pad),Edit.PreferredHeight);
+        Edit.AccessibleName = Ui.T("setup.folder");
+    }
+    protected override void PaintPart(PaintEventArgs e) => PaperDialog.Field(e.Graphics, ClientRectangle, U);
+    protected override void Dispose(bool disposing) { base.Dispose(disposing); if (disposing) owned?.Dispose(); }
 }
 
 // «Обзор…» (.folder-browse): то же поле, надпись по центру.
