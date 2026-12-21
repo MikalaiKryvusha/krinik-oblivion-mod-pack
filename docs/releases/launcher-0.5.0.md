@@ -1,4 +1,12 @@
-<p align="center"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/komp-cover.webp" width="960" alt="Krinik Oblivion Launcher 0.5.0"></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/komp-cover.webp" width="960" alt="Krinik Oblivion Launcher 0.5.0"></a></p>
+
+<p align="center">
+  <a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/releases/launcher-0.5.0.ru.md"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
+  &nbsp;
+  <a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/releases/launcher-0.5.0.en.md"><img src="https://img.shields.io/badge/English-2C7BE5?style=for-the-badge" alt="English"></a>
+</p>
+
+---
 
 ## Русский
 
