@@ -1,7 +1,7 @@
 -- Actor-local material repair for native effects and the player's Chameleon overlay.
 -- Register only on status transitions. No per-frame inventory or world scans.
 local chameleon = require("KrinikOblivionChameleon")
-local marks = require("KrinikFirstPersonMarks")
+local marks = require("KrinikHeroMarks")
 local base = "/Game/Dev/PairingActors/BPC_StatusEffect.BPC_StatusEffect_C:"
 local primitive = "Primitive_6_227053014800D8A1E6F7BE99328BE691"
 local index = "DataIndex_5_6B9AA00A499B4E4B25F30E833F308E55"

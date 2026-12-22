@@ -1,6 +1,7 @@
 -- Local-player geometry, independent of effect material creation.
 -- Resolve at ownership and POV events. Never retain UObject wrappers across frames.
--- firstOnly: only what hangs under the first-person root. everything: also parts that are hidden now, and the torch.
+-- firstOnly: only what hangs under the first-person root. everything: also parts that are hidden now, the first-person
+-- arms in any view, and the torch.
 local function currentMeshes(pawn, firstOnly, everything)
     local function live(o) return o and o:IsValid() end
     if not live(pawn) or not pawn:IsPlayerControlled() then return nil, "no player" end
@@ -56,7 +57,7 @@ local function currentMeshes(pawn, firstOnly, everything)
             end
         end
     end
-    if firstOnly then
+    if firstOnly or everything then
         local body=StaticFindObject("/Script/Altar.VModularBodyPartBase")
         if live(body) then
             local children={}

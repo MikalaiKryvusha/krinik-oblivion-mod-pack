@@ -1,20 +1,19 @@
--- Marks the hero's first-person models for KrinikOblivionSSRFix, so that hands and weapons stop blocking the
+-- Marks the hero and everything he wears for KrinikOblivionSSRFix, so that his figure and his weapons stop blocking the
 -- reflections on water. A mark is custom depth with one reserved stencil value. The plugin recognises the draws by it.
 --
--- One rule decides: a model that hangs under the hero's "First Person Root" is marked, every other model is not. The
--- game itself moves weapon, shield, quiver and torch from that root to the body when the view changes, so the rule
--- covers the view as well. Hidden parts are marked too, they cost nothing until the game shows them (a nocked arrow).
+-- One rule: every model of the hero carries the mark, in the first and in the third person, shown or hidden. A hidden
+-- model costs nothing until the game shows it (a nocked arrow, the body after a change of the view), so neither the view
+-- nor drawing a weapon needs any work. A thing that leaves the hero gets its old values back.
 --
 -- Events, Steam 1.512.105.0, OblivionRemastered researches/132_instances.md, 22 December:
 -- VWeapon:OnAttachmentUpdate runs when an item is put on, drawn, sheathed, and at every change of the view.
--- OnTorchVisibilityChanged does the same for the torch, OnBodyPartPropertiesChanged for sleeves, gauntlets and rings.
--- SwitchPOV is no help: the game's own calls do not pass the hook.
+-- OnTorchVisibilityChanged does the same for the torch, OnBodyPartPropertiesChanged for clothes and rings.
 --
--- Material effects (invisibility, Chameleon) use custom depth on the same models. They switch it on, keep the value they
--- found and write it back at the end. KrinikStatus calls this module after every such change, see `release`.
+-- Material effects (invisibility, Chameleon) use custom depth on the same models and write it at their end. KrinikStatus
+-- calls this module after every such change.
 --
--- Work: nothing at all without the plugin. With it one event costs a few reads, a change of gear or view walks the
--- hero's models once in the next frame. No timer.
+-- Work: nothing at all without the plugin. With it one event costs a few reads, a new item walks the hero's models once
+-- in the next frame. No timer.
 -- [NOT-TESTED] in the game. Without it: KUMM testcases/tools/komp_ssr_marks.lua.
 local collect = require("KrinikPlayerMeshes")
 local MARK = 243                             -- `marker` in recording.hpp of KrinikOblivionSSRFix
@@ -22,7 +21,7 @@ local PLUGIN = "KrinikOblivionSSRFix.dll"
 
 local function live(o) return o and o:IsValid() end
 local function path(o) return (o:GetFullName():gsub("^%S+ ", "")) end
-local function log(s) print("[KrinikFirstPersonMarks] " .. s .. "\n") end
+local function log(s) print("[KrinikHeroMarks] " .. s .. "\n") end
 
 -- A request by bare name finds a DLL only when the process has already loaded it from its own folder. The function
 -- answers how many of its arguments to give back: true comes back once the plugin has its Direct3D methods.
@@ -66,30 +65,9 @@ local function mark(c, key)
     end
 end
 
-local function effectRuns(pawn)
-    local body = pawn.StatusEffectComponent
-    return live(pawn.HighestPriorityStatusEffect)
-        or live(body) and (body.MaterialSwitchIsFading or body.MaterialSwitch_EffectIsStarting)
-end
-
-local function worn(c, pawn)
-    local actor = c:GetOwner()
-    if not live(actor) then return false end
-    local hero = pawn:GetAddress()
-    if actor:GetAddress() == hero then return true end
-    local holder = actor:GetAttachParentActor()
-    return live(holder) and holder:GetAddress() == hero
-end
-
--- An effect that began under the mark has kept "custom depth on" and writes it back at its end, even much later and in
--- the third person. The record of a worn model therefore stays, and every later call switches custom depth off again
--- as soon as no effect needs it.
-local function release(c, key, pawn, effect)
-    local before = known[key]
+local function release(c, before)
     if c.CustomDepthStencilValue == MARK then c:SetCustomDepthStencilValue(before.stencil) end
-    local mine = worn(c, pawn)
-    if before.ours and c.bRenderCustomDepth and not (mine and effect) then c:SetRenderCustomDepth(false) end
-    if not mine then known[key] = nil end
+    if before.ours then c:SetRenderCustomDepth(false) end
 end
 
 local armed = false
@@ -97,21 +75,16 @@ local shown = -1
 local function update(pawn)
     if not live(pawn) or not pawn:IsPlayerControlled() then return end
     local marked, count = {}, 0
-    for _, c in ipairs(collect(pawn, true, true) or {}) do
+    for _, c in ipairs(collect(pawn, false, true) or {}) do
         local key = path(c)
         marked[key], count = true, count + 1
         mark(c, key)
     end
-    local effect
-    for key in pairs(known) do
+    for key, before in pairs(known) do
         if not marked[key] then
             local c = StaticFindObject(key)
-            if live(c) then
-                if effect == nil then effect = effectRuns(pawn) or false end
-                release(c, key, pawn, effect)
-            else
-                known[key] = nil
-            end
+            if live(c) then release(c, before) end
+            known[key] = nil
         end
     end
     if count ~= shown then
@@ -120,7 +93,7 @@ local function update(pawn)
     end
 end
 
--- A change of the view reports every item by itself. One pass in the next frame serves them all.
+-- Several items may change at once. One pass in the next frame serves them all.
 local waiting = false
 local function queue(pawn)
     if waiting then return end
@@ -133,17 +106,16 @@ local function queue(pawn)
 end
 
 local meshClass
+local function item(pawn, actor)
+    if not live(pawn) or not live(actor) or not pawn:IsPlayerControlled() then return end
+    -- Drawing, sheathing and the view only move an item, its mark stays right.
+    local c = actor:GetComponentByClass(meshClass)
+    if not live(c) or c.CustomDepthStencilValue ~= MARK then queue(pawn) end
+end
+
 local function gear(context, target)
     local mesh = target:get()
-    if not live(mesh) then return end
-    local pawn = mesh:GetOwner()
-    if not live(pawn) or not pawn:IsPlayerControlled() then return end
-    -- Drawing and sheathing keep the item on the same mesh, then its mark is already right.
-    local first = pawn.FirstPersonSkeletalMeshComponent
-    local wanted = live(first) and first:GetAddress() == mesh:GetAddress()
-    local item = context:get():GetComponentByClass(meshClass)
-    if live(item) and (item.CustomDepthStencilValue == MARK) == wanted then return end
-    queue(pawn)
+    if live(mesh) then item(mesh:GetOwner(), context:get()) end
 end
 
 local function dressed(context)
@@ -158,7 +130,9 @@ local function arm()
     end
     meshClass = StaticFindObject("/Script/Engine.MeshComponent")
     RegisterHook("/Script/Altar.VWeapon:OnAttachmentUpdate", function(...) timed(gear, ...) end)
-    RegisterHook("/Script/Altar.VPairedPawn:OnTorchVisibilityChanged", function(...) timed(dressed, ...) end)
+    RegisterHook("/Script/Altar.VPairedPawn:OnTorchVisibilityChanged", function(context, torch)
+        timed(function() item(context:get(), torch:get()) end)
+    end)
     RegisterHook("/Script/Altar.VPairedCharacter:OnBodyPartPropertiesChanged", function(...) timed(dressed, ...) end)
     armed = true
     log("build 1, the reflection plugin works")
