@@ -61,22 +61,27 @@ local function applyCap(w,v)
     local bounds,name=spec(w.Slider)
     if name==limit and v:get()==bounds.MaxValue+bounds.StepSize then v:set(0) end
 end
--- The sign for "no limit" is a digit 8 lying on its side, twice as big as the digits that share the box. The English
--- menu font has no infinity sign, and in both fonts the turned 8 looks like one. The player can type into the box:
--- a bare 8 would be taken for a limit of 8, the spaces make the game keep the old value. Only the drawing is turned
--- and scaled around the centre of the box, the row and the track keep their size.
-local unlimited = " 8 "
-local function turn(box, on)
+-- The English menu font has no infinity sign. It comes from Roboto, the font of the engine that is always loaded, in
+-- both languages alike. The digits in the same box keep the menu font. Only the drawing is scaled, the row and the
+-- track keep their size.
+local sign = {font="/Engine/EngineFonts/Roboto.Roboto", face="Bold", scale=1.2}
+local digits = {font="/Game/UI/CommonStyle/Fonts/Font_Robinson_Localized.Font_Robinson_Localized", face="Medium", scale=1.0}
+local function dress(box, look)
     if not box or not box:IsValid() then return end
-    box:SetRenderTransformPivot({X=0.5,Y=0.5})
-    box:SetRenderTransformAngle(on and 90.0 or 0.0)
-    box:SetRenderScale(on and {X=2.0,Y=2.0} or {X=1.0,Y=1.0})
+    local font=box.WidgetStyle.Font
+    if font.TypefaceFontName:ToString()==look.face then return end
+    local object=StaticFindObject(look.font)
+    if not object or not object:IsValid() then return end
+    font.FontObject=object
+    font.TypefaceFontName=FName(look.face)
+    box:SetFont(font)
+    box:SetRenderScale({X=look.scale,Y=look.scale})
 end
 local function label(s, n, name)
     if s.EditableText and s.EditableText:IsValid() then
-        if name==limit then turn(s.EditableText:GetEditableText(),n==0) end
+        if name==limit then dress(s.EditableText:GetEditableText(),n==0 and sign or digits) end
         if name==limit and n==0 then
-            local value=FText(unlimited)
+            local value=FText("∞")
             s.EditableText.LastText=value
             s.EditableText:GetEditableText():SetText(value)
             return
@@ -95,14 +100,24 @@ local function sync(s)
     s:SetValue(name==limit and position(bounds,n) or n)
     label(s,n,name)
 end
+-- The rows on the page. Pages of earlier visits stay in memory for a while without a parent. They still answer to a
+-- changed variable, with the zero of their lost row, so nothing here may touch them.
+local function rows()
+    local list={}
+    for _,row in ipairs(FindAllOf("WBP_Modern_Settings_SliderWidget_C") or {}) do
+        local parent=row:IsValid() and row:GetParent()
+        if parent and parent:IsValid() then list[#list+1]=row end
+    end
+    return list
+end
 -- A quality level sets several variables of its group in the engine and tells only its own row. The sliders of those
 -- variables take the new value through the game's own call, so the number, the engine and the saved setting stay equal.
 -- The last choice of the player wins. A level outside a track (shrubs 0, Nanite 2) moves the slider to the nearest end.
 -- The distance of lights belongs to the pack: the slider keeps its value and puts it back into the engine.
 local function follow()
     local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
-    for _,row in ipairs(FindAllOf("WBP_Modern_Settings_SliderWidget_C") or {}) do
-        local s=row:IsValid() and row.Slider
+    for _,row in ipairs(rows()) do
+        local s=row.Slider
         local bounds,name=spec(s)
         if bounds and name~=limit then
             local shown,n=s.SettingData.Value,k:GetConsoleVariableFloatValue(name)
@@ -217,8 +232,8 @@ local function queue()
         queued=false
         bind()
         -- The first construction can precede Blueprint hook registration.
-        for _,s in ipairs(FindAllOf(slider) or {}) do
-            local ok,err=pcall(layout,s)
+        for _,row in ipairs(rows()) do
+            local ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
     end)
