@@ -1,4 +1,4 @@
-local target
+local targets={}
 -- Keep only identities of models whose native flag we changed. An editor
 -- can be reopened after another instance briefly became the target.
 local changed={}
@@ -13,10 +13,18 @@ end
 -- Re-evaluate the condition for each edit, including deletion and paste.
 -- Only change this specific editor model, keeping the other checks intact.
 local function checkName(ctx,value)
-    if not target then return end
+    if not next(targets) then return end
     local vm=ctx:get()
-    if not vm or not vm:IsValid() or vm:GetAddress()~=target.address
-        or vm:GetFullName()~=target.name then return end
+    if not vm or not vm:IsValid() then return end
+    local address=vm:GetAddress()
+    local target
+    for _,identity in pairs(targets) do
+        if identity.address==address and identity.name==vm:GetFullName() then
+            target=identity
+            break
+        end
+    end
+    if not target then return end
     local check=vm:ShouldCheckForWhiteSpaceOnly()
     local russian=hasRussian(value:get():ToString())
     if russian and check then
@@ -28,14 +36,11 @@ local function checkName(ctx,value)
     end
 end
 
-local function allowRussian(m)
-    local box=m.PageSwitcher.OverviewPage.PlayerNameEditableText
+local function allowRussian(class,box)
     local vm=box.VAltarEditableTextViewModel
     if not vm or not vm:IsValid() then return false end
     local address,name=vm:GetAddress(),vm:GetFullName()
-    if not target or target.address~=address or target.name~=name then
-        target={address=address,name=name}
-    end
+    targets[class]={address=address,name=name}
     local available,seen={},{}
     local function append(x)
         if not seen[x] then
@@ -51,38 +56,47 @@ local function allowRussian(m)
     if #available~=original then vm:SetValidCharacters(available) end
     return true
 end
-local class="WBP_Modern_CharacterCreationMenu_C"
-local path="/Game/UI/Modern/GameMenuLayer/CharacterCreation/"..class:sub(1,-3).."."..class
-local pending=false
-local bound
-local function ensure(m)
-    if not m or not m:IsValid() then return false end
-    local ok,ready=pcall(allowRussian,m)
-    if ok and ready then
-        print("[KrinikOblivionRussianNames] Cyrillic alphabet ready\n")
-        return true
+
+-- Character creation and custom class creation can coexist. Each editor owns
+-- its pending construction retry and its page hook. Never retain a UWidget.
+local function watch(folder,class,entry,field)
+    local path="/Game/UI/Modern/GameMenuLayer/"..folder.."/"..class:sub(1,-3).."."..class
+    local page=path..":"..entry
+    local pending,bound=false,nil
+    local function prepare(m)
+        return allowRussian(class,field(m))
     end
-    return false
-end
--- NewObject precedes construction of the UMG tree. Do not retain the widget
--- across frames. Retry only when an editor exists but is still being built.
-local function start(attempt)
-    if pending then return end
-    pending=true
-    ExecuteInGameThreadAfterFrames(3,function()
-        pending=false
-        -- Page entry is the backstop for an editor built after the first pass.
-        local go=StaticFindObject(path..":GoToPage")
-        if go and go:IsValid() and bound~=go:GetAddress() then
-            RegisterHook(path..":GoToPage",function(ctx) ensure(ctx:get()) end)
-            bound=go:GetAddress()
+    local function ensure(m)
+        if not m or not m:IsValid() then return false end
+        local ok,ready=pcall(prepare,m)
+        if ok and ready then
+            print("[KrinikOblivionRussianNames] Cyrillic alphabet ready "..class.."\n")
+            return true
         end
-        local retry=false
-        for _,m in ipairs(FindAllOf(class) or {}) do
-            if m:IsValid() and not ensure(m) then retry=true end
-        end
-        if retry and attempt<4 then start(attempt+1) end
-    end)
+        return false
+    end
+    local function start(attempt)
+        if pending then return end
+        pending=true
+        ExecuteInGameThreadAfterFrames(3,function()
+            pending=false
+            local go=StaticFindObject(page)
+            if go and go:IsValid() and bound~=go:GetAddress() then
+                RegisterHook(page,function(ctx) ensure(ctx:get()) end)
+                bound=go:GetAddress()
+            end
+            local retry=false
+            for _,m in ipairs(FindAllOf(class) or {}) do
+                if m:IsValid() and not ensure(m) then retry=true end
+            end
+            if retry and attempt<4 then start(attempt+1) end
+        end)
+    end
+    NotifyOnNewObject(path,function() start(1) end)
 end
+
 RegisterHook("/Script/Altar.VAltarEditableTextViewModel:SetUserInputText",checkName)
-NotifyOnNewObject(path,function() start(1) end)
+watch("SkillAndClassMenus/SkillsMenu/CustomClass","WBP_Modern_SkillsMenu_CustomClassWidget_C",
+    "SetClassOverviewLayout",function(m) return m.EditableText end)
+watch("CharacterCreation","WBP_Modern_CharacterCreationMenu_C",
+    "GoToPage",function(m) return m.PageSwitcher.OverviewPage.PlayerNameEditableText end)
