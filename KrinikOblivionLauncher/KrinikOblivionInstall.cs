@@ -39,6 +39,9 @@ sealed class KompCatalog
 sealed class KompInstalledFile
 {
     public string Path, Sha256, Original; public long? Bytes, WriteTime;
+    // The recipe describes stock bytes. The actual file before first install may be a different mod.
+    public string Preinstalled;
+    public string RestoreHash => Preinstalled ?? Original;
     public KompInstalledFile Copy() => (KompInstalledFile)MemberwiseClone();
 }
 sealed class KompLaunch { public string Entry, Fingerprint; public long ShippingSize, ShippingWriteTime; }
@@ -70,7 +73,7 @@ sealed class RepairAudit
 }
 
 sealed class KompGame { public string Status, Root, Version, Build, Fingerprint; public KompInstalled Installed; }
-sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason; public long Bytes; }
+sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason, Preinstalled; public long Bytes; }
 sealed class KompPlan
 {
     public string Release, Target, Language, Voice;
@@ -80,7 +83,7 @@ sealed class KompPlan
     public KompOperation[] Operations = new KompOperation[0];
     // Отпечаток плана: тот же план, пересчитанный перед раскладкой, обязан дать ту же строку (файлы не изменились между расчётом и записью).
     public string Key() => string.Join("\n", new[] { Release, Target, Language, Voice, Applicable.ToString() }
-        .Concat(Operations.Select(o => o.Kind + "|" + o.Path + "|" + o.Sha256 + "|" + o.Bytes)));
+        .Concat(Operations.Select(o => o.Kind + "|" + o.Path + "|" + o.Sha256 + "|" + o.Bytes + "|" + o.Preinstalled)));
 }
 
 // JSON на .NET Framework: JavaScriptSerializer даёт словари и массивы, поля читаются по именам без учёта регистра первой буквы (camelCase каталога).
@@ -281,6 +284,7 @@ static class Komp
                 .Select(f => new KompInstalledFile
                 {
                     Path = KompJson.Str(f, "path"), Sha256 = KompJson.Str(f, "sha256"), Original = KompJson.Str(f, "original"),
+                    Preinstalled = KompJson.Str(f, "preinstalled"),
                     Bytes = KompJson.LongOrNull(f, "bytes"), WriteTime = KompJson.LongOrNull(f, "writeTime")
                 }).ToArray(),
             Launch = launch == null ? null : new KompLaunch
@@ -299,6 +303,7 @@ static class Komp
             var o = new Dictionary<string, object> { ["path"] = f.Path, ["sha256"] = f.Sha256, ["original"] = f.Original };
             if (f.Bytes.HasValue) o["bytes"] = f.Bytes.Value;
             if (f.WriteTime.HasValue) o["writeTime"] = f.WriteTime.Value;
+            if (f.Preinstalled != null) o["preinstalled"] = f.Preinstalled;
             return (object)o;
         }).ToArray();
         var d = new Dictionary<string, object> { ["profile"] = i.Profile, ["language"] = i.Language, ["version"] = i.Version, ["files"] = files };
@@ -404,12 +409,12 @@ sealed class KompPlanner
                 prior.Remove(a.Path);
                 if (Komp.Matches(item.Sha256, a.Sha256) && File.Exists(Komp.At(root,a.Path))) continue;
             }
-            else if (a.Original != null) bytes += Existing(a.Path);
+            else bytes += Existing(a.Path); // Every pre-existing destination needs a backup.
             verify.Add(a.Sha256);
             bytes += a.Size;
         }
         foreach (var item in prior.Values)
-            if (item.Original != null) bytes += Existing(Komp.Originals + item.Path);
+            if (item.RestoreHash != null) bytes += Existing(Komp.Originals + item.Path);
         return bytes;
     }
 
@@ -556,16 +561,16 @@ sealed class KompPlanner
             if (cancelled()) throw new OperationCanceledException();
             var path = Komp.At(root, item.Path);
             if (Directory.Exists(path)) throw new InvalidDataException(Ui.T("i.c.folder"));
-            if (item.Original != null)
+            var receipt = byPath[item.Path];
+            if (receipt.RestoreHash != null)
             {
                 var backup = Komp.At(root, Komp.Originals + item.Path);
-                if (!File.Exists(backup) || !Komp.Matches(item.Original, Feed.Sha256(backup, null, cancelled)))
+                if (!File.Exists(backup) || !Komp.Matches(receipt.RestoreHash, Feed.Sha256(backup, null, cancelled)))
                     throw new InvalidDataException(Ui.T("i.c.backup"));
             }
             string actual = File.Exists(path) ? Feed.Sha256(path, Progress, cancelled) : null;
             done += item.Size;
             job.Set(done, total);
-            var receipt = byPath[item.Path];
             if (receipt.Bytes.HasValue && receipt.Bytes.Value != item.Size)
                 throw new InvalidDataException(Ui.T("i.bad.receipt"));
             if (Komp.Matches(actual, item.Sha256)) continue;
@@ -583,7 +588,8 @@ sealed class KompPlanner
         var expected = profile.Artifacts.Select(id => catalog.Artifacts[id]).ToArray();
         if (installed.Files == null || installed.Files.Length != expected.Length || installed.Files.Any(f => f == null || string.IsNullOrEmpty(f.Path))) return false;
         var byPath = installed.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
-        return expected.All(a => byPath.TryGetValue(a.Path, out var f) && Komp.Matches(f.Sha256, a.Sha256) && Komp.Matches(f.Original, a.Original) && (metadataOnly || Intact(f)));
+        return expected.All(a => byPath.TryGetValue(a.Path, out var f) && Komp.Matches(f.Sha256, a.Sha256) &&
+            Komp.Matches(f.Original, a.Original) && (f.Preinstalled == null || Komp.IsDigest(f.Preinstalled)) && (metadataOnly || Intact(f)));
 
         bool Intact(KompInstalledFile f)
         {
@@ -674,7 +680,7 @@ sealed class KompPlanner
         // A full Inspect just verified every installed entry. Never use a startup-only result here.
         var current = inspected && prior != null ? prior.Sha256 : Komp.TryHash(target);
         var backup = Komp.Originals + path;
-        if (prior?.Original != null && !Komp.Matches(Komp.TryHash(Komp.At(root, backup)), prior.Original))
+        if (prior?.RestoreHash != null && !Komp.Matches(Komp.TryHash(Komp.At(root, backup)), prior.RestoreHash))
             return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.backup") };
         if (needed != null && prior != null && !Komp.Matches(prior.Original, needed.Original))
             return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.originals") };
@@ -696,13 +702,20 @@ sealed class KompPlanner
             if (prior != null && current == null && prior.Original == null)
                 return new KompOperation { Kind = "write", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
             if (prior != null && !Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.changed") };
-            if (prior == null && !Komp.Matches(current, needed.Original)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.foreign") };
+            // Bind the plan to the exact bytes we will back up, including an identical unmanaged copy.
+            if (prior == null && !Komp.Matches(current, needed.Original))
+            {
+                if (current == null)
+                    return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.foreign") };
+                return new KompOperation { Kind = "replace", Path = path, Source = needed.Source,
+                    Bytes = needed.Size, Sha256 = needed.Sha256, Preinstalled = current };
+            }
             return new KompOperation { Kind = current == null ? "write" : "replace", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
         }
-        if (current == null && prior.Original == null) return new KompOperation { Kind = "absent", Path = path };
+        if (current == null && prior.RestoreHash == null) return new KompOperation { Kind = "absent", Path = path };
         if (!Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.missing") };
-        if (prior.Original == null) return new KompOperation { Kind = "remove", Path = path };
-        return new KompOperation { Kind = "restore", Path = path, Source = backup, Sha256 = prior.Original };
+        if (prior.RestoreHash == null) return new KompOperation { Kind = "remove", Path = path };
+        return new KompOperation { Kind = "restore", Path = path, Source = backup, Sha256 = prior.RestoreHash };
     }
 }
 
@@ -756,11 +769,12 @@ sealed class KompInstall
                     oldFiles.TryGetValue(op.Path, out var oldFile);
                     newFiles.TryGetValue(op.Path, out var newFile);
                     var target = Komp.At(root, op.Path);
-                    var original = op.Kind == "restore" ? op.Sha256 : newFile?.Original ?? oldFile?.Original;
+                    if (newFile != null) newFile.Preinstalled = oldFile?.Preinstalled ?? op.Preinstalled;
+                    var original = newFile?.RestoreHash ?? oldFile?.RestoreHash;
                     var backupPath = Komp.Originals + op.Path;
                     var backup = Komp.At(root, backupPath);
                     if (oldFile != null) RequireHash(backup, original);
-                    // Файл чистой игры, который сборка заменяет впервые, сначала уходит в .komp/originals: удаление вернёт его.
+                    // Back up the player's original before the first replacement, including a prior translation.
                     if (newFile != null && oldFile == null && original != null) Stage(changes, work, root, backupPath, null, target, original);
                     switch (op.Kind)
                     {
