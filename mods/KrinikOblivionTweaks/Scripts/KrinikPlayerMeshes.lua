@@ -1,6 +1,7 @@
 -- Local-player geometry, independent of effect material creation.
 -- Resolve at ownership and POV events. Never retain UObject wrappers across frames.
-local function currentMeshes(pawn, firstOnly)
+-- firstOnly: only what hangs under the first-person root. everything: also parts that are hidden now, and the torch.
+local function currentMeshes(pawn, firstOnly, everything)
     local function live(o) return o and o:IsValid() end
     if not live(pawn) or not pawn:IsPlayerControlled() then return nil, "no player" end
     local pairing=pawn.WeaponsPairingComponent
@@ -24,7 +25,8 @@ local function currentMeshes(pawn, firstOnly)
     end
     local function include(c)
         if not live(c) or added[c:GetAddress()] then return end
-        if c:IsVisible() and not c.bHiddenInGame and c.bRenderInMainPass and inView(c) then
+        local shown=everything or c:IsVisible() and not c.bHiddenInGame
+        if shown and c.bRenderInMainPass and inView(c) then
             added[c:GetAddress()]=true
             result[#result+1]=c
         end
@@ -68,6 +70,7 @@ local function currentMeshes(pawn, firstOnly)
     -- Use the native slot references. Armor
     -- and the drawn arrow are pawn components, not separate inventory scans.
     for _,slot in ipairs({"WeaponActor","ShieldActor","QuiverActor"}) do collect(pairing[slot]) end
+    if everything then collect(pairing.TorchActor) end
     if #result==0 then return nil, "no visible player meshes" end
     return result
 end

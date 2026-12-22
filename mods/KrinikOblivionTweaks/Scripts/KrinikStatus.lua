@@ -1,6 +1,7 @@
 -- Actor-local material repair for native effects and the player's Chameleon overlay.
 -- Register only on status transitions. No per-frame inventory or world scans.
 local chameleon = require("KrinikOblivionChameleon")
+local marks = require("KrinikFirstPersonMarks")
 local base = "/Game/Dev/PairingActors/BPC_StatusEffect.BPC_StatusEffect_C:"
 local primitive = "Primitive_6_227053014800D8A1E6F7BE99328BE691"
 local index = "DataIndex_5_6B9AA00A499B4E4B25F30E833F308E55"
@@ -176,6 +177,8 @@ local function refresh(pawn,key)
     if hero(pawn,body) then
         for slot in pairs(slots) do refreshGear(pawn,slot,top,strength) end
         chameleon(pawn,strength)
+        -- The effect has just written custom depth back, the marks for the reflections share it.
+        marks(pawn)
         return strength
     end
     -- In a fight several creatures change effects at once. Their gear follows one item per frame, each
