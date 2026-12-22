@@ -33,8 +33,10 @@ constexpr uint32_t setDealt = 0x6571280, player = 0x941f708, dealtField = 0xa54;
 constexpr uint32_t tables[2] = {0x941f5e0, 0x941f600};
 constexpr int steps = 6;
 
-// t of the six stock steps. They keep their places on the slider, so the choice of an existing save stays.
-constexpr float stock[steps] = {-5.f, -2.5f, 0.f, 1.5f, 2.5f, 5.f};
+// The scale is Nikolai's, 22 December 2026: three times the damage at one end, a third at the other, a straight line
+// between them, t = 2 * d. The six stock steps keep their places, d = -1, -0.5, 0, 0.3, 0.5 and 1, so the slider of an
+// existing save stands where the player left it. Their damage is ours now, the stock game had 6 at the ends.
+constexpr float line[steps] = {-2.f, -1.f, 0.f, 0.6f, 1.f, 2.f};
 const char* const names[steps] = {"Novice", "Apprentice", "Adept", "Journeyman", "Expert", "Master"};
 
 // The code this mod relies on, with its checksums from build.py.
@@ -59,10 +61,10 @@ bool known(const uint8_t* image) {
 
 // The stored setting runs from 0 to 5 through the stock steps, straight lines between them.
 float curve(float setting) {
-    if (!(setting > 0.f)) return stock[0];   // also a value that is no number
-    if (setting >= steps - 1) return stock[steps - 1];
+    if (!(setting > 0.f)) return line[0];   // also a value that is no number
+    if (setting >= steps - 1) return line[steps - 1];
     const int step = static_cast<int>(setting);
-    return stock[step] + (stock[step + 1] - stock[step]) * (setting - step);
+    return line[step] + (line[step + 1] - line[step]) * (setting - step);
 }
 
 void fill(uint8_t* image, float t) {
