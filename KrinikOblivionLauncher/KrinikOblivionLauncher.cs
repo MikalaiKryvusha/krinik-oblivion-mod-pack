@@ -40,12 +40,14 @@ static class KrinikOblivionLauncher
     internal static readonly Color Ink = Metal.Html("#f7ecd6"), Muted = Metal.Html("#e4d6bd"), Gold = Metal.Html("#f2c977");
 
     internal const string REPORT_CMD = "collect_report.cmd";
-    // Проверка без браузера: KRINIK_LAUNCHER_DRY=1 — ссылки и запуски пишутся в журнал, а не открываются. У игрока этой переменной нет.
+    // Dry mode suppresses external UI launches. Install and self-update test hosts still need disposable roots.
     internal static readonly bool Dry = Environment.GetEnvironmentVariable("KRINIK_LAUNCHER_DRY") == "1";
 
     [STAThread]
     static void Main(string[] args)
     {
+        using var instance = LauncherInstance.Enter();
+        if (instance == null) return;
         // После самообновления: «--after-update <pid>» и счётчик незавершённых запусков (KrinikOblivionUpdates, SelfUpdate.Begin) — до окна.
         if (SelfUpdate.Begin(args)) return;
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == OLD_BUNDLE_ARG) oldBundle = args[i + 1];
@@ -57,7 +59,7 @@ static class KrinikOblivionLauncher
         Application.ThreadException += (s, e) => SelfUpdate.Crash(e.Exception);
         Ui.Init();
         Frames.HideBoxes();
-        Application.Run(new Launcher().Form);
+        instance.Run(new Launcher().Form);
     }
 
     internal static string Here => AppDomain.CurrentDomain.BaseDirectory;
@@ -275,7 +277,7 @@ sealed class Launcher
     public readonly MetalWindow Form = new MetalWindow();
     readonly string here = KrinikOblivionLauncher.Here;
     readonly MetalButton main = KrinikOblivionLauncher.ColumnButton(), cancel = KrinikOblivionLauncher.ColumnButton(), guide = KrinikOblivionLauncher.ColumnButton(),
-                         feedback = KrinikOblivionLauncher.ColumnButton(), uninstall = KrinikOblivionLauncher.ColumnButton(),
+                         retry = KrinikOblivionLauncher.ColumnButton(), feedback = KrinikOblivionLauncher.ColumnButton(), uninstall = KrinikOblivionLauncher.ColumnButton(),
                          settings = KrinikOblivionLauncher.ColumnButton(), about = KrinikOblivionLauncher.ColumnButton(),
                          gameNotes = new MetalButton { Cursor = Metal.Hand }, packNotes = new MetalButton { Cursor = Metal.Hand };
     readonly StatePanel panel = new StatePanel();
@@ -318,7 +320,7 @@ sealed class Launcher
         Form.LauncherVersion = BuildInfo.LauncherVersion;
         main.Gold = true;
         plate.FrameH = Form.FrameH; plate.FrameV = Form.FrameV;
-        Form.SetParts(new[] { main, cancel, guide, feedback, uninstall, settings, about }, panel, plate, lang, chooser, gameNotes, packNotes);
+        Form.SetParts(new[] { main, cancel, guide, feedback, uninstall, settings, about, retry }, panel, plate, lang, chooser, gameNotes, packNotes);
         if (MetalWindow.ReportSnapshot)
         {
             report = new ReportPlaque { Padding = new Padding(18, 14, 18, 14), Margin = Padding.Empty, Visible = false };
@@ -331,6 +333,7 @@ sealed class Launcher
         Form.DragBy(plate);
 
         main.Click += (s, e) => mainAction?.Invoke();
+        retry.Click += (s,e) => { if (feedDone && job == null && !chooser.Visible) ReadFeedAsync(); };
         cancel.Click += (s, e) => { stop = true; cancel.Enabled = false; MetalWindow.Log("нажата «Отменить»"); };
         guide.Click += (s, e) => OpenGuide();
         feedback.Click += (s, e) => OpenFeedback();
@@ -342,15 +345,26 @@ sealed class Launcher
         about.Click += (s, e) => aboutBox.Show(Form.Picture(aboutBox), Form.Zoom);
         aboutBox.LinkOpened += OpenAuthorLink;
         setup.Browse = BrowseGameFolder;
-        setup.Submitted += c => { if (setup.Installing) SetupInstall(c); else ApplySettings(c); };
-        setup.RemoveRequested += Uninstall;
+        setup.Submitted += c =>
+        {
+            bool installing = setup.Installing;
+            PrepareFolder(c.Folder, () => { if (installing) SetupInstall(c); else ApplySettings(c); });
+        };
+        setup.RemoveRequested += root => PrepareFolder(root, () => Uninstall(root));
+        setup.VerifyRequested += root => PrepareFolder(root, () => VerifyInstalled(root));
         // Окно лаунчера сменило размер или масштаб, пока бумажное окно открыто: его подложка — новая картина окна.
         Form.Resize += (s, e) => { foreach (var d in new PaperDialog[] { setup, ask, aboutBox }) if (d.IsOpen) d.Rearrange(Form.Picture(d), Form.Zoom); };
         if (MetalWindow.SnapshotMode && SetupDialog.SnapshotScreen != null) Form.Load += (s, e) => Form.BeginInvoke((Action)OpenForSnapshot);
         gameNotes.Click += (s, e) => KrinikOblivionLauncher.Open(Bundle.GameNotes(here));
         packNotes.Click += (s, e) => KrinikOblivionLauncher.Open(BuildRelease()?.Page is string page && page.Length > 0 ? page : feed?.Build?.Page ?? Feed.LatestBuildPage);
-        plate.BuildButton.Click += (s, e) => UpdateBuild();
-        plate.LauncherButton.Click += (s, e) => UpdateLauncher();
+        plate.BuildButton.Click += (s, e) => RecheckOffer(false);
+        plate.LauncherButton.Click += (s, e) => RecheckOffer(true);
+        Form.KeyPreview = true;
+        Form.KeyDown += (s,e) =>
+        {
+            if (e.KeyCode == Keys.F5 && feedDone && job == null && !chooser.Visible)
+            { e.Handled = true; ReadFeedAsync(); }
+        };
         chooser.Ok.Click += (s, e) => Picked();
         chooser.List.Chosen += Picked;
         chooser.List.AccessibleRole = AccessibleRole.List;
@@ -374,19 +388,17 @@ sealed class Launcher
         Form.FormClosed += (s, e) => SelfUpdate.Closed(e.CloseReason);
         Form.Shown += (s, e) => Form.BeginInvoke((Action)(() => { KrinikOblivionLauncher.OfferOldBundle(Form); OfferCrash(); }));
 
-        // Игра: лаунчер в её папке → она; выбранная раньше → она; иначе поиск по дискам (в фоне, у снимка — сразу).
-        string dir = Games.Around(here) ?? Games.Chosen();
-        if (dir != null) { game = Games.Describe(dir); copies.Add(game); MetalWindow.Log("игра: " + dir + " · " + (game.Version ?? game.Fingerprint) + " · " + game.Kind); }
+        // A cold fingerprint can require reading the complete game executable.
+        // Show the window first and do discovery on the worker, even for remembered copies.
         if (MetalWindow.SnapshotMode)
         {
-            if (game == null) FinishSearch(Games.Search(searchProgress, () => false));
+            FinishSearch(FindGameDirs());
             feed = KrinikOblivionLauncher.ReadFeed(); feedDone = true;
         }
         else
         {
-            // Поиск — после показа окна: его итог приходит в окно через BeginInvoke, а до показа у окна нет дескриптора, и итог пропал бы.
-            if (game == null) { searching = true; Form.Shown += (s, e) => StartSearch(); }
-            Form.Shown += (s, e) => ReadFeedAsync();
+            searching = true;
+            Form.Shown += (s, e) => { StartSearch(); ReadFeedAsync(); };
         }
         Refresh();
     }
@@ -469,7 +481,7 @@ sealed class Launcher
     string PackShown() => Shown().pack;
     string GameShown() => Shown().game;
     string GameVersionText(GameCopy c) => c.Version ?? Ui.T("v.unknown.version");
-    Feed.Release BuildRelease() => game != null ? feed?.BuildFor(game.Fingerprint) : null;
+    Feed.Release BuildRelease() => game != null ? feed?.Offer(game) : null;
 
     void OpenGuide()
     {
@@ -484,7 +496,6 @@ sealed class Launcher
 
     string LocalGuide(ReleaseNumber release, string name)
     {
-        bool installed = game?.Kind == CopyKind.Krinik;
         var dirs = new List<string>();
         if (game != null)
         {
@@ -500,7 +511,7 @@ sealed class Launcher
         try
         {
             var file = Path.Combine(State.Dir(), name);
-            if (installed && release == Feed.ParseVersion(BuildInfo.PackVersion))
+            if (release == Feed.ParseVersion(BuildInfo.PackVersion))
                 return ExtractResource("guide.pdf", file);
             return IsPdf(file) ? file : null;
         }
@@ -562,12 +573,14 @@ sealed class Launcher
 
     void OpenFeedback()
     {
+        if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: feedback"); return; }
         try
         {
             var exe = FeedbackProgram();
             var start = new ProcessStartInfo(exe, Ui.Current == Ui.Lang.En ? "--launcher --en" : "--launcher")
                 { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) };
             start.EnvironmentVariables["KOMP_FEEDBACK_GAME"] = game?.Dir ?? "";
+            start.EnvironmentVariables["KOMP_FEEDBACK_LAUNCHER"] = BuildInfo.LauncherVersion;
             start.EnvironmentVariables["KOMP_FEEDBACK_VERSION"] = game?.Version ?? "";
             start.EnvironmentVariables["KOMP_FEEDBACK_ZOOM"] = (.75f * Form.Zoom).ToString(System.Globalization.CultureInfo.InvariantCulture);
             using (var veil = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
@@ -601,7 +614,6 @@ sealed class Launcher
     void RefreshNow()
     {
         if (Form.IsDisposed) return;
-        if (game != null && job == null) game = Games.Describe(game.Dir);   // после установки и удаления копия другая
         ApplyTexts();
         var rows = new List<StatePanel.Row>();
         string id, what = null;
@@ -612,7 +624,7 @@ sealed class Launcher
         // Нижний ряд слева: «О сборке» · «Руководство» · «Отзыв» (Николай 2026-12-11 22:17–22:21; лист S2).
         var low = new List<MetalButton> { about, guide, feedback };
         mainAction = null;
-        string plateBuild = null, plateBuildNo = null, plateLauncher = null;
+        Feed.Release plateBuild = null, plateLauncher = null;
 
         if (job != null) id = JobScreen(rows, out what, out percent, mid);
         else if (searching)
@@ -627,6 +639,13 @@ sealed class Launcher
             gold = main; main.Text = Ui.T("btn.install"); goldOn = !chooser.Visible; mainAction = OpenChooser;
             rows.Add(new StatePanel.Row(Ui.T("st.search"), Ui.T("v.search.done")));
             rows.Add(new StatePanel.Row(Ui.T("st.copies"), copies.Count.ToString()));
+        }
+        else if (game == null && searchProgress.SteamPending)
+        {
+            id = "steam-pending";
+            gold = main; main.Text = Ui.T("btn.retry");
+            mainAction = () => { StartSearch(); Refresh(); };
+            rows.Add(new StatePanel.Row(null, Ui.T("v.steam.pending"), warn: true));
         }
         else if (game == null)
         {
@@ -661,17 +680,38 @@ sealed class Launcher
             // Сборка в запретной папке (never.txt): «Играть» и «Удалить сборку» остаются, плашки обновления нет — каждое «Обновить сборку» кончалось бы
             // отказом u.never (судья 2026-11-20, круг 3, находка 4). [NOT-TESTED]
             if (Games.Never(game.Dir)) r = null;
-            if (r != null && Feed.Newer(r.Number, installed)) { id = "update"; plateBuild = Ui.T("plate.build").Replace("{1}", r.GameVersion ?? GameShown()); plateBuildNo = r.Number.ToString(); }
+            if (feedDone && r != null && r.HasInventory && !r.CheckingInventory && !r.RejectedInventory &&
+                r.CheckedInventory == null && Feed.Newer(r.Number, installed) && feed?.Launcher != null &&
+                !Feed.Newer(feed.Launcher.Number, BuildInfo.LauncherVersion) && Delivery.Available(r))
+                CheckInventoryAsync(r);
+            if (feedDone && r != null && Feed.Newer(r.Number, installed) &&
+                Delivery.Decide(feed, BuildInfo.LauncherVersion, r, installed) != Delivery.Action.Unavailable)
+            { id = "update"; plateBuild = r; }
+            if (feedDone && !chooser.Visible && (feed?.Launcher == null ||
+                (! (r?.CheckingInventory ?? false) &&
+                 Delivery.Decide(feed, BuildInfo.LauncherVersion, r, installed) == Delivery.Action.Unavailable)))
+            {
+                rows.Add(new StatePanel.Row(null, Ui.T(feed == null ? "v.feed.none" : r?.RefusalKey ?? "u.offer.unavailable"), warn:true));
+                retry.Text = Ui.T("btn.retry");
+                mid.Add(retry);
+            }
         }
         else id = FoundScreen(rows, ref gold, ref goldOn);
 
         // Вышел лаунчер новее — строка и кнопка на плашке, пока не идёт другое дело и не открыт выбор копии.
-        if (job == null && !searching && !chooser.Visible && feed?.Launcher != null && Feed.Newer(feed.Launcher.Number, BuildInfo.LauncherVersion))
-            plateLauncher = Ui.T("plate.launcher");
-        plate.Set(plateBuild, plateBuildNo, plateLauncher, feed?.Launcher?.Number?.ToString());
+        if (job == null && !searching && !chooser.Visible && feedDone &&
+            Delivery.Decide(feed, BuildInfo.LauncherVersion, plateBuild, game?.BuildVersion) == Delivery.Action.Launcher)
+            plateLauncher = feed.Launcher;
+        plate.Set(plateBuild, plateLauncher);
 
         // Плашка сведений листа начинается названием игры (stronghold-home: «Oblivion Remastered»), когда игра найдена и никакое дело не идёт.
         panel.Title = Skin.On && job == null && !searching && game != null ? "Oblivion Remastered" : null;
+        if (id == "found-files" || id == "found-nofiles" || id == "update" || id == "paused" || id == "unfinished" || id == "neterror" || id == "dlerror")
+        {
+            var target = id == "found-files" && BuildUpdate.LocalBundle(here) != null ? Bundle.GameVersion(here) : BuildRelease()?.GameVersion;
+            if (target != null && game.Version != target)
+                rows.Add(new StatePanel.Row(null, Ui.T("v.untested"), warn: true));
+        }
         panel.Set(what, percent, rows);
         bool modal = chooser.Visible;
         guide.Enabled = !modal;
@@ -703,12 +743,12 @@ sealed class Launcher
             rows.Add(new StatePanel.Row(null, Ui.T("u.never"), warn: true));
             return "release-bad";
         }
-        // Сборка, распакованная рядом с лаунчером, — для этой версии игры (launcher.gameVersion её манифеста): ставится без ленты и без сети.
+        // A verified local catalog works offline even on an untested runtime.
         var local = BuildUpdate.LocalBundle(here);
-        if (local != null && game.Version != null && Bundle.GameVersion(here) == game.Version)
+        if (local != null && game.GameImage)
         {
             gold = main; main.Text = Ui.T("btn.install"); mainAction = () => OpenSetup(null);
-            Info(rows, Ui.T("st.build"), Ui.F("v.build.for", Bundle.PackVersion(here), game.Version));
+            Info(rows, Ui.T("st.build"), Ui.F("v.build.for", Bundle.PackVersion(here), Bundle.GameVersion(here)));
             Info(rows, Ui.T("st.files"), Ui.T("v.files.beside"));
             return "found-files";
         }
@@ -727,11 +767,21 @@ sealed class Launcher
         var r = BuildRelease();
         if (r == null)
         {
-            // Для этой версии игры сборки нет: окно называет последнюю сборку и её игру и ничего не ставит (критерий 6).
-            rows.Add(new StatePanel.Row(null, Ui.F("v.noversion", GameVersionText(game)), warn: true));
+            // The image was not readable or the feed has no tagged pack.
+            rows.Add(new StatePanel.Row(null, Ui.T(game.GameImage ? "v.noversion" : "u.unsupported"), warn: true));
             var latest = feed.Build;
             if (latest != null) rows.Add(new StatePanel.Row(Ui.T("st.latest"), latest.GameVersion != null ? Ui.F("v.build.for", latest.Number, latest.GameVersion) : latest.Number.ToString()));
             return "noversion";
+        }
+        if (r.HasInventory && r.CheckedInventory == null)
+        {
+            if (!r.CheckingInventory && !r.RejectedInventory && Delivery.Available(r)) CheckInventoryAsync(r);
+            gold = main;
+            goldOn = !r.CheckingInventory;
+            main.Text = Ui.T(goldOn ? "btn.retry" : "btn.install");
+            mainAction = ReadFeedAsync;
+            rows.Add(new StatePanel.Row(null, Ui.T(goldOn ? r.RefusalKey : "v.feed.wait"), warn: goldOn));
+            return "checking-inventory";
         }
         var u = BuildUpdate.Prepare(r, game.Dir, here, out var why);
         if (u == null)
@@ -883,6 +933,18 @@ sealed class Launcher
 
     // --- поиск и лента
 
+    List<string> FindGameDirs()
+    {
+        string selected = Games.Around(here) ?? Games.Chosen();
+        return selected == null ? Games.Search(searchProgress, () => Form.IsDisposed) : new List<string> { selected };
+    }
+
+    void RefreshGame()
+    {
+        if (game != null) game = Games.Describe(game.Dir);
+        Refresh();
+    }
+
     void StartSearch()
     {
         searching = true;
@@ -890,8 +952,19 @@ sealed class Launcher
         MetalWindow.Log("ищу игру на дисках");
         ThreadPool.QueueUserWorkItem(_ =>
         {
-            var dirs = Games.Search(searchProgress, () => Form.IsDisposed);
-            var list = dirs.ConvertAll(d => Games.Describe(d));
+            List<string> dirs;
+            List<GameCopy> list;
+            try
+            {
+                dirs = FindGameDirs();
+                list = dirs.ConvertAll(d => Games.Describe(d));
+            }
+            catch (Exception ex)
+            {
+                MetalWindow.Log("Game search: " + ex.Message);
+                dirs = new List<string>();
+                list = new List<GameCopy>();
+            }
             OnUi(() => { FinishSearch(dirs, list); Refresh(); if (game != null) OfferCrash(); if (copies.Count > 1) OpenChooser(); });
         });
     }
@@ -900,23 +973,102 @@ sealed class Launcher
     {
         searching = false;
         copies = list ?? dirs.ConvertAll(d => Games.Describe(d));
-        if (copies.Count == 1) { game = copies[0]; Games.Choose(game.Dir); }
+        game = copies.Count == 1 ? copies[0] : null;
+        if (game != null) Games.Choose(game.Dir);
     }
 
-    void ReadFeedAsync()
+    void CheckInventoryAsync(Feed.Release target)
     {
+        target.CheckingInventory = true;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            byte[] data = null;
+            bool unsupported = false;
+            try { data = Feed.CheckInventory(target, null); }
+            catch (Exception ex)
+            {
+                unsupported = ex is Delta.UnsupportedOperations;
+                MetalWindow.Log("Inventory unavailable: " + ex.Message);
+            }
+            OnUi(() =>
+            {
+                target.CheckingInventory = false;
+                target.CheckedInventory = data;
+                target.RejectedInventory = data == null;
+                target.Unsupported = unsupported;
+                if (target == BuildRelease() && job == null) Refresh();
+            });
+        });
+    }
+
+    void RecheckOffer(bool launcher)
+    {
+        if (!feedDone || job != null || chooser.Visible || searching) return;
+        var pack = BuildRelease();
+        var shown = launcher ? feed?.Launcher : pack;
+        var folder = game?.Dir;
+        var installed = game?.BuildVersion;
+        var offeredGame = game?.Fingerprint;
+        if (shown == null) return;
+        ReloadFeed(() =>
+        {
+            if (folder != game?.Dir || installed != game?.BuildVersion || (!launcher && offeredGame != game?.Fingerprint) ||
+                chooser.Visible || searching ||
+                setup.IsOpen || ask.IsOpen || aboutBox.IsOpen || job != null) return;
+            var fresh = launcher ? feed?.Launcher : BuildRelease();
+            if (fresh?.Tag != shown.Tag) return;
+            if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: update " + fresh.Tag); return; }
+            if (launcher)
+            {
+                var oldFile = SelfUpdate.LauncherAsset(shown);
+                if (oldFile != null && oldFile.Sha256 == SelfUpdate.LauncherAsset(fresh)?.Sha256) UpdateLauncher();
+            }
+            else if (fresh.Assets.Find(a => a.Name == fresh.Inventory)?.Sha256 ==
+                     shown.Assets.Find(a => a.Name == shown.Inventory)?.Sha256) UpdateBuild();
+        }, pack);
+    }
+
+    void ReadFeedAsync() => ReloadFeed(null, null);
+
+    void ReloadFeed(Action after, Feed.Release previous)
+    {
+        // A paused selection belongs only to the offer the player saw. Reloading
+        // may change the inventory or voice options even if the tag stays the same.
+        chosen = null;
+        var selected = game;
         feedDone = false;
-        if (searching || job != null) { } else Refresh();
+        if (!searching && job == null) Refresh();
         ThreadPool.QueueUserWorkItem(_ =>
         {
             var answer = KrinikOblivionLauncher.ReadFeed();
+            if (previous?.CheckedInventory != null && answer?.Launcher != null &&
+                !Feed.Newer(answer.Launcher.Number, BuildInfo.LauncherVersion))
+            {
+                var fresh = answer.BuildFor(previous.GameFingerprint);
+                if (fresh?.Tag == previous.Tag && fresh.HasInventory)
+                {
+                    try { fresh.CheckedInventory = Feed.CheckInventory(fresh, previous.CheckedInventory); }
+                    catch (Exception ex) { fresh.RejectedInventory = true; fresh.Unsupported = ex is Delta.UnsupportedOperations; MetalWindow.Log(ex.Message); }
+                }
+            }
+            // Steam can replace Shipping while this window is open. Re-read the
+            // selected copy off the UI thread and discard a superseded result.
+            GameCopy refreshed = null;
+            try { if (selected != null) refreshed = Games.Describe(selected.Dir); }
+            catch (Exception ex) { MetalWindow.Log("Game refresh: " + ex.Message); }
             OnUi(() =>
             {
+                bool current = job == null && !searching && game == selected && refreshed != null;
+                if (current) game = refreshed;
                 feed = answer; feedDone = true;
                 MetalWindow.Log($"лента: сборок {answer?.Builds.Count ?? 0}, новейшая {answer?.Build?.Number?.ToString() ?? "—"} (у нас {PackShown()}), " +
                                 $"для этой игры {BuildRelease()?.Number?.ToString() ?? "—"}, лаунчер {answer?.Launcher?.Number?.ToString() ?? "—"} (у нас {BuildInfo.LauncherVersion})");
                 if (chooser.Visible) FillChooser();
-                if (job == null) Refresh();
+                if (job == null)
+                {
+                    Refresh();
+                    if (current || selected == null && game == null) after?.Invoke();
+                }
             });
         });
     }
@@ -964,7 +1116,7 @@ sealed class Launcher
             // Что стоит в копии; копии другой версии игры — и какая сборка ей подойдёт (макет 75b310e: «без модов, подойдёт сборка 0.9.0»).
             string state = c.Kind == CopyKind.Krinik ? (c.BuildVersion != null ? Ui.F("m.krinik", c.BuildVersion) : Ui.T("m.krinik.any"))
                          : c.Kind == CopyKind.OtherMods ? Ui.T("m.other") : Ui.T("m.clean");
-            var r = feed?.BuildFor(c.Fingerprint);
+            var r = feed?.Offer(c);
             if (feed != null && r == null) state = Ui.T("m.none");
             else if (r != null && feed.Build != null && r != feed.Build && c.Kind != CopyKind.Krinik) state = Ui.F("m.fits", state, r.Number);
             if (c.Kind == CopyKind.InvalidJournal) state = Ui.T("v.bad.receipt");
@@ -999,11 +1151,7 @@ sealed class Launcher
                 string dir = dlg.SelectedPath.TrimEnd('\\');
                 if (File.Exists(Path.Combine(dir, Games.GAME_EXE)))
                 {
-                    Games.Choose(dir);
-                    game = Games.Describe(dir);
-                    copies = new List<GameCopy> { game };
-                    Refresh();
-                    OfferCrash();
+                    PrepareFolder(dir, () => { if (SwitchGame(dir)) OfferCrash(); });
                     return;
                 }
                 MessageBox.Show(Form, Ui.F("pick.wrong", dir), Ui.T("btn.pick"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1031,7 +1179,7 @@ sealed class Launcher
             catch (Exception ex) { MetalWindow.Log("восстановление прервано: " + ex); error = ex.Message; }
             OnUi(() =>
             {
-                job = null; Form.Busy = false; tick.Stop(); Refresh();
+                job = null; Form.Busy = false; tick.Stop(); RefreshGame();
                 if (error != null) MessageBox.Show(Form, error, Ui.T("btn.recover"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             });
         });
@@ -1049,12 +1197,13 @@ sealed class Launcher
         {
             bool started = KompInstall.Launch(game.Dir, exe =>
             {
+                if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: play " + exe); return true; }
                 MetalWindow.Log("запуск игры: " + exe);
                 using (var child = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true }))
                     return child != null;
             });
             if (started) { Form.Close(); return; }
-            Refresh();
+            RefreshGame();
             if (game.Kind == CopyKind.Krinik)
                 MessageBox.Show(Form, Ui.T("u.incomplete"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
@@ -1071,53 +1220,19 @@ sealed class Launcher
         if (job != null || game == null) return;
         string root = selected ?? game.Dir;
         if (!SameFolder(root, game.Dir) && !SwitchGame(root)) return;
-        if (game.Kind != CopyKind.Krinik) { Refresh(); return; }
+        if (game.Kind != CopyKind.Krinik) { RefreshGame(); return; }
         ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("setup.remove.title"), Ui.F("setup.remove.ask", root),
                 Ui.T("setup.yes"), Ui.T("setup.no"), () => RemovePack(root));
     }
 
-    string BundleMap() => InstalledMap(game.Dir, here);
-
-    // Multiple releases can be cached. Match the journal before offering to change the installed edition.
-    internal static string InstalledMap(string root, string local)
-    {
-        KompInstalled journal;
-        try { journal = KompPlanner.ReadJournal(root); }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
-                                    ex is ArgumentException || ex is InvalidOperationException)
-        { MetalWindow.Log("Ошибка чтения журнала: " + ex.Message); return null; }
-        if (journal == null) return null;
-        var dirs = new List<string>();
-        try { dirs.AddRange(Directory.GetDirectories(root, "Krinik_*")); }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-        { MetalWindow.Log("Ошибка чтения папок сборки: " + ex.Message); }
-        if (BuildUpdate.LocalBundle(local) != null) dirs.Add(local);
-        foreach (var dir in dirs)
-        {
-            if (dir != local && !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
-            try
-            {
-                var file = Path.Combine(dir, "catalog.json");
-                if (!File.Exists(file)) continue;
-                if (Komp.IsDigest(journal.RecipeId))
-                {
-                    if (Komp.Matches(Komp.Hash(file), journal.RecipeId)) return dir;
-                }
-                else if (KompPlanner.Load(dir).Release == journal.Version) return dir;
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
-                                        ex is ArgumentException || ex is InvalidOperationException)
-            { MetalWindow.Log("Ошибка чтения карты: " + ex.Message); }
-        }
-        return null;
-    }
+    string BundleMap() => KompPlanner.InstalledMap(game.Dir, here);
 
     void RemovePack(string gameDir)
     {
         if (job != null || game == null || !SameFolder(gameDir, game.Dir)) return;
-        if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { Refresh(); return; }
+        if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { RefreshGame(); return; }
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        string map = InstalledMap(gameDir, here);
+        string map = KompPlanner.InstalledMap(gameDir, here);
         if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         job = new Job { Version = game.BuildVersion ?? "" };
         job.Enter(Job.Stage.Remove);
@@ -1145,13 +1260,15 @@ sealed class Launcher
             OnUi(() =>
             {
                 job = null; Form.Busy = false; tick.Stop();
-                Refresh();
+                RefreshGame();
                 if (error != null) MessageBox.Show(Form, error, Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             });
         });
     }
 
     bool installingLocal;
+    string setupFingerprint;
+    Feed.Release setupOffer;
 
     // choice — вариант и язык из окна «Установка сборки»: они едут в BuildUpdate (Target, Language) через скачивание и сборку папки до раскладки
     // (BuildUpdate.Run → KompPlanner.Plan(…, «install», Target, Language)). Без выбора (обновление) вариант и язык берутся из журнала. [NOT-TESTED]
@@ -1163,6 +1280,7 @@ sealed class Launcher
         {
             u.Target = choice.Target;
             u.Language = choice.Language;
+            u.Voice = choice.Voice;
             MetalWindow.Log($"установка сборки {r.Number}: вариант {choice.Target}, язык {choice.Language}, папка игры {game.Dir}");
         }
         RunJob(u, update);
@@ -1186,24 +1304,45 @@ sealed class Launcher
         return list;
     }
 
-    (string target, string lang) Remembered()
+    (string target, string lang, string voice) Remembered()
     {
         var saved = (State.Read(SETUP_FILE) ?? "").Split('|');
-        string t = saved.Length == 2 && Array.IndexOf(SetupDialog.Targets, saved[0]) >= 0 ? saved[0] : "full";
-        string l = saved.Length == 2 && Array.IndexOf(SetupDialog.Languages, saved[1]) >= 0 ? saved[1] : Ui.Code(Ui.Current);
-        return (t, l);
+        string t = saved.Length >= 2 && Array.IndexOf(SetupDialog.Targets, saved[0]) >= 0 ? saved[0] : "full";
+        string l = saved.Length >= 2 && Array.IndexOf(SetupDialog.Languages, saved[1]) >= 0 ? saved[1] : Ui.Code(Ui.Current);
+        return (t, l, saved.Length == 3 ? saved[2] : null);
     }
 
     void OpenSetup(Feed.Release r)
     {
         if (game == null || job != null) return;
-        var (t, l) = Remembered();
+        var (t, l, v) = Remembered();
+        setupFingerprint = game.Fingerprint;
+        setupOffer = r;
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
-        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle));
+        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
     }
 
     // Настройки поставленной сборки: вариант и язык — из журнала раскладки, пары — из карты папки сборки в игре.
+    void VerifyInstalled(string root)
+    {
+        if (job != null || game == null) return;
+        try
+        {
+            var copy = Games.Describe(root);
+            if (copy.Kind != CopyKind.Krinik) throw new InvalidDataException(Ui.T("setup.no.map"));
+            var now = KompPlanner.ReadJournal(root);
+            var map = KompPlanner.InstalledMap(root, here);
+            var update = BuildUpdate.PrepareChoice(feed, copy.Fingerprint, root, map, here, now.Profile, now.Language, now.Voice, true);
+            update.VerifyInstalled = true;
+            if (!SameFolder(root, game.Dir) && !SwitchGame(root)) return;
+            RunJob(update, true);
+        }
+        catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
+                                   ex is ArgumentException || ex is InvalidOperationException)
+        { MetalWindow.Log(ex.Message); MessageBox.Show(Form, Ui.T("setup.no.map"), Ui.T("setup.verify")); }
+    }
+
     void OpenSettings()
     {
         if (game == null || job != null) return;
@@ -1211,8 +1350,9 @@ sealed class Launcher
         try { now = KompPlanner.ReadJournal(game.Dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        var (t, l) = Remembered();
-        setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l, Choices(BundleMap()));
+        var (t, l, v) = Remembered();
+        setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l,
+                       Choices(BundleMap()), now == null ? v : now.Voice);
     }
 
     // «Обзор…»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова (как «Указать папку игры»). Стенд кадров окно не
@@ -1230,13 +1370,43 @@ sealed class Launcher
         return null;
     }
 
+    // Resolve a cold game fingerprint before dispatching a folder action. The existing
+    // action still rechecks the selected game and receipt at the point of use.
+    void PrepareFolder(string root, Action action)
+    {
+        if (job != null || searching) return;
+        var origin = game?.Dir;
+        if (origin != null && SameFolder(origin,root) && Games.SteamReady(root) &&
+            Games.HasCachedFingerprint(root, game.Fingerprint)) { action(); return; }
+        searching = true;
+        Refresh();
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            bool valid = false;
+            try
+            {
+                valid = Komp.IsGameFolder(root) && Games.Describe(root).Fingerprint != null;
+            }
+            catch (Exception ex) { MetalWindow.Log("Folder check: " + ex.Message); }
+            OnUi(() =>
+            {
+                searching = false;
+                Refresh();
+                if (game?.Dir != origin || job != null) return;
+                if (valid) action();
+                else if (!Games.SteamReady(root)) MessageBox.Show(Form, Ui.T("v.steam.pending"), Ui.T("btn.pick"));
+                else MessageBox.Show(Form, Ui.F("pick.wrong",root),Ui.T("btn.pick"),MessageBoxButtons.OK,MessageBoxIcon.Information);
+            });
+        });
+    }
+
     static bool SameFolder(string a, string b) =>
         string.Equals(Path.GetFullPath(a ?? ".").TrimEnd('\\'), Path.GetFullPath(b ?? ".").TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     // Игрок выбрал в окне другую папку игры: она запоминается, окно смотрит на неё (её версия, что в ней стоит). false — в папке нет игры.
     bool SwitchGame(string dir)
     {
-        if (!File.Exists(Path.Combine(dir, Games.GAME_EXE)))
+        if (!Games.IsGame(dir))
         {
             MessageBox.Show(Form, Ui.F("pick.wrong", dir), Ui.T("btn.pick"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
@@ -1253,15 +1423,20 @@ sealed class Launcher
     // экран предлагает установку (сборка для её версии вышла и ещё не стоит); иначе игрок читает экран этой копии.
     void SetupInstall(SetupChoice c)
     {
-        State.Write(SETUP_FILE, c.Target + "|" + c.Language);
         if (!SameFolder(c.Folder, game.Dir) && !SwitchGame(c.Folder)) return;
+        game = Games.Describe(game.Dir);
+        // Reopen the summary before applying a choice to a different runtime.
+        if (!Komp.Matches(setupFingerprint, game.Fingerprint) ||
+            !installingLocal && (!feedDone || setupOffer != BuildRelease())) { Refresh(); return; }
+        if (game.Kind == CopyKind.Krinik || game.Kind == CopyKind.Interrupted || game.Kind == CopyKind.InvalidJournal)
+        { Refresh(); return; }
         if (installingLocal)
         {
             if (game.Kind == CopyKind.Krinik || job != null) return;
-            if (BuildUpdate.LocalBundle(here) == null || Bundle.GameVersion(here) != game.Version)
+            if (BuildUpdate.LocalBundle(here) == null || !game.GameImage)
             { MessageBox.Show(Form, Ui.T("u.unsupported"), Ui.T("box.install")); return; }
             BuildUpdate local;
-            try { local = BuildUpdate.PrepareLocal(game.Dir, here, c.Target, c.Language); }
+            try { local = BuildUpdate.PrepareChoice(feed, game.Fingerprint, game.Dir, here, here, c.Target, c.Language, c.Voice, false); }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
                                         ex is InvalidOperationException || ex is ArgumentException || ex is OverflowException)
             { MessageBox.Show(Form, Ui.T("setup.no.map"), Ui.T("box.install")); return; }
@@ -1269,70 +1444,64 @@ sealed class Launcher
             return;
         }
         var r = BuildRelease();
+        // A newly selected folder may require a different inventory. Wait for its own decision.
+        if (r != null && r.HasInventory && r.CheckedInventory == null) { Refresh(); return; }
         if (r == null || game.Kind == CopyKind.Krinik || job != null) { MetalWindow.Log("установка из окна не начата: экран " + screen); return; }
         chosen = c;
         Install(r, false, c);
     }
 
-    // «Применить» настроек: другой вариант или язык — сборка перекладывается картой раскладки папки сборки в игре (KompInstall, намерение install к новой
-    // цели: файлы прежнего варианта уходят или возвращаются к чистой игре, файлы нового встают, журнал переписывается); то же — закрыть окно. Фоновое дело
-    // с полосой «Установка сборки», как удаление. Шесть ответов EFFICIENT_CODE: событие — «Применить»; входы — журнал, карта, выбор; N — файлы обоих
-    // вариантов, один раз; постоянного нет; бюджет — фоновое дело; замер — строка журнала лаунчера с временем и числом операций. [NOT-TESTED]
+    // Reapplying the same profile also restores missing pack-only files from the pinned recipe.
     void ApplySettings(SetupChoice c)
     {
-        State.Write(SETUP_FILE, c.Target + "|" + c.Language);
         if (!SameFolder(c.Folder, game.Dir) && (!SwitchGame(c.Folder) || game.Kind != CopyKind.Krinik)) return;
         if (job != null) return;
         KompInstalled now = null;
         try { now = KompPlanner.ReadJournal(game.Dir); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
-        if (now != null && now.Profile == c.Target && now.Language == c.Language) { MetalWindow.Log("настройки сборки: вариант и язык прежние, раскладка не нужна"); return; }
+        if (now != null && now.Profile == c.Target && now.Language == c.Language && (c.Voice == null || c.Voice == now.Voice))
+        {
+            // The test host and an embedded caller can lack a synchronization context.
+            // Always return through the form handle before touching controls or taking the mutex.
+            string root = game.Dir;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try
+                {
+                    bool missing = Array.Exists(now.Files, f => f.Original == null && !File.Exists(Komp.At(root, f.Path)));
+                    if (!missing) return;
+                    var fresh = KompPlanner.ReadJournal(root);
+                    if (fresh == null || Komp.WriteInstalled(fresh) != Komp.WriteInstalled(now)) return;
+                    OnUi(() =>
+                    {
+                        if (job == null && game != null && SameFolder(root, game.Dir) &&
+                            !setup.IsOpen && !ask.IsOpen && !aboutBox.IsOpen && !chooser.Visible)
+                            ApplySelection(c, now);
+                    });
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                           ex is ArgumentException || ex is InvalidOperationException)
+                { MetalWindow.Log(ex.Message); }
+            });
+            return;
+        }
+        ApplySelection(c, now);
+    }
+
+    void ApplySelection(SetupChoice c, KompInstalled now)
+    {
         string title = Ui.T("setup.title.settings"), map = BundleMap();
         MetalWindow.Log($"настройки сборки: {now?.Profile ?? "?"} {now?.Language ?? "?"} → {c.Target} {c.Language}, карта {map ?? "не найдена"}");
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("setup.apply")), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        if (map == null) { MessageBox.Show(Form, Ui.T("setup.no.map"), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        job = new Job { Version = game.BuildVersion ?? "" };
-        job.Enter(Job.Stage.Install);
-        shownStage = job.Now; stageStart = 0; meter.Reset();
-        Form.Busy = true; tick.Start(); Refresh();
-        string gameDir = game.Dir;
-        ThreadPool.QueueUserWorkItem(_ =>
+        try
         {
-            string error = null;
-            try
-            {
-                var planner = KompPlanner.Load(map);
-                var install = new KompInstall(planner);
-                var state = planner.Inspect(gameDir);
-                if (state.Status == "interrupted") { MetalWindow.Log("прерванная раскладка: откат"); state = install.Recover(state); }
-                if (state.Status == "unsupported") error = Ui.T("u.unsupported");
-                else if (state.Status == "outdated" || state.Installed == null ||
-                         (Komp.IsDigest(state.Installed.RecipeId) && !Komp.Matches(state.Installed.RecipeId, planner.RecipeId)))
-                    error = Ui.T("setup.no.map");
-                else if (state.Status == "incomplete") error = Ui.T("u.incomplete");
-                else
-                {
-                    var plan = planner.Plan(state, "install", c.Target, c.Language);
-                    if (!plan.Applicable) { var x = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict", x.Path, x.Reason); }
-                    else
-                    {
-                        var clock = Stopwatch.StartNew();
-                        job.ModsDone = 0; job.ModsTotal = plan.Operations.Length;
-                        install.Apply(state, "install", plan, (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
-                        MetalWindow.Log($"настройки сборки применены по карте {map} за {clock.ElapsedMilliseconds} мс: вариант {c.Target}, язык {c.Language}, операций {plan.Operations.Length}");
-                    }
-                }
-            }
-            catch (Exception ex) { MetalWindow.Log("смена варианта сборки упала: " + ex); error = Ui.F("u.failed", ex.Message); }
-            if (error != null) MetalWindow.Log("настройки сборки не применены: " + error);
-            OnUi(() =>
-            {
-                job = null; Form.Busy = false; tick.Stop();
-                Refresh();
-                if (error != null) MessageBox.Show(Form, error, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            });
-        });
+            var change = BuildUpdate.PrepareChoice(feed, game.Fingerprint, game.Dir, map, here, c.Target, c.Language, c.Voice, true);
+            RunJob(change, true);
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                    ex is InvalidOperationException || ex is ArgumentException || ex is OverflowException)
+        { MetalWindow.Log(ex.Message); MessageBox.Show(Form, Ui.T("setup.no.map"), title); }
     }
 
     // Снимок стенда с открытым бумажным окном (SetupDialog.SnapshotScreen): тем же путём, что нажатие игрока.
@@ -1366,8 +1535,16 @@ sealed class Launcher
 
     void UpdateBuild()
     {
+        if (game != null && job == null)
+        {
+            var previous = game.Fingerprint;
+            game = Games.Describe(game.Dir);
+            if (!Komp.Matches(previous, game.Fingerprint)) { Refresh(); return; }
+        }
         var r = BuildRelease();
-        if (r == null || job != null) return;
+        if (!feedDone || r == null || job != null || searching || chooser.Visible ||
+            game?.Kind != CopyKind.Krinik || Games.Never(game.Dir) ||
+            Delivery.Decide(feed, BuildInfo.LauncherVersion, r, game.BuildVersion) != Delivery.Action.Pack) return;
         var u = BuildUpdate.Prepare(r, game.Dir, here, out var why);
         if (u == null) { MessageBox.Show(Form, why, Ui.T("box.update"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         // По списку файлов размер скачивания известен только после сверки прежних сборок: вопрос задаёт RunJob после неё (box.delta.ask). [NOT-TESTED]
@@ -1382,19 +1559,21 @@ sealed class Launcher
 
     void RunJob(BuildUpdate u, bool update)
     {
-        string title = Ui.T(update ? "box.update" : "box.install");
-        if (u.FreeKnown && u.Free < u.Need)
+        string title = Ui.T(u.Settings ? "setup.title.settings" : update ? "box.update" : "box.install");
+        if (!u.VerifyInstalled && u.FreeKnown && u.Free < u.Need)
         {
             MessageBox.Show(Form, Ui.F("box.space", Path.GetPathRoot(u.GameDir).TrimEnd('\\'), Ui.Size(u.Need), Ui.Size(u.Free)), title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (!KrinikOblivionLauncher.UpdateAllowed(Form, title)) return;
         stop = false;
-        job = new Job { Update = update, Version = u.Version };
+        u.ExpectedGame = game.Fingerprint;
+        job = new Job { Update = update && !u.VerifyInstalled, Version = u.Version };
         // Первый этап — настоящий: новый Job стоит на первом значении перечня, и окно до первого такта таймера рисовало «Установку» вместо
         // скачивания (стенд 2026-11-18 15:47: обрыв на первых 30 000 байт так и не показал полосу скачивания). [NOT-TESTED]
         // По списку файлов размер ещё не известен: полоса начинается с нуля, без размера архива (судья 2026-11-21, косметика).
-        if (u.ByManifest && !u.Ready) job.Enter(Job.Stage.Download, 0, 0);
+        if (u.VerifyInstalled) job.Enter(Job.Stage.Verify);
+        else if (u.ByManifest && !u.Ready) job.Enter(Job.Stage.Download, 0, 0);
         else job.Enter(u.Local != null || u.Ready ? Job.Stage.Install : u.Beside ? Job.Stage.Verify : Job.Stage.Download, u.Have, u.Total);
         shownStage = job.Now; stageStart = 0; meter.Reset();
         // Прежнюю метку остановки стирает BuildUpdate.Run после своих отказов (судья 2026-11-18, круг 2, находка 5).
@@ -1406,7 +1585,7 @@ sealed class Launcher
         Func<long, int, bool, bool> confirm = null;
         // И первая установка по списку: её экран не знает размера («лаунчер назовёт после проверки файлов»), вопрос с настоящим размером — после
         // сверки (судья 2026-11-21, круг 5, дефект 1: 13,7 ГБ качались без слова после строки «Нужно скачать 0,1 МБ»).
-        if (u.ByManifest)
+        if (u.ByManifest || u.Choice)
             confirm = (bytes, files, whole) =>
             {
                 bool yes = false;
@@ -1425,10 +1604,27 @@ sealed class Launcher
                         // Пока вопрос открыт, за ним прежний экран, а не полоса дела (Николай 2026-12-11 23:24 по кадру «Обновление сборки до 0.3.0 0 %»
                         // за открытым вопросом: «какого хуя прогресс открылся если ещё не ответили в диалоге», TC L22). Фоновое дело держит свой Job;
                         // поле job пусто только на время вопроса, окно модально. После «Да» полоса возвращается, после «Нет» дело кончится DECLINED. [NOT-TESTED]
+                        if (!whole && (u.Choice || u.Release.VoiceChoices))
+                        {
+                            string question = u.Settings ? Ui.T("box.delta.settings") :
+                                Ui.F(update ? "box.delta.upgrade" : "box.delta.setup", u.Version, installed);
+                            text = question + Ui.F("box.delta.sizes", Ui.Size(bytes), Ui.Size(u.RequiredSpace)) + free;
+                            if (u.CacheSpace > 0)
+                                text += Ui.F("box.delta.cache", Path.GetPathRoot(u.BundleDir).TrimEnd('\\'), Ui.Size(u.CacheSpace));
+                        }
+                        if (u.Audit != null)
+                        {
+                            var audit = u.Audit;
+                            text = Ui.F("verify.ask", audit.Files.Count - audit.Changed, audit.Changed, audit.Edits)
+                                + Ui.F("box.delta.sizes", Ui.Size(bytes), Ui.Size(u.RequiredSpace));
+                            if (audit.Changed != 0)
+                                text += "\n\n" + Ui.F("verify.backup", Komp.At(u.GameDir, RepairAudit.BackupDir));
+                        }
                         var held = job;
                         job = null; tick.Stop(); Refresh();
                         yes = MessageBox.Show(Form, text, title,
-                                              MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) == DialogResult.Yes;
+                                              MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                                              u.Audit?.Changed > 0 ? MessageBoxDefaultButton.Button2 : MessageBoxDefaultButton.Button1) == DialogResult.Yes;
                         job = held;
                         if (yes) { tick.Start(); Refresh(); }
                     }));
@@ -1450,8 +1646,9 @@ sealed class Launcher
     {
         Children.ReleaseUpdate();
         job = null; Form.Busy = false; tick.Stop(); cancel.Enabled = true;
+        if (game != null) game = Games.Describe(game.Dir);
         // Выбор окна «Установка сборки» живёт только до конца этой установки: остановленное скачивание продолжится с ним, иначе окно спросит снова.
-        if (u.Stop == null) chosen = null;
+        if (u.Stop == null || game == null || !Komp.Matches(game.Fingerprint, setupFingerprint)) chosen = null;
         if (error == BuildUpdate.DECLINED) { Refresh(); return; }
         if (u.Stop != null)
         {
@@ -1466,14 +1663,18 @@ sealed class Launcher
         }
         if (error == null)
         {
-            // Сборка из архива встала в папку игры со своим лаунчером: дальше работает он (его ярлык на рабочем столе ставит install.ps1).
-            if (u.Local == null && File.Exists(u.NewLauncher)
-                && KrinikOblivionLauncher.Start(u.NewLauncher, update ? KrinikOblivionLauncher.OLD_BUNDLE_ARG + " \"" + Path.GetFullPath(here).TrimEnd('\\') + "\"" : ""))
-            { Form.Close(); return; }
-            // В папке сборки KOMP нет своего лаунчера: после установки окно само показывает «Играть», сообщение Conan «Лаунчер новой сборки лежит в …»
-            // было ложным (TC L23, окно после обновления 2026-12-11 23:31). [NOT-TESTED]
-            MetalWindow.Log($"сборка {u.Version} поставлена: {u.BundleDir}");
+            // Only explicit self-update may replace this launcher. Bundle files belong to the pack.
+            if (u.Audit == null)
+            {
+                if (u.Target != null && u.Language != null)
+                    State.Write(SETUP_FILE, u.Target + "|" + u.Language + "|" + u.Voice);
+                MetalWindow.Log($"сборка {u.Version} поставлена: {u.BundleDir}");
+            }
+            else MetalWindow.Log("Verification: " + (u.Audit.Clean ? "intact" : "repaired"));
             Refresh();
+            if (u.Audit != null)
+                MessageBox.Show(Form, Ui.T(u.Audit.Clean ? "verify.clean" : "verify.done"), Ui.T("setup.verify"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         // Ошибка с недокачанными частями: метка «error», окно за сообщением говорит об ошибке, а не об обрыве связи (судья 2026-11-18, находка 3). Отказ до
@@ -1485,7 +1686,8 @@ sealed class Launcher
 
     void UpdateLauncher()
     {
-        if (job != null || feed?.Launcher == null) return;
+        if (job != null || !feedDone || feed?.Launcher == null ||
+            Delivery.Decide(feed, BuildInfo.LauncherVersion, null, null) != Delivery.Action.Launcher) return;
         if (!KrinikOblivionLauncher.UpdateAllowed(Form, Ui.T("box.update.launcher"))) return;
         var release = feed.Launcher;
         job = new Job { Version = release.Number.ToString() };
@@ -2231,8 +2433,8 @@ sealed class MetalButton : Button
                 TextRenderer.DrawText(g, Text, Font, text, ink, flags);
             }
         }
-        // Пунктир фокуса Conan ложится на бумажную плашку поперёк надписи (снимок 22:35) — в виде Обливиона его нет. [NOT-TESTED]
-        if (Focused && ShowFocusCues && !Skin.On)
+        // Keep the keyboard focus cue inside the button edge.
+        if (Focused && ShowFocusCues)
             using (var pen = new Pen(Color.FromArgb(150, Gold && Enabled ? Metal.Html("#2a1606") : Metal.Html("#f6e4bc")), 1f) { DashStyle = DashStyle.Dot })
                 g.DrawRectangle(pen, Rectangle.Inflate(Rectangle.Round(face), -(int)(3 * scale), -(int)(3 * scale)));
     }
@@ -2676,7 +2878,7 @@ sealed class MetalWindow : Form
     {
         base.OnMouseClick(e);
         int i = e.Button == MouseButtons.Left ? LinkAt(e.Location) : -1;
-        if (i >= 0) Process.Start(new ProcessStartInfo(links[i].Url) { UseShellExecute = true });
+        if (i >= 0) KrinikOblivionLauncher.OpenTarget(links[i].Url);
     }
 
     // Масштаб окна — Windows (DPI своего монитора) или стенд: снимок и кадры раскладываются под заданный DPI.
@@ -2783,9 +2985,9 @@ sealed class MetalWindow : Form
         {
             float s = Zoom;
             int w = Px(WIN_W), h = Px(WIN_H);
-            foreach (var b in parts) SetPixelFont(b, BUTTON_FONT * s);
+            if (!Skin.On) foreach (var b in parts) if (b != gold) SetPixelFont(b, BUTTON_FONT * s);
             // Длинная надпись золотой кнопки — кеглем 22 вместо 28 (макет: .gold.long у надписи длиннее 8 букв).
-            if (gold != null) SetPixelFont(gold, (gold.Text.Length > 8 ? INSTALL_FONT : PLAY_FONT) * s);
+            if (!Skin.On && gold != null) SetPixelFont(gold, (gold.Text.Length > 8 ? INSTALL_FONT : PLAY_FONT) * s);
             string hk = string.Join("|", s, Title, GameName, GameVersion, PackVersion, gameNotes?.Text, packNotes?.Text);
             if (hk != headKey)
             {
@@ -2823,7 +3025,7 @@ sealed class MetalWindow : Form
             {
                 // Вид Обливиона (план 84, шаг 5а; макет round-two.css × 0.75 = окно 960×540): «Играть» внизу справа (справа 35, снизу 40, 285×76, 28 px),
                 // над ней по центру кнопки середины (224×51, 16 px) и панель состояния; снизу слева ряд «Руководство», «Отзыв» (слева 35, шаг 190,
-                // 176×44, 18 px; Николай 22:17–22:21). Ссылки и «Что нового» на главном экране не показываются: их место — окно «О сборке». [NOT-TESTED]
+                // 176×44, 18 px; Николай 22:17–22:21). У каждой плашки своя кнопка заметок о выпуске. [NOT-TESTED]
                 const float K = .75f;
                 // Лист: ряд домашнего экрана (.rail) — 382 px, «Установить сборку» во всю его ширину, 28 px; меню установленной сборки (.menu-conan,
                 // «Играть» и «Настройки сборки» над ней) — 285 px. Признак меню — кнопка середины. [NOT-TESTED]
@@ -2995,7 +3197,7 @@ sealed class MetalWindow : Form
     static Padding ScalePadding(Padding p, float s) =>
         new Padding((int)Math.Round(p.Left * s), (int)Math.Round(p.Top * s), (int)Math.Round(p.Right * s), (int)Math.Round(p.Bottom * s));
 
-    static void SetPixelFont(Control c, float px)
+    internal static void SetPixelFont(Control c, float px)
     {
         if (c.Font.Unit == GraphicsUnit.Pixel && Math.Abs(c.Font.Size - px) < .01f) return;
         c.Font = new Font("Georgia", px, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -3226,7 +3428,7 @@ sealed class MetalWindow : Form
             g.DrawImageUnscaled(baseLayer, 0, 0);
             g.CompositingMode = CompositingMode.SourceOver;
             Quality(g);
-            foreach (var block in head) DrawLettering(g, block);
+            foreach (var block in head) DrawLettering(g, block, Skin.On);
             DrawLettering(g, linkBlock);
             DrawVersionPlate(g);
         }
@@ -3258,7 +3460,8 @@ sealed class MetalWindow : Form
     // темная полоса» · «и в макетах убери»). Рисуется в кэш картины окна вместе с обоями — один раз на размер. [NOT-TESTED]
     void DrawSheetEdge(Graphics g, int w, int h)
     {
-        int edge = Math.Max(1, (int)Math.Round(.75f * Zoom));
+        // One logical pixel all around, including the half-pixel DPI boundary.
+        int edge = Math.Max(1, (int)Math.Round(Zoom, MidpointRounding.AwayFromZero));
         using (var b = new SolidBrush(Color.FromArgb(0x95, 0xba, 0xa4, 0x7b)))
         {
             g.FillRectangle(b, 0, 0, w, edge);
@@ -3401,7 +3604,7 @@ sealed class MetalWindow : Form
     }
 
     // Надписи картины — как .sh макета: две тени (0 0 6px rgba(0,0,0,.85) и 0 1px 2px #000), поверх — буквы.
-    void DrawLettering(Graphics g, List<Run> block)
+    void DrawLettering(Graphics g, List<Run> block, bool packNumber = false)
     {
         if (block.Count == 0) return;
         float s = Zoom;
@@ -3410,8 +3613,16 @@ sealed class MetalWindow : Form
             // Пустой контур (пустая строка) AddPath не принимает — тот же дефект, что у Look.Lettered (стенд 2026-11-18 15:42).
             foreach (var run in block) if (run.Path.PointCount > 0) all.AddPath(run.Path, false);
             if (all.PointCount == 0) return;
-            Lettering.Shadow(g, all, 0f, 0f, 6f * s, Color.FromArgb(217, 0, 0, 0));
-            Lettering.Shadow(g, all, 0f, 1f * s, 2f * s, Color.Black);
+            if (packNumber)
+            {
+                // Match the wordmark's warm tint and offset without a second dark outline.
+                Lettering.Shadow(g, all, 0f, .75f * s, 4f * s, Color.FromArgb(165, 20, 11, 6));
+            }
+            else
+            {
+                Lettering.Shadow(g, all, 0f, 0f, 6f * s, Color.FromArgb(217, 0, 0, 0));
+                Lettering.Shadow(g, all, 0f, 1f * s, 2f * s, Color.Black);
+            }
         }
         foreach (var run in block)
             using (var brush = new SolidBrush(run.Color)) g.FillPath(brush, run.Path);

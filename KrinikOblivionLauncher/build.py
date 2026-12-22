@@ -3,7 +3,8 @@
 # мегабайты, а не 124 МБ самодостаточного .NET 10 с WebView2 (слово Николая 2026-12-11 19:46, эпик 78 §3).
 # Запуск: python -I -X utf8 build.py  → bin/KrinikOblivionLauncher_<версия>.exe (имя задал Николай 2026-12-11 20:34)
 # Эффективность: сборка запускается вручную, один проход по списку исходников; число файлов — десяток.
-# [NOT-TESTED]
+# [TESTED: 2026-12-21 · komp159_assets.py, private builds and embedded skin check]
+import os
 import re
 import runpy
 import tempfile
@@ -46,19 +47,52 @@ def version(field="LauncherVersion"):
     return m.group(1)
 
 
+def check_resources():
+    """Validate the generator's outputs using the launcher's Windows image decoder."""
+    jobs = runpy.run_path(str(HERE / "make_res.py"))["JOBS"]
+    names = [name for _, name, _ in jobs]
+    missing = [name for name in names if not (RES_DIR / name).is_file() or not (RES_DIR / name).stat().st_size]
+    if missing:
+        fail("Missing or empty launcher resources: " + ", ".join(missing) + ". Run make_res.py.")
+    # One Windows PowerShell process for the entire inventory, before writing any build output.
+    check = r"""
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing
+foreach ($name in $env:KOMP_BUILD_IMAGES.Split('|')) {
+    $stream = $image = $null
+    try {
+        $stream = [IO.File]::OpenRead((Join-Path $PWD $name))
+        if ($name.EndsWith('.ico')) { $image = [Drawing.Icon]::new($stream) }
+        else { $image = [Drawing.Image]::FromStream($stream, $false, $true) }
+    } catch {
+        [Console]::Error.WriteLine("Invalid launcher resource: " + $name)
+        exit 1
+    } finally {
+        if ($image) { $image.Dispose() }
+        if ($stream) { $stream.Dispose() }
+    }
+}
+"""
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", check],
+                            env=dict(os.environ, KOMP_BUILD_IMAGES="|".join(names)), cwd=RES_DIR, timeout=60)
+    if result.returncode:
+        fail("Launcher image check failed. Run make_res.py to regenerate required assets.")
+
+
 def main():
+    check_resources()
     v = version()
     out = HERE / "bin" / f"KrinikOblivionLauncher_{v}.exe"
     out.parent.mkdir(parents=True, exist_ok=True)
     refs = [f"-r:{FRAMEWORK_DIR / d}" for d in REFERENCES]
     # Картинки и шрифты окна встраиваются в exe под именем «res.<файл>»: игроку — один файл.
-    res = [f"-resource:{p},res.{p.name}" for p in sorted(RES_DIR.glob("*")) if p.is_file()] if RES_DIR.exists() else []
+    res = [f"-resource:{p},res.{p.name}" for p in sorted(RES_DIR.glob("*")) if p.is_file()]
     # Offline copy for the installed pack.
     guide = HERE.parent / "docs" / "guide" / f"Krinik_Oblivion_Mod_Pack_{version('PackVersion')}_guide.pdf"
     if not guide.is_file():
         fail(f"guide PDF not found: {guide}")
     res.append(f"-resource:{guide},res.guide.pdf")
-    icon = [f"-win32icon:{ICON}"] if ICON.exists() else []
+    icon = [f"-win32icon:{ICON}"]
     args = [str(find_csc()), "-nologo", "-target:winexe", "-langversion:latest", "-optimize+", "-deterministic", "-utf8output",
             f"-out:{out}", *icon, *refs, *res, *map(str, SOURCES)]
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:

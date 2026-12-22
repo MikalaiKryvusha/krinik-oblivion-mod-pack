@@ -36,7 +36,7 @@ static class Ui
         S("lang.name.ru", "Русский", "Русский");
         S("lang.name.en", "English", "English");
         S("launcher.version", "Лаунчер {0}", "Launcher {0}");   // без двоеточия, как плашка макета KUIPS (TC L4)
-        S("notes", "Что нового", "What's new");
+        S("notes", "Что нового", "What’s new");
         S("link.Почта", "Почта", "Email");
         // --- кнопки столбика
         S("btn.play", "Играть", "Play");
@@ -53,12 +53,15 @@ static class Ui
         S("v.bad.receipt", "Журнал установки повреждён", "Invalid installation record");
         S("v.bad.help", "Откройте «Отзыв» или выберите другую копию игры.", "Open Feedback or select another copy of the game.");
         S("i.bad.receipt", "Не удалось проверить журнал установки. Откройте «Отзыв» и приложите отчёт.", "Could not verify the installation record. Open Feedback and attach the report.");
+        S("u.operations", "Для установки этой сборки нужна более новая версия лаунчера.", "This pack requires a newer launcher.");
+        S("u.offer.unavailable", "Не удалось проверить файлы обновления. Попробуйте ещё раз.", "Could not verify the update files. Please try again.");
         S("btn.retry", "Проверить ещё раз", "Check again");
         S("btn.stop", "Остановить", "Stop");
         S("btn.guide", "Руководство", "User guide");
         S("feedback.error", "Не удалось открыть окно отзыва.", "Could not open the feedback window.");
         S("btn.feedback", "Отзыв", "Feedback");
         S("btn.uninstall", "Удалить сборку", "Remove mod pack");
+        S("i.settings.invalid", "Проверьте правила обновления и файл настроек Quickbar. Изменения не применены.", "Check the update rules and the Quickbar settings file. No changes were applied.");
         S("btn.update", "Обновить сборку", "Update mod pack");
         S("btn.update.launcher", "Обновить лаунчер", "Update launcher");
         // --- список состояния: подписи (макеты design/mockups.html, коммит пака 95f8b52 — русский переписан по методичкам ядра, 2026-11-18 15:15)
@@ -91,6 +94,7 @@ static class Ui
         S("v.of", "{0} из {1}", "{0} of {1}");
         S("v.search.done", "закончен", "finished");
         // Неразрывные пробелы ( ) держат вместе предлог и слово, как &nbsp; макета (75b310e).
+        S("v.steam.pending", "Игра найдена. Дождитесь, пока Steam завершит установку игры.", "Game found. Wait for Steam to finish installing it.");
         S("v.notfound", "Лаунчер не нашёл игру ни в библиотеках Steam, ни в папках Games на дисках, ни в Program Files.",
                         "The launcher did not find the game in the Steam libraries, in the Games folders of the drives or in Program Files.");
         S("v.pick.hint", "Если игра установлена в другой папке, нажмите «Указать папку игры» и выберите эту папку.",
@@ -106,7 +110,8 @@ static class Ui
         S("v.error.stop", "Лаунчер остановил скачивание из-за ошибки.", "The launcher stopped the download because of an error.");
         S("v.unfinished.stop", "Лаунчер не закончил скачивание сборки.", "The launcher has not finished downloading the build.");
         S("v.kept", "Лаунчер сохранил скачанные файлы и докачает только недостающие.", "The launcher kept the downloaded files and will fetch only the missing ones.");
-        S("v.noversion", "Сборка для игры {0} ещё не вышла.", "No mod pack for game {0} has come out yet.");
+        S("v.untested", "На этой версии игры сборку не проверяли.", "This game version is untested with the mod pack.");
+        S("v.noversion", "Нет доступных выпусков сборки.", "No mod pack release is available.");
         S("v.keep.open", "Не закрывайте лаунчер, пока идёт установка.", "Keep the launcher open while the installation runs.");
         S("v.keep.open.remove", "Не закрывайте лаунчер, пока идёт удаление.", "Keep the launcher open while the removal runs.");
         // Состояния, которых нет на 12 макетах (HOUSE_RULES 23: перечислены в отчёте работы): лента ещё читается и лента не ответила. [NOT-TESTED]
@@ -126,8 +131,10 @@ static class Ui
         S("p.update", "Обновление сборки до {0}", "Updating the mod pack to {0}");
         S("p.launcher", "Обновление лаунчера до {0}", "Updating the launcher to {0}");
         // --- плашка обновлений
-        S("plate.build", "Вышла сборка {0} для игры {1}", "Mod pack {0} for game {1} is out");
-        S("plate.launcher", "Вышел лаунчер {0}", "Launcher {0} is out");
+        S("plate.build", "Новая версия сборки {0}", "New mod pack version {0}");
+        S("plate.launcher", "Новая версия лаунчера {0}", "New launcher version {0}");
+        S("plate.requires", "Требуется обновление лаунчера", "Launcher update required");
+        S("u.base.invalid", "Не удалось проверить базовую сборку. Повторите проверку обновлений.", "Could not verify the base pack. Check for updates again.");
         // --- выбор копии игры
         S("m.title", "Найдено копий игры: {0}", "Game copies found: {0}");
         S("m.text", "Выберите, в какую копию игры установить сборку. Лаунчер подберёт последнюю сборку для версии игры в выбранной копии.",
@@ -212,7 +219,7 @@ static class Ui
         S("u.twice", "{0} дважды скачалась с ошибкой. Проверьте сеть и нажмите «{1}» ещё раз.", "{0} downloaded with an error twice. Check the network and press «{1}» again.");
         S("u.beside.bad", "Файл {0} рядом с лаунчером не совпал с выпуском {1} по контрольной сумме. Удалите его, и лаунчер скачает этот файл заново.",
                           "The file {0} next to the launcher does not match release {1} by its checksum. Delete it, and the launcher downloads the file again.");
-        S("u.no.installer", "В архиве сборки нет install.ps1. Распакованная сборка лежит в {0}.", "The mod pack archive has no install.ps1. The unpacked mod pack is in {0}.");
+        S("u.no.installer", "В архиве сборки отсутствует файл catalog.json.", "The mod pack archive is missing catalog.json.");
         S("u.wrong.version", "В архиве выпуска {0} лежит сборка «{1}». Прежняя сборка не тронута; сообщите автору сборки.",
                              "The archive of release {0} holds mod pack «{1}». The previous mod pack is untouched; please tell the author of the mod pack.");
         S("u.not.removed", "Прежняя сборка не удалилась. Запустите {0} в папке игры, потом install.cmd в {1}.",
@@ -226,8 +233,8 @@ static class Ui
                        "The update is paused. What was downloaded is kept: the next press continues from the same place.");
         S("u.failed", "Сборка не обновилась: {0}", "The mod pack was not updated: {0}");
         // Раскладка по карте KOMP (KrinikOblivionInstall.cs, план 84 шаг 2). [NOT-TESTED]
-        S("u.unsupported", "Эта копия Oblivion Remastered другой версии, чем та, для которой собрана сборка. Обновите игру или выберите другую копию.",
-                           "This copy of Oblivion Remastered is a different version from the one the mod pack is made for. Update the game or choose another copy.");
+        S("u.unsupported", "Не удалось проверить файлы игры. Проверьте папку игры и наличие дополнений.",
+                           "Could not verify the game files. Check the game folder and required add-ons.");
         S("u.incomplete", "Сборка в этой копии игры повреждена: часть её файлов изменена или удалена. Нажмите «Удалить сборку», а затем установите её заново.",
                           "The mod pack in this copy of the game is damaged: some of its files were changed or removed. Press «Remove mod pack» and install it again.");
         S("u.conflict", "Файл {0} нельзя заменить: {1} Сборка не установлена, игра осталась прежней.",
@@ -269,6 +276,11 @@ static class Ui
                            "Остальные файлы лаунчер возьмёт из прежней сборки.{4}\nИгру на время обновления закройте.",
                            "Update the mod pack from {3} to {0}?\n\nThe launcher compared the files of the previous mod pack with the file list of the new release. " +
                            "It needs to download {1} ({2} files). The launcher takes the other files from the previous mod pack.{4}\nClose the game for the time of the update.");
+        S("box.delta.setup", "Установить сборку {0}?", "Install mod pack {0}?");
+        S("box.delta.upgrade", "Обновить сборку с {1} до {0}?", "Update the mod pack from {1} to {0}?");
+        S("box.delta.settings", "Применить настройки сборки?", "Apply mod pack settings?");
+        S("box.delta.cache", "\nНа диске {0} для файлов сборки потребуется ещё {1}.", "\nMod pack files also need {1} on drive {0}.");
+        S("box.delta.sizes", "\n\nНужно скачать {0}. На диске потребуется {1} свободного места.", "\n\nDownload size: {0}. Free disk space required: {1}.");
         S("u.delta.missing", "В выпуске {0} нет файла {1}, который назван в списке файлов этого выпуска. Скачайте сборку со страницы выпуска.",
                              "Release {0} lacks the file {1} named in the file list of this release. Download the mod pack from the release page.");
         S("u.delta.differs", "В выпуске {0} файл {1} не совпадает со своей записью в списке файлов. Скачайте сборку со страницы выпуска.",
@@ -284,6 +296,8 @@ static class Ui
         S("u.delta.bad","контрольная сумма файла {0} новой сборки не совпала с указанной в списке файлов выпуска",
                          "the checksum of the file {0} of the new mod pack does not match the one in the file list of the release");
         // --- итоги самообновления (SelfUpdate.Run)
+        S("s.wrong.version", "Скачанный файл не соответствует версии лаунчера {0}. Прежний лаунчер остался на месте.",
+            "The downloaded file does not match launcher version {0}. The previous launcher is unchanged.");
         S("s.no.asset", "В выпуске лаунчера {0} нет файла {1}.", "Launcher release {0} has no file {1}.");
         S("s.no.digest", "У файла {0} в выпуске нет контрольной суммы. Файл без контрольной суммы лаунчер не скачивает.", "The file {0} of the release has no checksum. The launcher does not download a file without one.");
         S("s.keep.old", "Лаунчер сначала должен вернуться на прежнюю версию. Закройте его, откройте заново и проверьте обновления ещё раз.",
@@ -308,16 +322,25 @@ static class Ui
         S("setup.title.settings", "Настройки сборки", "Mod pack settings");
         S("setup.folder", "Папка игры", "Game folder");
         S("setup.browse", "Обзор…", "Browse…");
+        S("setup.text", "Язык текста", "Text language");
+        S("setup.voice", "Озвучка", "Voices");
+        S("setup.voice.ru", "Русская (SynthVoiceRu)", "Russian (SynthVoiceRu)");
+        S("setup.voice.en", "Английская (оригинал)", "English (original)");
         S("setup.language", "Язык сборки", "Mod pack language");
         S("setup.lang.ru", "Русский", "Russian");
         S("setup.lang.en", "Английский", "English");
         S("setup.variant", "Вариант сборки", "Mod pack edition");
         S("setup.fixed", "Исправленная ваниль", "Fixed Vanilla");
-        S("setup.fixed.note", "Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.1.",
-                              "Keeps the familiar gameplay. Includes three patches: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 and OblivionPerfFix 2.0.1.");
+        S("setup.fixed.note", "Исправляет ошибки игры и дополнений, сохраняя привычный игровой процесс.",
+                              "Fixes bugs in the game and its expansions while keeping the original gameplay.");
         S("setup.full", "Полная сборка Krinik Oblivion Mod Pack", "Full Krinik Oblivion Mod Pack");
         S("setup.full.note", "Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.",
-                             "Changes the gameplay, makes the game more comfortable and gives more reasons to explore the living world of Cyrodiil.");
+                             "Expands gameplay and gives you more freedom to explore Cyrodiil.");
+        S("setup.verify", "Проверить", "Verify");
+        S("verify.clean", "Все файлы сборки на месте. Восстановление не требуется.", "All pack files are intact. No repair is needed.");
+        S("verify.ask", "Не хватает файлов: {0}.\nИзменено файлов: {1}.\nНужно проверить изменения настроек: {2}.\n\nВосстановить сборку?", "Missing files: {0}. Changed files: {1}. Settings changes to check: {2}.\nRepair the mod pack?");
+        S("verify.backup", "Лаунчер сохранит копии изменённых файлов в папке\n{0}", "The launcher will back up changed files in\n{0}");
+        S("verify.done", "Сборка восстановлена.", "The mod pack has been repaired.");
         S("setup.apply", "Применить", "Apply");
         S("setup.remove.title", "Удаление сборки", "Remove the mod pack");
         S("setup.remove.ask", "Удалить сборку из этой папки и восстановить игру?\n{0}\nСохранения останутся на месте. Перед удалением закройте игру.",
@@ -352,6 +375,8 @@ static class Ui
     public static string Size(long bytes)
     {
         bool ru = Current == Lang.Ru;
+        if (bytes < 1024) return bytes.ToString(Culture) + (ru ? " Б" : " B");
+        if (bytes < MB / 10) return (bytes / 1024.0).ToString("0.0", Culture) + (ru ? " КБ" : " KB");
         return bytes >= GB ? (bytes / GB).ToString("0.0", Culture) + (ru ? " ГБ" : " GB") : Math.Max(0.1, bytes / MB).ToString("0.0", Culture) + (ru ? " МБ" : " MB");
     }
 

@@ -1,6 +1,7 @@
-// KrinikOblivionInstall.cs — раскладка собранной сборки в игру (план 84, шаг 2). У Conan этот шаг делает установщик PowerShell внутри папки сборки;
-// у Oblivion четыре варианта (Fixed/Full × RU/EN), запуск через OBSE у полной сборки и свой Plugins.txt, поэтому шаг свой. Перенесено с .NET 10
-// из лаунчера KOMP 0.2.0 (`github/launcher/Planning.cs`, `github/launcher/InstallTransaction.cs`) на .NET Framework 4.x и упрощено по слову Николая
+// KOMP installs a catalogue profile through a journalled transaction (plan 84).
+// Older catalogues provide four paired profiles. The optional voiceVariants array adds
+// four more combinations. The profile selects the sources, including localized files.
+// Based on KOMP 0.2.0 Planning.cs and InstallTransaction.cs, adapted to .NET Framework 4.x.
 // 2026-12-11 19:51 «не архивы на гигабайты»: каждый файл варианта лежит в папке сборки сам (payload/<sha256>), распаковки архивов авторов и подготовки
 // перевода у игрока нет.
 //
@@ -12,10 +13,9 @@
 // Журнал установки — <игра>/.komp/installation.json; заменённые файлы чистой игры — <игра>/.komp/originals/<path>; незавершённая раскладка —
 // <игра>/.komp/transaction/undo.json (по нему лаунчер откатывает прерванное).
 //
-// Шесть ответов EFFICIENT_CODE: событие — нажатие «Установить», «Обновить», «Удалить» и показ окна (Inspect); входы — каталог, журнал, файлы игры по
-// путям варианта; N — файлы одного варианта (сотни), каждый раз один проход; постоянное — каталог читается один раз на папку сборки; бюджет — Inspect при
-// запуске без чтения байтов (размер и время записи из журнала), полная сверка хешей — только перед раскладкой; замер — время Inspect и Apply в журнале.
-// [NOT-TESTED]
+// Startup can reuse receipt metadata. Installation inspects the game again and stages
+// verified copies before committing the journal. Tests cover rollback and removal.
+// [TESTED: 2026-12-20 · komp110_settings.py and komp110_extension.py]
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -34,17 +34,46 @@ sealed class KompCatalog
     public string[] StockPlugins = new string[0], RequiredFiles = new string[0];
     public readonly Dictionary<string, KompArtifact> Artifacts = new Dictionary<string, KompArtifact>(StringComparer.Ordinal);
     public KompProfile[] Profiles = new KompProfile[0];
+    public SettingsEdit[] Edits = new SettingsEdit[0];
 }
 sealed class KompInstalledFile
 {
     public string Path, Sha256, Original; public long? Bytes, WriteTime;
+    // The recipe describes stock bytes. The actual file before first install may be a different mod.
+    public string Preinstalled;
+    public string RestoreHash => Preinstalled ?? Original;
     public KompInstalledFile Copy() => (KompInstalledFile)MemberwiseClone();
 }
 sealed class KompLaunch { public string Entry, Fingerprint; public long ShippingSize, ShippingWriteTime; }
-sealed class KompInstalled { public string Profile, Language, Version, RecipeId; public KompInstalledFile[] Files = new KompInstalledFile[0]; public KompLaunch Launch; }
+sealed class KompInstalled
+{
+    public string[] AppliedEdits = new string[0];
+    public string Profile, Language, Voice, Version, RecipeId, TargetGame;
+    public KompInstalledFile[] Files = new KompInstalledFile[0];
+    public KompLaunch Launch;
+    public bool PreserveQuickbar;
+}
 // Состояние копии игры: unselected · invalid · unsupported · catalog-missing · interrupted · ready · outdated · incomplete · installed.
+// An explicit verification is bound to the exact installed recipe and observed bytes.
+// Only paths in this result can be replaced after the player's confirmation.
+sealed class RepairAudit
+{
+    internal readonly Dictionary<string,string> Files = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+    internal int Edits;
+    internal long StageBytes, BackupBytes;
+    internal int Changed => Files.Values.Count(hash => hash != null);
+    internal bool Clean => Files.Count == 0 && Edits == 0;
+    internal const string BackupDir = ".komp/repair-backups";
+    internal readonly HashSet<string> Reuse = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    // Keep the historical 32-character directory width. The directory is a lookup hint.
+    // Always check the full digest under the writer lock before reusing a previous copy.
+    internal string BackupPath(string root, string path) =>
+        Komp.At(root, BackupDir + "/" + Files[path].Substring(0, 32) + "/" + path);
+}
+
 sealed class KompGame { public string Status, Root, Version, Build, Fingerprint; public KompInstalled Installed; }
-sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason; public long Bytes; }
+sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason, Preinstalled; public long Bytes; }
 sealed class KompPlan
 {
     public string Release, Target, Language, Voice;
@@ -53,8 +82,8 @@ sealed class KompPlan
     public string[] Plugins = new string[0], ForeignPlugins = new string[0];
     public KompOperation[] Operations = new KompOperation[0];
     // Отпечаток плана: тот же план, пересчитанный перед раскладкой, обязан дать ту же строку (файлы не изменились между расчётом и записью).
-    public string Key() => string.Join("\n", new[] { Release, Target, Language, Applicable.ToString() }
-        .Concat(Operations.Select(o => o.Kind + "|" + o.Path + "|" + o.Sha256 + "|" + o.Bytes)));
+    public string Key() => string.Join("\n", new[] { Release, Target, Language, Voice, Applicable.ToString() }
+        .Concat(Operations.Select(o => o.Kind + "|" + o.Path + "|" + o.Sha256 + "|" + o.Bytes + "|" + o.Preinstalled)));
 }
 
 // JSON на .NET Framework: JavaScriptSerializer даёт словари и массивы, поля читаются по именам без учёта регистра первой буквы (camelCase каталога).
@@ -68,10 +97,14 @@ static class KompJson
     public static string Write(object value) => Js.Serialize(value);
 
     public static string Str(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) && v is string s ? s : null;
-    public static long Long(Dictionary<string, object> d, string key) =>
-        d != null && d.TryGetValue(key, out var v) && v != null && !(v is string) && !(v is bool) ? Convert.ToInt64(v, CultureInfo.InvariantCulture) : 0;
-    public static long? LongOrNull(Dictionary<string, object> d, string key) =>
-        d != null && d.TryGetValue(key, out var v) && v != null && !(v is string) && !(v is bool) ? Convert.ToInt64(v, CultureInfo.InvariantCulture) : (long?)null;
+    public static long Long(Dictionary<string, object> d, string key) => LongOrNull(d, key) ?? 0;
+    public static long? LongOrNull(Dictionary<string, object> d, string key)
+    {
+        if (d == null || !d.TryGetValue(key, out var value) || value == null) return null;
+        if (value is int small && small >= 0) return small;
+        if (value is long large && large >= 0) return large;
+        throw new InvalidDataException("Invalid count: " + key);
+    }
     public static Dictionary<string, object> Obj(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) ? v as Dictionary<string, object> : null;
     public static object[] Arr(Dictionary<string, object> d, string key) => d != null && d.TryGetValue(key, out var v) && v is object[] a ? a : new object[0];
     public static string[] Strings(Dictionary<string, object> d, string key) => Arr(d, key).OfType<string>().ToArray();
@@ -152,7 +185,8 @@ static class Komp
 
     public static bool IsGameFolder(string root)
     {
-        try { return File.Exists(At(root, Bootstrap)) && File.Exists(At(root, Shipping)) && Directory.Exists(At(root, Data)); }
+        try { return File.Exists(At(root, Bootstrap)) && File.Exists(At(root, Shipping)) &&
+                     Directory.Exists(At(root, Data)) && Games.SteamReady(root); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is NotSupportedException) { return false; }
     }
 
@@ -195,6 +229,7 @@ static class Komp
         var d = KompJson.Object(text);
         var c = new KompCatalog
         {
+            Edits = SettingsEdit.Read(d),
             Release = KompJson.Str(d, "release"), ExecutableSha256 = KompJson.Str(d, "executableSha256"),
             GameVersion = KompJson.Str(d, "gameVersion"), GameBuild = KompJson.Str(d, "gameBuild"),
             StockPlugins = KompJson.Strings(d, "stockPlugins"), RequiredFiles = KompJson.Strings(d, "requiredFiles")
@@ -209,11 +244,29 @@ static class Komp
                 Sha256 = KompJson.Str(a, "sha256"), Original = KompJson.Str(a, "original")
             };
         }
-        c.Profiles = KompJson.Arr(d, "profiles").OfType<Dictionary<string, object>>().Select(p => new KompProfile
+        var primary = KompJson.Arr(d, "profiles");
+        var extra = KompJson.Arr(d, "voiceVariants");
+        if (primary.Concat(extra).Any(item => !(item is Dictionary<string, object>)) ||
+            d.ContainsKey("voiceVariants") && (primary.Length != 4 || extra.Length != 4))
+            throw new InvalidDataException(Ui.T("i.no.profile"));
+        c.Profiles = primary.Concat(extra).Cast<Dictionary<string, object>>().Select(p => new KompProfile
         {
             Id = KompJson.Str(p, "id"), Language = KompJson.Str(p, "language"), Voice = KompJson.Str(p, "voice") ?? "original",
             Launch = KompJson.Str(p, "launch"), Artifacts = KompJson.Strings(p, "artifacts"), Plugins = KompJson.Strings(p, "plugins")
         }).ToArray();
+        if (extra.Length > 0)
+        {
+            for (int i = 0; i < c.Profiles.Length; ++i)
+            {
+                var row = c.Profiles[i];
+                var paired = row.Language == "ru" ? "SynthVoiceRu" : "original";
+                if (row.Voice != "original" && row.Voice != "SynthVoiceRu" ||
+                    (row.Voice == paired) != (i < primary.Length))
+                    throw new InvalidDataException(Ui.T("i.no.profile"));
+            }
+        }
+        else if (c.Profiles.GroupBy(p => (p.Id,p.Language)).Any(g => g.Count() > 1))
+            throw new InvalidDataException(Ui.T("i.no.profile"));
         return c;
     }
 
@@ -224,11 +277,14 @@ static class Komp
         return new KompInstalled
         {
             Profile = KompJson.Str(d, "profile"), Language = KompJson.Str(d, "language"), Version = KompJson.Str(d, "version"),
-            RecipeId = KompJson.Str(d, "recipeId"),
+            Voice = KompJson.Str(d, "voice"), AppliedEdits = SettingsEdit.History(d),
+            PreserveQuickbar = d.TryGetValue("preserveQuickbar", out var keep) && keep is bool flag && flag,
+            RecipeId = KompJson.Str(d, "recipeId"), TargetGame = KompJson.Str(d, "targetGame"),
             Files = KompJson.Arr(d, "files").Select(f => f as Dictionary<string, object> ?? throw new InvalidDataException("Запись об установке повреждена."))
                 .Select(f => new KompInstalledFile
                 {
                     Path = KompJson.Str(f, "path"), Sha256 = KompJson.Str(f, "sha256"), Original = KompJson.Str(f, "original"),
+                    Preinstalled = KompJson.Str(f, "preinstalled"),
                     Bytes = KompJson.LongOrNull(f, "bytes"), WriteTime = KompJson.LongOrNull(f, "writeTime")
                 }).ToArray(),
             Launch = launch == null ? null : new KompLaunch
@@ -247,15 +303,20 @@ static class Komp
             var o = new Dictionary<string, object> { ["path"] = f.Path, ["sha256"] = f.Sha256, ["original"] = f.Original };
             if (f.Bytes.HasValue) o["bytes"] = f.Bytes.Value;
             if (f.WriteTime.HasValue) o["writeTime"] = f.WriteTime.Value;
+            if (f.Preinstalled != null) o["preinstalled"] = f.Preinstalled;
             return (object)o;
         }).ToArray();
         var d = new Dictionary<string, object> { ["profile"] = i.Profile, ["language"] = i.Language, ["version"] = i.Version, ["files"] = files };
+        if (i.Voice != null) d["voice"] = i.Voice;
+        if (i.AppliedEdits.Length > 0) d["appliedConfigEdits"] = i.AppliedEdits;
+        if (i.PreserveQuickbar) d["preserveQuickbar"] = true;
         if (i.Launch != null)
             d["launch"] = new Dictionary<string, object>
             {
                 ["entry"] = i.Launch.Entry, ["fingerprint"] = i.Launch.Fingerprint,
                 ["shippingSize"] = i.Launch.ShippingSize, ["shippingWriteTime"] = i.Launch.ShippingWriteTime
             };
+        if (i.TargetGame != null) d["targetGame"] = i.TargetGame;
         if (i.RecipeId != null) d["recipeId"] = i.RecipeId;
         return KompJson.Write(d);
     }
@@ -267,6 +328,10 @@ sealed class KompPlanner
     readonly KompCatalog catalog;
     public readonly string BundleDir;   // папка сборки: catalog.json и файлы payload/
     public string RecipeId { get; }
+    // The publisher's feed and catalog still have to describe the same target.
+    internal bool MatchesRelease(Feed.Release release) =>
+        Komp.Matches(catalog.ExecutableSha256, release.GameFingerprint) && catalog.GameVersion == release.GameVersion;
+    public IEnumerable<SettingsEdit> SettingsChanges => catalog.Edits;
 
     KompPlanner(KompCatalog c, string bundleDir, string recipeId)
     {
@@ -279,15 +344,19 @@ sealed class KompPlanner
             if (a == null || string.IsNullOrEmpty(a.Source) || a.Size < 0 || !Komp.IsDigest(a.Sha256) || a.Original != null && !Komp.IsDigest(a.Original))
                 throw new InvalidDataException("Проверьте описание файла сборки.");
             Komp.CheckArtifactPath(a.Path);
+            if (Komp.Matches(a.Path.Replace('\\', '/'), SettingsEdit.Target))
+                throw new InvalidDataException(Ui.T("i.settings.invalid"));
             Komp.At(bundleDir ?? "C:\\", a.Source);
         }
         var choices = new HashSet<string>(StringComparer.Ordinal);
         foreach (var p in c.Profiles)
         {
-            if (p == null || !(p.Id == "fixed" || p.Id == "full") || !(p.Language == "en" || p.Language == "ru") || !choices.Add(p.Id + "|" + p.Language) ||
+            if (p == null || !(p.Id == "fixed" || p.Id == "full") || !(p.Language == "en" || p.Language == "ru") || !choices.Add(p.Id + "|" + p.Language + "|" + p.Voice) ||
                 p.Artifacts.Length == 0 || p.Artifacts.Any(id => id == null || !c.Artifacts.ContainsKey(id)))
                 throw new InvalidDataException("Проверьте варианты сборки в каталоге.");
             var paths = p.Artifacts.Select(id => c.Artifacts[id].Path).ToArray();
+            if (p.Id == "full" && c.Edits.Length != 0 && !paths.Contains(SettingsEdit.Plugin, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException(Ui.T("i.settings.invalid"));
             // Чем запускать игру, говорит карта (Николай 19:56): путь в игре — исполняемый файл игры или файл этого же варианта (загрузчик OBSE).
             if (p.Launch != null && !Komp.Matches(p.Launch, Komp.Bootstrap) &&
                 !(paths.Contains(p.Launch, StringComparer.OrdinalIgnoreCase) && p.Launch.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)))
@@ -311,28 +380,100 @@ sealed class KompPlanner
     public string Release => catalog?.Release;
     public string GameVersion => catalog?.GameVersion;
     public KompProfile[] Profiles => catalog?.Profiles ?? new KompProfile[0];
-    public KompProfile Profile(string id, string language) => Profiles.FirstOrDefault(p => p.Id == id && p.Language == language);
-    public long ProfileBytes(string id, string language)
+    // Legacy receipts have no voice. The first matching primary profile is the
+    // historical pair. A requested voice must never silently fall back.
+    public KompProfile Profile(string id, string language, string voice = null) =>
+        Profiles.FirstOrDefault(p => p.Id == id && p.Language == language && (voice == null || p.Voice == voice));
+    public IEnumerable<KompArtifact> Payload(string id, string language, string voice)
     {
-        var profile = Profile(id, language) ?? throw new InvalidDataException(Ui.T("i.no.profile"));
-        return profile.Artifacts.Sum(key => catalog.Artifacts[key].Size);
+        var profile = Profile(id, language, voice) ?? throw new InvalidDataException(Ui.T("i.no.profile"));
+        return profile.Artifacts.Select(key => catalog.Artifacts[key]);
     }
+    public long ProfileBytes(string id, string language, string voice = null) =>
+        Payload(id, language, voice).Sum(a => a.Size);
+    // Switching speech requires room for original BSA backups in addition to the selected files.
+    // [TESTED: 2026-12-20 · komp040_transfer.py --cycle, voice change and restore]
+    public static long StagingBytes(string root, IEnumerable<KompArtifact> payload, KompInstalled saved, HashSet<string> verify)
+    {
+        var prior = (saved?.Files ?? Array.Empty<KompInstalledFile>()).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+        long bytes = 0;
+        long Existing(string path)
+        {
+            var f = new FileInfo(Komp.At(root, path));
+            return f.Exists ? f.Length : 0;
+        }
+        foreach (var a in payload)
+        {
+            if (prior.TryGetValue(a.Path, out var item))
+            {
+                prior.Remove(a.Path);
+                if (Komp.Matches(item.Sha256, a.Sha256) && File.Exists(Komp.At(root,a.Path))) continue;
+            }
+            else bytes += Existing(a.Path); // Every pre-existing destination needs a backup.
+            verify.Add(a.Sha256);
+            bytes += a.Size;
+        }
+        foreach (var item in prior.Values)
+            if (item.RestoreHash != null) bytes += Existing(Komp.Originals + item.Path);
+        return bytes;
+    }
+
     public string SourceOf(KompOperation op) => Komp.At(BundleDir, op.Source);
 
-    public KompInstalled Installation(KompPlan plan, string root)
+    public KompInstalled Installation(KompPlan plan, string root, string fingerprint)
     {
-        var profile = catalog.Profiles.Single(p => p.Id == plan.Target && p.Language == plan.Language);
+        var profile = Profile(plan.Target, plan.Language, plan.Voice) ?? throw new InvalidDataException(Ui.T("i.no.profile"));
         var files = profile.Artifacts.Select(id => catalog.Artifacts[id]).Select(a => new KompInstalledFile { Path = a.Path, Sha256 = a.Sha256, Original = a.Original }).ToArray();
         var shipping = new FileInfo(Komp.At(root, Komp.Shipping));
         return new KompInstalled
         {
-            Profile = plan.Target, Language = plan.Language, Version = plan.Release, Files = files, RecipeId = RecipeId,
-            Launch = new KompLaunch { Entry = LaunchEntry(profile, files), Fingerprint = catalog.ExecutableSha256, ShippingSize = shipping.Length, ShippingWriteTime = shipping.LastWriteTimeUtc.Ticks }
+            Profile = plan.Target, Language = plan.Language, Voice = profile.Voice, Version = plan.Release, Files = files, RecipeId = RecipeId, TargetGame = catalog.GameVersion,
+            Launch = new KompLaunch { Entry = LaunchEntry(profile, files), Fingerprint = fingerprint, ShippingSize = shipping.Length, ShippingWriteTime = shipping.LastWriteTimeUtc.Ticks }
         };
     }
 
     // Программа запуска — из карты; карта её не называет — исполняемый файл игры.
     static string LaunchEntry(KompProfile profile, KompInstalledFile[] files) => profile.Launch ?? Komp.Bootstrap;
+
+    // Multiple releases can be cached. Match the journal before offering to change the installed edition.
+    internal static string InstalledMap(string root, string local)
+    {
+        KompInstalled journal;
+        try { journal = KompPlanner.ReadJournal(root); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                    ex is ArgumentException || ex is InvalidOperationException)
+        { MetalWindow.Log("Ошибка чтения журнала: " + ex.Message); return null; }
+        if (journal == null) return null;
+        var dirs = new List<string>();
+        try { dirs.AddRange(Directory.GetDirectories(root, "Krinik_*")); }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log("Ошибка чтения папок сборки: " + ex.Message); }
+        if (BuildUpdate.LocalBundle(local) != null) dirs.Add(local);
+        // A hand-unpacked copy can lack the downloader marker. Accept the canonical
+        // directory only when its catalogue matches the digest in the installed receipt.
+        // [TESTED: 2026-12-20 · komp110_extension.py, InstalledMap without a marker]
+        var number = Feed.ParseVersion(journal.Version);
+        string canonical = number != null && Komp.IsDigest(journal.RecipeId) ? Delta.Stem(number) : null;
+        foreach (var dir in dirs)
+        {
+            if (dir != local && !string.Equals(Path.GetFileName(dir), canonical, StringComparison.OrdinalIgnoreCase) &&
+                !File.Exists(Path.Combine(dir, "pack", ".krinik_unpacked"))) continue;
+            try
+            {
+                var file = Path.Combine(dir, "catalog.json");
+                if (!File.Exists(file)) continue;
+                if (Komp.IsDigest(journal.RecipeId))
+                {
+                    if (Komp.Matches(Komp.Hash(file), journal.RecipeId)) return dir;
+                }
+                else if (KompPlanner.Load(dir).Release == journal.Version) return dir;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
+                                        ex is ArgumentException || ex is InvalidOperationException)
+            { MetalWindow.Log("Ошибка чтения карты: " + ex.Message); }
+        }
+        return null;
+    }
 
     public static KompInstalled ReadJournal(string root)
     {
@@ -362,7 +503,7 @@ sealed class KompPlanner
             game.Installed = saved;
             return game;
         }
-        if (!Komp.Matches(fingerprint, catalog.ExecutableSha256) || catalog.RequiredFiles.Any(f => !File.Exists(Komp.At(root, f))))
+        if (!CompatibleGame(root, fingerprint))
         { game.Status = "unsupported"; game.Installed = saved; return game; }
         if (saved == null)
         {
@@ -375,7 +516,7 @@ sealed class KompPlanner
         // the installed journal first, then let Plan check each existing file before migration.
         if (saved.Version != catalog.Release || (Komp.IsDigest(saved.RecipeId) && !Komp.Matches(saved.RecipeId, RecipeId)))
         { game.Status = "outdated"; return game; }
-        var profile = catalog.Profiles.FirstOrDefault(p => p.Id == saved.Profile && p.Language == saved.Language);
+        var profile = Profile(saved.Profile, saved.Language, saved.Voice);
         try
         {
             if (profile == null || !ValidJournal(root, saved, profile, verifyFiles: !fast) ||
@@ -384,8 +525,62 @@ sealed class KompPlanner
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException)
         { game.Status = "incomplete"; return game; }
-        game.Status = "installed";
+        game.Status = PendingEdits(saved) == 0 ? "installed" : "incomplete";
         return game;
+    }
+
+    bool CompatibleGame(string root, string fingerprint) =>
+        (Komp.Matches(fingerprint, catalog.ExecutableSha256) || Games.GameImage(root, fingerprint)) &&
+        catalog.RequiredFiles.All(f => File.Exists(Komp.At(root, f)));
+
+    internal int PendingEdits(KompInstalled saved) => saved.Profile == "full"
+        ? SettingsChanges.Count(edit => !saved.AppliedEdits.Contains(edit.Id)) : 0;
+
+    internal RepairAudit Verify(string root, KompInstalled saved, Job job, Func<bool> cancelled)
+    {
+        if (saved == null || saved.Version != Release || !Komp.Matches(saved.RecipeId, RecipeId))
+            throw new InvalidDataException(Ui.T("setup.no.map"));
+        var profile = Profile(saved.Profile, saved.Language, saved.Voice);
+        if (!Komp.IsGameFolder(root)) throw new InvalidDataException(Ui.T("u.unsupported"));
+        if (profile == null) throw new InvalidDataException(Ui.T("i.bad.receipt"));
+        string shipping = Komp.At(root, Komp.Shipping);
+        long shippingBytes = new FileInfo(shipping).Length;
+        long done = 0, total = checked(shippingBytes + ProfileBytes(saved.Profile, saved.Language, saved.Voice));
+        job.Enter(Job.Stage.Verify, 0, total);
+        void Progress(long bytes) => job.Set(Math.Min(total, done + bytes), total);
+        if (!CompatibleGame(root, Feed.Sha256(shipping, Progress, cancelled)))
+            throw new InvalidDataException(Ui.T("u.unsupported"));
+        done = shippingBytes;
+        if (!ValidJournal(root, saved, profile, true, metadataOnly:true) ||
+            saved.Launch != null && !Komp.Matches(saved.Launch.Entry, LaunchEntry(profile, saved.Files)))
+            throw new InvalidDataException(Ui.T("i.bad.receipt"));
+        var result = new RepairAudit { Edits = PendingEdits(saved) };
+        var byPath = saved.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+        foreach (var item in Payload(saved.Profile, saved.Language, saved.Voice))
+        {
+            if (cancelled()) throw new OperationCanceledException();
+            var path = Komp.At(root, item.Path);
+            if (Directory.Exists(path)) throw new InvalidDataException(Ui.T("i.c.folder"));
+            var receipt = byPath[item.Path];
+            if (receipt.RestoreHash != null)
+            {
+                var backup = Komp.At(root, Komp.Originals + item.Path);
+                if (!File.Exists(backup) || !Komp.Matches(receipt.RestoreHash, Feed.Sha256(backup, null, cancelled)))
+                    throw new InvalidDataException(Ui.T("i.c.backup"));
+            }
+            string actual = File.Exists(path) ? Feed.Sha256(path, Progress, cancelled) : null;
+            done += item.Size;
+            job.Set(done, total);
+            if (receipt.Bytes.HasValue && receipt.Bytes.Value != item.Size)
+                throw new InvalidDataException(Ui.T("i.bad.receipt"));
+            if (Komp.Matches(actual, item.Sha256)) continue;
+            result.Files.Add(item.Path, actual);
+            result.StageBytes = checked(result.StageBytes + item.Size);
+            if (actual == null) continue;
+            if (File.Exists(result.BackupPath(root, item.Path))) result.Reuse.Add(item.Path);
+            else result.BackupBytes = checked(result.BackupBytes + new FileInfo(path).Length);
+        }
+        return result;
     }
 
     bool ValidJournal(string root, KompInstalled installed, KompProfile profile, bool verifyFiles, bool metadataOnly = false)
@@ -393,7 +588,8 @@ sealed class KompPlanner
         var expected = profile.Artifacts.Select(id => catalog.Artifacts[id]).ToArray();
         if (installed.Files == null || installed.Files.Length != expected.Length || installed.Files.Any(f => f == null || string.IsNullOrEmpty(f.Path))) return false;
         var byPath = installed.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
-        return expected.All(a => byPath.TryGetValue(a.Path, out var f) && Komp.Matches(f.Sha256, a.Sha256) && Komp.Matches(f.Original, a.Original) && (metadataOnly || Intact(f)));
+        return expected.All(a => byPath.TryGetValue(a.Path, out var f) && Komp.Matches(f.Sha256, a.Sha256) &&
+            Komp.Matches(f.Original, a.Original) && (f.Preinstalled == null || Komp.IsDigest(f.Preinstalled)) && (metadataOnly || Intact(f)));
 
         bool Intact(KompInstalledFile f)
         {
@@ -405,17 +601,44 @@ sealed class KompPlanner
     }
 
     // intent: install (вариант target на языке language) · remove (target clean — чистая игра; fixed — с полной на исправленную ваниль).
-    public KompPlan Plan(KompGame game, string intent, string target, string language)
+    public KompPlan Plan(KompGame game, string intent, string target, string language) =>
+        PlanVoice(game, intent, target, language, null);
+
+    public KompPlan PlanVoice(KompGame game, string intent, string target, string language, string voice) =>
+        PlanSnapshot(game, intent, target, language, voice, out _);
+
+    internal KompPlan PlanSnapshot(KompGame game, string intent, string target, string language, string voice, out KompInstalled receipt, RepairAudit audit = null)
     {
-        bool cleanIncomplete = game.Status == "incomplete" && intent == "remove" && target == "clean";
-        if (catalog == null || game.Root == null || !(game.Status == "ready" || game.Status == "installed" || game.Status == "outdated" || cleanIncomplete))
+        bool validateReceipt = game.Status == "incomplete" &&
+            ((intent == "remove" && target == "clean") || (intent == "install" && game.Installed != null));
+        if (catalog == null || game.Root == null || !(game.Status == "ready" || game.Status == "installed" || game.Status == "outdated" || validateReceipt))
             throw new InvalidOperationException(Ui.T("i.pick.supported"));
         var current = Inspect(game.Root);
+        receipt = current.Installed;
+        if ((receipt == null) != (game.Installed == null) ||
+            receipt != null && Komp.WriteInstalled(receipt) != Komp.WriteInstalled(game.Installed))
+            throw new InvalidOperationException(Ui.T("i.changed"));
+        if (intent == "install" && current.Status == "outdated" && Komp.IsDigest(receipt?.RecipeId))
+        {
+            // Validate ownership against the original recipe when it is still in the local cache.
+            var map = InstalledMap(game.Root, BundleDir);
+            if (map != null)
+            {
+                var old = Load(map);
+                var original = old.Profile(receipt.Profile, receipt.Language, receipt.Voice);
+                if (old.RecipeId != receipt.RecipeId || original == null ||
+                    !old.ValidJournal(game.Root, receipt, original, true, metadataOnly: true))
+                    throw new InvalidDataException(Ui.T("i.bad.receipt"));
+            }
+        }
         if (current.Status != game.Status || !Komp.Matches(current.Fingerprint, game.Fingerprint)) throw new InvalidOperationException(Ui.T("i.changed"));
-        if (cleanIncomplete)
+        if (intent == "install" && current.Installed != null &&
+            ReleaseNumber.Parse(current.Installed.Version) > ReleaseNumber.Parse(catalog.Release))
+            throw new InvalidOperationException(Ui.T("i.changed"));
+        if (validateReceipt)
         {
             // Validate every journal claim against this exact recipe before accepting absent pack-only files.
-            var installedProfile = catalog.Profiles.FirstOrDefault(p => p.Id == current.Installed?.Profile && p.Language == current.Installed?.Language);
+            var installedProfile = Profile(current.Installed?.Profile, current.Installed?.Language, current.Installed?.Voice);
             if (installedProfile == null || !ValidJournal(game.Root, current.Installed, installedProfile, true, metadataOnly: true))
                 throw new InvalidDataException(Ui.T("i.bad.receipt"));
         }
@@ -423,10 +646,11 @@ sealed class KompPlanner
         {
             if (current.Installed == null || target != "clean" && !(target == "fixed" && current.Installed.Profile == "full")) throw new InvalidOperationException(Ui.T("i.no.remove"));
             language = current.Installed.Language;
+            voice = current.Installed.Voice;
         }
         else if (target == "clean") throw new InvalidOperationException(Ui.T("i.no.remove"));
 
-        var profile = target == "clean" ? null : catalog.Profiles.FirstOrDefault(p => p.Id == target && p.Language == language) ?? throw new InvalidOperationException(Ui.T("i.no.profile"));
+        var profile = target == "clean" ? null : Profile(target, language, voice) ?? throw new InvalidOperationException(Ui.T("i.no.profile"));
         var wanted = (profile?.Artifacts ?? new string[0]).Select(id => catalog.Artifacts[id]).ToDictionary(a => a.Path, StringComparer.OrdinalIgnoreCase);
         var installed = (current.Installed?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         var work = new List<KompOperation>();
@@ -435,7 +659,7 @@ sealed class KompPlanner
             Komp.CheckArtifactPath(path);
             wanted.TryGetValue(path, out var item);
             installed.TryGetValue(path, out var prior);
-            work.Add(Compare(game.Root, path, item, prior));
+            work.Add(Compare(game.Root, path, item, prior, current.Status == "installed", audit));
         }
         var shipped = new HashSet<string>(catalog.Profiles.SelectMany(p => p.Plugins).Concat(catalog.StockPlugins), StringComparer.OrdinalIgnoreCase);
         var foreign = Directory.EnumerateFiles(Komp.At(game.Root, Komp.Data))
@@ -449,28 +673,49 @@ sealed class KompPlanner
         };
     }
 
-    KompOperation Compare(string root, string path, KompArtifact needed, KompInstalledFile prior)
+    KompOperation Compare(string root, string path, KompArtifact needed, KompInstalledFile prior, bool inspected, RepairAudit audit)
     {
         var target = Komp.At(root, path);
         if (Directory.Exists(target)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.folder") };
-        var current = Komp.TryHash(target);
+        // A full Inspect just verified every installed entry. Never use a startup-only result here.
+        var current = inspected && prior != null ? prior.Sha256 : Komp.TryHash(target);
         var backup = Komp.Originals + path;
-        if (prior?.Original != null && !Komp.Matches(Komp.TryHash(Komp.At(root, backup)), prior.Original))
+        if (prior?.RestoreHash != null && !Komp.Matches(Komp.TryHash(Komp.At(root, backup)), prior.RestoreHash))
             return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.backup") };
         if (needed != null && prior != null && !Komp.Matches(prior.Original, needed.Original))
             return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.originals") };
+        if (audit != null && prior != null && needed != null)
+        {
+            if (audit.Files.TryGetValue(path, out var observed))
+            {
+                if (!Komp.Matches(current, observed)) throw new InvalidOperationException(Ui.T("i.changed"));
+                return new KompOperation { Kind = current == null ? "write" : "repair", Path = path,
+                    Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
+            }
+            if (!Komp.Matches(current, prior.Sha256)) throw new InvalidOperationException(Ui.T("i.changed"));
+        }
         if (needed != null && prior != null && Komp.Matches(current, prior.Sha256) && Komp.Matches(current, needed.Sha256))
             return new KompOperation { Kind = "keep", Path = path, Sha256 = needed.Sha256 };
         if (needed != null)
         {
+            // Restore only absent pack-owned files. An edited file or missing stock replacement stays a conflict.
+            if (prior != null && current == null && prior.Original == null)
+                return new KompOperation { Kind = "write", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
             if (prior != null && !Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.changed") };
-            if (prior == null && !Komp.Matches(current, needed.Original)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.foreign") };
+            // Bind the plan to the exact bytes we will back up, including an identical unmanaged copy.
+            if (prior == null && !Komp.Matches(current, needed.Original))
+            {
+                if (current == null)
+                    return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.foreign") };
+                return new KompOperation { Kind = "replace", Path = path, Source = needed.Source,
+                    Bytes = needed.Size, Sha256 = needed.Sha256, Preinstalled = current };
+            }
             return new KompOperation { Kind = current == null ? "write" : "replace", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
         }
-        if (current == null && prior.Original == null) return new KompOperation { Kind = "absent", Path = path };
+        if (current == null && prior.RestoreHash == null) return new KompOperation { Kind = "absent", Path = path };
         if (!Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.missing") };
-        if (prior.Original == null) return new KompOperation { Kind = "remove", Path = path };
-        return new KompOperation { Kind = "restore", Path = path, Source = backup, Sha256 = prior.Original };
+        if (prior.RestoreHash == null) return new KompOperation { Kind = "remove", Path = path };
+        return new KompOperation { Kind = "restore", Path = path, Source = backup, Sha256 = prior.RestoreHash };
     }
 }
 
@@ -484,18 +729,32 @@ sealed class KompInstall
     public KompInstall(KompPlanner planner) { this.planner = planner; }
 
     // progress(сделано, всего) — для полосы «Устанавливаем сборку»: операции плана, затем записи файлов.
-    public KompGame Apply(KompGame game, string intent, KompPlan confirmed, Action<int, int> progress = null)
+    public KompGame Apply(KompGame game, string intent, KompPlan confirmed, Action<int, int> progress = null) =>
+        ApplyCore(game, intent, confirmed.Target, confirmed.Target == "clean" ? game.Installed.Language : confirmed.Language,
+                  confirmed.Voice, confirmed, progress, out _);
+
+    // Network installation confirms the transfer separately. Build the actual operations
+    // once, under the writer lock. Callers with an explicit plan still compare its key.
+    internal KompPlan InstallChoice(KompGame game, string target, string language, string voice, Action<int,int> progress, RepairAudit audit = null)
+    {
+        ApplyCore(game, "install", target, language, voice, null, progress, out var plan, audit);
+        return plan;
+    }
+
+    KompGame ApplyCore(KompGame game, string intent, string edition, string language, string voice, KompPlan confirmed,
+                       Action<int,int> progress, out KompPlan applied, RepairAudit audit = null)
     {
         var root = game.Root ?? throw new InvalidOperationException(Ui.T("i.pick.supported"));
         using (Lock(root))
         {
             if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("i.close.game"));
             if (File.Exists(Komp.At(root, Komp.Pending))) throw new InvalidOperationException(Ui.T("i.recover.first"));
-            var plan = planner.Plan(game, intent, confirmed.Target, confirmed.Target == "clean" ? game.Installed.Language : confirmed.Language);
-            if (!plan.Applicable || plan.Key() != confirmed.Key()) throw new InvalidOperationException(Ui.T("i.changed"));
+            var plan = applied = planner.PlanSnapshot(game, intent, edition, language, voice, out var prior, audit);
+            if (confirmed != null && (!plan.Applicable || plan.Key() != confirmed.Key()))
+                throw new InvalidOperationException(Ui.T("i.changed"));
+            if (!plan.Applicable) return game;
 
-            var prior = planner.Inspect(root).Installed;
-            var next = plan.Target == "clean" ? null : planner.Installation(plan, root);
+            var next = plan.Target == "clean" ? null : planner.Installation(plan, root, game.Fingerprint);
             var oldFiles = (prior?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
             var newFiles = (next?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
             var changes = new List<Change>();
@@ -510,18 +769,32 @@ sealed class KompInstall
                     oldFiles.TryGetValue(op.Path, out var oldFile);
                     newFiles.TryGetValue(op.Path, out var newFile);
                     var target = Komp.At(root, op.Path);
-                    var original = op.Kind == "restore" ? op.Sha256 : newFile?.Original ?? oldFile?.Original;
+                    if (newFile != null) newFile.Preinstalled = oldFile?.Preinstalled ?? op.Preinstalled;
+                    var original = newFile?.RestoreHash ?? oldFile?.RestoreHash;
                     var backupPath = Komp.Originals + op.Path;
                     var backup = Komp.At(root, backupPath);
                     if (oldFile != null) RequireHash(backup, original);
-                    // Файл чистой игры, который сборка заменяет впервые, сначала уходит в .komp/originals: удаление вернёт его.
+                    // Back up the player's original before the first replacement, including a prior translation.
                     if (newFile != null && oldFile == null && original != null) Stage(changes, work, root, backupPath, null, target, original);
                     switch (op.Kind)
                     {
                         case "absent": RequireHash(target, null); break;
-                        case "keep": RequireHash(target, oldFile.Sha256); break;
+                        case "keep": break; // Verified by the locked plan and checked again before commit.
+                        case "repair":
+                            var copy = audit.BackupPath(root, op.Path);
+                            if (audit.Reuse.Contains(op.Path)) RequireHash(copy, audit.Files[op.Path]);
+                            else
+                            {
+                                // A failed copy stays in the transaction workspace. Never overwrite a backup.
+                                var temporary = Path.Combine(work, "repair.tmp");
+                                CopyVerified(target, temporary, audit.Files[op.Path]);
+                                Directory.CreateDirectory(Path.GetDirectoryName(copy));
+                                File.Move(temporary, copy);
+                            }
+                            Stage(changes, work, root, op.Path, audit.Files[op.Path], planner.SourceOf(op), op.Sha256);
+                            break;
                         case "write":
-                        case "replace": Stage(changes, work, root, op.Path, oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256); break;
+                        case "replace": Stage(changes, work, root, op.Path, op.Kind == "write" ? null : oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256); break;
                         case "remove":
                         case "restore":
                             Stage(changes, work, root, op.Path, oldFile.Sha256, op.Kind == "restore" ? backup : null, op.Sha256);
@@ -540,6 +813,7 @@ sealed class KompInstall
                         var c = f.Copy(); c.Bytes = info.Length; c.WriteTime = info.LastWriteTimeUtc.Ticks; return c;
                     }).ToArray();
                 }
+                if (next != null) StageSettings(changes, root, work, prior, next);
                 var journal = Komp.At(root, Komp.Journal);
                 if (prior == null) RequireHash(journal, null);
                 else if (Komp.WriteInstalled(KompPlanner.ReadJournal(root)) != Komp.WriteInstalled(prior)) throw new InvalidOperationException(Ui.T("i.changed"));
@@ -547,7 +821,8 @@ sealed class KompInstall
                 if (next != null) Save(nextJournal, Komp.WriteInstalled(next));
                 Stage(changes, work, root, Komp.Journal, Komp.TryHash(journal), next == null ? null : nextJournal, Komp.TryHash(nextJournal));
                 if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("i.close.game"));
-                if (planner.Inspect(root).Status != game.Status) throw new InvalidOperationException(Ui.T("i.changed"));
+                var beforeCommit = planner.Inspect(root);
+                if (beforeCommit.Status != game.Status || !Komp.Matches(beforeCommit.Fingerprint, game.Fingerprint)) throw new InvalidOperationException(Ui.T("i.changed"));
 
                 Save(Path.Combine(work, "prepare.json"), WriteChanges(changes));
                 File.Move(Path.Combine(work, "prepare.json"), Komp.At(root, Komp.Pending));
@@ -580,11 +855,13 @@ sealed class KompInstall
                     RequireHash(destination, change.After);
                     progress?.Invoke(Math.Min(total, plan.Operations.Length + (index + 1) * plan.Operations.Length / Math.Max(1, changes.Count)), total);
                 }
-                if (planner.Inspect(root, verifyPendingResult: true).Status != (next == null ? "ready" : "installed"))
+                var verified = planner.Inspect(root, verifyPendingResult: true);
+                if (verified.Status != (next == null ? "ready" : "installed") || !Komp.Matches(verified.Fingerprint, game.Fingerprint))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
                 File.Move(Komp.At(root, Komp.Pending), Path.Combine(work, "done.json"));
                 RemoveEmptyFolders(root, changes);
                 progress?.Invoke(total, total);
+                return verified;
             }
             catch
             {
@@ -596,7 +873,47 @@ sealed class KompInstall
                 if (!File.Exists(Komp.At(root, Komp.Pending))) TryRemoveWork(work);
             }
         }
-        return planner.Inspect(root);
+    }
+
+    // The edit and the updated receipt are part of the same undo record. A user's
+    // mutable settings are never tracked as immutable mod files. Keep history across edition switches.
+    void StageSettings(List<Change> changes, string root, string work, KompInstalled prior, KompInstalled next)
+    {
+        next.AppliedEdits = prior?.AppliedEdits ?? new string[0];
+        // Full 0.4.1 was the first catalog with this rule. A legacy installer
+        // could omit its receipt. Carry uncertainty across a switch to Fixed.
+        const string visible = "quickbar.keep-visible.1";
+        next.PreserveQuickbar = prior != null && !next.AppliedEdits.Contains(visible) &&
+            (prior.PreserveQuickbar || (prior.Profile == "full" &&
+             ReleaseNumber.Parse(prior.Version) >= ReleaseNumber.Parse("0.4.1")));
+        if (next.Profile != "full") return;
+        var pending = planner.SettingsChanges.Where(edit => !next.AppliedEdits.Contains(edit.Id)).ToArray();
+        if (pending.Length == 0) return;
+        if (!next.Files.Any(f => Komp.Matches(f.Path, SettingsEdit.Plugin)))
+            throw new InvalidDataException(Ui.T("i.settings.invalid"));
+        string path = Komp.At(root, SettingsEdit.Target);
+        if (Directory.Exists(path) || (File.Exists(path) && new FileInfo(path).Length > 1024 * 1024))
+            throw new InvalidDataException(Ui.T("i.settings.invalid"));
+        byte[] raw = File.Exists(path) ? File.ReadAllBytes(path) : null;
+        byte[] updated = raw ?? new byte[0];
+        foreach (var edit in pending)
+        {
+            bool preserve = next.PreserveQuickbar && edit.Id == visible;
+            updated = edit.Apply(updated, preserve);
+            if (preserve)
+            {
+                next.PreserveQuickbar = false;
+                MetalWindow.Log("Quickbar: incomplete prior history, kept any explicit setting.");
+            }
+        }
+        if (raw == null || !raw.SequenceEqual(updated))
+        {
+            string prepared = Path.Combine(work, "settings.bin");
+            File.WriteAllBytes(prepared, updated);
+            Stage(changes, work, root, SettingsEdit.Target, raw == null ? null : Komp.HashBytes(raw),
+                  prepared, Komp.HashBytes(updated));
+        }
+        next.AppliedEdits = next.AppliedEdits.Concat(pending.Select(e => e.Id)).ToArray();
     }
 
     void Stage(List<Change> changes, string work, string root, string relative, string before, string source, string after)
@@ -687,16 +1004,14 @@ sealed class KompInstall
         for (int index = restore.Count - 1; index >= 0; index--)
         {
             var change = restore[index];
-            var temporary = Path.Combine(work, index + ".undo");
-            if (change.Before != null)
-            {
-                if (File.Exists(temporary)) File.Delete(temporary);
-                CopyVerified(change.Previous, temporary, change.Before);
-            }
+            // The previous file is already on this volume. A retry recognises restored
+            // destinations by their before hash, even if the backup was consumed.
+            if (change.Before != null) RequireHash(change.Previous, change.Before);
             RequireHash(change.Destination, change.After);
             if (change.Before == null) File.Delete(change.Destination);
-            else if (change.After == null) File.Move(temporary, change.Destination);
-            else File.Replace(temporary, change.Destination, null);
+            else if (change.After == null) File.Move(change.Previous, change.Destination);
+            else File.Replace(change.Previous, change.Destination, null);
+            RequireHash(change.Destination, change.Before);
         }
         File.Move(pending, Path.Combine(work, "done.json"));
     }

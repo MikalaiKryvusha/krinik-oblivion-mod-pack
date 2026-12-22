@@ -17,7 +17,6 @@
 -- [NOT-TESTED]
 
 local TAG = "[KrinikOblivionMagicLight] "
-local VERSION = "1.0.0"   -- every Krinik mod is 1.0.0 in 0.4.1 (Nikolai 2026-12-19 22:12, plan 139); the builder writes version.json later
 local SPELL_NATIVE = "/Script/Altar.VMagicSpellVFXBlueprint"
 local LM = 625 / (4 * math.pi)   -- unitless per lumen of a point light (UE ULocalLightComponent::GetUnitsConversionFactor)
 local CAST_SELF, CAST_TOUCH = 0, 1
@@ -141,4 +140,4 @@ NotifyOnNewObject(SPELL_NATIVE, function(obj)
     ExecuteInGameThreadAfterFrames(1, function() settle(obj, k) end)
 end)
 
-log("version " .. VERSION .. " loaded: hand light by cast type, touch flash, frost fog as a flash")
+log("loaded: hand light by cast type, touch flash, frost fog as a flash")
