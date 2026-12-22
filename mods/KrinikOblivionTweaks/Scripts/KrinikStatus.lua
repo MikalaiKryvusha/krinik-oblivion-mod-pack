@@ -23,42 +23,68 @@ local function owner(c)
         same(slots.ShieldActor,actor)) then return pawn end
 end
 
+-- The material the slot had before the effect, or the one of the model when that is lost too.
+local function restore(mesh,j,mid,saved)
+    local known=j<=#saved
+    local original=known and saved[j]
+    if not live(original) or same(original,mid) then
+        local skin=mesh:IsA(find("/Script/Engine.SkinnedMeshComponent"))
+        local asset
+        if skin then asset=mesh:GetSkinnedAsset() else asset=mesh.StaticMesh end
+        if live(asset) then
+            local list=skin and asset.Materials or asset.StaticMaterials
+            if list and j<=#list then original=list[j].MaterialInterface end
+        end
+    end
+    if live(original) and not same(original,mid) then
+        mesh:SetMaterial(j-1,original)
+        if known then saved[j]=original end
+    end
+end
+
 -- Only replace missing or known effect materials. An unrelated active material belongs to the game.
+-- A call into the game costs tens of microseconds, a property read a few, and a dressed person has
+-- dozens of slots. The game puts effect materials into OverrideMaterials, so a slot beyond that list
+-- never holds one. Read each fact once and ask GetMaterial only when the entry is empty or dead.
 local function reset(c)
+    local rows=c.PrimitiveData
+    local count=#rows
+    if count==0 then return end
     local data=c.ComponentInvisibilityData
-    for i=1,#c.PrimitiveData do
-        local row=c.PrimitiveData[i]
+    local entries=#data
+    for i=1,count do
+        local row=rows[i]
         local mesh,n=row[primitive],row[index]+1
-        if live(mesh) and n>0 and n<=#data then
-            local saved,mids=data[n][originals],data[n][effects]
-            for j=1,mesh:GetNumMaterials() do
-                local worn=mesh:GetMaterial(j-1)
-                local mid=j<=#mids and mids[j]
-                if not live(worn) or same(mid,worn) then
-                    local original=j<=#saved and saved[j]
-                    if not live(original) or same(original,mid) then
-                        local skin=mesh:IsA(find("/Script/Engine.SkinnedMeshComponent"))
-                        local asset
-                        if skin then asset=mesh:GetSkinnedAsset() else asset=mesh.StaticMesh end
-                        if live(asset) then
-                            local list=skin and asset.Materials or asset.StaticMaterials
-                            if list and j<=#list then original=list[j].MaterialInterface end
-                        end
-                    end
-                    if live(original) and not same(original,mid) then
-                        mesh:SetMaterial(j-1,original)
-                        if j<=#saved then saved[j]=original end
-                    end
+        if live(mesh) and n>0 and n<=entries then
+            local entry=data[n]
+            local mids,override=entry[effects],mesh.OverrideMaterials
+            local known=#mids
+            for j=1,#override do
+                local worn=override[j]
+                local alive=live(worn)
+                if not alive then
+                    worn=mesh:GetMaterial(j-1)
+                    alive=live(worn)
+                end
+                local mid=j<=known and mids[j]
+                if not alive or (live(mid) and mid:GetAddress()==worn:GetAddress()) then
+                    restore(mesh,j,mid,entry[originals])
                 end
             end
         end
     end
 end
 
+-- The native component stores at BeginPlay whether its pawn is of the player's class. Only that one
+-- pawn is asked by a call, everybody else costs a property read.
+local function hero(pawn,body)
+    return body.IsPlayerCharacter and pawn:IsPlayerControlled()
+end
+
 local function state(pawn)
     local top=pawn.HighestPriorityStatusEffect
     if not live(top) or not live(top.StatusEffectForm) then return nil,0 end
-    if pawn:IsPlayerControlled() and top.StatusEffectForm:GetFName():ToString()==chameleonForm then
+    if top.StatusEffectForm:GetFName():ToString()==chameleonForm and pawn:IsPlayerControlled() then
         local av=pawn.ActorValuesPairingComponent
         if live(av) then return top,av:GetIntModifiedActorValue(46) end
     end
@@ -91,63 +117,87 @@ end
 local slots={WeaponActor="CallTextureEffectBroadcastStartOnWeapon",
              ShieldActor="CallTextureEffectBroadcastStartOnShield",
              QuiverActor="CallTextureEffectBroadcastStartOnQuiver"}
+local repairing=false
 local function repair(c,top,strength)
     if c.MaterialSwitchIsFading or c.MaterialSwitch_EffectIsStarting then return end
     if strength>0 or not top or not c.ApplyMaterialSwitch then reset(c) return end
     if same(c.Form,top.StatusEffectForm) and c["Status Effect Value"]==top.StatusEffectValue then
-        c["Apply All MID Data"](c)
+        -- This native function is hooked below. The answer to our own call is known: do nothing.
+        repairing=true
+        local ok,err=pcall(function() c["Apply All MID Data"](c) end)
+        repairing=false
+        if not ok then error(err,0) end
         c["Set Fade Value On All Material Switch MIDs"](c,1.0)
     end
 end
 
 local sent={}
-local function refresh(pawn)
+-- One worn item: bring a late one into the pawn's effect, otherwise repair its own materials.
+local function refreshGear(pawn,key,top,strength)
+    local pairing,body=pawn.WeaponsPairingComponent,pawn.StatusEffectComponent
+    if not live(pairing) or not live(body) then return end
+    local actor=pairing[key]
+    if not live(actor) or not same(actor:GetAttachParentActor(),pawn) then return end
+    local c=actor:GetComponentByClass(body:GetClass())
+    if not live(c) then return end
+    local shared=top and top.bIsPresentOnWeapons~=0 and top.bIsPresentOnWeapons~=false and top or nil
+    -- OverlayMaterial alone is insufficient on late equipment. The native effect
+    -- component must enter the same form before the item can draw the layer.
+    local missing=shared and not same(c.Form,shared.StatusEffectForm)
+    local id=c:GetAddress()
+    if not missing then sent[id]=nil end
+    if not missing or c.MaterialSwitchIsFading or c.MaterialSwitch_EffectIsStarting then
+        repair(c,shared,strength)
+        return
+    end
+    local token=shared:GetAddress()
+    if sent[id]==token then return end
+    sent[id]=token
+    ExecuteInGameThreadWithDelay(2500,function()
+        if sent[id]==token then sent[id]=nil end
+    end)
+    local method,old=slots[key],pairing.WantedStatusEffect
+    pairing.WantedStatusEffect=shared
+    local ok,err=pcall(function()
+        if key=="WeaponActor" then pairing[method](pairing,actor)
+        else pairing[method](pairing,actor,true) end
+    end)
+    pairing.WantedStatusEffect=old
+    if not ok then log(tostring(err)) end
+end
+
+-- Returns the Chameleon strength for the hero and nothing for everybody else.
+local function refresh(pawn,key)
     if not live(pawn) then return end
     local body=pawn.StatusEffectComponent
     if not live(body) then return end
     local top,strength=state(pawn)
     repair(body,top,strength)
+    if hero(pawn,body) then
+        for slot in pairs(slots) do refreshGear(pawn,slot,top,strength) end
+        chameleon(pawn,strength)
+        return strength
+    end
+    -- In a fight several creatures change effects at once. Their gear follows one item per frame, each
+    -- time from the live pawn, so body, weapon, shield and quiver never add up to one long frame.
     local pairing=pawn.WeaponsPairingComponent
-    if live(pairing) then
-        local shared=top and top.bIsPresentOnWeapons~=0 and top.bIsPresentOnWeapons~=false and top or nil
-        for key,method in pairs(slots) do
-            local actor=pairing[key]
-            if live(actor) and same(actor:GetAttachParentActor(),pawn) then
-                local c=actor:GetComponentByClass(body:GetClass())
-                if live(c) then
-                    -- OverlayMaterial alone is insufficient on late equipment. The native effect
-                    -- component must enter the same form before the item can draw the layer.
-                    local missing=shared and not same(c.Form,shared.StatusEffectForm)
-                    local id=c:GetAddress()
-                    if not missing then sent[id]=nil end
-                    if missing and not c.MaterialSwitchIsFading and not c.MaterialSwitch_EffectIsStarting then
-                        local token=shared:GetAddress()
-                        if sent[id]~=token then
-                            sent[id]=token
-                            ExecuteInGameThreadWithDelay(2500,function()
-                                if sent[id]==token then sent[id]=nil end
-                            end)
-                            local old=pairing.WantedStatusEffect
-                            pairing.WantedStatusEffect=shared
-                            local ok,err=pcall(function()
-                                if key=="WeaponActor" then pairing[method](pairing,actor)
-                                else pairing[method](pairing,actor,true) end
-                            end)
-                            pairing.WantedStatusEffect=old
-                            if not ok then log(tostring(err)) end
-                        end
-                    else repair(c,shared,strength) end
-                end
-            end
+    if not live(pairing) then return end
+    local frame=0
+    for slot in pairs(slots) do
+        if live(pairing[slot]) then
+            key,frame=key or path(pawn),frame+1
+            ExecuteInGameThreadAfterFrames(frame,function()
+                run("gear",function()
+                    local current=find(key)
+                    if live(current) then refreshGear(current,slot,state(current)) end
+                end)
+            end)
         end
     end
-    if pawn:IsPlayerControlled() then chameleon(pawn,strength) end
 end
 
 local lastSlots,revision=nil,0
-local function followEquipment(pawn,key)
-    if not pawn:IsPlayerControlled() then return end
-    local _,strength=state(pawn)
+local function followEquipment(pawn,key,strength)
     if strength<=0 then lastSlots=nil return end
     local gear=pawn.WeaponsPairingComponent
     if not live(gear) then return end
@@ -168,39 +218,55 @@ local function followEquipment(pawn,key)
     end)
 end
 
-local function schedule(pawn)
+-- Weakness, silence and drain only lay OverlayMaterial over a creature, and the game takes it off itself.
+-- A body that never switched its materials and carries no gear needs no repair after them.
+local function untouched(c,pawn)
+    if c.ApplyMaterialSwitch or #c.PrimitiveData>0 then return false end
+    local gear=pawn.WeaponsPairingComponent
+    if live(gear) and (live(gear.WeaponActor) or live(gear.ShieldActor) or live(gear.QuiverActor)) then return false end
+    return not hero(pawn,c)
+end
+
+-- One transition of a dressed person sends an event per mesh in one frame. The address answers the
+-- repeats, the full name is built once. Neither outlives the 150 ms.
+local function schedule(pawn,c)
+    local id=pawn:GetAddress()
+    if pending[id] or (c and untouched(c,pawn)) then return end
+    pending[id]=true
     local key=path(pawn)
-    if pending[key] then return end
-    pending[key]=true
     ExecuteInGameThreadWithDelay(150,function()
-        pending[key]=nil
+        pending[id]=nil
         run("settle",function()
             local current=find(key)
             if live(current) then
-                refresh(current)
-                followEquipment(current,key)
+                local strength=refresh(current,key)
+                if strength then followEquipment(current,key,strength) end
             end
         end)
     end)
 end
 
 local function event(ctx,label)
+    if repairing then return end
     local c=ctx:get()
     if not live(c) then return end
     local pawn=owner(c)
     if not pawn then return end
-    local _,strength=state(pawn)
     if label=="Apply All MID Data" then
+        local _,strength=state(pawn)
         if strength>0 then reset(c) end
         return
     end
-    if label=="OnStatusEffectStart" and c.MaterialSwitch_EffectIsStarting then reset(c) end
-    if label=="OnStatusEffectEnd" and pawn:IsPlayerControlled() and same(c,pawn.StatusEffectComponent) then
+    if label=="OnStatusEffectStart" then
+        if c.MaterialSwitch_EffectIsStarting then reset(c) end
+        if same(c,pawn.StatusEffectComponent) then
+            local _,strength=state(pawn)
+            if strength>0 then chameleon(pawn,strength) end
+        end
+    elseif label=="OnStatusEffectEnd" and same(c,pawn.StatusEffectComponent) and hero(pawn,c) then
         chameleon(pawn,0)
-    elseif label=="OnStatusEffectStart" and strength>0 and same(c,pawn.StatusEffectComponent) then
-        chameleon(pawn,strength)
     end
-    schedule(pawn)
+    schedule(pawn,c)
 end
 
 -- The game hides its material swap behind a dissolve: dither 1, 2, 3 on every mesh, then 0.

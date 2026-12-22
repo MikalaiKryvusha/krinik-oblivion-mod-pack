@@ -18,8 +18,8 @@ using System.Windows.Forms;
 // Выбор игрока: папка игры, вариант (fixed · full) и язык сборки (ru · en) — коды профилей карты раскладки catalog.json.
 sealed class SetupChoice
 {
-    public readonly string Folder, Target, Language;
-    public SetupChoice(string folder, string target, string language) { Folder = folder; Target = target; Language = language; }
+    public readonly string Folder, Target, Language, Voice;
+    public SetupChoice(string folder, string target, string language, string voice = null) { Folder = folder; Target = target; Language = language; Voice = voice; }
 }
 
 sealed class SetupDialog : PaperDialog
@@ -43,7 +43,13 @@ sealed class SetupDialog : PaperDialog
 
     readonly PaperField folder = new PaperField();
     readonly PaperButton browse = new PaperButton();
-    readonly PaperSelect language;
+    readonly PaperSelect language, voice;
+    public bool SeparateVoice { get; private set; }
+    public bool ChoosingVoice { get; private set; }
+    public string Voice { get; private set; }
+    internal string VoiceCode => Voice == "SynthVoiceRu" ? "ru" : "en";
+    PaperSelect ActiveField => ChoosingVoice ? voice : language;
+    internal string ItemLabel(string code) => Ui.T((ChoosingVoice ? "setup.voice." : "setup.lang.") + code);
     readonly PaperList list;
     readonly List<ProfileRow> rows = new List<ProfileRow>();
     readonly MetalButton remove = new MetalButton { Cursor = Metal.Hand }, primary = new MetalButton { Cursor = Metal.Hand, Gold = true, Spacing = 0 };
@@ -54,6 +60,8 @@ sealed class SetupDialog : PaperDialog
     public string Language { get; private set; } = "ru";
     public bool Installing => installing;   // окно открыто как «Установка сборки» (иначе — «Настройки сборки»)
     public event Action<SetupChoice> Submitted;
+    readonly MetalButton verify = new MetalButton { Cursor = Metal.Hand, Spacing = 0 };
+    public event Action<string> VerifyRequested;
     public event Action<string> RemoveRequested;
     // Выбор папки Windows: возвращает папку игры или null (игрок закрыл окно выбора). Проверку «это игра» делает лаунчер.
     public Func<string, string> Browse;
@@ -63,6 +71,7 @@ sealed class SetupDialog : PaperDialog
     public SetupDialog()
     {
         language = new PaperSelect(this);
+        voice = new PaperSelect(this, true);
         // Список живёт на самом окне лаунчера, как список языков окна (LangSwitch.List): дочерние окна диалога DrawToBitmap печатает в обратном
         // порядке, и строки вариантов закрывали раскрытый список на снимке (кадр 2026-12-12 01:15, журнал «список языка сборки раскрыт»).
         list = new PaperList(this);
@@ -70,32 +79,75 @@ sealed class SetupDialog : PaperDialog
         Controls.Add(folder);
         Controls.Add(browse);
         Controls.Add(language);
+        Controls.Add(voice);
         Controls.Add(remove);
+        Controls.Add(verify);
         Controls.Add(primary);
+        folder.TabIndex = 0;
+        browse.TabIndex = 1;
+        language.TabIndex = 2;
+        voice.TabIndex = 3;
+        for (int i = 0; i < rows.Count; i++) rows[i].TabIndex = 4 + i;
+        remove.TabIndex = 4 + rows.Count;
+        verify.TabIndex = remove.TabIndex + 1;
+        primary.TabIndex = verify.TabIndex + 1;
         browse.Activated += () =>
         {
             CloseList();
             var picked = Browse?.Invoke(folder.Text);
             if (picked != null) { folder.Text = picked; folder.Invalidate(); MetalWindow.Log("окно «" + Title + "»: выбрана папка игры " + picked); }
         };
-        remove.Click += (s, e) => { string selected = folder.Text; Close(); RemoveRequested?.Invoke(selected); };
+        verify.Click += (s,e) => { if (!ValidatedFolder()) return; string path = folder.Text; Close(); VerifyRequested?.Invoke(path); };
+        remove.Click += (s, e) => { if (!ValidatedFolder()) return; string selected = folder.Text; Close(); RemoveRequested?.Invoke(selected); };
         primary.Click += (s, e) =>
         {
-            var choice = new SetupChoice(folder.Text, Target, Language);
+            if (!ValidatedFolder()) return;
+            var choice = new SetupChoice(folder.Text, Target, Language, SeparateVoice ? Voice : null);
             MetalWindow.Log($"окно «{Title}»: нажата «{primary.Text}» — папка {choice.Folder}, вариант {choice.Target}, язык {choice.Language}");
             Close();
             Submitted?.Invoke(choice);
         };
     }
 
+    bool ValidatedFolder()
+    {
+        var path = NormalizeFolder(folder.Text);
+        if (path == null)
+        {
+            MessageBox.Show(FindForm(), Ui.F("pick.wrong",folder.Text),Title,MessageBoxButtons.OK,MessageBoxIcon.Information);
+            folder.Edit.Focus();
+            return false;
+        }
+        folder.Text = path;
+        return true;
+    }
+
+    internal static string NormalizeFolder(string text)
+    {
+        try
+        {
+            string path = (text ?? "").Trim().Trim('"').Replace('/', '\\');
+            if (path.Length < 3 || !(path[1] == ':' && path[2] == '\\' || path.StartsWith(@"\\"))) return null;
+            path = System.IO.Path.GetFullPath(path);
+            if (path.Length > System.IO.Path.GetPathRoot(path).Length) path = path.TrimEnd('\\');
+            return Komp.IsGameFolder(path) ? path : null;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException || ex is ArgumentException || ex is UnauthorizedAccessException ||
+                                   ex is NotSupportedException || ex is System.IO.InvalidDataException) { return null; }
+    }
+
     // install — «Установка сборки», иначе «Настройки сборки»; choices — пары «вариант, язык» карты раскладки (пусто — все четыре).
-    public void OpenForm(bool install, Bitmap picture, float scale, string gameFolder, string target, string lang, List<(string id, string lang)> choices)
+    public void OpenForm(bool install, Bitmap picture, float scale, string gameFolder, string target, string lang, List<(string id, string lang)> choices, string selectedVoice = null, bool remoteVoice = false)
     {
         installing = install;
         Title = Ui.T(install ? "setup.title.install" : "setup.title.settings");
         available = choices != null && choices.Count > 0 ? choices : Targets.SelectMany(t => Languages.Select(l => (t, l))).ToList();
         folder.Text = gameFolder ?? "";
         Language = available.Any(c => c.lang == lang) ? lang : available[0].lang;
+        SeparateVoice = available.Count == 8 || ((choices == null || choices.Count == 0) && remoteVoice);
+        voice.Visible = SeparateVoice;
+        Voice = selectedVoice == "original" || selectedVoice == "SynthVoiceRu" ? selectedVoice :
+            (Language == "ru" ? "SynthVoiceRu" : "original");
         Target = target;
         FitTarget();
         CloseList();
@@ -149,27 +201,67 @@ sealed class SetupDialog : PaperDialog
         else { language.Invalidate(); foreach (var r in rows) r.Invalidate(); }
     }
 
-    public void ToggleList() { if (list.Visible) CloseList(); else OpenList(); }
-
-    public void OpenList()
+    // The popup has one owner at a time. Selecting a voice never changes the text language.
+    public void PickItem(string code)
     {
-        if (!Visible || Parent == null) return;
+        if (!ChoosingVoice) { PickLanguage(code); return; }
+        Voice = code == "ru" ? "SynthVoiceRu" : "original";
+        CloseList();
+        voice.Invalidate();
+    }
+
+    public void ToggleList(bool chooseVoice)
+    {
+        if (list.Visible && ChoosingVoice == chooseVoice) CloseList();
+        else OpenList(chooseVoice);
+    }
+
+    void PlaceList()
+    {
+        var field = ActiveField;
+        list.Arrange(new Rectangle(field.Left + Left, field.Top + Top, field.Width, field.Height), U);
+    }
+
+    public void OpenList(bool chooseVoice = false)
+    {
+        if (!Visible || Parent == null || chooseVoice && !SeparateVoice) return;
+        ChoosingVoice = chooseVoice;
+        PendingCode = ChoosingVoice ? VoiceCode : Language;
         if (list.Parent != Parent) Parent.Controls.Add(list);
-        list.Arrange(new Rectangle(language.Left + Left, language.Top + Top, language.Width, language.Height), U);
+        PlaceList();
         list.Visible = true;
         list.BringToFront();
-        language.Invalidate();
-        MetalWindow.Log("список языка сборки раскрыт: " + string.Join(", ", LanguagesShown) + " · " + list.Bounds);
+        ActiveField.Invalidate();
+    }
+
+    internal string PendingCode { get; private set; }
+
+    internal bool ListKey(bool forVoice, Keys key)
+    {
+        if (key == Keys.Tab || key == (Keys.Shift | Keys.Tab)) { CloseList(); return false; }
+        if (key != Keys.Enter && key != Keys.Space && key != Keys.Down && key != Keys.Up) return false;
+        if (!list.Visible || ChoosingVoice != forVoice) OpenList(forVoice);
+        else if (key == Keys.Enter || key == Keys.Space) PickItem(PendingCode);
+        else
+        {
+            var codes = forVoice ? Languages : LanguagesShown.ToArray();
+            int i = Array.IndexOf(codes, PendingCode) + (key == Keys.Down ? 1 : -1);
+            if (i >= 0 && i < codes.Length) { PendingCode = codes[i]; list.Invalidate(true); }
+        }
+        return true;
     }
 
     void CloseList()
     {
-        if (!list.Visible) return;
         list.Visible = false;
-        language.Invalidate();
+        ActiveField.Invalidate();
     }
 
-    protected override void Arranged() { if (list.Visible) list.Arrange(new Rectangle(language.Left + Left, language.Top + Top, language.Width, language.Height), U); }
+    protected override void Arranged()
+    {
+        if (list.Visible) PlaceList();
+        if (!folder.Edit.Focused) folder.Edit.ScrollToCaret();
+    }
 
     // .dialog-form: подпись и поле папки, подпись и поле языка, «Вариант сборки» и строки вариантов; промежутки 16.
     protected override float Content(float x, float y, float width, float u)
@@ -184,10 +276,18 @@ sealed class SetupDialog : PaperDialog
         Place(browse, new RectangleF(x + width - bw, y, bw, FIELD_H * u));
         y += (FIELD_H + GAP) * u;
 
-        Caption(Ui.T("setup.language"), Sans, FontStyle.Regular, lpx, x, y + labelAsc, Ink);
+        float fieldWidth = SeparateVoice ? (width - 12f * u) / 2 : width;
+        language.Text = Ui.T(SeparateVoice ? "setup.text" : "setup.language");
+        Caption(language.Text, Sans, FontStyle.Regular, lpx, x, y + labelAsc, Ink);
+        float right = x + width - fieldWidth;
+        if (SeparateVoice)
+        {
+            voice.Text = Ui.T("setup.voice");
+            Caption(voice.Text, Sans, FontStyle.Regular, lpx, right, y + labelAsc, Ink);
+        }
         y += labelLine + LABEL_GAP * u;
-        language.Text = Ui.T("setup.language");
-        Place(language, new RectangleF(x, y, width, SELECT_H * u));
+        Place(language, new RectangleF(x, y, fieldWidth, SELECT_H * u));
+        if (SeparateVoice) Place(voice, new RectangleF(right, y, fieldWidth, SELECT_H * u));
         y += (SELECT_H + GAP) * u;
 
         float gpx = LEGEND_PX * u;
@@ -215,19 +315,22 @@ sealed class SetupDialog : PaperDialog
     {
         y += GAP * u;
         primary.Text = Ui.T(installing ? "btn.install" : "setup.apply");
-        primary.Font = new Font("Georgia", PRIMARY_PX * u, FontStyle.Bold, GraphicsUnit.Pixel);
-        float pw = Math.Max(PRIMARY_MIN_W * u, Lettering.Advance(primary.Text, Serif, FontStyle.Bold, PRIMARY_PX * u) + 2 * (PRIMARY_PAD_X + PRIMARY_BORDER) * u);
+        MetalWindow.SetPixelFont(primary, PRIMARY_PX * u);
+        float pw = Math.Max((installing ? PRIMARY_MIN_W : 144f) * u, Lettering.Advance(primary.Text, Serif, FontStyle.Bold, PRIMARY_PX * u) + 2 * (PRIMARY_PAD_X + PRIMARY_BORDER) * u);
         // Высота — как у браузера листа: строка 18 × 1.18 и поля .plate 10 + 10 и рамка 7 + 7 = 55.2 больше min-height 49.
         float ph = Math.Max(PRIMARY_H, PRIMARY_PX * PLATE_LINE + 2 * (PRIMARY_PAD_Y + PRIMARY_BORDER));
         float inset = PRIMARY_BORDER * u;
         Place(primary, new RectangleF(x + width - pw + inset, y + inset, pw - 2 * inset, ph * u - 2 * inset));
-        remove.Visible = !installing;
+        verify.Visible = remove.Visible = !installing;
         if (!installing)
         {
             remove.Text = Ui.T("btn.uninstall");
-            remove.Font = new Font("Georgia", PLATE_PX * u, FontStyle.Bold, GraphicsUnit.Pixel);
+            MetalWindow.SetPixelFont(remove, PLATE_PX * u);
             float rw = Lettering.Advance(remove.Text, Serif, FontStyle.Bold, PLATE_PX * u) + 40f * u;
             Place(remove, new RectangleF(x, y + (ph - PLATE_H) / 2 * u, rw, PLATE_H * u));
+            verify.Text = Ui.T("setup.verify");
+            MetalWindow.SetPixelFont(verify, PLATE_PX * u);
+            Place(verify, new RectangleF(x + rw + 8 * u, y + (ph - PLATE_H) / 2 * u, width - rw - pw - 9 * u, PLATE_H * u));
         }
         return y + ph * u;
     }
@@ -237,11 +340,12 @@ sealed class SetupDialog : PaperDialog
 abstract class PaperPart : Control
 {
     protected bool Hover;
-    protected PaperPart()
+    protected PaperPart(bool interactive = true)
     {
         SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-        SetStyle(ControlStyles.Selectable, false);
+        SetStyle(ControlStyles.Selectable, interactive);
+        TabStop = interactive;
         BackColor = Color.Transparent;
     }
 
@@ -251,6 +355,19 @@ abstract class PaperPart : Control
     }
 
     protected virtual void Activate() { }
+    protected abstract void PaintPart(PaintEventArgs e);
+    protected sealed override void OnPaint(PaintEventArgs e)
+    {
+        PaintPart(e);
+        if (Focused) ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(ClientRectangle, -2, -2));
+    }
+    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+    protected override bool ProcessCmdKey(ref Message msg, Keys key)
+    {
+        if (TabStop && (key == Keys.Enter || key == Keys.Space)) { Activate(); return true; }
+        return base.ProcessCmdKey(ref msg, key);
+    }
 
     protected override void OnMouseClick(MouseEventArgs e) { base.OnMouseClick(e); if (e.Button == MouseButtons.Left) Activate(); }
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Hover = true; Invalidate(); }
@@ -264,26 +381,42 @@ abstract class PaperPart : Control
     }
 }
 
-// Папка игры (.game-folder-field input, только для чтения, как у окна 0.2.0): путь шире поля — видна его концовка за «…», как в списке копий.
+// Keep the paper border while native editing owns selection, clipboard, caret and IME.
 sealed class PaperField : PaperPart
 {
-    const float PX = 13f, PAD = 9f;   // 1 px рамки + 8 px поля
-
-    protected override void OnPaint(PaintEventArgs e)
+    internal readonly TextBox Edit = new TextBox { BorderStyle = BorderStyle.None, BackColor = PaperDialog.FieldFace,
+        ForeColor = PaperDialog.FieldInk, AutoSize = true, MaxLength = 32767 };
+    Font owned;
+    public PaperField() : base(false) { Controls.Add(Edit); }
+    public override string Text
     {
-        var g = e.Graphics;
-        float u = U, px = PX * u;
-        PaperDialog.Field(g, new RectangleF(0, 0, Width, Height), u);
-        string shown = Text;
-        float room = Width - 2 * PAD * u;
-        if (Lettering.Advance(shown, PaperDialog.Sans, FontStyle.Regular, px) > room)
+        get => Edit?.Text ?? "";
+        set
         {
-            int cut = 0;
-            while (cut < shown.Length - 1 && Lettering.Advance("…" + shown.Substring(cut), PaperDialog.Sans, FontStyle.Regular, px) > room) cut++;
-            shown = "…" + shown.Substring(cut);
+            if (Edit == null) return;
+            Edit.Text = value ?? "";
+            Edit.Select(0,0);
+            if (Edit.IsHandleCreated) Edit.ScrollToCaret();
         }
-        PaperDialog.Line(g, shown, PaperDialog.Sans, FontStyle.Regular, px, PAD * u, 0, Height, PaperDialog.FieldInk);
     }
+
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        if (Edit == null) return;
+        float px = 13f * U;
+        if (owned == null || Math.Abs(owned.Size - px) > .01f)
+        {
+            var previous = owned;
+            Edit.Font = owned = new Font(PaperDialog.Sans, px, FontStyle.Regular, GraphicsUnit.Pixel);
+            previous?.Dispose();
+        }
+        int pad = (int)Math.Round(9f * U);
+        Edit.Bounds = new Rectangle(pad, (Height - Edit.PreferredHeight) / 2, Math.Max(1,Width - 2*pad),Edit.PreferredHeight);
+        Edit.AccessibleName = Ui.T("setup.folder");
+    }
+    protected override void PaintPart(PaintEventArgs e) => PaperDialog.Field(e.Graphics, ClientRectangle, U);
+    protected override void Dispose(bool disposing) { base.Dispose(disposing); if (disposing) owned?.Dispose(); }
 }
 
 // «Обзор…» (.folder-browse): то же поле, надпись по центру.
@@ -293,7 +426,7 @@ sealed class PaperButton : PaperPart
     public PaperButton() { Cursor = Metal.Hand; AccessibleRole = AccessibleRole.PushButton; }
     protected override void Activate() => Activated?.Invoke();
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U, px = 13f * u;
@@ -310,15 +443,18 @@ sealed class PaperButton : PaperPart
 sealed class PaperSelect : PaperPart
 {
     readonly SetupDialog dialog;
-    public PaperSelect(SetupDialog d) { dialog = d; Cursor = Metal.Hand; AccessibleRole = AccessibleRole.ComboBox; }
-    protected override void Activate() => dialog.ToggleList();
+    readonly bool voice;
+    public PaperSelect(SetupDialog d, bool isVoice = false) { dialog = d; voice = isVoice; Cursor = Metal.Hand; AccessibleRole = AccessibleRole.ComboBox; }
+    protected override void Activate() => dialog.ToggleList(voice);
+    protected override bool ProcessCmdKey(ref Message msg, Keys key) =>
+        dialog.ListKey(voice, key) || base.ProcessCmdKey(ref msg, key);
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U;
         PaperDialog.Field(g, new RectangleF(0, 0, Width, Height), u);
-        PaperDialog.Line(g, Ui.T("setup.lang." + dialog.Language), PaperDialog.Sans, FontStyle.Regular, 14f * u, 8f * u, 0, Height, PaperDialog.FieldInk);
+        PaperDialog.Line(g, Ui.T(voice ? "setup.voice." + dialog.VoiceCode : "setup.lang." + dialog.Language), PaperDialog.Sans, FontStyle.Regular, 14f * u, 8f * u, 0, Height, PaperDialog.FieldInk);
         DrawChevron(g, Width - 20f * u, Height / 2f - 1.6f * u, u);
     }
 
@@ -355,10 +491,10 @@ sealed class PaperList : Control
         foreach (var it in items)
         {
             // Видимость строки — своим флагом: Control.Visible строки читается ложью, пока сам список ещё скрыт (так список выходил высотой 4 px).
-            bool shown = dialog.LanguagesShown.Contains(it.Code);
+            bool shown = dialog.ChoosingVoice || dialog.LanguagesShown.Contains(it.Code);
             it.Visible = shown;
             if (!shown) continue;
-            it.Text = it.AccessibleName = Ui.T("setup.lang." + it.Code);
+            it.Text = it.AccessibleName = dialog.ItemLabel(it.Code);
             it.Bounds = new Rectangle(t, y, field.Width - 2 * t, ih);
             y += ih;
         }
@@ -373,15 +509,15 @@ sealed class PaperItem : PaperPart
 {
     readonly SetupDialog dialog;
     public readonly string Code;
-    public PaperItem(SetupDialog d, string code) { dialog = d; Code = code; Cursor = Metal.Hand; AccessibleRole = AccessibleRole.ListItem; }
+    public PaperItem(SetupDialog d, string code) : base(false) { dialog = d; Code = code; Cursor = Metal.Hand; AccessibleRole = AccessibleRole.ListItem; }
     protected override float U => dialog.U;   // список стоит на окне лаунчера, не в диалоге
-    protected override void Activate() => dialog.PickLanguage(Code);
+    protected override void Activate() => dialog.PickItem(Code);
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U;
-        bool on = dialog.Language == Code;
+        bool on = dialog.PendingCode == Code;
         if (on || Hover) using (var b = new SolidBrush(PaperDialog.Hex(on ? "#e1c995" : "#ead6a8"))) g.FillRectangle(b, 0, 0, Width, Height);
         if (on) using (var b = new SolidBrush(PaperDialog.Accent)) g.FillRectangle(b, 0, 0, 3f * u, Height);
         PaperDialog.Line(g, Text, PaperDialog.Sans, FontStyle.Regular, 14f * u, 8f * u, 0, Height, PaperDialog.FieldInk);
@@ -410,7 +546,7 @@ sealed class ProfileRow : PaperPart
                + noteLines.Count * npx * Look.LineHeight(PaperDialog.Sans, FontStyle.Regular);
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U, t = Math.Max(1f, (float)Math.Round(u));
@@ -443,6 +579,17 @@ sealed class ProfileRow : PaperPart
 // видна сама почта, у страниц — полный адрес, как на кадре. Кнопок нет: окно закрывают «×» и Esc. Николай 2026-12-12 01:07 «а диалоги о сборке». [NOT-TESTED]
 sealed class AboutDialog : PaperDialog
 {
+    // Restore the visible surface immediately. Let Windows paint exposed controls
+    // normally instead of synchronously invalidating the whole window a second time.
+    public override void Close()
+    {
+        if (!Visible) return;
+        foreach (Control child in Controls) child.Visible = false;
+        RestoreUnderlay();
+        base.Close();
+        foreach (Control child in Controls) child.Visible = true;
+    }
+
     const float AUTHOR_TOP = 16f, NAME_PX = 20f, AUTHOR_LINE = 1.5f, ROLE_PX = 13f, NAME_GAP = 3f, LINKS_TOP = 17f;
     const float SECTION_PAD = 9f, TERM_PX = 16f, TERM_LINE = 1.2f, TERM_GAP = 4f, LINK_PX = 14f, STRUT_PX = 16f;
     static readonly Color TermInk = Metal.Html("#382719"), SectionRule = Hex("#a38a6555");
@@ -505,7 +652,7 @@ sealed class PaperLink : PaperPart
     public PaperLink() { Cursor = Metal.Hand; AccessibleRole = AccessibleRole.Link; }
     protected override void Activate() => Activated?.Invoke();
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void PaintPart(PaintEventArgs e)
     {
         var g = e.Graphics;
         float u = U, px = 14f * u, t = Math.Max(1f, (float)Math.Round(u));

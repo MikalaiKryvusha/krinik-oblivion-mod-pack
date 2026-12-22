@@ -1,0 +1,12 @@
+{
+  "configEdits": [
+    {
+      "id": "quickbar.keep-visible.1",
+      "edition": "full",
+      "operation": "setBooleanOnce",
+      "config": "mspr.quickbar",
+      "key": "bHideSheathed",
+      "value": 0
+    }
+  ]
+}
