@@ -7,7 +7,8 @@
 --
 -- Facts read in the running game, Steam 1.512.105.0, OblivionRemastered researches/NEW_camera_wheel.md:
 -- MouseWheelUpInput runs once per notch, in both directions, and not while the inventory is open. The game
--- switches its views inside it unless the view is locked. A state copies its lengths from its parameter
+-- switches its views inside it unless the view is locked. The middle button and the right stick arrive as
+-- TogglePOVInput_Released. A state copies its lengths from its parameter
 -- object when it is entered. The arm itself cannot be written, the game sets it again every frame.
 --
 -- Work: one notch walks the states of the local camera once. Nothing runs between notches.
@@ -23,7 +24,7 @@ local NOTCH = 120               -- one notch of the wheel in the input value
 
 local function valid(o) return o and o:IsValid() end
 local function log(s) print("[KrinikCameraDistance] " .. s .. "\n") end
-local input = StaticFindObject("/Script/EnhancedInput.Default__EnhancedInputLibrary")
+local library = StaticFindObject("/Script/EnhancedInput.Default__EnhancedInputLibrary")
 
 local function stored()
     local f = io.open(FILE, "rb")
@@ -129,23 +130,34 @@ local function turn(controller, notches)
     storeAfterRest()
 end
 
--- The view stays locked only while the game handles this one notch. A lock of the game's own, in a
--- dialogue or a scene, means that the wheel is not ours.
-local ours, notches
-RegisterHook("/Script/Altar.VEnhancedAltarPlayerController:MouseWheelUpInput", function(context, value)
-    ours = nil
-    local controller = context:get()
-    if not controller:IsLocalPlayerController() or controller.bIsPOVChangeLocked then return end
-    notches = input:Conv_InputActionValueToAxis1D(value:get()) / NOTCH
-    ours = true
-    controller.bIsPOVChangeLocked = true
-end, function(context)
-    if not ours then return end
-    ours = nil
-    local controller = context:get()
-    controller.bIsPOVChangeLocked = false
-    timed("wheel", turn, controller, notches)
-end)
+-- The game's button goes from first person to the near view, to the far view and back. Both views behind the hero have
+-- one distance here, so one press of three would show nothing.
+local function toggle(controller)
+    if controller.POV <= FAR then controller:SwitchPOV(controller.POV == FIRST and FAR or FIRST, true) end
+end
+
+-- The view stays locked only while the game handles this one input. A lock of the game's own, in a
+-- dialogue or a scene, means that the input is not ours.
+local function take(name, label, act, read)
+    local ours, value
+    RegisterHook("/Script/Altar.VEnhancedAltarPlayerController:" .. name, function(context, input)
+        ours = nil
+        local controller = context:get()
+        if not controller:IsLocalPlayerController() or controller.bIsPOVChangeLocked then return end
+        if read then value = read(input) end
+        ours = true
+        controller.bIsPOVChangeLocked = true
+    end, function(context)
+        if not ours then return end
+        ours = nil
+        local controller = context:get()
+        controller.bIsPOVChangeLocked = false
+        timed(label, act, controller, value)
+    end)
+end
+take("MouseWheelUpInput", "wheel", turn, function(v) return library:Conv_InputActionValueToAxis1D(v:get()) / NOTCH end)
+-- TogglePOVInput_Pressed is an empty function, the game changes the view when the button is let go.
+take("TogglePOVInput_Released", "button", toggle)
 
 -- A load, a death and a new game bring a new camera with the game's own lengths.
 local queued = false
@@ -162,5 +174,5 @@ local function adopt()
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", adopt)
 adopt()
-log(("build 1, distance %.0f"):format(distance))
+log(("build 2, distance %.0f"):format(distance))
 return true

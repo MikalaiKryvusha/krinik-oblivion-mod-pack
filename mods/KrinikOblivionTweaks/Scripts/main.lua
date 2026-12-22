@@ -158,5 +158,6 @@ LoopInGameThreadWithDelay(PERIOD_MS, function()
     if not ok then log("tick failed: " .. tostring(err)) end
 end)
 
+require("KrinikCameraDistance")
 require("KrinikStatus")
 log("loaded")
