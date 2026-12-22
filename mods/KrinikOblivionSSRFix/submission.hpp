@@ -203,7 +203,7 @@ public:
                 frame.models=true; frame.layer=x.layer;
             }
             const bool color=x.color && x.color==frame.depth;
-            if (color && !colors) colors=&x;
+            if (color && !colors) { colors=&x; std::copy_n(x.colors,maxColors,surfaces); }
             if (color && int(i)<last) { ++before; ordered=ordered && !x.fixed; }
             if (color && frame.models && !frame.split) split(queue);          // the Nanite depth never came
             if (color && frame.split && !frame.hidden) {
@@ -230,7 +230,6 @@ public:
 #ifdef SSR_DIAGNOSTIC
         if (colors && before && frame.nanite && (colors->color->GetDesc().Width<<32|colors->color->GetDesc().Height)==traceSize) dumpSurfaces(queue,*colors);
 #endif
-        if (colors) std::copy_n(colors->colors,maxColors,surfaces);
         if (colors && (before || !colors->fixed)) { judge(queue,*colors,before && ordered && frame.nanite); frame.nanite=false; }
         rawExecute(queue,UINT(out.size()),out.data());
         lists.submitted(queue);

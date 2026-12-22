@@ -76,21 +76,19 @@ class HiddenLayers {
     }
     bool texture(const Layout& l,DXGI_FORMAT format,float clear,ComPtr<ID3D12Resource>& out) {
         const bool depth=format==depthFormat;
-        D3D12_HEAP_PROPERTIES h{}; h.Type=D3D12_HEAP_TYPE_DEFAULT;
         D3D12_RESOURCE_DESC d{};
         d.Dimension=D3D12_RESOURCE_DIMENSION_TEXTURE2D; d.Width=l.width; d.Height=l.height; d.DepthOrArraySize=d.MipLevels=1;
-        d.Format=depth?DXGI_FORMAT_R32G8X24_TYPELESS:format; d.SampleDesc.Count=1;
+        // The model motion and the first color have 64 bits per pixel each and are never needed at the same time.
+        d.Format=depth?DXGI_FORMAT_R32G8X24_TYPELESS:format==l.velocity?DXGI_FORMAT_R16G16B16A16_TYPELESS:format; d.SampleDesc.Count=1;
         d.Flags=depth?D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL:D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
         D3D12_CLEAR_VALUE c{}; c.Format=format; c.DepthStencil.Depth=clear;
-        return SUCCEEDED(device->CreateCommittedResource(&h,D3D12_HEAP_FLAG_NONE,&d,depth?D3D12_RESOURCE_STATE_DEPTH_WRITE:D3D12_RESOURCE_STATE_RENDER_TARGET,
-                                                         &c,IID_PPV_ARGS(&out)));
+        return createTexture(device.Get(),d,depth?D3D12_RESOURCE_STATE_DEPTH_WRITE:D3D12_RESOURCE_STATE_RENDER_TARGET,&c,out);
     }
     bool image(UINT64 width,UINT height,DXGI_FORMAT format,ComPtr<ID3D12Resource>& out) {
-        D3D12_HEAP_PROPERTIES h{}; h.Type=D3D12_HEAP_TYPE_DEFAULT;
         D3D12_RESOURCE_DESC d{};
         d.Dimension=D3D12_RESOURCE_DIMENSION_TEXTURE2D; d.Width=width; d.Height=height; d.DepthOrArraySize=d.MipLevels=1;
         d.Format=format; d.SampleDesc.Count=1; d.Flags=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-        return SUCCEEDED(device->CreateCommittedResource(&h,D3D12_HEAP_FLAG_NONE,&d,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,nullptr,IID_PPV_ARGS(&out)));
+        return createTexture(device.Get(),d,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,nullptr,out);
     }
     D3D12_GRAPHICS_PIPELINE_STATE_DESC pass(const D3D12_SHADER_BYTECODE& pixel,D3D12_COMPARISON_FUNC test,bool write) const {
         D3D12_GRAPHICS_PIPELINE_STATE_DESC d{};
@@ -160,15 +158,17 @@ public:
                 heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,2,l->views);
         l->cellsWide=UINT(layout.width+cellSize-1)/cellSize; l->cellsHigh=(layout.height+cellSize-1)/cellSize;
         for (auto t:{std::addressof(l->cellColor),std::addressof(l->cellShape),std::addressof(l->cellLight)}) ok=ok && image(l->cellsWide,l->cellsHigh,cellFormat,*t);
-        for (UINT i=0;ok && i<layout.colors;++i) ok=texture(layout,layout.color[i],0,l->color[i]);
+        if (ok && layout.color[0]==DXGI_FORMAT_R16G16B16A16_FLOAT) l->color[0]=l->modelVelocity;
+        for (UINT i=0;ok && i<layout.colors;++i) if (!l->color[i]) ok=texture(layout,layout.color[i],0,l->color[i]);
         if (!ok) return false;
         D3D12_DEPTH_STENCIL_VIEW_DESC dv{}; dv.Format=depthFormat; dv.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
         rawDepthView(device.Get(),l->modelDepth.Get(),&dv,l->modelDepthTarget=at(l->depths.Get(),0,depthStep));
         rawDepthView(device.Get(),l->worldDepth.Get(),&dv,l->worldDepthTarget=at(l->depths.Get(),1,depthStep));
-        rawTargetView(device.Get(),l->modelVelocity.Get(),nullptr,l->modelVelocityTarget=at(l->targets.Get(),layout.colors,targetStep));
-        // The engine's pipelines name a format for every target, so Direct3D 12 allows no null view here. Three of the
-        // targets are never read. They could share memory with textures of other steps.
-        for (UINT i=0;i<layout.colors;++i) rawTargetView(device.Get(),l->color[i].Get(),nullptr,l->colorTargets[i]=at(l->targets.Get(),i,targetStep));
+        D3D12_RENDER_TARGET_VIEW_DESC tv{}; tv.ViewDimension=D3D12_RTV_DIMENSION_TEXTURE2D; tv.Format=layout.velocity;
+        rawTargetView(device.Get(),l->modelVelocity.Get(),&tv,l->modelVelocityTarget=at(l->targets.Get(),layout.colors,targetStep));
+        // The engine's pipelines name a format for every target, so Direct3D 12 allows no null view here. Only the normal
+        // and the surface color are read later.
+        for (UINT i=0;i<layout.colors;++i) { tv.Format=layout.color[i]; rawTargetView(device.Get(),l->color[i].Get(),&tv,l->colorTargets[i]=at(l->targets.Get(),i,targetStep)); }
         D3D12_SHADER_RESOURCE_VIEW_DESC sd{}; sd.ViewDimension=D3D12_SRV_DIMENSION_TEXTURE2D; sd.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING; sd.Texture2D.MipLevels=1;
         const UINT viewStep=device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
         sd.Format=layout.velocity; rawShaderView(device.Get(),l->velocity.Get(),&sd,l->velocityView=at(l->views.Get(),0,viewStep));
@@ -250,11 +250,7 @@ public:
         // The shader names eight inputs. The unused ones read zero.
         for (UINT i=n;i<8;++i) lists.read(w,i,nullptr,DXGI_FORMAT_R8G8B8A8_UNORM);
         prepare(list,l);
-        list->SetGraphicsRootDescriptorTable(0,lists.gpu(w));
-        list->OMSetRenderTargets(n,l.colorTargets,FALSE,&l.worldDepthTarget);
         const float front=.99999f;            // passes everywhere except where the world depth is 1
-        triangle(list,l.keepPass.Get(),front);
-        for (UINT i=0;i<n;++i) b.add(color[i].resource,all,read,color[i].state);
         b.add(velocity.resource,all,copyFrom,write); b.add(l.velocity.Get(),all,copyTo,rest);
         b.add(mask.resource,all,mask.state,write);
         b.add(l.modelVelocity.Get(),all,write,read);
@@ -269,7 +265,12 @@ public:
         triangle(list,l.restorePass.Get(),front);
         b.add(velocity.resource,all,write,velocity.state);
         b.add(mask.resource,all,write,mask.state);
-        b.add(l.modelVelocity.Get(),all,read,write);
+        b.add(l.modelVelocity.Get(),all,read,write);                         // free from here on, the first color may use it
+        b.put(list);
+        list->SetGraphicsRootDescriptorTable(0,lists.gpu(w));
+        list->OMSetRenderTargets(n,l.colorTargets,FALSE,&l.worldDepthTarget);
+        triangle(list,l.keepPass.Get(),front);
+        for (UINT i=0;i<n;++i) b.add(color[i].resource,all,read,color[i].state);
         b.put(list);
     }
 };

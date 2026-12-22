@@ -21,6 +21,14 @@ inline void (STDMETHODCALLTYPE* rawTargetView)(ID3D12Device*,ID3D12Resource*,con
 inline void (STDMETHODCALLTYPE* rawDepthView)(ID3D12Device*,ID3D12Resource*,const D3D12_DEPTH_STENCIL_VIEW_DESC*,CPU)=nullptr;
 inline void (STDMETHODCALLTYPE* rawExecute)(ID3D12CommandQueue*,UINT,ID3D12CommandList* const*)=nullptr;
 
+// Every texture of the module. The log shows the sum the driver really takes.
+inline std::atomic<UINT64> memory{0};
+inline bool createTexture(ID3D12Device* device,const D3D12_RESOURCE_DESC& d,State state,const D3D12_CLEAR_VALUE* clear,ComPtr<ID3D12Resource>& out) {
+    D3D12_HEAP_PROPERTIES heap{}; heap.Type=D3D12_HEAP_TYPE_DEFAULT;
+    if (FAILED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&d,state,clear,IID_PPV_ARGS(&out)))) return false;
+    memory+=device->GetResourceAllocationInfo(0,1,&d).SizeInBytes;
+    return true;
+}
 struct Timing { std::atomic<UINT64> count{0},ticks{0},worst{0}; };
 
 // Transitions of one step. Equal states need no barrier.

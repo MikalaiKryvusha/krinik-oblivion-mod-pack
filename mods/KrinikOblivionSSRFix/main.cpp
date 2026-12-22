@@ -32,7 +32,7 @@ static DWORD WINAPI report(void*) {
 #endif
         if (known!=preparation.prepared) {
             known=preparation.prepared;
-            char text[96]; sprintf_s(text,"prepared texture set %llu in %llu ms, away from the renderer",known,preparation.milliseconds.load());
+            char text[128]; sprintf_s(text,"prepared texture set %llu in %llu ms, away from the renderer, video memory %llu MB",known,preparation.milliseconds.load(),memory.load()>>20);
             write(text);
         }
         if (GetTickCount64()<next) continue;

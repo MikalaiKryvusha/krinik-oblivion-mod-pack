@@ -28,12 +28,11 @@ class WorldDepth {
 
     CPU at(const Target& t,UINT i) const { auto h=t.views->GetCPUDescriptorHandleForHeapStart(); h.ptr+=SIZE_T(i)*viewStep; return h; }
     bool texture(UINT width,UINT height,UINT mips,ComPtr<ID3D12Resource>& out) {
-        D3D12_HEAP_PROPERTIES heap{}; heap.Type=D3D12_HEAP_TYPE_DEFAULT;
         D3D12_RESOURCE_DESC d{};
         d.Dimension=D3D12_RESOURCE_DIMENSION_TEXTURE2D;
         d.Width=width; d.Height=height; d.DepthOrArraySize=1; d.MipLevels=UINT16(mips);
         d.Format=DXGI_FORMAT_R32_FLOAT; d.SampleDesc.Count=1; d.Flags=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-        return SUCCEEDED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&d,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,nullptr,IID_PPV_ARGS(&out)));
+        return createTexture(device.Get(),d,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,nullptr,out);
     }
     static void change(ID3D12GraphicsCommandList* list,Target& t,State from,State to) {
         Barriers b; b.add(t.depth.Get(),all,from,to); b.add(t.pyramid.Get(),all,from,to); b.put(list);
