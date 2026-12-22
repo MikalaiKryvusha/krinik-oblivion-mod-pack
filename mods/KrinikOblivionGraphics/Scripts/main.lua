@@ -4,6 +4,7 @@ local asset = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/SliderWidget/W
 local limit = "Altar.GraphicsOptions.FrameRateLimit"
 local minCap = 30
 local nanite = "r.Nanite.MaxPixelsPerEdge"
+local lights = "r.LightMaxDrawDistanceScale"
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -60,8 +61,16 @@ local function applyCap(w,v)
     local bounds,name=spec(w.Slider)
     if name==limit and v:get()==bounds.MaxValue+bounds.StepSize then v:set(0) end
 end
+-- The sign for "no limit" is twice as big as the digits, which share the box. Only the drawing is scaled, so the row
+-- and the track keep their size. It grows from the edge the text is aligned to: 0 left, 1 centre, 2 right.
+local function enlarge(box, on)
+    if not box or not box:IsValid() then return end
+    box:SetRenderTransformPivot({X=({[0]=0.0,[2]=1.0})[box.Justification] or 0.5,Y=0.5})
+    box:SetRenderScale(on and {X=2.0,Y=2.0} or {X=1.0,Y=1.0})
+end
 local function label(s, n, name)
     if s.EditableText and s.EditableText:IsValid() then
+        if name==limit then enlarge(s.EditableText:GetEditableText(),n==0) end
         if name==limit and n==0 then
             local value=FText("∞")
             s.EditableText.LastText=value
@@ -81,6 +90,40 @@ local function sync(s)
     if n < bounds.MinValue-0.001 or n > bounds.MaxValue+0.001 then return end
     s:SetValue(name==limit and position(bounds,n) or n)
     label(s,n,name)
+end
+-- A quality level sets several variables of its group in the engine and tells only its own row. The sliders of those
+-- variables take the new value through the game's own call, so the number, the engine and the saved setting stay equal.
+-- The last choice of the player wins. A level outside a track (shrubs 0, Nanite 2) moves the slider to the nearest end.
+-- The distance of lights belongs to the pack: the slider keeps its value and puts it back into the engine.
+local function follow()
+    local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    for _,row in ipairs(FindAllOf("WBP_Modern_Settings_SliderWidget_C") or {}) do
+        local s=row:IsValid() and row.Slider
+        local bounds,name=spec(s)
+        if bounds and name~=limit then
+            local shown,n=s.SettingData.Value,k:GetConsoleVariableFloatValue(name)
+            local x=name==lights and shown or math.max(bounds.MinValue,math.min(n,bounds.MaxValue))
+            if math.abs(x-shown)>0.001 or math.abs(x-n)>0.001 then
+                row:ApplyNewValue(x,false,false)
+                s:SetValue(x)
+                label(s,x,name)
+            end
+        end
+    end
+end
+-- Applying the level that is already set is not a choice and leaves the player's own numbers alone. One pass, two
+-- frames later, serves all groups that a preset changes.
+local following=false
+local function levelChanged(w,v)
+    local class=w:GetClass():GetFName():ToString()
+    if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
+    if following or math.abs(w:GetCurrentWidgetValue()-v:get())<0.5 then return end
+    following=true
+    ExecuteInGameThreadAfterFrames(2,function()
+        following=false
+        local ok,err=pcall(follow)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+    end)
 end
 local function syncLabel(s)
     local bounds,name=spec(s)
@@ -120,7 +163,7 @@ local function layout(s)
             s.SliderStepSize=-bounds.StepSize
         end
     end
-    if name=="r.LightMaxDrawDistanceScale" then
+    if name==lights then
         local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
         local n=s.SettingData.Value
         if n>=bounds.MinValue and n<=bounds.MaxValue and math.abs(k:GetConsoleVariableFloatValue(name)-n)>0.001 then
@@ -148,7 +191,7 @@ end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
-RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(applyCap))
+RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) end))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
 
 local installed={}
