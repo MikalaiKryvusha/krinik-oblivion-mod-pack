@@ -25,7 +25,7 @@ using Microsoft::WRL::ComPtr;
 using List=ID3D12GraphicsCommandList;
 using CPU=D3D12_CPU_DESCRIPTOR_HANDLE;
 using State=D3D12_RESOURCE_STATES;
-constexpr UINT mark=243,slots=15,colorCount=5;
+constexpr UINT mark=243,slots=24,nearSlots=15,colorCount=5;    // tables of the two water traces
 constexpr State RT=D3D12_RESOURCE_STATE_RENDER_TARGET,DW=D3D12_RESOURCE_STATE_DEPTH_WRITE,CS=D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,PS=D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
     UA=D3D12_RESOURCE_STATE_UNORDERED_ACCESS,SRC=D3D12_RESOURCE_STATE_COPY_SOURCE,DR=D3D12_RESOURCE_STATE_DEPTH_READ,SR=CS|PS,DS=DR|CS,DA=DR|CS|PS;
 constexpr UINT every=D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
@@ -44,10 +44,10 @@ static HANDLE done;
 static int failures=0;
 static UINT(*hiddenLayer)(ID3D12Resource**,ID3D12Resource**);
 static void(*counters)(UINT64*);
-// frames, ordered, models, hidden, broken, guessed, traces, replaced, unresolved, mismatched, waits, pending
-static std::vector<UINT64> count() { std::vector<UINT64> n(12); counters(n.data()); return n; }
+// frames, ordered, models, hidden, broken, guessed, traces, replaced, unresolved, mismatched, waits, pending, far traces, far replaced
+static std::vector<UINT64> count() { std::vector<UINT64> n(14); counters(n.data()); return n; }
 
-struct Passes { ComPtr<ID3D12PipelineState> land,moving,marked,visibility,cull,emit,emitLate,stencil,material,color,sky,nanite,naniteMoving,copyDepth,water,lit,decal,trace,other; } pass;
+struct Passes { ComPtr<ID3D12PipelineState> land,moving,marked,visibility,cull,emit,emitLate,stencil,material,color,sky,nanite,naniteMoving,copyDepth,water,lit,decal,trace,distant,other; } pass;
 
 static CPU at(ID3D12DescriptorHeap* h,UINT i,UINT s) { auto x=h->GetCPUDescriptorHandleForHeapStart(); x.ptr+=SIZE_T(i)*s; return x; }
 static void wait() { CHECK(queue->Signal(fence.Get(),++step)); CHECK(fence->SetEventOnCompletion(step,done)); if(WaitForSingleObject(done,10000)!=WAIT_OBJECT_0){puts("GPU timeout");exit(4);} }
@@ -86,10 +86,10 @@ struct Constants { float rect[4],depth[3],id,size[2],motion[2]; };
 struct Scene {
     UINT w,h,pw,ph,mips,frame=0;
     // depth[2], water, custom, material | visibility source and result | color, velocity, mask
-    ComPtr<ID3D12Resource> depth[2],water,custom,material,source,sourceDepth,vis,between,decal[4],color[colorCount],velocity,mask,pyramid,history,out;
+    ComPtr<ID3D12Resource> depth[2],water,custom,material,source,sourceDepth,vis,between,decal[4],color[colorCount],velocity,mask,pyramid,furthest,history,out;
     ComPtr<ID3D12DescriptorHeap> views,targets,depths;
-    UINT total=0,written=0; std::vector<UINT> offset;      // depth and pyramid, then motion and color of the trace
-    enum { vDepth0,vDepth1,vWater,vVis,vMask,vSource,vPyramid,vNone,vHistory,vVelocity,vAlbedo,vOut,vVisOut };
+    UINT total=0,farAt=0,written=0; std::vector<UINT> offset;  // depth and pyramid, motion and color of the trace, then the far trace
+    enum { vDepth0,vDepth1,vWater,vVis,vMask,vSource,vPyramid,vNone,vHistory,vVelocity,vAlbedo,vOut,vVisOut,vFurthest };
     Scene(UINT w_,UINT h_,UINT pw_,UINT ph_,UINT mips_):w(w_),h(h_),pw(pw_),ph(ph_),mips(mips_) {
         const auto D=D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL,R=D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,U=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
         for (auto* t:{depth,depth+1,std::addressof(water),std::addressof(custom),std::addressof(material)}) *t=texture(w,h,1,DXGI_FORMAT_R32G8X24_TYPELESS,D,DA);
@@ -98,9 +98,9 @@ struct Scene {
         for (UINT i=0;i<colorCount;++i) color[i]=texture(w,h,1,colorFormat[i],R,SR);
         for (auto& d:decal) d=texture(w,h,1,DXGI_FORMAT_R8G8B8A8_UNORM,R,RT);
         history=texture(w,h,1,colorFormat[0],R,SR); velocity=texture(w,h,1,DXGI_FORMAT_R16G16B16A16_UNORM,R,CS); mask=texture(w,h,1,DXGI_FORMAT_R32_UINT,R,SR);
-        pyramid=texture(pw,ph,mips,DXGI_FORMAT_R16_FLOAT,U,CS);
+        pyramid=texture(pw,ph,mips,DXGI_FORMAT_R16_FLOAT,U,CS); furthest=texture(pw,ph,mips,DXGI_FORMAT_R16_FLOAT,U,CS);
         total=w*h; offset.push_back(0); for (UINT m=0;m<mips;++m) { offset.push_back(total); total+=std::max(pw>>m,1u)*std::max(ph>>m,1u); }
-        written=total+2*w*h; out=buffer(UINT64(written)*4,D3D12_HEAP_TYPE_DEFAULT,U,UA);
+        farAt=total+2*w*h; written=farAt+pw*ph+3*w*h; out=buffer(UINT64(written)*4,D3D12_HEAP_TYPE_DEFAULT,U,UA);
         views=heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,16); targets=heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,12); depths=heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,6);
         D3D12_DEPTH_STENCIL_VIEW_DESC dv{}; dv.Format=depthFormat; dv.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
         ID3D12Resource* ds[]={depth[0].Get(),depth[1].Get(),water.Get(),custom.Get(),material.Get()};
@@ -110,7 +110,7 @@ struct Scene {
         dev->CreateRenderTargetView(velocity.Get(),nullptr,rtv(5)); dev->CreateRenderTargetView(mask.Get(),nullptr,rtv(6)); dev->CreateRenderTargetView(source.Get(),nullptr,rtv(7)); for (UINT i=0;i<4;++i) dev->CreateRenderTargetView(decal[i].Get(),nullptr,rtv(8+i));
         read_view(vDepth0,depth[0].Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS); read_view(vDepth1,depth[1].Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS);
         read_view(vWater,water.Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS); read_view(vVis,vis.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vMask,mask.Get(),DXGI_FORMAT_R32_UINT);
-        read_view(vSource,source.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vPyramid,pyramid.Get(),DXGI_FORMAT_R16_FLOAT,mips); read_view(vNone,nullptr,DXGI_FORMAT_R32_FLOAT); read_view(vHistory,history.Get(),colorFormat[0]); read_view(vVelocity,velocity.Get(),DXGI_FORMAT_R16G16B16A16_UNORM); read_view(vAlbedo,color[3].Get(),colorFormat[3]);
+        read_view(vSource,source.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vPyramid,pyramid.Get(),DXGI_FORMAT_R16_FLOAT,mips); read_view(vFurthest,furthest.Get(),DXGI_FORMAT_R16_FLOAT,mips); read_view(vNone,nullptr,DXGI_FORMAT_R32_FLOAT); read_view(vHistory,history.Get(),colorFormat[0]); read_view(vVelocity,velocity.Get(),DXGI_FORMAT_R16G16B16A16_UNORM); read_view(vAlbedo,color[3].Get(),colorFormat[3]);
         D3D12_UNORDERED_ACCESS_VIEW_DESC u{}; u.ViewDimension=D3D12_UAV_DIMENSION_BUFFER; u.Buffer.NumElements=written; u.Buffer.StructureByteStride=4;
         dev->CreateUnorderedAccessView(out.Get(),nullptr,&u,view(vOut)); dev->CreateUnorderedAccessView(vis.Get(),nullptr,nullptr,view(vVisOut));
     }
@@ -123,17 +123,17 @@ struct Scene {
     }
 };
 
-// The engine's order: pipeline, one copy of the whole table, table.
-static void bind(List* l,Scene& s,ID3D12PipelineState* p,std::initializer_list<UINT> inputs,int output=-1) {
+// The engine's order: pipeline, one copy of the whole table, table. The copy is as long as the table of the shader.
+static void bind(List* l,Scene& s,ID3D12PipelineState* p,std::initializer_list<UINT> inputs,int output=-1,UINT size=nearSlots) {
     ID3D12DescriptorHeap* heaps[]={visible.Get()}; l->SetDescriptorHeaps(1,heaps);
     l->SetPipelineState(p);
     const bool compute=output>=0;
     if (compute) l->SetComputeRootSignature(root.Get()); else l->SetGraphicsRootSignature(root.Get());
     CPU from[slots]; std::fill_n(from,slots,s.view(Scene::vNone));
     UINT n=0; for (UINT i:inputs) from[n++]=s.view(i);
-    table=(table+20)%4000;
-    auto to=at(visible.Get(),table,viewStep); UINT size=slots;
-    dev->CopyDescriptors(1,&to,&size,slots,from,nullptr,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    table=(table+32)%4000;
+    auto to=at(visible.Get(),table,viewStep);
+    dev->CopyDescriptors(1,&to,&size,size,from,nullptr,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     auto g=visible->GetGPUDescriptorHandleForHeapStart(); g.ptr+=UINT64(table)*viewStep;
     if (compute) {
         dev->CopyDescriptorsSimple(1,at(visible.Get(),table+slots,viewStep),s.view(UINT(output)),D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
@@ -156,7 +156,7 @@ enum Step { sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sDecals,sBegin,
 struct Shape {
     std::vector<std::vector<int>> calls{{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sDecals},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
     std::vector<int> recorded{};              // order of recording, submission order when empty
-    bool clearInColor=false,otherTrace=false,opaqueTrace=false,noNanite=false;
+    bool clearInColor=false,otherTrace=false,opaqueTrace=false,opaqueFar=false,noNanite=false;
 };
 struct Shot { std::vector<std::string> names; std::vector<std::vector<unsigned char>> data; std::vector<UINT> size; std::vector<float> trace; bool hidden=false;
     const float* floats(const char* n) const { for (size_t i=0;i<names.size();++i) if (names[i]==n) return reinterpret_cast<const float*>(data[i].data()); return nullptr; } };
@@ -253,7 +253,11 @@ static void record(int what,List* l,Scene& s,const World& w,const Shape& o) {
     case sTrace: {
         const UINT in=o.opaqueTrace?now:Scene::vWater,none=Scene::vNone;
         bind(l,s,o.otherTrace?pass.other.Get():pass.trace.Get(),{none,in,none,Scene::vVelocity,none,none,none,none,Scene::vPyramid,none,none,Scene::vHistory,none,none,Scene::vWater},Scene::vOut);
-        UINT c[5]={s.w,s.h,s.pw,s.ph,s.mips}; l->SetComputeRoot32BitConstants(2,5,c,0); l->Dispatch((std::max(s.w,s.pw)+7)/8,(std::max(s.h,s.ph)+7)/8,1);
+        UINT c[6]={s.w,s.h,s.pw,s.ph,s.mips,s.farAt}; l->SetComputeRoot32BitConstants(2,6,c,0); l->Dispatch((std::max(s.w,s.pw)+7)/8,(std::max(s.h,s.ph)+7)/8,1);
+        // The far trace follows in the same list.
+        const UINT at=o.opaqueTrace||o.opaqueFar?now:Scene::vWater;
+        bind(l,s,pass.distant.Get(),{none,none,none,none,none,none,none,none,none,none,none,at,Scene::vVelocity,none,none,none,none,none,none,none,none,Scene::vHistory,Scene::vWater,Scene::vFurthest},Scene::vOut,slots);
+        l->SetComputeRoot32BitConstants(2,6,c,0); l->Dispatch((std::max(s.w,s.pw)+7)/8,(std::max(s.h,s.ph)+7)/8,1);
         break; }
     case sFinish:
         barrier(l,s.color[0].Get(),SR,SRC); barrier(l,s.history.Get(),SR,D3D12_RESOURCE_STATE_COPY_DEST); l->CopyResource(s.history.Get(),s.color[0].Get());
@@ -370,7 +374,15 @@ static void verify(const char* name,Scene& s,const Shot& got,const Expected& e,b
         // What the trace read of the motion and of the last finished color.
         const auto v=shorts(active?got:e.plain,active?"world velocity":"velocity"),c=shorts(active?got:e.plain,active?"previous":"color0"); size_t bad=0;
         for (size_t i=0;i<n;++i) bad+=std::fabs(got.trace[s.total+i]-v[i*4]/65535.f)>1e-6f || got.trace[s.total+n+i]!=half(c[i*4]);
-        say(!bad,std::string(name)+", covered pixels "+std::to_string(covered)+(bad?", wrong motion or color for the trace "+std::to_string(bad):""));
+        // The far trace reads the same world, and the furthest surface of every four pixels.
+        const float* furthest=&got.trace[s.farAt]; const float* depth=furthest+size_t(s.pw)*s.ph; size_t farBad=0,levelBad=0;
+        for (size_t i=0;i<n;++i) farBad+=depth[i]!=want[i] || std::fabs(depth[n+i]-v[i*4]/65535.f)>1e-6f || depth[2*n+i]!=half(c[i*4]);
+        for (UINT y=0;y<(s.h+1)/2;++y) for (UINT x=0;x<(s.w+1)/2;++x) {
+            float low=active?1.f:0.f; if (active) for (UINT j=0;j<2;++j) for (UINT i=0;i<2;++i) low=std::min(low,want[size_t(std::min(y*2+j,s.h-1))*s.w+std::min(x*2+i,s.w-1)]);
+            levelBad+=std::fabs(furthest[size_t(y)*s.pw+x]-low)>low/1024;
+        }
+        say(!bad && !farBad && !levelBad,std::string(name)+", covered pixels "+std::to_string(covered)+(bad?", wrong motion or color for the trace "+std::to_string(bad):"")+
+            (farBad?", wrong world for the far trace "+std::to_string(farBad):"")+(levelBad?", wrong furthest surfaces "+std::to_string(levelBad):""));
     }
 }
 
@@ -413,13 +425,14 @@ Texture2D<float2> Source:register(t0); Texture2D<float> Scene:register(t1); RWTe
  for(i.y=0;i.y<8;++i.y)for(i.x=0;i.x<8;++i.x){uint2 p=g*8+i;if(p.x<W&&p.y<H)Vis[p]=seen?Source[p]:0;}}
 )";
     const char tracing[]=R"(
-cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStructuredBuffer<float> O:register(u0);
+cbuffer C:register(b0){uint W,H,PW,PH,Mips,Far;} Texture2D T[24]:register(t0); RWStructuredBuffer<float> O:register(u0);
 [numthreads(8,8,1)] void trace(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;uint base=W*H;for(uint m=0;m<Mips;++m){uint2 s=max(uint2(PW,PH)>>m,1);if(all(p<s))O[base+p.y*s.x+p.x]=T[8].Load(int3(p,m)).r;base+=s.x*s.y;}if(p.x<W&&p.y<H){O[base+p.y*W+p.x]=T[3][p].r;O[base+W*H+p.y*W+p.x]=T[14][p].r==T[1][p].r?T[11][p].r:-1;}}
+[numthreads(8,8,1)] void distant(uint2 p:SV_DispatchThreadID){uint base=Far;if(p.x<PW&&p.y<PH)O[base+p.y*PW+p.x]=T[23].Load(int3(p,0)).r;base+=PW*PH;if(p.x<W&&p.y<H){uint i=base+p.y*W+p.x;O[i]=T[11][p].r==T[22][p].r?T[11][p].r:-1;O[i+W*H]=T[12][p].r;O[i+2*W*H]=T[21][p].r;}}
 [numthreads(8,8,1)] void other(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;}
 )";
     auto compile=[](const char* text,const char* entry,const char* target) { ComPtr<ID3DBlob> b,e; if (FAILED(D3DCompile(text,strlen(text),nullptr,nullptr,nullptr,entry,target,D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&b,&e))) { printf("%s: %s\n",entry,e?static_cast<char*>(e->GetBufferPointer()):"?"); exit(2); } return b; };
-    auto traceCode=compile(tracing,"trace","cs_5_1"),emitCode=compile(hlsl,"emit","ps_5_1"),materialCode=compile(hlsl,"material","ps_5_1");
-    UINT which=0; for (auto b:{traceCode,emitCode,materialCode}) identify(which++,static_cast<unsigned char*>(b->GetBufferPointer())+4);
+    auto traceCode=compile(tracing,"trace","cs_5_1"),emitCode=compile(hlsl,"emit","ps_5_1"),materialCode=compile(hlsl,"material","ps_5_1"),farCode=compile(tracing,"distant","cs_5_1");
+    UINT which=0; for (auto b:{traceCode,emitCode,materialCode,farCode}) identify(which++,static_cast<unsigned char*>(b->GetBufferPointer())+4);
     if (!begin()) return 3;
     ComPtr<IDXGIAdapter> adapter;
     if (warp) { ComPtr<IDXGIFactory4> factory; CHECK(CreateDXGIFactory2(0,IID_PPV_ARGS(&factory))); CHECK(factory->EnumWarpAdapter(IID_PPV_ARGS(&adapter))); }
@@ -475,7 +488,7 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
         struct alignas(void*) Stream { D3D12_PIPELINE_STATE_SUBOBJECT_TYPE rt; ID3D12RootSignature* r; D3D12_PIPELINE_STATE_SUBOBJECT_TYPE ct; D3D12_SHADER_BYTECODE c; } st{D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE,root.Get(),D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_CS,d.CS};
         D3D12_PIPELINE_STATE_STREAM_DESC sd{sizeof(st),&st}; CHECK(dev2->CreatePipelineState(&sd,IID_PPV_ARGS(&out)));
     };
-    computing(compile(compute,"cull","cs_5_1"),pass.cull,false); computing(traceCode,pass.trace,true); computing(compile(tracing,"other","cs_5_1"),pass.other,false);
+    computing(compile(compute,"cull","cs_5_1"),pass.cull,false); computing(traceCode,pass.trace,true); computing(farCode,pass.distant,true); computing(compile(tracing,"other","cs_5_1"),pass.other,false);
 
     Scene s(200,121,128,64,7),big(333,190,256,128,8);
     // Land in front of far Nanite hills, one Nanite rock, one moving creature. The bow crosses all of them and the sky.
@@ -489,8 +502,9 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
     { Shape o; o.calls={{sPrologue,sLand,sMoving},{sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace},{sFinish}}; verify("depth and Nanite depth in two calls",s,frame(s,view,o),normal); }
     { Shape o; o.recorded={sFinish,sTrace,sLight,sColor,sBetween,sNaniteMoving,sEmit,sSky,sMoving,sNanite,sCustom,sLand,sPrologue,sWater,sMask,sCull,sEndStencil,sEndMotion,sBegin}; verify("lists recorded out of order",s,frame(s,view,o),normal); }
     { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sDecals,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sLight,sTrace,sFinish}}; verify("the whole frame in one call",s,frame(s,view,o),normal); }
-    { Shape o; o.otherTrace=true; auto g=frame(s,view,o); say(std::equal(g.trace.begin(),g.trace.begin()+200*121,g.floats("water")),"another shader with the same table keeps its inputs"); }
+    { Shape o; o.otherTrace=true; auto g=frame(s,view,o); say(std::equal(g.trace.begin(),g.trace.begin()+200*121,g.floats("water")),"another shader with the same table keeps its inputs"); say(std::equal(g.floats("water"),g.floats("water")+200*121,g.trace.begin()+s.farAt+s.pw*s.ph),"a far trace without its first trace keeps its inputs"); }
     { Shape o; o.opaqueTrace=true; auto g=frame(s,view,o); say(std::equal(g.trace.begin(),g.trace.begin()+200*121,g.floats("depth")),"the opaque trace keeps its inputs"); }
+    { Shape o; o.opaqueFar=true; const auto n=count(); frame(s,view,o); const auto m=count(); say(m[7]==n[7]+1 && m[13]==n[13],"an opaque far trace after a replaced first trace keeps its inputs"); }
     auto variant=[&](const char* name,const World& w,const Shape& o={}) { const auto e=reference(s,w); if (!warm(s,w)) { say(false,std::string(name)+": not active"); return; } verify(name,s,frame(s,w,o),e); };
     { World w=view; w.land.push_back({60,20,110,70,.8f,0,0,12,6}); variant("a wall in front of the bow stays",w); }
     { World w=view; w.nanite.push_back({60,20,110,70,.8f,0,0,23,33}); variant("a Nanite wall in front of the bow stays",w); }

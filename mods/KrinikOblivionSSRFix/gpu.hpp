@@ -46,7 +46,7 @@ public:
 
 class Lists {
 public:
-    static constexpr UINT slots=24,views=20;       // the trace depth needs two inputs and fifteen outputs
+    static constexpr UINT slots=24,views=20;       // the trace depth needs two inputs and seventeen outputs
     struct Work { ID3D12GraphicsCommandList* list=nullptr; UINT slot=0; };
 private:
     struct Slot {

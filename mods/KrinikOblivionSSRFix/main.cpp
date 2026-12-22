@@ -52,10 +52,10 @@ static DWORD WINAPI report(void*) {
         line(light.surveyCost,1,vm,vw); line(light.finishCost,1,fm,fw);
         char text[1100];
         sprintf_s(text,"layer: %s, formats %016llx | frames %llu, in the known order %llu, models kept apart %llu, hidden world %llu, finished pictures %llu, broken %llu (last %llx), guessed states %llu, waits %llu | "
-                  "water traces %llu, replaced %llu, unresolved %llu, waiting %llu, size mismatch %llu | "
+                  "water traces %llu, replaced %llu, unresolved %llu, waiting %llu, size mismatch %llu, far traces %llu, replaced %llu, alone %llu | "
                   "CPU us trace %.1f worst %.1f, submit %.1f worst %.1f | GPU us split %.0f worst %.0f, restore %.0f worst %.0f, trace depth %.0f worst %.0f, survey %.0f worst %.0f, finish %.0f worst %.0f",
                   stats.layer.load(),stats.formats.load(),frames,stats.ordered.load(),stats.models.load(),stats.hidden.load(),stats.finished.load(),stats.broken.load(),stats.retreat.load(),stats.guessed.load(),lists.waits.load(),
-                  stats.traces.load(),stats.replaced.load(),stats.unresolved.load(),stats.waiting.load(),stats.mismatched.load(),
+                  stats.traces.load(),stats.replaced.load(),stats.unresolved.load(),stats.waiting.load(),stats.mismatched.load(),stats.farTraces.load(),stats.farReplaced.load(),stats.farAlone.load(),
                   rm,rw,sm,sw,pm,pw,cm,cw,gm,gw,vm,vw,fm,fw);
         write(text);
     }
@@ -105,7 +105,7 @@ extern "C" __declspec(dllexport) UINT hiddenLayer(ID3D12Resource** depth,ID3D12R
 extern "C" __declspec(dllexport) void counters(UINT64* out) {
     auto& s=ssr::stats;
     out[0]=s.frames; out[1]=s.ordered; out[2]=s.models; out[3]=s.hidden; out[4]=s.broken; out[5]=s.guessed; out[6]=s.traces; out[7]=s.replaced;
-    out[8]=s.unresolved; out[9]=s.mismatched; out[10]=ssr::lists.waits; out[11]=ssr::notes.pending;
+    out[8]=s.unresolved; out[9]=s.mismatched; out[10]=ssr::lists.waits; out[11]=ssr::notes.pending; out[12]=s.farTraces; out[13]=s.farReplaced;
 }
 #else
 namespace {

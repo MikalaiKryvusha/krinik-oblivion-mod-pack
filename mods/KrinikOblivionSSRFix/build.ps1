@@ -15,7 +15,7 @@ $root=(Resolve-Path -LiteralPath $MinHook).Path
 $out=(New-Item -ItemType Directory -Force -Path $OutputDir).FullName
 Push-Location $out
 try {
-    $entries=[ordered]@{uncover='cs world_depth';reduce='cs world_depth';screen='vs hidden_layer';world='ps hidden_layer';models='ps hidden_layer';keep='ps hidden_layer';restore='ps hidden_layer';forget='ps hidden_layer';survey='cs hidden_light';collect='cs hidden_light';relight='cs hidden_light'}
+    $entries=[ordered]@{uncover='cs world_depth';reduce='cs world_depth';furthest='cs world_depth';screen='vs hidden_layer';world='ps hidden_layer';models='ps hidden_layer';keep='ps hidden_layer';restore='ps hidden_layer';forget='ps hidden_layer';survey='cs hidden_light';collect='cs hidden_light';relight='cs hidden_light'}
     foreach($entry in $entries.Keys) {
         $stage,$file=$entries[$entry] -split ' '
         & fxc.exe /nologo /T "${stage}_5_1" /E $entry /O3 /WX /Qstrip_debug /Qstrip_reflect "/Fh$entry.h" "$PSScriptRoot/$file.hlsl"

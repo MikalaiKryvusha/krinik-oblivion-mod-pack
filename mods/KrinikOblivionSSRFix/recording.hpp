@@ -2,7 +2,7 @@
 // Observers of the game's command recording. They recognize a few passes and leave notes on their command lists.
 //
 // The game records on several threads and out of order. An observer therefore never decides about a frame. It only sends
-// marked depth draws to the hidden layer, repeats ordinary color draws there, and replaces two inputs of the water trace.
+// marked depth draws to the hidden layer, repeats ordinary color draws there, and replaces inputs of the two water traces.
 // The submission joins the notes in the order the GPU will see. Everything else passes unchanged.
 #include "hidden_light.hpp"
 #include "world_depth.hpp"
@@ -25,9 +25,13 @@ using Pipeline=ID3D12PipelineState;
 // Reserved custom stencil value of the first-person models. The game's own objects use 0 in the inspected scenes.
 constexpr UINT marker=243;
 constexpr UINT traceInputs=15,sceneDepthInput=1,velocityInput=3,pyramidInput=8,historyColorInput=11,historyDepthInput=14;
+// The second trace continues where the first one found nothing. It ends with sixteen steps across the screen that find far
+// shores. A step counts only where the stored depth is close to the ray, so a bow in front of a shore hides it here too.
+constexpr UINT farInputs=24,farDepth=11,farVelocity=12,farColor=21,farHistoryDepth=22,farPyramid=23;
 
 struct Stats {
     std::atomic<UINT64> traces{0},replaced{0},unresolved{0},waiting{0},mismatched{0};   // water trace
+    std::atomic<UINT64> farTraces{0},farReplaced{0},farAlone{0};                        // its continuation
     std::atomic<UINT64> frames{0},ordered{0},models{0},hidden{0},finished{0},broken{0},guessed{0};  // hidden layer
     Timing record,submit;                     // CPU ticks of QueryPerformanceCounter
     std::atomic<const char*> layer{"no frame yet"};                                     // what the last frame decided
@@ -56,15 +60,17 @@ public:
 
 // Pipelines are recognized by the identifier of their shader container, Steam 1.512.105.0.
 using Identifier=std::array<unsigned char,16>;
-enum class Pass:unsigned char { other,trace,naniteDepth,naniteMaterial };
-inline Identifier shaders[3]{
+enum class Pass:unsigned char { other,trace,naniteDepth,naniteMaterial,farTrace };
+constexpr UINT shaderCount=4;
+inline Identifier shaders[shaderCount]{
     {0x63,0xee,0x6e,0xdb,0xe0,0x63,0x5b,0xb1,0x12,0xd9,0x8c,0xfc,0x76,0xe3,0x40,0x48},   // ReflectionTraceScreenTexturesCS #743
     {0xd3,0xaa,0xf4,0xab,0x7b,0x9f,0x22,0x58,0x91,0x42,0x5f,0x00,0x8b,0x87,0xbf,0x90},   // EmitSceneDepthPS
     {0x41,0x62,0xf2,0x2f,0xcc,0xb6,0xe0,0xc3,0x6e,0x8c,0x3d,0x6f,0x43,0x7c,0x74,0xda},   // EmitMaterialDepthPS
+    {0x5e,0x1e,0xd5,0x72,0x55,0xb9,0x15,0xb7,0x6c,0x2d,0x9d,0x0c,0xb2,0x12,0xb3,0x53},   // ReflectionTraceVoxelsCS
 };
-inline std::atomic<Pipeline*> pipelines[3][4]{};
+inline std::atomic<Pipeline*> pipelines[shaderCount][4]{};
 inline Pass passOf(Pipeline* p) {
-    if (p) for (UINT i=0;i<3;++i) for (auto& known:pipelines[i]) if (known.load(std::memory_order_relaxed)==p) return Pass(i+1);
+    if (p) for (UINT i=0;i<shaderCount;++i) for (auto& slot:pipelines[i]) if (slot.load(std::memory_order_relaxed)==p) return Pass(i+1);
     return Pass::other;
 }
 // An address can be reused, so every creation confirms or clears its entry.
@@ -72,7 +78,7 @@ inline void learn(void* created,const D3D12_SHADER_BYTECODE& code) {
     auto p=static_cast<Pipeline*>(created);
     auto bytes=static_cast<const unsigned char*>(code.pShaderBytecode);
     const bool container=bytes && code.BytecodeLength>=20 && !std::memcmp(bytes,"DXBC",4);
-    for (UINT i=0;i<3;++i) {
+    for (UINT i=0;i<shaderCount;++i) {
         const bool match=container && !std::memcmp(bytes+4,shaders[i].data(),16);
         bool present=false;
         for (auto& slot:pipelines[i]) if (slot==p) { present=true; if (!match) slot=nullptr; }
@@ -308,6 +314,8 @@ struct Recording {
     List* stencilList; UINT stencil; bool fresh,marking;
     List* indexList; UINT64 index;
     List* busyList;                           // holds a transition or a clear since its reset
+    // What the first water trace of a list received. The second one follows in the same list.
+    struct { List* list; ID3D12Resource* scene; Target* target; Layer* layer; bool color; } traced;
 };
 inline thread_local Recording here{};
 // A layer above the runtime can forward to the same entry point. Only the outer call carries the game's objects.
@@ -389,6 +397,7 @@ inline HRESULT STDMETHODCALLTYPE onReset(List* s,ID3D12CommandAllocator* a,Pipel
     if (here.stencilList==s) here.stencilList=nullptr;
     if (here.indexList==s) here.indexList=nullptr;
     if (here.busyList==s) here.busyList=nullptr;
+    if (here.traced.list==s) here.traced.list=nullptr;
     here.pipelineList=s; here.pass=passOf(p);
     return hr;
 }
@@ -543,9 +552,28 @@ inline bool replace(List* list,const CPU* from,CPU (&to)[traceInputs]) {
     to[pyramidInput]=target->pyramidView;
     to[velocityInput]=layer->velocityView;
     // The color belongs to the frame before. It is there once the layer has finished a frame.
-    if (layer->previousEpoch+2>epoch) to[historyColorInput]=layer->previousView;
+    const bool color=layer->previousEpoch+2>epoch;
+    if (color) to[historyColorInput]=layer->previousView;
+    here.traced={list,scene,target,layer,color};
     notes.add(list,[&](Note& n) { n.traced=scene; n.target=target; n.layer=layer; });
     ++stats.replaced;
+    return true;
+}
+// The table of the second trace. The submission has built everything for the first one, which stands before it in the list.
+// The same depth tells the water apart from the opaque surfaces.
+inline bool replaceFar(List* list,const CPU* from,CPU (&to)[farInputs]) {
+    ++stats.farTraces;
+    const auto& t=here.traced;
+    const auto pyramid=shaderViews.find(from[farPyramid].ptr).resource;
+    if (t.list!=list || !pyramid || shaderViews.find(from[farDepth].ptr).resource!=t.scene) { ++stats.farAlone; return false; }
+    const auto d=pyramid->GetDesc();
+    if (d.Width!=t.target->pyramidWidth || d.Height!=t.target->pyramidHeight) { ++stats.farAlone; return false; }
+    std::copy_n(from,farInputs,to);
+    to[farDepth]=to[farHistoryDepth]=t.target->depthView;
+    to[farPyramid]=t.target->furthestView;
+    to[farVelocity]=t.layer->velocityView;
+    if (t.color) to[farColor]=t.layer->previousView;
+    ++stats.farReplaced;
     return true;
 }
 inline void STDMETHODCALLTYPE onCopyDescriptors(ID3D12Device* d,UINT nd,const CPU* dest,const UINT* counts,UINT ns,const CPU* src,
@@ -557,6 +585,13 @@ inline void STDMETHODCALLTYPE onCopyDescriptors(ID3D12Device* d,UINT nd,const CP
             const auto list=here.pipelineList;
             here.pass=Pass::other;
             if (replace(list,src,to)) { originalCopyDescriptors(d,nd,dest,counts,ns,to,sizes,type); return; }
+        }
+    }
+    if (here.pass==Pass::farTrace && type==D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV && nd==1 && !sizes) {
+        if (ns==farInputs && counts && counts[0]==farInputs) {
+            CPU to[farInputs];
+            here.pass=Pass::other;
+            if (replaceFar(here.pipelineList,src,to)) { originalCopyDescriptors(d,nd,dest,counts,ns,to,sizes,type); return; }
         }
     }
     originalCopyDescriptors(d,nd,dest,counts,ns,src,sizes,type);
