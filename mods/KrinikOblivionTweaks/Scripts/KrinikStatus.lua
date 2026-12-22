@@ -6,6 +6,7 @@ local primitive = "Primitive_6_227053014800D8A1E6F7BE99328BE691"
 local index = "DataIndex_5_6B9AA00A499B4E4B25F30E833F308E55"
 local effects = "InvisibilityMID_26_5C082F41464FA354245263A3F8E9BF2D"
 local originals = "SavedMaterialInterface_24_FDE583B44997A6594DC4F48B6C28DD33"
+local chameleonForm = "Default__BP_effectChameleon_C"
 local function live(o) return o and o:IsValid() end
 local function same(a,b) return live(a) and live(b) and a:GetAddress()==b:GetAddress() end
 local function path(o) return (o:GetFullName():gsub("^%S+ ","")) end
@@ -57,24 +58,33 @@ end
 local function state(pawn)
     local top=pawn.HighestPriorityStatusEffect
     if not live(top) or not live(top.StatusEffectForm) then return nil,0 end
-    if pawn:IsPlayerControlled() and top.StatusEffectForm:GetFName():ToString()=="Default__BP_effectChameleon_C" then
+    if pawn:IsPlayerControlled() and top.StatusEffectForm:GetFName():ToString()==chameleonForm then
         local av=pawn.ActorValuesPairingComponent
         if live(av) then return top,av:GetIntModifiedActorValue(46) end
     end
     return top,0
 end
 
-local pending,stats={},{}
+-- The log gets errors, each new worst time and one summary a minute. In combat the events come
+-- from every creature with an effect, so a line per call would write a file on the game thread.
+local pending,stats,since={},{},os.clock()
 local function run(label,fn,...)
     local t=os.clock()
     local ok,err=pcall(fn,...)
     local ms=(os.clock()-t)*1000
     local v=stats[label] or {0,0,0}
     stats[label]=v
-    v[1],v[2],v[3]=v[1]+1,v[2]+ms,math.max(ms,v[3])
+    v[1],v[2]=v[1]+1,v[2]+ms
     if not ok then log(label.." error "..tostring(err)) end
-    if v[1]==1 or ms>2 or label=="settle" then
-        log(("%s calls=%d total=%.3f worst=%.3f"):format(label,v[1],v[2],v[3]))
+    if ms>v[3] then
+        v[3]=ms
+        if ms>=2 then log(("%s new worst %.0f ms, call %d"):format(label,ms,v[1])) end
+    end
+    if os.clock()-since>=60 then
+        since=os.clock()
+        for name,row in pairs(stats) do
+            log(("cost %s calls=%d total=%.0f worst=%.0f ms"):format(name,row[1],row[2],row[3]))
+        end
     end
 end
 
@@ -193,17 +203,31 @@ local function event(ctx,label)
     schedule(pawn)
 end
 
-local hooks={"OnStatusEffectStart","OnStatusEffectEnd","MaterialSwitchFadeFinished",
-             "Create Invisibility Data For Component","Apply All MID Data"}
+-- The game hides its material swap behind a dissolve: dither 1, 2, 3 on every mesh, then 0.
+-- Under our Chameleon the hero keeps the original materials, so only the dissolve would be seen
+-- and the hero vanished for a few frames at the end of the start. Undo each step in the same frame.
+-- Creatures, invisibility and every other effect keep the native transition.
+local function keepSolid(ctx,scale)
+    if scale:get()==0 then return end
+    local c=ctx:get()
+    if not live(c) or not live(c.Form) or c.Form:GetFName():ToString()~=chameleonForm then return end
+    local pawn=owner(c)
+    if pawn and pawn:IsPlayerControlled() then c:SetDitherScaleOnAllComponents(0.0) end
+end
+
+local handlers={SetDitherScaleOnAllComponents=keepSolid}
+for _,label in ipairs({"OnStatusEffectStart","OnStatusEffectEnd","MaterialSwitchFadeFinished",
+                       "Create Invisibility Data For Component","Apply All MID Data"}) do
+    handlers[label]=function(ctx) event(ctx,label) end
+end
 local function arm()
-    for i=#hooks,1,-1 do
-        local label=hooks[i]
+    for label,handler in pairs(handlers) do
         if live(find(base..label)) then
-            RegisterHook(base..label,function(ctx) run(label,event,ctx,label) end)
-            table.remove(hooks,i)
+            RegisterHook(base..label,function(...) run(label,handler,...) end)
+            handlers[label]=nil
         end
     end
-    if #hooks>0 then ExecuteInGameThreadWithDelay(2500,arm) else log("hooks ready") end
+    if next(handlers) then ExecuteInGameThreadWithDelay(2500,arm) else log("hooks ready") end
 end
 ExecuteInGameThread(arm)
 RegisterHook("/Script/Altar.VPairedPawn:OnShieldChanged",function(ctx)
