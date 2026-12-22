@@ -164,6 +164,8 @@ bool call(MsprUObject* object, const char* name, void* parms, uint32_t size) {
 // whether its hit box touched the target or the arrow itself struck it. The hit box knows no bone, and the game's own
 // event with the bone (VAmmunition:OnBounce) can come after the damage is counted: 1.4 ms after it on 22 December 2026.
 // So the bone is looked up right here, before the hit is sent.
+// KNOWN DEFECT of build 2: on 5 of 23 arrows of the game run c2 the damage was counted a frame before this place. The
+// cause is open, the next step is in the plan NEW_combat_mods.md.
 combat::ArrowsInHeads inHeads;
 using SendArrowHit = void (*)(MsprUObject* attacker, MsprUObject* target, MsprUObject* arrow);
 SendArrowHit sendArrowHit;
