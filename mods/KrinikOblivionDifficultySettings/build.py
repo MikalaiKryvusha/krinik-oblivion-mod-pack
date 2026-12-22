@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-NAME = "KrinikOblivionDifficulty"
+NAME = "KrinikOblivionDifficultySettings"
 EXE = (0xf19077a4, 0x9e1e000)  # Steam 1.512.105.0
 # Code that reads and fills the tables: a hit, the filling, a magic effect. The first bytes of a function may already
 # belong to another hook, so only the parts the mod relies on are summed. Another game build has to be read again.

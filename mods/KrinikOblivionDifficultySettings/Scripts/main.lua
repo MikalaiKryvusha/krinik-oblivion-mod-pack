@@ -1,4 +1,4 @@
--- KrinikOblivionDifficulty, the menu half: the slider shows -100 to 100 while the game keeps its own number from 0 to 5.
+-- KrinikOblivionDifficultySettings, the menu half: the slider shows -100 to 100 while the game keeps its own number from 0 to 5.
 -- [NOT-TESTED in the game] No frame polling, no cached widgets. Everything runs when the row is built or moved.
 --
 -- The track works in numbers of its own, 1000 for -100 to 1200 for +100. The game sends the same call ApplyNewValue for a
@@ -83,10 +83,10 @@ local function guarded(fn)
         local spent = os.clock()-start
         calls, total, worst = calls+1, total+spent, math.max(worst, spent)
         if start-last >= 60 then
-            print(("[KrinikOblivionDifficulty] callbacks=%d total=%.3fms worst=%.3fms\n"):format(calls, total*1000, worst*1000))
+            print(("[KrinikOblivionDifficultySettings] callbacks=%d total=%.3fms worst=%.3fms\n"):format(calls, total*1000, worst*1000))
             calls, total, worst, last = 0, 0, 0, start
         end
-        if not ok then print("[KrinikOblivionDifficulty] "..tostring(err).."\n") end
+        if not ok then print("[KrinikOblivionDifficultySettings] "..tostring(err).."\n") end
     end
 end
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged", guarded(moved), guarded(settled))
@@ -113,7 +113,7 @@ NotifyOnNewObject(asset, function()
         -- The first row can be built before its functions are hooked.
         for _, row in ipairs(FindAllOf("WBP_Modern_Settings_SliderWidget_C") or {}) do
             local ok, err = pcall(function() if row:IsValid() and ours(row.Slider) then settled(row.Slider) end end)
-            if not ok then print("[KrinikOblivionDifficulty] "..tostring(err).."\n") end
+            if not ok then print("[KrinikOblivionDifficultySettings] "..tostring(err).."\n") end
         end
     end)
 end)

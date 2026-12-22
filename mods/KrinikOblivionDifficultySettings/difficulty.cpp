@@ -1,4 +1,4 @@
-// KrinikOblivionDifficulty. One smooth difficulty slider, as in the game of 2006.
+// KrinikOblivionDifficultySettings. One smooth difficulty slider, as in the game of 2006.
 // [NOT-TESTED] Live acceptance: KUMM testcases/TC_komp_difficulty191.md
 //
 // How the game works (Steam 1.512.105.0, read from the executable, KUMM bug 191):
@@ -20,7 +20,7 @@
 
 MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
     sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
-    {1,0,0,KOMP_BUILD}, "krinik.oblivion.difficulty", "KrinikOblivionDifficulty", "Krinik",
+    {1,0,0,KOMP_BUILD}, "krinik.oblivion.difficultysettings", "KrinikOblivionDifficultySettings", "Krinik",
     0,0,0,0,
     "One smooth difficulty slider changes the damage you deal and the damage you take.",
     "", "",
@@ -134,6 +134,6 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
     // Normally the menu sets the value after this mod is loaded. If a hero is already there, take his value.
     if (const auto hero = *reinterpret_cast<uint8_t* const*>(image + player))
         apply(*reinterpret_cast<const float*>(hero + dealtField));
-    api->logf(self, "KrinikOblivionDifficulty 1.0.0 build %u %s API=%u", unsigned(KOMP_BUILD), KOMP_TIME, api->version);
+    api->logf(self, "KrinikOblivionDifficultySettings 1.0.0 build %u %s API=%u", unsigned(KOMP_BUILD), KOMP_TIME, api->version);
     return 0;
 }
