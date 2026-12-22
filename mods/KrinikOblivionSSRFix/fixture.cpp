@@ -434,9 +434,12 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips,Far;} Texture2D T[24]:register(t0); R
     auto traceCode=compile(tracing,"trace","cs_5_1"),emitCode=compile(hlsl,"emit","ps_5_1"),materialCode=compile(hlsl,"material","ps_5_1"),farCode=compile(tracing,"distant","cs_5_1");
     UINT which=0; for (auto b:{traceCode,emitCode,materialCode,farCode}) identify(which++,static_cast<unsigned char*>(b->GetBufferPointer())+4);
     if (!begin()) return 3;
+    auto useful=reinterpret_cast<int(*)(void*)>(reinterpret_cast<void*>(GetProcAddress(mod,"firstPersonMarks")));
+    say(useful && !useful(nullptr),"marks are not asked for before Direct3D is ready");
     ComPtr<IDXGIAdapter> adapter;
     if (warp) { ComPtr<IDXGIFactory4> factory; CHECK(CreateDXGIFactory2(0,IID_PPV_ARGS(&factory))); CHECK(factory->EnumWarpAdapter(IID_PPV_ARGS(&adapter))); }
     CHECK(D3D12CreateDevice(adapter.Get(),D3D_FEATURE_LEVEL_12_0,IID_PPV_ARGS(&dev)));
+    say(useful && useful(nullptr)==1,"marks are asked for once it is");
     ComPtr<ID3D12InfoQueue> info; if (!plain) { CHECK(dev.As(&info)); CHECK(info->SetMessageCountLimit(UINT64(-1))); }
     D3D12_COMMAND_QUEUE_DESC q{}; CHECK(dev->CreateCommandQueue(&q,IID_PPV_ARGS(&queue))); CHECK(dev->CreateFence(0,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence)));
     done=CreateEventW(nullptr,FALSE,FALSE,nullptr);

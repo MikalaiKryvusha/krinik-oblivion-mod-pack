@@ -8,6 +8,7 @@
 
 namespace ssr {
 static LONG started=0;
+static std::atomic<bool> ready{false};
 static wchar_t logPath[MAX_PATH*2]{};
 
 static void write(const char* text) {
@@ -62,8 +63,10 @@ static DWORD WINAPI report(void*) {
 }
 static HRESULT WINAPI onCreateDevice(IUnknown* adapter,D3D_FEATURE_LEVEL level,REFIID id,void** out) {
     const auto hr=createDevice(adapter,level,id,out);
-    if (SUCCEEDED(hr) && out && *out && !InterlockedCompareExchange(&started,1,0))
-        write(hook(*out)?"Direct3D 12 ready":"Direct3D 12 methods are unavailable. The game renders as usual.");
+    if (SUCCEEDED(hr) && out && *out && !InterlockedCompareExchange(&started,1,0)) {
+        ready=hook(*out);
+        write(ready?"Direct3D 12 ready":"Direct3D 12 methods are unavailable. The game renders as usual.");
+    }
     return hr;
 }
 static bool start(HMODULE self) {
@@ -89,6 +92,10 @@ BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,void*) {
     if (reason==DLL_PROCESS_ATTACH) module=self;
     return TRUE;
 }
+
+// Asked by KrinikFirstPersonMarks.lua, which marks the models only when this plugin uses the marks. The shape is a Lua
+// C function without Lua headers: 1 hands the argument of the caller back to him, 0 hands back nothing.
+extern "C" __declspec(dllexport) int firstPersonMarks(void*) { return ssr::ready?1:0; }
 
 #ifdef SSR_FIXTURE
 // The stand compiles its own shaders, so it supplies the identifiers. It also reads the layer.
