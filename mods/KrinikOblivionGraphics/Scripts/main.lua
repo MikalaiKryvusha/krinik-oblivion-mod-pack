@@ -60,8 +60,16 @@ local function applyCap(w,v)
     local bounds,name=spec(w.Slider)
     if name==limit and v:get()==bounds.MaxValue+bounds.StepSize then v:set(0) end
 end
+-- The sign for "no limit" is twice as big as the digits, which share the box. Only the drawing is scaled, so the row
+-- and the track keep their size. It grows from the edge the text is aligned to: 0 left, 1 centre, 2 right.
+local function enlarge(box, on)
+    if not box or not box:IsValid() then return end
+    box:SetRenderTransformPivot({X=({[0]=0.0,[2]=1.0})[box.Justification] or 0.5,Y=0.5})
+    box:SetRenderScale(on and {X=2.0,Y=2.0} or {X=1.0,Y=1.0})
+end
 local function label(s, n, name)
     if s.EditableText and s.EditableText:IsValid() then
+        if name==limit then enlarge(s.EditableText:GetEditableText(),n==0) end
         if name==limit and n==0 then
             local value=FText("∞")
             s.EditableText.LastText=value
