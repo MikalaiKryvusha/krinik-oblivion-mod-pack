@@ -47,7 +47,7 @@ static void(*counters)(UINT64*);
 // frames, ordered, models, hidden, broken, guessed, traces, replaced, unresolved, mismatched, waits, pending
 static std::vector<UINT64> count() { std::vector<UINT64> n(12); counters(n.data()); return n; }
 
-struct Passes { ComPtr<ID3D12PipelineState> land,moving,marked,visibility,cull,emit,emitLate,stencil,material,color,sky,nanite,naniteMoving,copyDepth,water,lit,trace,other; } pass;
+struct Passes { ComPtr<ID3D12PipelineState> land,moving,marked,visibility,cull,emit,emitLate,stencil,material,color,sky,nanite,naniteMoving,copyDepth,water,lit,decal,trace,other; } pass;
 
 static CPU at(ID3D12DescriptorHeap* h,UINT i,UINT s) { auto x=h->GetCPUDescriptorHandleForHeapStart(); x.ptr+=SIZE_T(i)*s; return x; }
 static void wait() { CHECK(queue->Signal(fence.Get(),++step)); CHECK(fence->SetEventOnCompletion(step,done)); if(WaitForSingleObject(done,10000)!=WAIT_OBJECT_0){puts("GPU timeout");exit(4);} }
@@ -86,7 +86,7 @@ struct Constants { float rect[4],depth[3],id,size[2],motion[2]; };
 struct Scene {
     UINT w,h,pw,ph,mips,frame=0;
     // depth[2], water, custom, material | visibility source and result | color, velocity, mask
-    ComPtr<ID3D12Resource> depth[2],water,custom,material,source,sourceDepth,vis,between,color[colorCount],velocity,mask,pyramid,history,out;
+    ComPtr<ID3D12Resource> depth[2],water,custom,material,source,sourceDepth,vis,between,decal[4],color[colorCount],velocity,mask,pyramid,history,out;
     ComPtr<ID3D12DescriptorHeap> views,targets,depths;
     UINT total=0,written=0; std::vector<UINT> offset;      // depth and pyramid, then motion and color of the trace
     enum { vDepth0,vDepth1,vWater,vVis,vMask,vSource,vPyramid,vNone,vHistory,vVelocity,vAlbedo,vOut,vVisOut };
@@ -96,17 +96,18 @@ struct Scene {
         sourceDepth=texture(w,h,1,DXGI_FORMAT_R32_TYPELESS,D,DW); between=texture(w,h,1,DXGI_FORMAT_R32G8X24_TYPELESS,D3D12_RESOURCE_FLAG_NONE,D3D12_RESOURCE_STATE_COPY_DEST);
         source=texture(w,h,1,DXGI_FORMAT_R32G32_FLOAT,R,RT); vis=texture(w,h,1,DXGI_FORMAT_R32G32_FLOAT,U,UA);
         for (UINT i=0;i<colorCount;++i) color[i]=texture(w,h,1,colorFormat[i],R,SR);
+        for (auto& d:decal) d=texture(w,h,1,DXGI_FORMAT_R8G8B8A8_UNORM,R,RT);
         history=texture(w,h,1,colorFormat[0],R,SR); velocity=texture(w,h,1,DXGI_FORMAT_R16G16B16A16_UNORM,R,CS); mask=texture(w,h,1,DXGI_FORMAT_R32_UINT,R,SR);
         pyramid=texture(pw,ph,mips,DXGI_FORMAT_R16_FLOAT,U,CS);
         total=w*h; offset.push_back(0); for (UINT m=0;m<mips;++m) { offset.push_back(total); total+=std::max(pw>>m,1u)*std::max(ph>>m,1u); }
         written=total+2*w*h; out=buffer(UINT64(written)*4,D3D12_HEAP_TYPE_DEFAULT,U,UA);
-        views=heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,16); targets=heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,10); depths=heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,6);
+        views=heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,16); targets=heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,12); depths=heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,6);
         D3D12_DEPTH_STENCIL_VIEW_DESC dv{}; dv.Format=depthFormat; dv.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
         ID3D12Resource* ds[]={depth[0].Get(),depth[1].Get(),water.Get(),custom.Get(),material.Get()};
         for (UINT i=0;i<5;++i) dev->CreateDepthStencilView(ds[i],&dv,dsv(i));
         dv.Format=DXGI_FORMAT_D32_FLOAT; dev->CreateDepthStencilView(sourceDepth.Get(),&dv,dsv(5));
         for (UINT i=0;i<colorCount;++i) dev->CreateRenderTargetView(color[i].Get(),nullptr,rtv(i));
-        dev->CreateRenderTargetView(velocity.Get(),nullptr,rtv(5)); dev->CreateRenderTargetView(mask.Get(),nullptr,rtv(6)); dev->CreateRenderTargetView(source.Get(),nullptr,rtv(7));
+        dev->CreateRenderTargetView(velocity.Get(),nullptr,rtv(5)); dev->CreateRenderTargetView(mask.Get(),nullptr,rtv(6)); dev->CreateRenderTargetView(source.Get(),nullptr,rtv(7)); for (UINT i=0;i<4;++i) dev->CreateRenderTargetView(decal[i].Get(),nullptr,rtv(8+i));
         read_view(vDepth0,depth[0].Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS); read_view(vDepth1,depth[1].Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS);
         read_view(vWater,water.Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS); read_view(vVis,vis.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vMask,mask.Get(),DXGI_FORMAT_R32_UINT);
         read_view(vSource,source.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vPyramid,pyramid.Get(),DXGI_FORMAT_R16_FLOAT,mips); read_view(vNone,nullptr,DXGI_FORMAT_R32_FLOAT); read_view(vHistory,history.Get(),colorFormat[0]); read_view(vVelocity,velocity.Get(),DXGI_FORMAT_R16G16B16A16_UNORM); read_view(vAlbedo,color[3].Get(),colorFormat[3]);
@@ -151,9 +152,9 @@ static void draw(List* l,Scene& s,const Box& b) {
 }
 static void whole(List* l,Scene& s,float z=0,float id=0) { Box b{0,0,float(s.w),float(s.h),z,0,0,UINT(id),63}; draw(l,s,b); }
 
-enum Step { sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sLight,sTrace,sFinish,sCount };
+enum Step { sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sDecals,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sLight,sTrace,sFinish,sCount };
 struct Shape {
-    std::vector<std::vector<int>> calls{{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
+    std::vector<std::vector<int>> calls{{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sDecals},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
     std::vector<int> recorded{};              // order of recording, submission order when empty
     bool clearInColor=false,otherTrace=false,opaqueTrace=false,noNanite=false;
 };
@@ -206,6 +207,11 @@ static void record(int what,List* l,Scene& s,const World& w,const Shape& o) {
         barrier(l,depth,DS,SRC,0); barrier(l,depth,DW,SRC,1); l->CopyResource(s.between.Get(),depth);
         barrier(l,depth,SRC,DS,0); barrier(l,depth,SRC,DW,1);
         break;
+    // Four targets, the scene depth and nothing but draws. This is no color pass.
+    case sDecals: {
+        CPU t[4]; for (UINT i=0;i<4;++i) t[i]=s.rtv(8+i);
+        l->SetPipelineState(pass.decal.Get()); l->OMSetRenderTargets(4,t,FALSE,&target); { Box b{30,60,150,110,.01f,0,0,50,42}; draw(l,s,b); }
+        break; }
     case sBegin:
         for (auto& c:s.color) barrier(l,c.Get(),SR,RT);
         barrier(l,depth,DS,DA,0); if (!o.clearInColor) for (UINT i=0;i<colorCount;++i) l->ClearRenderTargetView(s.rtv(i),zero,0,nullptr);
@@ -260,6 +266,10 @@ static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
     while (recorders.size()<sCount+1) recorders.push_back(std::make_unique<Recorder>());
     std::vector<int> order=o.recorded; if (order.empty()) for (auto& c:o.calls) order.insert(order.end(),c.begin(),c.end());
     for (int what:order) { auto& r=*recorders[what]; CHECK(r.alloc->Reset()); CHECK(r.list->Reset(r.alloc.Get(),nullptr)); record(what,r.list.Get(),s,w,o); CHECK(r.list->Close()); }
+    // Another direct queue submits while the notes of this frame wait, the way frame generation presents.
+    static ComPtr<ID3D12CommandQueue> second; static std::unique_ptr<Recorder> idle;
+    if (!second) { D3D12_COMMAND_QUEUE_DESC q{}; CHECK(dev->CreateCommandQueue(&q,IID_PPV_ARGS(&second))); idle=std::make_unique<Recorder>(); }
+    { ID3D12CommandList* one[]={idle->list.Get()}; second->ExecuteCommandLists(1,one); CHECK(second->Signal(fence.Get(),++step)); CHECK(fence->SetEventOnCompletion(step,done)); WaitForSingleObject(done,5000); }
     for (auto& c:o.calls) { std::vector<ID3D12CommandList*> l; for (int what:c) l.push_back(recorders[what]->list.Get()); queue->ExecuteCommandLists(UINT(l.size()),l.data()); }
     const UINT now=s.frame++&1;
     Shot shot;
@@ -269,7 +279,7 @@ static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
     std::vector<Item> items{{"depth",s.depth[now].Get(),0,DA},{"stencil",s.depth[now].Get(),1,DA},{"water",s.water.Get(),0,DA},{"velocity",s.velocity.Get(),0,CS},{"mask",s.mask.Get(),0,SR},{"depth between the passes",s.between.Get(),0,D3D12_RESOURCE_STATE_COPY_DEST},{"stencil between the passes",s.between.Get(),1,D3D12_RESOURCE_STATE_COPY_DEST}};
     const char* names[]={"color0","color1","color2","color3","color4"}; for (UINT i=0;i<colorCount;++i) items.push_back({names[i],s.color[i].Get(),0,SR});
     ID3D12Resource *hd=nullptr,*hc[8]{}; const char* hidden[]={"hidden color0","hidden color1","hidden color2","hidden color3","hidden color4","world velocity","previous"};
-    if (const UINT n=hiddenLayer(&hd,hc)) { if (hd->GetDesc().Width==s.w) { shot.hidden=true; items.push_back({"hidden depth",hd,0,DW}); for (UINT i=0;i<n+2;++i) items.push_back({hidden[i],hc[i],0,i<n?RT:CS}); } }
+    if (const UINT n=hiddenLayer(&hd,hc)) { if (hd->GetDesc().Width==s.w) { shot.hidden=true; items.push_back({"hidden depth",hd,0,DW}); for (UINT i=0;i<n+2;++i) if (hc[i]) items.push_back({hidden[i],hc[i],0,i<n?RT:CS}); } }
     auto& r=*recorders[sCount]; CHECK(r.alloc->Reset()); CHECK(r.list->Reset(r.alloc.Get(),nullptr)); auto l=r.list.Get();
     std::vector<ComPtr<ID3D12Resource>> back; std::vector<D3D12_PLACED_SUBRESOURCE_FOOTPRINT> shapes;
     for (auto& i:items) {
@@ -313,7 +323,9 @@ static float half(unsigned short h) {
 }
 static const unsigned short* shorts(const Shot& s,const char* n) { return reinterpret_cast<const unsigned short*>(s.floats(n)); }
 static bool warm(Scene& s,const World& w) {
-    for (int i=0;i<600;++i) { const auto before=count(); frame(s,w,{},false); if (count()[3]>before[3] && count()[7]>before[7]) return true; if (i>20) Sleep(5); }
+    static int patience=600;                  // a module that never gets ready must not hold the stand for minutes
+    for (int i=0;i<patience;++i) { const auto before=count(); frame(s,w,{},false); if (count()[3]>before[3] && count()[7]>before[7]) return true; if (i>20) Sleep(5); }
+    patience=30;
     return false;
 }
 static void verify(const char* name,Scene& s,const Shot& got,const Expected& e,bool active=true) {
@@ -402,7 +414,7 @@ Texture2D<float2> Source:register(t0); Texture2D<float> Scene:register(t1); RWTe
 )";
     const char tracing[]=R"(
 cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStructuredBuffer<float> O:register(u0);
-[numthreads(8,8,1)] void trace(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;uint base=W*H;for(uint m=0;m<Mips;++m){uint2 s=max(uint2(PW,PH)>>m,1);if(all(p<s))O[base+p.y*s.x+p.x]=T[8].Load(int3(p,m)).r;base+=s.x*s.y;}if(p.x<W&&p.y<H){O[base+p.y*W+p.x]=T[3][p].r;O[base+W*H+p.y*W+p.x]=T[11][p].r;}}
+[numthreads(8,8,1)] void trace(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;uint base=W*H;for(uint m=0;m<Mips;++m){uint2 s=max(uint2(PW,PH)>>m,1);if(all(p<s))O[base+p.y*s.x+p.x]=T[8].Load(int3(p,m)).r;base+=s.x*s.y;}if(p.x<W&&p.y<H){O[base+p.y*W+p.x]=T[3][p].r;O[base+W*H+p.y*W+p.x]=T[14][p].r==T[1][p].r?T[11][p].r:-1;}}
 [numthreads(8,8,1)] void other(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;}
 )";
     auto compile=[](const char* text,const char* entry,const char* target) { ComPtr<ID3DBlob> b,e; if (FAILED(D3DCompile(text,strlen(text),nullptr,nullptr,nullptr,entry,target,D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&b,&e))) { printf("%s: %s\n",entry,e?static_cast<char*>(e->GetBufferPointer()):"?"); exit(2); } return b; };
@@ -455,6 +467,7 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
     graphics(compile(hlsl,"color","ps_5_1"),EQ,false,true,five,pass.color); graphics(compile(hlsl,"color","ps_5_1"),GE,false,true,five,pass.sky);
     graphics(compile(hlsl,"nanite","ps_5_1"),EQ,false,false,five,pass.nanite); graphics(compile(hlsl,"naniteMoving","ps_5_1"),EQ,false,false,six,pass.naniteMoving);
     graphics(compile(hlsl,"copyDepth","ps_5_1"),ANY,true,false,{},pass.copyDepth); graphics(nullptr,GE,true,true,{},pass.water); graphics(compile(hlsl,"lit","ps_5_1"),ANY,false,false,{colorFormat[0]},pass.lit,false,DXGI_FORMAT_UNKNOWN);
+    graphics(compile(hlsl,"color","ps_5_1"),D3D12_COMPARISON_FUNC_LESS_EQUAL,false,false,std::vector<DXGI_FORMAT>(4,DXGI_FORMAT_R8G8B8A8_UNORM),pass.decal);
     auto computing=[&](ComPtr<ID3DBlob> cs,ComPtr<ID3D12PipelineState>& out,bool streamed) {
         D3D12_COMPUTE_PIPELINE_STATE_DESC d{}; d.pRootSignature=root.Get(); d.CS={cs->GetBufferPointer(),cs->GetBufferSize()};
         if (!streamed) { CHECK(dev->CreateComputePipelineState(&d,IID_PPV_ARGS(&out))); return; }
@@ -474,7 +487,7 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
     verify("the other depth texture",s,frame(s,view),normal);
     { Shape o; o.calls={{sPrologue,sLand,sMoving},{sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace},{sFinish}}; verify("depth and Nanite depth in two calls",s,frame(s,view,o),normal); }
     { Shape o; o.recorded={sFinish,sTrace,sLight,sColor,sBetween,sNaniteMoving,sEmit,sSky,sMoving,sNanite,sCustom,sLand,sPrologue,sWater,sMask,sCull,sEndStencil,sEndMotion,sBegin}; verify("lists recorded out of order",s,frame(s,view,o),normal); }
-    { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sLight,sTrace,sFinish}}; verify("the whole frame in one call",s,frame(s,view,o),normal); }
+    { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sDecals,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sLight,sTrace,sFinish}}; verify("the whole frame in one call",s,frame(s,view,o),normal); }
     { Shape o; o.otherTrace=true; auto g=frame(s,view,o); say(std::equal(g.trace.begin(),g.trace.begin()+200*121,g.floats("water")),"another shader with the same table keeps its inputs"); }
     { Shape o; o.opaqueTrace=true; auto g=frame(s,view,o); say(std::equal(g.trace.begin(),g.trace.begin()+200*121,g.floats("depth")),"the opaque trace keeps its inputs"); }
     auto variant=[&](const char* name,const World& w,const Shape& o={}) { const auto e=reference(s,w); if (!warm(s,w)) { say(false,std::string(name)+": not active"); return; } verify(name,s,frame(s,w,o),e); };
@@ -520,7 +533,7 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
             while (fgets(line,200,f) && line[0]!='\n') { char n2[40]; Head x; if (sscanf_s(line,"%39s %u %u %u %u %llu",n2,40u,&x.w,&x.h,&x.pitch,&x.format,&x.size)==6) { x.name=n2; heads.push_back(x); } }
             for (auto& x:heads) {
                 std::vector<unsigned char> v(size_t(x.size)); if (fread(v.data(),1,v.size(),f)!=v.size()) break;
-                const char* pairs[][2]={{"depth","depth"},{"velocity","velocity"},{"color1","color1"},{"world","hidden depth"},{"hidden1","hidden color1"},{"hidden4","hidden color4"},{"worldvelocity","world velocity"},{"finished","color0"},{"previous","previous"}};
+                const char* pairs[][2]={{"depth","depth"},{"velocity","velocity"},{"color1","color1"},{"world","hidden depth"},{"hidden1","hidden color1"},{"hidden3","hidden color3"},{"worldvelocity","world velocity"},{"finished","color0"},{"previous","previous"}};
                 for (auto& p:pairs) if (x.name==p[0]) for (size_t i=0;i<shot.names.size();++i) if (shot.names[i]==p[1]) {
                     ++found; bool ok=true; const UINT t=shot.size[i]; for (UINT y=0;y<x.h;++y) ok=ok && !memcmp(&v[size_t(y)*x.pitch],&shot.data[i][size_t(y)*x.w*t],size_t(x.w)*t); equal+=ok; if (!ok) printf("differs: %s\n",p[0]);
                 }

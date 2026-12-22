@@ -15,7 +15,7 @@
 #include <memory>
 
 namespace ssr {
-constexpr UINT maxColors=6,cellSize=8;
+constexpr UINT minColors=5,maxColors=6,cellSize=8;       // decals write four targets with the same depth
 constexpr DXGI_FORMAT cellFormat=DXGI_FORMAT_R16G16B16A16_FLOAT;
 
 // The scene textures as the engine's own views describe them.
@@ -25,7 +25,7 @@ struct Layout {
     bool operator==(const Layout&) const=default;
     // The shaders exchange floating point colors and one unsigned mask.
     bool supported() const {
-        if (!width || colors<4 || colors>maxColors || mask!=DXGI_FORMAT_R32_UINT || velocity!=DXGI_FORMAT_R16G16B16A16_UNORM) return false;
+        if (!width || colors<minColors || colors>maxColors || mask!=DXGI_FORMAT_R32_UINT || velocity!=DXGI_FORMAT_R16G16B16A16_UNORM) return false;
         for (UINT i=0;i<colors;++i) switch (color[i]) {
         case DXGI_FORMAT_R16G16B16A16_FLOAT: case DXGI_FORMAT_R11G11B10_FLOAT: case DXGI_FORMAT_R10G10B10A2_UNORM:
         case DXGI_FORMAT_R8G8B8A8_UNORM: case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB: case DXGI_FORMAT_B8G8R8A8_UNORM: case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
@@ -163,6 +163,8 @@ public:
         rawDepthView(device.Get(),l->modelDepth.Get(),&dv,l->modelDepthTarget=at(l->depths.Get(),0,depthStep));
         rawDepthView(device.Get(),l->worldDepth.Get(),&dv,l->worldDepthTarget=at(l->depths.Get(),1,depthStep));
         rawTargetView(device.Get(),l->modelVelocity.Get(),nullptr,l->modelVelocityTarget=at(l->targets.Get(),layout.colors,targetStep));
+        // The engine's pipelines name a format for every target, so Direct3D 12 allows no null view here. Three of the
+        // targets are never read. They could share memory with textures of other steps.
         for (UINT i=0;i<layout.colors;++i) rawTargetView(device.Get(),l->color[i].Get(),nullptr,l->colorTargets[i]=at(l->targets.Get(),i,targetStep));
         D3D12_SHADER_RESOURCE_VIEW_DESC sd{}; sd.ViewDimension=D3D12_SRV_DIMENSION_TEXTURE2D; sd.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING; sd.Texture2D.MipLevels=1;
         const UINT viewStep=device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
@@ -222,6 +224,7 @@ public:
         const UINT n=l.layout.colors;
         const auto copyFrom=D3D12_RESOURCE_STATE_COPY_SOURCE,copyTo=D3D12_RESOURCE_STATE_COPY_DEST,rest=D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
         Barriers b;
+        // Every color goes through a transition. It separates the Nanite lists from the model lists.
         for (UINT i=0;i<n;++i) { lists.read(w,i,color[i].resource,l.layout.color[i]); b.add(color[i].resource,all,color[i].state,read); }
         b.add(velocity.resource,all,velocity.state,copyFrom); b.add(l.velocity.Get(),all,rest,copyTo);
         b.put(list);

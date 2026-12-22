@@ -30,6 +30,8 @@ struct Stats {
     std::atomic<UINT64> traces{0},replaced{0},unresolved{0},waiting{0},mismatched{0};   // water trace
     std::atomic<UINT64> frames{0},ordered{0},models{0},hidden{0},broken{0},guessed{0};  // hidden layer
     Timing record,submit;                     // CPU ticks of QueryPerformanceCounter
+    std::atomic<const char*> layer{"no frame yet"};                                     // what the last frame decided
+    std::atomic<UINT64> formats{0};           // scene formats, one byte each: colors, velocity, mask
 };
 inline Stats stats;
 inline std::atomic<UINT64> epoch{1};          // submitted frames
@@ -232,6 +234,11 @@ public:
         auto i=at(list);
         if (i!=items.end()) { items.erase(i); pending=UINT(items.size()); }
     }
+    bool holds(UINT n,ID3D12CommandList* const* from) {
+        std::lock_guard hold(lock);
+        for (UINT k=0;k<n;++k) if (at(from[k])!=items.end()) return true;
+        return false;
+    }
     bool take(UINT n,ID3D12CommandList* const* from,std::vector<Note>& out) {
         out.clear(); out.resize(n);
         if (!pending) return false;
@@ -423,7 +430,7 @@ inline void STDMETHODCALLTYPE onSetRenderTargets(List* s,UINT n,const CPU* color
         return;
     }
     if (!scene) {
-        if (n>=4 && materialDepths.has(key(here.depth))) notes.add(s,[](Note& x) { x.shaded=true; });
+        if (n>=minColors && materialDepths.has(key(here.depth))) notes.add(s,[](Note& x) { x.shaded=true; });
         return;
     }
     View seen[8];
@@ -436,7 +443,7 @@ inline void STDMETHODCALLTYPE onSetRenderTargets(List* s,UINT n,const CPU* color
     if (n==1 && seen[0].resource==velocity) {
         here.role=Role::depth;
         here.layer=layer;
-    } else if (n>=4 && n<=maxColors) {
+    } else if (n>=minColors && n<=maxColors) {
         here.role=Role::color;
         bool plain=true,same=layer && layer->layout.colors==n;
         for (UINT i=0;i<n;++i) {
@@ -528,7 +535,7 @@ inline bool replace(List* list,const CPU* from,CPU (&to)[traceInputs]) {
     auto target=world.find(depthInfo,pyramidInfo);
     if (!target) { ++stats.waiting; preparation.request(scene,depthInfo,pyramidInfo); return false; }
     std::copy_n(from,traceInputs,to);
-    to[sceneDepthInput]=target->depthView;
+    to[sceneDepthInput]=to[historyDepthInput]=target->depthView;             // the game uses one view for both
     to[pyramidInput]=target->pyramidView;
     to[velocityInput]=layer->velocityView;
     // The color belongs to the frame before. It is there once the layer has finished a frame.

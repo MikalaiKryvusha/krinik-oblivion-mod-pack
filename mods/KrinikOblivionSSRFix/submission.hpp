@@ -165,17 +165,23 @@ class Submission {
         for (UINT i=0;known && i<color.count;++i) known=states.get(color.colors[i].resource,0,s);
         good=ordered && known?std::min(good+1,1000u):0;
         ++stats.frames; if (ordered) ++stats.ordered;
+        UINT64 formats=0; for (UINT i=0;i<color.count;++i) formats|=UINT64(now.color[i]&255)<<(i*8);
+        stats.formats=formats|UINT64(now.velocity&255)<<48|UINT64(now.mask&255)<<56;
         Layer* layer=nullptr;
-        if (good>=settle && marks.any() && lastTrace+30>=epoch && now.supported()) {
+        const char* why=!ordered?"another order of the frame":!known?"unknown texture states":good<settle?"settling":!marks.any()?"no marked models":
+                        lastTrace+30<epoch?"no water":!now.supported()?"unknown formats":nullptr;
+        if (!why) {
             layer=layers.find(now);
-            if (!layer) preparation.request(color.color,now);
+            if (!layer) { why="preparing"; preparation.request(color.color,now); }
             else if (!layer->clean) add(queue,layers.splitCost,true,[&](const Lists::Work& w) { layers.clear(w.list,*layer); });
         }
+        stats.layer=why?why:"in use";
         active=layer;
     }
 public:
-    void run(ID3D12CommandQueue* queue,UINT n,ID3D12CommandList* const* from) {
-        if (!notes.take(n,from,found)) { rawExecute(queue,n,from); return; }
+    // False when the call holds nothing the module knows. The caller submits it unchanged.
+    bool run(ID3D12CommandQueue* queue,UINT n,ID3D12CommandList* const* from) {
+        if (!notes.take(n,from,found)) return false;
         Clock clock(stats.submit);
         int last=-1; UINT before=0; bool ordered=true; const Note* colors=nullptr;
         for (UINT i=0;i<n;++i) if (found[i].shaded) last=int(i);
@@ -218,16 +224,20 @@ public:
         if (colors && (before || !colors->fixed)) { judge(queue,*colors,before && ordered && frame.nanite); frame.nanite=false; }
         rawExecute(queue,UINT(out.size()),out.data());
         lists.submitted(queue);
+        return true;
     }
 };
 inline Submission submission;
 
 inline void STDMETHODCALLTYPE onExecute(ID3D12CommandQueue* q,UINT n,ID3D12CommandList* const* from) {
-    // One direct queue draws the scene. Its calls come from one thread at a time.
-    static std::atomic<ID3D12CommandQueue*> direct{nullptr};
-    if (notes.pending && direct!=q && q->GetDesc().Type==D3D12_COMMAND_LIST_TYPE_DIRECT) { ID3D12CommandQueue* none=nullptr; direct.compare_exchange_strong(none,q); }
-    if (!notes.pending || direct!=q) { rawExecute(q,n,from); return; }
-    submission.run(q,n,from);
+    // The lists with notes belong to the one queue that draws the scene. Its calls come from one thread at a time. Other
+    // queues, for example the one that presents generated frames, never carry such a list.
+    static std::atomic<ID3D12CommandQueue*> scene{nullptr};
+    if (notes.pending && (scene==q || (!scene && q->GetDesc().Type==D3D12_COMMAND_LIST_TYPE_DIRECT && notes.holds(n,from)))) {
+        scene=q;
+        if (submission.run(q,n,from)) return;
+    }
+    rawExecute(q,n,from);
 }
 
 inline bool hook(void* device) {

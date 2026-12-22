@@ -50,11 +50,11 @@ static DWORD WINAPI report(void*) {
         line(stats.record,us,rm,rw); line(stats.submit,us,sm,sw);
         line(layers.splitCost,1,pm,pw); line(layers.restoreCost,1,cm,cw); line(world.cost,1,gm,gw);
         line(light.surveyCost,1,vm,vw); line(light.finishCost,1,fm,fw);
-        char text[1000];
-        sprintf_s(text,"frames %llu, in the known order %llu, models kept apart %llu, hidden world %llu, broken %llu, guessed states %llu, waits %llu | "
+        char text[1100];
+        sprintf_s(text,"layer: %s, formats %016llx | frames %llu, in the known order %llu, models kept apart %llu, hidden world %llu, broken %llu, guessed states %llu, waits %llu | "
                   "water traces %llu, replaced %llu, unresolved %llu, waiting %llu, size mismatch %llu | "
                   "CPU us trace %.1f worst %.1f, submit %.1f worst %.1f | GPU us split %.0f worst %.0f, restore %.0f worst %.0f, trace depth %.0f worst %.0f, survey %.0f worst %.0f, finish %.0f worst %.0f",
-                  frames,stats.ordered.load(),stats.models.load(),stats.hidden.load(),stats.broken.load(),stats.guessed.load(),lists.waits.load(),
+                  stats.layer.load(),stats.formats.load(),frames,stats.ordered.load(),stats.models.load(),stats.hidden.load(),stats.broken.load(),stats.guessed.load(),lists.waits.load(),
                   stats.traces.load(),stats.replaced.load(),stats.unresolved.load(),stats.waiting.load(),stats.mismatched.load(),
                   rm,rw,sm,sw,pm,pw,cm,cw,gm,gw,vm,vw,fm,fw);
         write(text);
