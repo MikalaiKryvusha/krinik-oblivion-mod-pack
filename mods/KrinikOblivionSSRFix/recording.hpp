@@ -31,6 +31,7 @@ struct Stats {
     std::atomic<UINT64> frames{0},ordered{0},models{0},hidden{0},finished{0},broken{0},guessed{0};  // hidden layer
     Timing record,submit;                     // CPU ticks of QueryPerformanceCounter
     std::atomic<const char*> layer{"no frame yet"};                                     // what the last frame decided
+    std::atomic<UINT64> retreat{0};           // last unexpected frame: color list, last Nanite list, lists of the call, flags
     std::atomic<UINT64> formats{0};           // scene formats, one byte each: colors, velocity, mask
 };
 inline Stats stats;
@@ -510,8 +511,9 @@ inline void STDMETHODCALLTYPE onDrawIndexed(List* s,UINT n,UINT instances,UINT f
         setTargets(s);
         notes.add(s,[&](Note& x) { x.models=here.depth; x.layer=here.layer; });
         return;
-    } else if (here.role==Role::color && here.layer) {
-        // Once more for the covered pixels. The depth test against the hidden world rejects everything else, models included.
+    } else if (here.role==Role::color && here.layer && !(here.indexList==s && marks.has(key(here.index,n,first,base)))) {
+        // Once more for the covered pixels. The depth test of the game lets nearer surfaces pass too, so the models
+        // themselves stay out by their marks. Everywhere else the hidden depth is 1 and rejects the draw.
         originalDrawIndexed(s,n,instances,first,base,offset);
         originalSetRenderTargets(s,here.count,here.layer->colorTargets,FALSE,&here.layer->worldDepthTarget);
         originalDrawIndexed(s,n,instances,first,base,offset);

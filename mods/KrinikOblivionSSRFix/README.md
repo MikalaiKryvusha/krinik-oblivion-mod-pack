@@ -15,9 +15,11 @@ If the frame does not have the inspected order, the plugin changes nothing. Anot
 
 ## State on 22 December 2026
 
-- Proven on the stand only: every visible texture is bit for bit equal to a frame without the plugin, and the hidden layer is bit for bit equal to a frame that never had the models.
-- Not yet run in the game in this form.
-- The light on the hidden world comes from visible surfaces at a similar distance and with a similar slope. Within 4 percent on the stand, not measured in the game.
+- Works in the game at one place, overcast weather, bow raised in a block: the island stays in the water in its own colors, no flicker, bow and hands unchanged by eye.
+- Costs 1.2 ms per frame there on a GeForce RTX 5070 Ti at 2564×1444, and 220 MB of video memory. Too much for players, not optimized yet.
+- Not run: other gear, towns, interiors, sun, night, rain, other resolutions, frame generation. No independent review yet.
+- Proven on the stand: every visible texture is bit for bit equal to a frame without the plugin, and the hidden layer is bit for bit equal to a frame that never had the models.
+- The light on the hidden world comes from visible surfaces at a similar distance and with a similar slope. Within 4 percent on the stand.
 - An unexpected order of the frame does not change the picture. The plugin gives up its layer in that frame. Known limit: when the Nanite depth disappears from one frame to the next, the passes between depth and color miss the models once.
 - The models must be marked with custom depth stencil 243. The mod does not do this yet. The developer remote does it in tests.
 

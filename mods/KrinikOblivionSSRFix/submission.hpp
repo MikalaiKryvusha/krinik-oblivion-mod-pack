@@ -209,7 +209,10 @@ public:
             if (color && frame.split && !frame.hidden) {
                 if (int(i)<last && !x.fixed) { later.push_back(i); continue; }
                 restore(queue,x);
-                if (int(i)<last || !frame.shaded) forget(queue);              // Nanite colors may still come
+                if (int(i)<last || !frame.shaded) {                           // Nanite colors may still come
+                    stats.retreat=UINT64(i)<<32|UINT64(UINT(last+1))<<16|UINT64(n)<<8|(x.fixed?1:0)|(frame.nanite?2:0)|(frame.shaded?4:0);
+                    forget(queue);
+                }
             }
             if (x.target) trace(queue,x);
             out.push_back(from[i]);

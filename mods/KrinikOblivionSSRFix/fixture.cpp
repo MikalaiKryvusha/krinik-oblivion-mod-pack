@@ -464,7 +464,8 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
     graphics(nullptr,GE,true,false,{},pass.land); graphics(compile(hlsl,"motion","ps_5_1"),GE,true,false,{V4},pass.moving); graphics(nullptr,GE,true,true,{},pass.marked);
     graphics(compile(hlsl,"visibility","ps_5_1"),GE,true,false,{DXGI_FORMAT_R32G32_FLOAT},pass.visibility,false,DXGI_FORMAT_D32_FLOAT);
     graphics(emitCode,GE,true,false,{DXGI_FORMAT_R32_UINT,V4},pass.emit,true); graphics(compile(hlsl,"stencil","ps_5_1"),ANY,false,true,{},pass.stencil); graphics(materialCode,ANY,true,false,{},pass.material,true);
-    graphics(compile(hlsl,"color","ps_5_1"),EQ,false,true,five,pass.color); graphics(compile(hlsl,"color","ps_5_1"),GE,false,true,five,pass.sky);
+    // The game compares its color pass with "nearer or equal". An equal test here hid a defect until the first game run.
+    graphics(compile(hlsl,"color","ps_5_1"),GE,false,true,five,pass.color); graphics(compile(hlsl,"color","ps_5_1"),GE,false,true,five,pass.sky);
     graphics(compile(hlsl,"nanite","ps_5_1"),EQ,false,false,five,pass.nanite); graphics(compile(hlsl,"naniteMoving","ps_5_1"),EQ,false,false,six,pass.naniteMoving);
     graphics(compile(hlsl,"copyDepth","ps_5_1"),ANY,true,false,{},pass.copyDepth); graphics(nullptr,GE,true,true,{},pass.water); graphics(compile(hlsl,"lit","ps_5_1"),ANY,false,false,{colorFormat[0]},pass.lit,false,DXGI_FORMAT_UNKNOWN);
     graphics(compile(hlsl,"color","ps_5_1"),D3D12_COMPARISON_FUNC_LESS_EQUAL,false,false,std::vector<DXGI_FORMAT>(4,DXGI_FORMAT_R8G8B8A8_UNORM),pass.decal);

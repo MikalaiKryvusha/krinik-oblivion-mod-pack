@@ -9,7 +9,7 @@
 
 namespace ssr {
 class HiddenLight {
-    static constexpr UINT inputs=6,results=3,set=inputs+results;
+    static constexpr UINT inputs=7,results=3,set=inputs+results;
     ComPtr<ID3D12Device> device;
     ComPtr<ID3D12RootSignature> root;
     ComPtr<ID3D12PipelineState> surveyPass,collectPass,relightPass;
@@ -53,26 +53,26 @@ public:
     void survey(const Lists::Work& w,const Layer& l,const Surface& color,const Surface& normal,const Surface& depth,ID3D12Resource* water) {
         lists.read(w,0,color.resource,l.layout.color[l.surfaceColor]); lists.read(w,1,normal.resource,l.layout.color[l.surfaceNormal]);
         lists.read(w,2,depth.resource,depthRead); lists.read(w,3,water,depthRead); lists.read(w,4,l.worldDepth.Get(),depthRead);
-        lists.write(w,inputs,l.kind.Get(),DXGI_FORMAT_R8_UINT); lists.write(w,inputs+1,l.cellColor.Get(),cellFormat); lists.write(w,inputs+2,l.cellShape.Get(),cellFormat);
+        lists.write(w,inputs,l.cellKinds.Get(),DXGI_FORMAT_R32_UINT); lists.write(w,inputs+1,l.cellColor.Get(),cellFormat); lists.write(w,inputs+2,l.cellShape.Get(),cellFormat);
         Barriers b;
         b.add(color.resource,all,color.state,reading(color.state)); b.add(normal.resource,all,normal.state,reading(normal.state));
         b.add(depth.resource,0,depth.state,reading(depth.state)); b.add(l.worldDepth.Get(),0,D3D12_RESOURCE_STATE_DEPTH_WRITE,readable);
-        for (auto r:{l.kind.Get(),l.cellColor.Get(),l.cellShape.Get()}) b.add(r,all,readable,writable);
+        for (auto r:{l.cellKinds.Get(),l.cellColor.Get(),l.cellShape.Get()}) b.add(r,all,readable,writable);
         b.put(w.list);
         begin(w,l);
         run(w,surveyPass.Get(),0,l.cellsWide,l.cellsHigh);
         b.add(color.resource,all,reading(color.state),color.state); b.add(normal.resource,all,reading(normal.state),normal.state);
         b.add(depth.resource,0,reading(depth.state),depth.state); b.add(l.worldDepth.Get(),0,readable,D3D12_RESOURCE_STATE_DEPTH_WRITE);
-        for (auto r:{l.kind.Get(),l.cellColor.Get(),l.cellShape.Get()}) b.add(r,all,writable,readable);
+        for (auto r:{l.cellKinds.Get(),l.cellColor.Get(),l.cellShape.Get()}) b.add(r,all,writable,readable);
         b.put(w.list);
     }
     void finish(const Lists::Work& w,const Layer& l,const Surface& color) {
         const auto surface=l.color[l.surfaceColor].Get(),normal=l.color[l.surfaceNormal].Get();
         const auto finished=l.layout.color[0];
-        lists.read(w,0,color.resource,finished); lists.read(w,1,l.kind.Get(),DXGI_FORMAT_R8_UINT); lists.read(w,2,l.cellColor.Get(),cellFormat); lists.read(w,3,l.cellShape.Get(),cellFormat);
+        lists.read(w,0,color.resource,finished); lists.read(w,1,l.cellKinds.Get(),DXGI_FORMAT_R32_UINT); lists.read(w,3,l.cellShape.Get(),cellFormat);
         lists.write(w,inputs,l.cellLight.Get(),cellFormat);
         lists.read(w,set,color.resource,finished); lists.read(w,set+1,surface,l.layout.color[l.surfaceColor]); lists.read(w,set+2,normal,l.layout.color[l.surfaceNormal]);
-        lists.read(w,set+3,l.cellShape.Get(),cellFormat); lists.read(w,set+4,l.worldDepth.Get(),depthRead); lists.read(w,set+5,l.cellLight.Get(),cellFormat);
+        lists.read(w,set+3,l.cellShape.Get(),cellFormat); lists.read(w,set+4,l.worldDepth.Get(),depthRead); lists.read(w,set+5,l.cellLight.Get(),cellFormat); lists.read(w,set+6,l.cellColor.Get(),cellFormat);
         lists.write(w,set+inputs,l.previous.Get(),finished);
         const auto target=D3D12_RESOURCE_STATE_RENDER_TARGET;
         Barriers b;

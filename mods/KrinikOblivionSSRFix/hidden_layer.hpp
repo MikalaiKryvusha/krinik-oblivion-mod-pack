@@ -49,7 +49,7 @@ struct Layer {
     ComPtr<ID3D12Resource> velocity,previous;
     CPU velocityView{},previousView{};
     std::atomic<UINT64> previousEpoch{0};     // frame that last wrote previous
-    ComPtr<ID3D12Resource> kind,cellColor,cellShape,cellLight;
+    ComPtr<ID3D12Resource> cellKinds,cellColor,cellShape,cellLight;
     UINT cellsWide=0,cellsHigh=0;
     static constexpr UINT surfaceNormal=1,surfaceColor=3;     // GBufferA and GBufferC among the color targets
     bool clean=false;                         // submission thread
@@ -153,10 +153,11 @@ public:
         l->layout=layout;
         bool ok=texture(layout,depthFormat,0,l->modelDepth) && texture(layout,depthFormat,1,l->worldDepth) &&
                 texture(layout,layout.velocity,0,l->modelVelocity) && image(layout.width,layout.height,layout.velocity,l->velocity) &&
-                image(layout.width,layout.height,layout.color[0],l->previous) && image(layout.width,layout.height,DXGI_FORMAT_R8_UINT,l->kind) &&
+                image(layout.width,layout.height,layout.color[0],l->previous) &&
                 heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,layout.colors+1,l->targets) && heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,2,l->depths) &&
                 heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,2,l->views);
         l->cellsWide=UINT(layout.width+cellSize-1)/cellSize; l->cellsHigh=(layout.height+cellSize-1)/cellSize;
+        ok=ok && image(l->cellsWide,l->cellsHigh,DXGI_FORMAT_R32_UINT,l->cellKinds);
         for (auto t:{std::addressof(l->cellColor),std::addressof(l->cellShape),std::addressof(l->cellLight)}) ok=ok && image(l->cellsWide,l->cellsHigh,cellFormat,*t);
         if (ok && layout.color[0]==DXGI_FORMAT_R16G16B16A16_FLOAT) l->color[0]=l->modelVelocity;
         for (UINT i=0;ok && i<layout.colors;++i) if (!l->color[i]) ok=texture(layout,layout.color[i],0,l->color[i]);
