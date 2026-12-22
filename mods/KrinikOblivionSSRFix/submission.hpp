@@ -179,7 +179,7 @@ class Submission {
         stats.formats=formats|UINT64(now.velocity&255)<<48|UINT64(now.mask&255)<<56;
         Layer* layer=nullptr;
         const char* why=!ordered?"another order of the frame":!known?"unknown texture states":good<settle?"settling":!marks.any()?"no marked models":
-                        lastTrace+30<epoch?"no water":!now.supported()?"unknown formats":nullptr;
+                        lastTrace+30<epoch?"no water":!now.supported()?"unknown formats":SSR_LEFT_OUT(layer)?"left out":nullptr;
         if (!why) {
             layer=layers.find(now);
             if (!layer) { why="preparing"; preparation.request(color.color,now); }
@@ -278,7 +278,7 @@ inline bool hook(void* device) {
     add(e.createGraphics,&onCreateGraphics,originalCreateGraphics);
     add(e.createStream,&onCreateStream,originalCreateStream);
 #ifdef SSR_DIAGNOSTIC
-    frameDump.start();
+    frameDump.start(); parts.start();
 #endif
     return ok && MH_ApplyQueued()==MH_OK;
 }

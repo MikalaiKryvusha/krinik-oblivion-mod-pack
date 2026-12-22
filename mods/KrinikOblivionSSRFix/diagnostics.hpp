@@ -64,4 +64,17 @@ public:
     }
 };
 inline FrameDump frameDump;
+
+// Leaves out one part of the work while the game runs, to find what it costs. The reflection is wrong meanwhile.
+class Parts {
+    const volatile UINT* mask=nullptr;
+public:
+    static constexpr UINT secondDraw=1,layer=2,traces=4;
+    void start() {
+        wchar_t name[72]; swprintf_s(name,L"Local\\KrinikOblivionSSRFix.parts.%lu",GetCurrentProcessId());
+        if (auto h=CreateFileMappingW(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,4096,name)) mask=static_cast<const volatile UINT*>(MapViewOfFile(h,FILE_MAP_READ,0,0,4));
+    }
+    bool off(UINT part) const { return mask && (*mask&part); }
+};
+inline Parts parts;
 }

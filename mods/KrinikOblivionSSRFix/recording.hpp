@@ -20,6 +20,11 @@
 #include <vector>
 
 namespace ssr {
+#ifdef SSR_DIAGNOSTIC
+#define SSR_LEFT_OUT(part) parts.off(Parts::part)
+#else
+#define SSR_LEFT_OUT(part) false
+#endif
 using List=ID3D12GraphicsCommandList;
 using Pipeline=ID3D12PipelineState;
 // Reserved custom stencil value of the first-person models. The game's own objects use 0 in the inspected scenes.
@@ -524,6 +529,7 @@ inline void STDMETHODCALLTYPE onDrawIndexed(List* s,UINT n,UINT instances,UINT f
         // Once more for the covered pixels. The depth test of the game lets nearer surfaces pass too, so the models
         // themselves stay out by their marks. Everywhere else the hidden depth is 1 and rejects the draw.
         originalDrawIndexed(s,n,instances,first,base,offset);
+        if (SSR_LEFT_OUT(secondDraw)) return;
         originalSetRenderTargets(s,here.count,here.layer->colorTargets,FALSE,&here.layer->worldDepthTarget);
         originalDrawIndexed(s,n,instances,first,base,offset);
         setTargets(s);
@@ -543,7 +549,7 @@ inline bool replace(List* list,const CPU* from,CPU (&to)[traceInputs]) {
     lastTrace=epoch.load(); traceSize=depthInfo.Width<<32|depthInfo.Height;
     historyColor=shaderViews.find(from[historyColorInput].ptr).resource;
     const auto layer=active.load();
-    if (!layer || layer->layout.width!=depthInfo.Width || layer->layout.height!=depthInfo.Height) return false;
+    if (!layer || layer->layout.width!=depthInfo.Width || layer->layout.height!=depthInfo.Height || SSR_LEFT_OUT(traces)) return false;
     if (!depthTexture(depthInfo) || !pyramidTexture(pyramidInfo)) { ++stats.unresolved; return false; }
     auto target=world.find(depthInfo,pyramidInfo);
     if (!target) { ++stats.waiting; preparation.request(scene,depthInfo,pyramidInfo); return false; }
