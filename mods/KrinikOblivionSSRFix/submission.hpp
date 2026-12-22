@@ -43,9 +43,9 @@ class Submission {
     struct Frame {
         ID3D12Resource* depth=nullptr;
         Layer* layer=nullptr;
-        bool nanite=false,models=false,split=false,shaded=false,hidden=false;
+        bool nanite=false,models=false,split=false,shaded=false,hidden=false,surveyed=false;
     } frame;
-    View velocity,mask;
+    View velocity,mask,surfaces[maxColors];
     States states;
     std::vector<Note> found;
     std::vector<ID3D12CommandList*> out;
@@ -80,6 +80,74 @@ class Submission {
         add(queue,layers.restoreCost,true,[&](const Lists::Work& w) { layers.restore(w,*frame.layer,color,v,m); });
         frame.hidden=true;
         ++stats.hidden;
+    }
+#ifdef SSR_DIAGNOSTIC
+    // The surfaces of the frame at the end of its color call.
+    void dumpSurfaces(ID3D12CommandQueue* queue,const Note& colors) {
+        if (!frameDump.begin()) return;
+        static Timing cost;
+        add(queue,cost,true,[&](const Lists::Work& w) {
+            const char* names[maxColors]={"color0","color1","color2","color3","color4","color5"};
+            const char* hidden[maxColors+1]={"hidden0","hidden1","hidden2","hidden3","hidden4","hidden5","hidden6"};
+            State s;
+            if (states.get(frame.depth,0,s)) frameDump.copy(w,"depth",frame.depth,0,s);
+            if (states.get(velocity.resource,0,s)) frameDump.copy(w,"velocity",velocity.resource,0,s);
+            for (UINT i=0;i<colors.count;++i) if (states.get(colors.colors[i].resource,0,s)) frameDump.copy(w,names[i],colors.colors[i].resource,0,s);
+            if (!frame.hidden) return;
+            const auto& l=*frame.layer;
+            frameDump.copy(w,"world",l.worldDepth.Get(),0,D3D12_RESOURCE_STATE_DEPTH_WRITE);
+            for (UINT i=0;i<l.layout.colors;++i) frameDump.copy(w,hidden[i],l.color[i].Get(),0,D3D12_RESOURCE_STATE_RENDER_TARGET);
+            frameDump.copy(w,"worldvelocity",l.velocity.Get(),0,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+        });
+    }
+    void dumpFinished(ID3D12CommandQueue* queue,ID3D12Resource* color) {
+        State s;
+        if (!frameDump.waiting() || !states.get(color,0,s)) return;
+        static Timing cost;
+        add(queue,cost,true,[&](const Lists::Work& w) { frameDump.copy(w,"finished",color,0,s); });
+        if (!active) frameDump.finish(lists.last()+1);
+    }
+    void dumpPrevious(ID3D12CommandQueue* queue,const Layer& l) {
+        if (!frameDump.waiting()) return;
+        static Timing cost;
+        add(queue,cost,true,[&](const Lists::Work& w) { frameDump.copy(w,"previous",l.previous.Get(),0,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE); });
+        frameDump.finish(lists.last()+1);
+    }
+#endif
+    // Before the list that holds the water trace.
+    void trace(ID3D12CommandQueue* queue,const Note& x) {
+        auto& l=*x.layer;
+        const bool hidden=frame.hidden && frame.layer==&l;
+        if (frame.hidden && !hidden) ++stats.mismatched;
+        add(queue,world.cost,true,[&](const Lists::Work& w) { world.build(w,*x.target,x.traced,hidden?l.worldDepth.Get():nullptr); });
+        const auto readable=D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+        if (hidden) {
+            auto surface=[&](const View& v) { return Surface{v.resource,state(v.resource,0,readable)}; };
+            const Surface depth{frame.depth,state(frame.depth,0,readable|D3D12_RESOURCE_STATE_DEPTH_READ)};
+            add(queue,light.surveyCost,true,[&](const Lists::Work& w) { light.survey(w,l,surface(surfaces[Layer::surfaceColor]),surface(surfaces[Layer::surfaceNormal]),depth,x.traced); });
+            frame.surveyed=true;
+        } else {
+            const Surface v{velocity.resource,state(velocity.resource,0,readable)};
+            add(queue,light.surveyCost,true,[&](const Lists::Work& w) { light.copy(w,v,l.velocity.Get()); });
+        }
+    }
+    // After the list that copied the finished color into the history of the game.
+    void finish(ID3D12CommandQueue* queue,ID3D12Resource* color) {
+#ifdef SSR_DIAGNOSTIC
+        dumpFinished(queue,color);
+#endif
+        const auto l=active.load();
+        State s;
+        if (!l || !states.get(color,0,s)) return;
+        const auto d=color->GetDesc();
+        if (d.Width!=l->layout.width || d.Height!=l->layout.height) return;
+        add(queue,light.finishCost,true,[&](const Lists::Work& w) {
+            if (frame.surveyed && frame.layer==l) light.finish(w,*l,{color,s}); else light.copy(w,{color,s},l->previous.Get());
+        });
+        l->previousEpoch=epoch.load();
+#ifdef SSR_DIAGNOSTIC
+        dumpPrevious(queue,*l);
+#endif
     }
     // Decides whether the next frames may use the layer. One color call of the main scene arrives per frame.
     void judge(ID3D12CommandQueue* queue,const Note& color,bool ordered) {
@@ -127,14 +195,10 @@ public:
                 if (int(i)<last || !frame.shaded) ++stats.broken;             // the next frames use the original order
                 restore(queue,x);
             }
-            if (x.target) {
-                const auto size=frame.depth?frame.depth->GetDesc():D3D12_RESOURCE_DESC{};
-                const bool same=size.Width==x.target->width && size.Height==x.target->height;
-                if (frame.hidden && !same) ++stats.mismatched;
-                add(queue,world.cost,false,[&](const Lists::Work& w) { world.build(w,*x.target,x.traced,frame.hidden && same?frame.layer->worldDepth.Get():nullptr); });
-            }
+            if (x.target) trace(queue,x);
             out.push_back(from[i]);
             states.apply(x.changes);
+            if (x.finished) finish(queue,x.finished);
             frame.shaded=frame.shaded || x.shaded;
             if (x.nanite) {
                 ++epoch;
@@ -147,6 +211,10 @@ public:
                 for (UINT k:later) out.push_back(from[k]);
             }
         }
+#ifdef SSR_DIAGNOSTIC
+        if (colors && before && frame.nanite && (colors->color->GetDesc().Width<<32|colors->color->GetDesc().Height)==traceSize) dumpSurfaces(queue,*colors);
+#endif
+        if (colors) std::copy_n(colors->colors,maxColors,surfaces);
         if (colors && (before || !colors->fixed)) { judge(queue,*colors,before && ordered && frame.nanite); frame.nanite=false; }
         rawExecute(queue,UINT(out.size()),out.data());
         lists.submitted(queue);
@@ -176,6 +244,7 @@ inline bool hook(void* device) {
     add(e.setIndexBuffer,&onSetIndexBuffer,originalSetIndexBuffer);
     add(e.drawIndexed,&onDrawIndexed,originalDrawIndexed);
     add(e.resourceBarrier,&onResourceBarrier,originalResourceBarrier);
+    add(e.copyResource,&onCopyResource,originalCopyResource);
     add(e.clearTarget,&onClearTarget,originalClearTarget);
     add(e.clearDepth,&onClearDepth,originalClearDepth);
     add(e.execute,&onExecute,rawExecute);
@@ -187,9 +256,7 @@ inline bool hook(void* device) {
     add(e.createGraphics,&onCreateGraphics,originalCreateGraphics);
     add(e.createStream,&onCreateStream,originalCreateStream);
 #ifdef SSR_DIAGNOSTIC
-    traceOutputs.open();
-    add(e.createWritableView,&onCreateWritableView,originalCreateWritableView);
-    add(e.executeIndirect,&onExecuteIndirect,originalExecuteIndirect);
+    frameDump.start();
 #endif
     return ok && MH_ApplyQueued()==MH_OK;
 }

@@ -15,7 +15,8 @@
 #include <memory>
 
 namespace ssr {
-constexpr UINT maxColors=6;
+constexpr UINT maxColors=6,cellSize=8;
+constexpr DXGI_FORMAT cellFormat=DXGI_FORMAT_R16G16B16A16_FLOAT;
 
 // The scene textures as the engine's own views describe them.
 struct Layout {
@@ -39,13 +40,20 @@ struct Surface { ID3D12Resource* resource=nullptr; State state=D3D12_RESOURCE_ST
 
 struct Layer {
     Layout layout;
-    // Resting states between the steps: depth writable, colors render target.
-    ComPtr<ID3D12Resource> modelDepth,modelVelocity,worldDepth,color[maxColors],velocity;
-    CPU modelDepthTarget{},modelVelocityTarget{},worldDepthTarget{},colorTargets[maxColors+1]{};
+    // Resting states between the steps: depth writable, colors and the motion of the models render target.
+    ComPtr<ID3D12Resource> modelDepth,modelVelocity,worldDepth,color[maxColors];
+    CPU modelDepthTarget{},modelVelocityTarget{},worldDepthTarget{},colorTargets[maxColors]{};
+    // Whole pictures without the models for the water trace. These and the cells rest readable by compute shaders.
+    ComPtr<ID3D12Resource> velocity,previous;
+    CPU velocityView{},previousView{};
+    std::atomic<UINT64> previousEpoch{0};     // frame that last wrote previous
+    ComPtr<ID3D12Resource> kind,cellColor,cellShape,cellLight;
+    UINT cellsWide=0,cellsHigh=0;
+    static constexpr UINT surfaceNormal=1,surfaceColor=3;     // GBufferA and GBufferC among the color targets
     bool clean=false;                         // submission thread
 private:
     friend class HiddenLayers;
-    ComPtr<ID3D12DescriptorHeap> targets,depths;
+    ComPtr<ID3D12DescriptorHeap> targets,depths,views;
     ComPtr<ID3D12PipelineState> keepPass,restorePass;
 };
 
@@ -74,6 +82,13 @@ class HiddenLayers {
         D3D12_CLEAR_VALUE c{}; c.Format=format; c.DepthStencil.Depth=clear;
         return SUCCEEDED(device->CreateCommittedResource(&h,D3D12_HEAP_FLAG_NONE,&d,depth?D3D12_RESOURCE_STATE_DEPTH_WRITE:D3D12_RESOURCE_STATE_RENDER_TARGET,
                                                          &c,IID_PPV_ARGS(&out)));
+    }
+    bool image(UINT64 width,UINT height,DXGI_FORMAT format,ComPtr<ID3D12Resource>& out) {
+        D3D12_HEAP_PROPERTIES h{}; h.Type=D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_RESOURCE_DESC d{};
+        d.Dimension=D3D12_RESOURCE_DIMENSION_TEXTURE2D; d.Width=width; d.Height=height; d.DepthOrArraySize=d.MipLevels=1;
+        d.Format=format; d.SampleDesc.Count=1; d.Flags=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
+        return SUCCEEDED(device->CreateCommittedResource(&h,D3D12_HEAP_FLAG_NONE,&d,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,nullptr,IID_PPV_ARGS(&out)));
     }
     D3D12_GRAPHICS_PIPELINE_STATE_DESC pass(const D3D12_SHADER_BYTECODE& pixel,D3D12_COMPARISON_FUNC test,bool write) const {
         D3D12_GRAPHICS_PIPELINE_STATE_DESC d{};
@@ -136,20 +151,26 @@ public:
         auto l=std::make_unique<Layer>();
         l->layout=layout;
         bool ok=texture(layout,depthFormat,0,l->modelDepth) && texture(layout,depthFormat,1,l->worldDepth) &&
-                texture(layout,layout.velocity,0,l->modelVelocity) && texture(layout,layout.velocity,0,l->velocity) &&
-                heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,layout.colors+2,l->targets) && heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,2,l->depths);
+                texture(layout,layout.velocity,0,l->modelVelocity) && image(layout.width,layout.height,layout.velocity,l->velocity) &&
+                image(layout.width,layout.height,layout.color[0],l->previous) && image(layout.width,layout.height,DXGI_FORMAT_R8_UINT,l->kind) &&
+                heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,layout.colors+1,l->targets) && heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,2,l->depths) &&
+                heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,2,l->views);
+        l->cellsWide=UINT(layout.width+cellSize-1)/cellSize; l->cellsHigh=(layout.height+cellSize-1)/cellSize;
+        for (auto t:{std::addressof(l->cellColor),std::addressof(l->cellShape),std::addressof(l->cellLight)}) ok=ok && image(l->cellsWide,l->cellsHigh,cellFormat,*t);
         for (UINT i=0;ok && i<layout.colors;++i) ok=texture(layout,layout.color[i],0,l->color[i]);
         if (!ok) return false;
         D3D12_DEPTH_STENCIL_VIEW_DESC dv{}; dv.Format=depthFormat; dv.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
         rawDepthView(device.Get(),l->modelDepth.Get(),&dv,l->modelDepthTarget=at(l->depths.Get(),0,depthStep));
         rawDepthView(device.Get(),l->worldDepth.Get(),&dv,l->worldDepthTarget=at(l->depths.Get(),1,depthStep));
-        rawTargetView(device.Get(),l->modelVelocity.Get(),nullptr,l->modelVelocityTarget=at(l->targets.Get(),layout.colors+1,targetStep));
-        for (UINT i=0;i<=layout.colors;++i)
-            rawTargetView(device.Get(),i<layout.colors?l->color[i].Get():l->velocity.Get(),nullptr,l->colorTargets[i]=at(l->targets.Get(),i,targetStep));
+        rawTargetView(device.Get(),l->modelVelocity.Get(),nullptr,l->modelVelocityTarget=at(l->targets.Get(),layout.colors,targetStep));
+        for (UINT i=0;i<layout.colors;++i) rawTargetView(device.Get(),l->color[i].Get(),nullptr,l->colorTargets[i]=at(l->targets.Get(),i,targetStep));
+        D3D12_SHADER_RESOURCE_VIEW_DESC sd{}; sd.ViewDimension=D3D12_SRV_DIMENSION_TEXTURE2D; sd.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING; sd.Texture2D.MipLevels=1;
+        const UINT viewStep=device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        sd.Format=layout.velocity; rawShaderView(device.Get(),l->velocity.Get(),&sd,l->velocityView=at(l->views.Get(),0,viewStep));
+        sd.Format=layout.color[0]; rawShaderView(device.Get(),l->previous.Get(),&sd,l->previousView=at(l->views.Get(),1,viewStep));
         auto k=pass({g_keep,sizeof(g_keep)},D3D12_COMPARISON_FUNC_GREATER,false);
-        k.NumRenderTargets=layout.colors+1;
+        k.NumRenderTargets=layout.colors;
         for (UINT i=0;i<layout.colors;++i) k.RTVFormats[i]=layout.color[i];
-        k.RTVFormats[layout.colors]=layout.velocity;
         auto r=pass({g_restore,sizeof(g_restore)},D3D12_COMPARISON_FUNC_GREATER,false);
         r.NumRenderTargets=2; r.RTVFormats[0]=layout.velocity; r.RTVFormats[1]=layout.mask;
         if (!create(k,l->keepPass) || !create(r,l->restorePass)) return false;
@@ -164,7 +185,7 @@ public:
         list->ClearDepthStencilView(l.modelDepthTarget,D3D12_CLEAR_FLAG_DEPTH|D3D12_CLEAR_FLAG_STENCIL,0,0,0,nullptr);
         list->ClearDepthStencilView(l.worldDepthTarget,D3D12_CLEAR_FLAG_DEPTH|D3D12_CLEAR_FLAG_STENCIL,1,0,0,nullptr);
         list->ClearRenderTargetView(l.modelVelocityTarget,zero,0,nullptr);
-        for (UINT i=0;i<=l.layout.colors;++i) list->ClearRenderTargetView(l.colorTargets[i],zero,0,nullptr);
+        for (UINT i=0;i<l.layout.colors;++i) list->ClearRenderTargetView(l.colorTargets[i],zero,0,nullptr);
         l.clean=true;
     }
     void split(const Lists::Work& w,Layer& l,const Surface& depth,State stencil) {
@@ -199,22 +220,21 @@ public:
         auto list=w.list;
         const auto read=D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,write=D3D12_RESOURCE_STATE_RENDER_TARGET;
         const UINT n=l.layout.colors;
+        const auto copyFrom=D3D12_RESOURCE_STATE_COPY_SOURCE,copyTo=D3D12_RESOURCE_STATE_COPY_DEST,rest=D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
         Barriers b;
-        for (UINT i=0;i<=n;++i) {
-            const auto& s=i<n?color[i]:velocity;
-            lists.read(w,i,s.resource,i<n?l.layout.color[i]:l.layout.velocity);
-            b.add(s.resource,all,s.state,read);
-        }
+        for (UINT i=0;i<n;++i) { lists.read(w,i,color[i].resource,l.layout.color[i]); b.add(color[i].resource,all,color[i].state,read); }
+        b.add(velocity.resource,all,velocity.state,copyFrom); b.add(l.velocity.Get(),all,rest,copyTo);
         b.put(list);
+        list->CopyResource(l.velocity.Get(),velocity.resource);               // the motion of the world, complete at this point
         // The shader names eight inputs. The unused ones read zero.
-        for (UINT i=n+1;i<8;++i) lists.read(w,i,nullptr,DXGI_FORMAT_R8G8B8A8_UNORM);
+        for (UINT i=n;i<8;++i) lists.read(w,i,nullptr,DXGI_FORMAT_R8G8B8A8_UNORM);
         prepare(list,l);
         list->SetGraphicsRootDescriptorTable(0,lists.gpu(w));
-        list->OMSetRenderTargets(n+1,l.colorTargets,FALSE,&l.worldDepthTarget);
+        list->OMSetRenderTargets(n,l.colorTargets,FALSE,&l.worldDepthTarget);
         const float front=.99999f;            // passes everywhere except where the world depth is 1
         triangle(list,l.keepPass.Get(),front);
         for (UINT i=0;i<n;++i) b.add(color[i].resource,all,read,color[i].state);
-        b.add(velocity.resource,all,read,write);
+        b.add(velocity.resource,all,copyFrom,write); b.add(l.velocity.Get(),all,copyTo,rest);
         b.add(mask.resource,all,mask.state,write);
         b.add(l.modelVelocity.Get(),all,write,read);
         b.put(list);

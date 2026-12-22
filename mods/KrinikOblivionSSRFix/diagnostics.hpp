@@ -1,63 +1,67 @@
 #pragma once
-// Diagnostic build only. Copies the two outputs of the next water trace, hit distance and radiance, to a local file.
-// CopyTextureRegion leaves the compute state of the game's list intact.
+// Diagnostic build only. Copies the textures of one frame to a local file on request.
+// The submission adds the copies as lists of its own. The file is written by the preparation thread.
 #include "gpu.hpp"
 #include <cstdio>
+#include <string>
+#include <vector>
 
 namespace ssr {
-struct TraceOutputs {
-    ComPtr<ID3D12Resource> read[2];
-    D3D12_PLACED_SUBRESOURCE_FOOTPRINT shape[2]{};
-    UINT64 size[2]{};
+class FrameDump {
+    struct Item { std::string name; ComPtr<ID3D12Resource> read; D3D12_PLACED_SUBRESOURCE_FOOTPRINT shape; UINT64 size; };
+    std::vector<Item> items;
     HANDLE request=nullptr;
-    std::atomic<UINT64> recorded{0};          // tick of the recording, zero while idle
-
-    void open() {
-        wchar_t name[72]; swprintf_s(name,L"Local\\KrinikOblivionSSRFix.trace.%lu",GetCurrentProcessId());
+    std::atomic<UINT64> fence{0};             // the last copy of a complete dump
+    bool open=false;                          // submission thread
+public:
+    void start() {
+        wchar_t name[72]; swprintf_s(name,L"Local\\KrinikOblivionSSRFix.frame.%lu",GetCurrentProcessId());
         request=CreateEventW(nullptr,FALSE,FALSE,name);
     }
-    void copy(ID3D12GraphicsCommandList* list,ID3D12Resource* const (&from)[2]) {
-        if (!from[0] || !from[1] || recorded || !request || WaitForSingleObject(request,0)!=WAIT_OBJECT_0) return;
-        ComPtr<ID3D12Device> device;
-        if (FAILED(from[0]->GetDevice(IID_PPV_ARGS(&device)))) return;
-        for (UINT i=0;i<2;++i) {
-            const auto d=from[i]->GetDesc();
-            device->GetCopyableFootprints(&d,0,1,0,&shape[i],nullptr,nullptr,&size[i]);
-            D3D12_HEAP_PROPERTIES heap{}; heap.Type=D3D12_HEAP_TYPE_READBACK;
-            D3D12_RESOURCE_DESC b{}; b.Dimension=D3D12_RESOURCE_DIMENSION_BUFFER; b.Width=size[i]; b.Height=1; b.DepthOrArraySize=b.MipLevels=1;
-            b.SampleDesc.Count=1; b.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-            read[i].Reset();
-            if (FAILED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&b,D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&read[i])))) return;
-        }
-        for (UINT i=0;i<2;++i) {
-            D3D12_RESOURCE_BARRIER b{}; b.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-            b.Transition={from[i],0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_COPY_SOURCE};
-            list->ResourceBarrier(1,&b);
-            D3D12_TEXTURE_COPY_LOCATION to{},src{};
-            to.pResource=read[i].Get(); to.Type=D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT; to.PlacedFootprint=shape[i];
-            src.pResource=from[i]; src.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
-            list->CopyTextureRegion(&to,0,0,0,&src,nullptr);
-            std::swap(b.Transition.StateBefore,b.Transition.StateAfter);
-            list->ResourceBarrier(1,&b);
-        }
-        recorded=GetTickCount64();
+    // One dump at a time. The first part holds the surfaces, the second one the finished color of the same frame.
+    bool begin() {
+        if (open || fence || !request || WaitForSingleObject(request,0)!=WAIT_OBJECT_0) return false;
+        items.clear();
+        return open=true;
     }
-    // Preparation thread. One second is far longer than any queued frame.
-    void save(const wchar_t* path) {
-        if (!recorded || GetTickCount64()-recorded<1000) return;
+    bool waiting() const { return open; }
+    void finish(UINT64 last) { open=false; fence=last; }
+    void copy(const Lists::Work& w,const char* name,ID3D12Resource* from,UINT plane,State state) {
+        ComPtr<ID3D12Device> device;
+        if (!from || FAILED(from->GetDevice(IID_PPV_ARGS(&device)))) return;
+        const auto d=from->GetDesc();
+        Item i; i.name=name;
+        device->GetCopyableFootprints(&d,plane,1,0,&i.shape,nullptr,nullptr,&i.size);
+        D3D12_HEAP_PROPERTIES heap{}; heap.Type=D3D12_HEAP_TYPE_READBACK;
+        D3D12_RESOURCE_DESC b{}; b.Dimension=D3D12_RESOURCE_DIMENSION_BUFFER; b.Width=i.size; b.Height=1; b.DepthOrArraySize=b.MipLevels=1;
+        b.SampleDesc.Count=1; b.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+        if (FAILED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&b,D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&i.read)))) return;
+        Barriers bars; bars.add(from,plane,state,D3D12_RESOURCE_STATE_COPY_SOURCE); bars.put(w.list);
+        D3D12_TEXTURE_COPY_LOCATION to{},src{};
+        to.pResource=i.read.Get(); to.Type=D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT; to.PlacedFootprint=i.shape;
+        src.pResource=from; src.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX; src.SubresourceIndex=plane;
+        w.list->CopyTextureRegion(&to,0,0,0,&src,nullptr);
+        bars.add(from,plane,D3D12_RESOURCE_STATE_COPY_SOURCE,state); bars.put(w.list);
+        items.push_back(std::move(i));
+    }
+    // Preparation thread. Text header with one line per image, an empty line, then the rows with their pitch.
+    void save(const wchar_t* path,UINT64 completed) {
+        if (!fence || completed<fence) return;
         FILE* f=nullptr;
         if (!_wfopen_s(&f,path,L"wb") && f) {
-            for (UINT i=0;i<2;++i) {
+            for (auto& i:items) fprintf(f,"%s %u %u %u %u %llu\n",i.name.c_str(),i.shape.Footprint.Width,i.shape.Footprint.Height,i.shape.Footprint.RowPitch,UINT(i.shape.Footprint.Format),i.size);
+            fputc('\n',f);
+            for (auto& i:items) {
                 void* data=nullptr;
-                const auto& s=shape[i].Footprint;
-                const UINT head[4]={s.Width,s.Height,s.RowPitch,UINT(s.Format)};
-                fwrite(head,4,4,f);
-                if (SUCCEEDED(read[i]->Map(0,nullptr,&data))) { fwrite(data,s.RowPitch,s.Height,f); D3D12_RANGE none{}; read[i]->Unmap(0,&none); }
+                if (FAILED(i.read->Map(0,nullptr,&data))) break;
+                fwrite(data,1,size_t(i.size),f);
+                D3D12_RANGE none{}; i.read->Unmap(0,&none);
             }
             fclose(f);
         }
-        recorded=0;
+        items.clear();
+        fence=0;
     }
 };
-inline TraceOutputs traceOutputs;
+inline FrameDump frameDump;
 }

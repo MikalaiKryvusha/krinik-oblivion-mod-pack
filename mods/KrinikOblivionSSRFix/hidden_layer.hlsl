@@ -22,13 +22,13 @@ float models(float4 p:SV_Position):SV_Depth
 // Step 3. The covered pixels hold the shaded world until the models are drawn again. The depth test against the world
 // depth of step 1 selects them.
 Texture2D<float4> Color[8]:register(t0);
-struct Kept { float4 c0:SV_Target0,c1:SV_Target1,c2:SV_Target2,c3:SV_Target3,c4:SV_Target4,c5:SV_Target5,c6:SV_Target6,c7:SV_Target7; };
+struct Kept { float4 c0:SV_Target0,c1:SV_Target1,c2:SV_Target2,c3:SV_Target3,c4:SV_Target4,c5:SV_Target5; };
 Kept keep(float4 p:SV_Position)
 {
     const uint3 at=uint3(p.xy,0);
     Kept k;
     k.c0=Color[0].Load(at); k.c1=Color[1].Load(at); k.c2=Color[2].Load(at); k.c3=Color[3].Load(at);
-    k.c4=Color[4].Load(at); k.c5=Color[5].Load(at); k.c6=Color[6].Load(at); k.c7=Color[7].Load(at);
+    k.c4=Color[4].Load(at); k.c5=Color[5].Load(at);
     return k;
 }
 // Step 4. The motion of the models returns, and the covered pixels no longer count as Nanite.

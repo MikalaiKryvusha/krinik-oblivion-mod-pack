@@ -4,7 +4,7 @@
 // The game records on several threads and out of order. An observer therefore never decides about a frame. It only sends
 // marked depth draws to the hidden layer, repeats ordinary color draws there, and replaces two inputs of the water trace.
 // The submission joins the notes in the order the GPU will see. Everything else passes unchanged.
-#include "hidden_layer.hpp"
+#include "hidden_light.hpp"
 #include "world_depth.hpp"
 #ifdef SSR_DIAGNOSTIC
 #include "diagnostics.hpp"
@@ -24,7 +24,7 @@ using List=ID3D12GraphicsCommandList;
 using Pipeline=ID3D12PipelineState;
 // Reserved custom stencil value of the first-person models. The game's own objects use 0 in the inspected scenes.
 constexpr UINT marker=243;
-constexpr UINT traceInputs=15,sceneDepthInput=1,pyramidInput=8,historyDepthInput=14;
+constexpr UINT traceInputs=15,sceneDepthInput=1,velocityInput=3,pyramidInput=8,historyColorInput=11,historyDepthInput=14;
 
 struct Stats {
     std::atomic<UINT64> traces{0},replaced{0},unresolved{0},waiting{0},mismatched{0};   // water trace
@@ -35,6 +35,7 @@ inline Stats stats;
 inline std::atomic<UINT64> epoch{1};          // submitted frames
 inline std::atomic<UINT64> lastTrace{0};      // epoch of the last recorded water trace
 inline std::atomic<UINT64> traceSize{0};      // width and height of its depth
+inline std::atomic<ID3D12Resource*> historyColor{nullptr};   // the finished color of the last frame, input of the trace
 inline std::atomic<Layer*> active{nullptr};   // set by the submission while the frame order is the inspected one
 
 class Clock {
@@ -208,6 +209,7 @@ struct Note {
     bool fixed=false;                         // the list holds more than draws and cannot move
     bool shaded=false;                        // Nanite color draws
     ID3D12Resource* traced=nullptr; Target* target=nullptr;
+    ID3D12Resource* finished=nullptr;         // source of the copy into the color history
     std::vector<Change> changes;
 };
 class Notes {
@@ -274,7 +276,7 @@ public:
         std::unique_lock hold(lock);
         if (!wake.wait_for(hold,std::chrono::milliseconds(period),[&]{ return wantTarget || wantLayer; })) return;
         const auto begin=GetTickCount64();
-        if (!started && !failed) { started=lists.start(device.Get()) && layers.start(device.Get()) && world.start(device.Get()); failed=!started; }
+        if (!started && !failed) { started=lists.start(device.Get()) && layers.start(device.Get()) && light.start(device.Get()) && world.start(device.Get()); failed=!started; }
         const bool first=wantLayer;
         const Layout l=layout;
         const auto d=depth,p=pyramid;
@@ -297,9 +299,6 @@ struct Recording {
     List* stencilList; UINT stencil; bool fresh,marking;
     List* indexList; UINT64 index;
     List* busyList;                           // holds a transition or a clear since its reset
-#ifdef SSR_DIAGNOSTIC
-    List* traced; ID3D12Resource* outputs[2];
-#endif
 };
 inline thread_local Recording here{};
 // A layer above the runtime can forward to the same entry point. Only the outer call carries the game's objects.
@@ -317,16 +316,13 @@ SSR_ORIGINAL(void,SetRenderTargets,List*,UINT,const CPU*,BOOL,const CPU*);
 SSR_ORIGINAL(void,SetIndexBuffer,List*,const D3D12_INDEX_BUFFER_VIEW*);
 SSR_ORIGINAL(void,DrawIndexed,List*,UINT,UINT,UINT,INT,UINT);
 SSR_ORIGINAL(void,ResourceBarrier,List*,UINT,const D3D12_RESOURCE_BARRIER*);
+SSR_ORIGINAL(void,CopyResource,List*,ID3D12Resource*,ID3D12Resource*);
 SSR_ORIGINAL(void,ClearTarget,List*,CPU,const FLOAT*,UINT,const D3D12_RECT*);
 SSR_ORIGINAL(void,ClearDepth,List*,CPU,D3D12_CLEAR_FLAGS,FLOAT,UINT8,UINT,const D3D12_RECT*);
 SSR_ORIGINAL(void,CopyDescriptors,ID3D12Device*,UINT,const CPU*,const UINT*,UINT,const CPU*,const UINT*,D3D12_DESCRIPTOR_HEAP_TYPE);
 SSR_ORIGINAL(HRESULT,CreateCompute,ID3D12Device*,const D3D12_COMPUTE_PIPELINE_STATE_DESC*,REFIID,void**);
 SSR_ORIGINAL(HRESULT,CreateGraphics,ID3D12Device*,const D3D12_GRAPHICS_PIPELINE_STATE_DESC*,REFIID,void**);
 SSR_ORIGINAL(HRESULT,CreateStream,ID3D12Device2*,const D3D12_PIPELINE_STATE_STREAM_DESC*,REFIID,void**);
-#ifdef SSR_DIAGNOSTIC
-SSR_ORIGINAL(void,CreateWritableView,ID3D12Device*,ID3D12Resource*,ID3D12Resource*,const D3D12_UNORDERED_ACCESS_VIEW_DESC*,CPU);
-SSR_ORIGINAL(void,ExecuteIndirect,List*,ID3D12CommandSignature*,UINT,ID3D12Resource*,UINT64,ID3D12Resource*,UINT64);
-#endif
 #undef SSR_ORIGINAL
 
 inline HRESULT STDMETHODCALLTYPE onCreateCompute(ID3D12Device* d,const D3D12_COMPUTE_PIPELINE_STATE_DESC* desc,REFIID id,void** out) {
@@ -347,13 +343,16 @@ inline HRESULT STDMETHODCALLTYPE onCreateStream(ID3D12Device2* d,const D3D12_PIP
 
 inline bool flat(const D3D12_RESOURCE_DESC& d) { return d.Dimension==D3D12_RESOURCE_DIMENSION_TEXTURE2D && d.SampleDesc.Count==1 && d.DepthOrArraySize==1; }
 inline bool depthTexture(const D3D12_RESOURCE_DESC& d) { return flat(d) && d.Format==DXGI_FORMAT_R32G8X24_TYPELESS && (d.Flags&D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL); }
+inline bool colorTexture(const D3D12_RESOURCE_DESC& d) {
+    return flat(d) && d.MipLevels==1 && (d.Format==DXGI_FORMAT_R16G16B16A16_FLOAT || d.Format==DXGI_FORMAT_R16G16B16A16_TYPELESS || d.Format==DXGI_FORMAT_R11G11B10_FLOAT);
+}
 inline bool pyramidTexture(const D3D12_RESOURCE_DESC& d) { return flat(d) && d.MipLevels>=4 && (d.Flags&D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS); }
 inline void STDMETHODCALLTYPE onCreateShaderView(ID3D12Device* d,ID3D12Resource* r,const D3D12_SHADER_RESOURCE_VIEW_DESC* desc,CPU h) {
     rawShaderView(d,r,desc,h);
     bool wanted=false;
     if (r && desc && desc->ViewDimension==D3D12_SRV_DIMENSION_TEXTURE2D && !desc->Texture2D.MostDetailedMip && !desc->Texture2D.PlaneSlice) {
         const auto info=r->GetDesc();
-        wanted=depthTexture(info) || pyramidTexture(info);
+        wanted=depthTexture(info) || pyramidTexture(info) || colorTexture(info);
     }
     shaderViews.set(h,{r,desc?desc->Format:DXGI_FORMAT_UNKNOWN},wanted);
 }
@@ -453,6 +452,13 @@ inline void busy(List* s) {
     here.busyList=s;
     if (here.list==s && here.role==Role::color) notes.add(s,[](Note& x) { x.fixed=true; });
 }
+inline void STDMETHODCALLTYPE onCopyResource(List* s,ID3D12Resource* to,ID3D12Resource* from) {
+    Outer call;
+    originalCopyResource(s,to,from);
+    if (!call.first) return;
+    busy(s);
+    if (to && to==historyColor) notes.add(s,[&](Note& x) { x.finished=from; });
+}
 inline void STDMETHODCALLTYPE onClearTarget(List* s,CPU h,const FLOAT* c,UINT n,const D3D12_RECT* r) {
     Outer call;
     originalClearTarget(s,h,c,n,r);
@@ -515,41 +521,29 @@ inline bool replace(List* list,const CPU* from,CPU (&to)[traceInputs]) {
     if (!scene || !pyramid) { ++stats.unresolved; return false; }
     const auto depthInfo=scene->GetDesc(),pyramidInfo=pyramid->GetDesc();
     lastTrace=epoch.load(); traceSize=depthInfo.Width<<32|depthInfo.Height;
-    if (!active) return false;
+    historyColor=shaderViews.find(from[historyColorInput].ptr).resource;
+    const auto layer=active.load();
+    if (!layer || layer->layout.width!=depthInfo.Width || layer->layout.height!=depthInfo.Height) return false;
     if (!depthTexture(depthInfo) || !pyramidTexture(pyramidInfo)) { ++stats.unresolved; return false; }
     auto target=world.find(depthInfo,pyramidInfo);
     if (!target) { ++stats.waiting; preparation.request(scene,depthInfo,pyramidInfo); return false; }
     std::copy_n(from,traceInputs,to);
     to[sceneDepthInput]=target->depthView;
     to[pyramidInput]=target->pyramidView;
-    notes.add(list,[&](Note& n) { n.traced=scene; n.target=target; });
+    to[velocityInput]=layer->velocityView;
+    // The color belongs to the frame before. It is there once the layer has finished a frame.
+    if (layer->previousEpoch+2>epoch) to[historyColorInput]=layer->previousView;
+    notes.add(list,[&](Note& n) { n.traced=scene; n.target=target; n.layer=layer; });
     ++stats.replaced;
     return true;
 }
-#ifdef SSR_DIAGNOSTIC
-inline Views writableViews;
-inline void STDMETHODCALLTYPE onCreateWritableView(ID3D12Device* d,ID3D12Resource* r,ID3D12Resource* counter,const D3D12_UNORDERED_ACCESS_VIEW_DESC* desc,CPU h) {
-    originalCreateWritableView(d,r,counter,desc,h);
-    writableViews.set(h,{r,DXGI_FORMAT_UNKNOWN},r && r->GetDesc().Dimension==D3D12_RESOURCE_DIMENSION_TEXTURE2D);
-}
-inline void STDMETHODCALLTYPE onExecuteIndirect(List* s,ID3D12CommandSignature* sig,UINT n,ID3D12Resource* args,UINT64 at,ID3D12Resource* count,UINT64 countAt) {
-    originalExecuteIndirect(s,sig,n,args,at,count,countAt);
-    if (here.traced==s) { here.traced=nullptr; traceOutputs.copy(s,here.outputs); }
-}
-#endif
 inline void STDMETHODCALLTYPE onCopyDescriptors(ID3D12Device* d,UINT nd,const CPU* dest,const UINT* counts,UINT ns,const CPU* src,
                                                 const UINT* sizes,D3D12_DESCRIPTOR_HEAP_TYPE type) {
     // The engine copies the whole table right after it sets the pipeline of the trace.
     if (here.pass==Pass::trace && type==D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV && nd==1 && !sizes) {
-#ifdef SSR_DIAGNOSTIC
-        if (ns==2) for (UINT i=0;i<2;++i) here.outputs[i]=writableViews.find(src[i].ptr).resource;
-#endif
         if (ns==traceInputs && counts && counts[0]==traceInputs && src[sceneDepthInput].ptr==src[historyDepthInput].ptr) {
             CPU to[traceInputs];
             const auto list=here.pipelineList;
-#ifdef SSR_DIAGNOSTIC
-            here.traced=list;
-#endif
             here.pass=Pass::other;
             if (replace(list,src,to)) { originalCopyDescriptors(d,nd,dest,counts,ns,to,sizes,type); return; }
         }

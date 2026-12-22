@@ -105,6 +105,11 @@ public:
         d.Texture2D.MipLevels=1; d.Texture2D.PlaneSlice=plane;
         rawShaderView(device.Get(),r,&d,cpu(w,i));
     }
+    void write(const Work& w,UINT i,ID3D12Resource* r,DXGI_FORMAT format) {
+        D3D12_UNORDERED_ACCESS_VIEW_DESC d{};
+        d.Format=format; d.ViewDimension=D3D12_UAV_DIMENSION_TEXTURE2D;
+        device->CreateUnorderedAccessView(r,nullptr,&d,cpu(w,i));
+    }
     // Submission thread only. must: the picture depends on this work, so a full ring waits for the oldest list.
     bool begin(ID3D12CommandQueue* queue,Work& w,bool must) {
         auto& s=items[next];

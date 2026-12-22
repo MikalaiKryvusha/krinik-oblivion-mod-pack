@@ -23,6 +23,7 @@ bool entries(void* any,Entries& out) {
         out.setRenderTargets=reinterpret_cast<void*>(list->lpVtbl->OMSetRenderTargets);
         out.setIndexBuffer=reinterpret_cast<void*>(list->lpVtbl->IASetIndexBuffer);
         out.drawIndexed=reinterpret_cast<void*>(list->lpVtbl->DrawIndexedInstanced);
+        out.copyResource=reinterpret_cast<void*>(list->lpVtbl->CopyResource);
         out.clearTarget=reinterpret_cast<void*>(list->lpVtbl->ClearRenderTargetView);
         out.clearDepth=reinterpret_cast<void*>(list->lpVtbl->ClearDepthStencilView);
         out.resourceBarrier=reinterpret_cast<void*>(list->lpVtbl->ResourceBarrier);
@@ -34,8 +35,6 @@ bool entries(void* any,Entries& out) {
         out.createCompute=reinterpret_cast<void*>(device->lpVtbl->CreateComputePipelineState);
         out.createGraphics=reinterpret_cast<void*>(device->lpVtbl->CreateGraphicsPipelineState);
         out.createStream=reinterpret_cast<void*>(device->lpVtbl->CreatePipelineState);
-        out.createWritableView=reinterpret_cast<void*>(device->lpVtbl->CreateUnorderedAccessView);
-        out.executeIndirect=reinterpret_cast<void*>(list->lpVtbl->ExecuteIndirect);
     }
     if (queue) queue->lpVtbl->Release(queue);
     if (list) list->lpVtbl->Release(list);

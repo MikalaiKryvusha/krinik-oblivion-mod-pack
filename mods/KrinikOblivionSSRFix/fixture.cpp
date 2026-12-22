@@ -1,10 +1,12 @@
 // Offscreen stand. One small frame in the order of the game: depth, Nanite with culling, custom depth, colors, water trace.
 // Every visible texture must be bit for bit equal to the same frame without the module. The hidden layer must be equal to
-// a frame that never had the models. Any validation error fails the run.
+// a frame that never had the models. The light on the hidden world is compared with that frame too, within a tolerance.
+// Any validation error fails the run.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <functional>
@@ -45,7 +47,7 @@ static void(*counters)(UINT64*);
 // frames, ordered, models, hidden, broken, guessed, traces, replaced, unresolved, mismatched, waits, pending
 static std::vector<UINT64> count() { std::vector<UINT64> n(12); counters(n.data()); return n; }
 
-struct Passes { ComPtr<ID3D12PipelineState> land,moving,marked,visibility,cull,emit,emitLate,stencil,material,color,sky,nanite,naniteMoving,copyDepth,water,trace,other; } pass;
+struct Passes { ComPtr<ID3D12PipelineState> land,moving,marked,visibility,cull,emit,emitLate,stencil,material,color,sky,nanite,naniteMoving,copyDepth,water,lit,trace,other; } pass;
 
 static CPU at(ID3D12DescriptorHeap* h,UINT i,UINT s) { auto x=h->GetCPUDescriptorHandleForHeapStart(); x.ptr+=SIZE_T(i)*s; return x; }
 static void wait() { CHECK(queue->Signal(fence.Get(),++step)); CHECK(fence->SetEventOnCompletion(step,done)); if(WaitForSingleObject(done,10000)!=WAIT_OBJECT_0){puts("GPU timeout");exit(4);} }
@@ -84,20 +86,20 @@ struct Constants { float rect[4],depth[3],id,size[2],motion[2]; };
 struct Scene {
     UINT w,h,pw,ph,mips,frame=0;
     // depth[2], water, custom, material | visibility source and result | color, velocity, mask
-    ComPtr<ID3D12Resource> depth[2],water,custom,material,source,sourceDepth,vis,between,color[colorCount],velocity,mask,pyramid,out;
+    ComPtr<ID3D12Resource> depth[2],water,custom,material,source,sourceDepth,vis,between,color[colorCount],velocity,mask,pyramid,history,out;
     ComPtr<ID3D12DescriptorHeap> views,targets,depths;
-    UINT total=0; std::vector<UINT> offset;
-    enum { vDepth0,vDepth1,vWater,vVis,vMask,vSource,vPyramid,vNone,vOut,vVisOut };
+    UINT total=0,written=0; std::vector<UINT> offset;      // depth and pyramid, then motion and color of the trace
+    enum { vDepth0,vDepth1,vWater,vVis,vMask,vSource,vPyramid,vNone,vHistory,vVelocity,vAlbedo,vOut,vVisOut };
     Scene(UINT w_,UINT h_,UINT pw_,UINT ph_,UINT mips_):w(w_),h(h_),pw(pw_),ph(ph_),mips(mips_) {
         const auto D=D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL,R=D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,U=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
         for (auto* t:{depth,depth+1,std::addressof(water),std::addressof(custom),std::addressof(material)}) *t=texture(w,h,1,DXGI_FORMAT_R32G8X24_TYPELESS,D,DA);
         sourceDepth=texture(w,h,1,DXGI_FORMAT_R32_TYPELESS,D,DW); between=texture(w,h,1,DXGI_FORMAT_R32G8X24_TYPELESS,D3D12_RESOURCE_FLAG_NONE,D3D12_RESOURCE_STATE_COPY_DEST);
         source=texture(w,h,1,DXGI_FORMAT_R32G32_FLOAT,R,RT); vis=texture(w,h,1,DXGI_FORMAT_R32G32_FLOAT,U,UA);
         for (UINT i=0;i<colorCount;++i) color[i]=texture(w,h,1,colorFormat[i],R,SR);
-        velocity=texture(w,h,1,DXGI_FORMAT_R16G16B16A16_UNORM,R,CS); mask=texture(w,h,1,DXGI_FORMAT_R32_UINT,R,SR);
+        history=texture(w,h,1,colorFormat[0],R,SR); velocity=texture(w,h,1,DXGI_FORMAT_R16G16B16A16_UNORM,R,CS); mask=texture(w,h,1,DXGI_FORMAT_R32_UINT,R,SR);
         pyramid=texture(pw,ph,mips,DXGI_FORMAT_R16_FLOAT,U,CS);
         total=w*h; offset.push_back(0); for (UINT m=0;m<mips;++m) { offset.push_back(total); total+=std::max(pw>>m,1u)*std::max(ph>>m,1u); }
-        out=buffer(UINT64(total)*4,D3D12_HEAP_TYPE_DEFAULT,U,UA);
+        written=total+2*w*h; out=buffer(UINT64(written)*4,D3D12_HEAP_TYPE_DEFAULT,U,UA);
         views=heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,16); targets=heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,10); depths=heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,6);
         D3D12_DEPTH_STENCIL_VIEW_DESC dv{}; dv.Format=depthFormat; dv.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
         ID3D12Resource* ds[]={depth[0].Get(),depth[1].Get(),water.Get(),custom.Get(),material.Get()};
@@ -107,8 +109,8 @@ struct Scene {
         dev->CreateRenderTargetView(velocity.Get(),nullptr,rtv(5)); dev->CreateRenderTargetView(mask.Get(),nullptr,rtv(6)); dev->CreateRenderTargetView(source.Get(),nullptr,rtv(7));
         read_view(vDepth0,depth[0].Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS); read_view(vDepth1,depth[1].Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS);
         read_view(vWater,water.Get(),DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS); read_view(vVis,vis.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vMask,mask.Get(),DXGI_FORMAT_R32_UINT);
-        read_view(vSource,source.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vPyramid,pyramid.Get(),DXGI_FORMAT_R16_FLOAT,mips); read_view(vNone,nullptr,DXGI_FORMAT_R32_FLOAT);
-        D3D12_UNORDERED_ACCESS_VIEW_DESC u{}; u.ViewDimension=D3D12_UAV_DIMENSION_BUFFER; u.Buffer.NumElements=total; u.Buffer.StructureByteStride=4;
+        read_view(vSource,source.Get(),DXGI_FORMAT_R32G32_FLOAT); read_view(vPyramid,pyramid.Get(),DXGI_FORMAT_R16_FLOAT,mips); read_view(vNone,nullptr,DXGI_FORMAT_R32_FLOAT); read_view(vHistory,history.Get(),colorFormat[0]); read_view(vVelocity,velocity.Get(),DXGI_FORMAT_R16G16B16A16_UNORM); read_view(vAlbedo,color[3].Get(),colorFormat[3]);
+        D3D12_UNORDERED_ACCESS_VIEW_DESC u{}; u.ViewDimension=D3D12_UAV_DIMENSION_BUFFER; u.Buffer.NumElements=written; u.Buffer.StructureByteStride=4;
         dev->CreateUnorderedAccessView(out.Get(),nullptr,&u,view(vOut)); dev->CreateUnorderedAccessView(vis.Get(),nullptr,nullptr,view(vVisOut));
     }
     CPU view(UINT i) const { return at(views.Get(),i,viewStep); }
@@ -149,9 +151,9 @@ static void draw(List* l,Scene& s,const Box& b) {
 }
 static void whole(List* l,Scene& s,float z=0,float id=0) { Box b{0,0,float(s.w),float(s.h),z,0,0,UINT(id),63}; draw(l,s,b); }
 
-enum Step { sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sTrace,sCount };
+enum Step { sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sLight,sTrace,sFinish,sCount };
 struct Shape {
-    std::vector<std::vector<int>> calls{{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sTrace}};
+    std::vector<std::vector<int>> calls{{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
     std::vector<int> recorded{};              // order of recording, submission order when empty
     bool clearInColor=false,otherTrace=false,opaqueTrace=false,noNanite=false;
 };
@@ -236,11 +238,21 @@ static void record(int what,List* l,Scene& s,const World& w,const Shape& o) {
         if (w.water) { l->SetPipelineState(pass.water.Get()); l->OMSetStencilRef(1); Box b{0,float(s.h)*.7f,float(s.w),float(s.h),.02f,0,.02f,1,41}; draw(l,s,b); }
         barrier(l,s.water.Get(),DW,DA);
         break; }
+    // The light of the stand is three times the surface color, and the sky has a color of its own.
+    case sLight: {
+        barrier(l,s.color[0].Get(),SR,RT); const CPU t=s.rtv(0);
+        bind(l,s,pass.lit.Get(),{Scene::vAlbedo,now}); l->OMSetRenderTargets(1,&t,FALSE,nullptr); whole(l,s);
+        barrier(l,s.color[0].Get(),RT,SR);
+        break; }
     case sTrace: {
         const UINT in=o.opaqueTrace?now:Scene::vWater,none=Scene::vNone;
-        bind(l,s,o.otherTrace?pass.other.Get():pass.trace.Get(),{none,in,none,none,none,none,none,none,Scene::vPyramid,none,none,none,none,none,Scene::vWater},Scene::vOut);
+        bind(l,s,o.otherTrace?pass.other.Get():pass.trace.Get(),{none,in,none,Scene::vVelocity,none,none,none,none,Scene::vPyramid,none,none,Scene::vHistory,none,none,Scene::vWater},Scene::vOut);
         UINT c[5]={s.w,s.h,s.pw,s.ph,s.mips}; l->SetComputeRoot32BitConstants(2,5,c,0); l->Dispatch((std::max(s.w,s.pw)+7)/8,(std::max(s.h,s.ph)+7)/8,1);
         break; }
+    case sFinish:
+        barrier(l,s.color[0].Get(),SR,SRC); barrier(l,s.history.Get(),SR,D3D12_RESOURCE_STATE_COPY_DEST); l->CopyResource(s.history.Get(),s.color[0].Get());
+        barrier(l,s.history.Get(),D3D12_RESOURCE_STATE_COPY_DEST,SR); barrier(l,s.color[0].Get(),SRC,SR);
+        break;
     }
 }
 static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
@@ -256,8 +268,8 @@ static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
     struct Item { const char* name; ID3D12Resource* r; UINT plane; State state; };
     std::vector<Item> items{{"depth",s.depth[now].Get(),0,DA},{"stencil",s.depth[now].Get(),1,DA},{"water",s.water.Get(),0,DA},{"velocity",s.velocity.Get(),0,CS},{"mask",s.mask.Get(),0,SR},{"depth between the passes",s.between.Get(),0,D3D12_RESOURCE_STATE_COPY_DEST},{"stencil between the passes",s.between.Get(),1,D3D12_RESOURCE_STATE_COPY_DEST}};
     const char* names[]={"color0","color1","color2","color3","color4"}; for (UINT i=0;i<colorCount;++i) items.push_back({names[i],s.color[i].Get(),0,SR});
-    ID3D12Resource *hd=nullptr,*hc[8]{}; const char* hidden[]={"hidden color0","hidden color1","hidden color2","hidden color3","hidden color4","hidden velocity"};
-    if (const UINT n=hiddenLayer(&hd,hc)) { if (hd->GetDesc().Width==s.w) { shot.hidden=true; items.push_back({"hidden depth",hd,0,DW}); for (UINT i=0;i<=n;++i) items.push_back({hidden[i],hc[i],0,RT}); } }
+    ID3D12Resource *hd=nullptr,*hc[8]{}; const char* hidden[]={"hidden color0","hidden color1","hidden color2","hidden color3","hidden color4","world velocity","previous"};
+    if (const UINT n=hiddenLayer(&hd,hc)) { if (hd->GetDesc().Width==s.w) { shot.hidden=true; items.push_back({"hidden depth",hd,0,DW}); for (UINT i=0;i<n+2;++i) items.push_back({hidden[i],hc[i],0,i<n?RT:CS}); } }
     auto& r=*recorders[sCount]; CHECK(r.alloc->Reset()); CHECK(r.list->Reset(r.alloc.Get(),nullptr)); auto l=r.list.Get();
     std::vector<ComPtr<ID3D12Resource>> back; std::vector<D3D12_PLACED_SUBRESOURCE_FOOTPRINT> shapes;
     for (auto& i:items) {
@@ -267,7 +279,7 @@ static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
         D3D12_TEXTURE_COPY_LOCATION to{},from{}; to.pResource=back.back().Get(); to.Type=D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT; to.PlacedFootprint=f; from.pResource=i.r; from.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX; from.SubresourceIndex=i.plane;
         l->CopyTextureRegion(&to,0,0,0,&from,nullptr); barrier(l,i.r,SRC,i.state,i.plane);
     }
-    auto trace=buffer(UINT64(s.total)*4,D3D12_HEAP_TYPE_READBACK,D3D12_RESOURCE_FLAG_NONE,D3D12_RESOURCE_STATE_COPY_DEST);
+    auto trace=buffer(UINT64(s.written)*4,D3D12_HEAP_TYPE_READBACK,D3D12_RESOURCE_FLAG_NONE,D3D12_RESOURCE_STATE_COPY_DEST);
     barrier(l,s.out.Get(),UA,SRC); l->CopyResource(trace.Get(),s.out.Get()); barrier(l,s.out.Get(),SRC,UA);
     CHECK(l->Close()); ID3D12CommandList* one[]={l}; queue->ExecuteCommandLists(1,one); wait();
     const D3D12_RANGE none{};
@@ -277,7 +289,7 @@ static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
         for (UINT y=0;y<s.h;++y) memcpy(v.data()+size_t(y)*s.w*texel,static_cast<unsigned char*>(p)+size_t(y)*f.RowPitch,size_t(s.w)*texel);
         back[i]->Unmap(0,&none); shot.names.push_back(items[i].name); shot.data.push_back(std::move(v)); shot.size.push_back(texel);
     }
-    shot.trace.resize(s.total); void* p=nullptr; CHECK(trace->Map(0,nullptr,&p)); memcpy(shot.trace.data(),p,shot.trace.size()*4); trace->Unmap(0,&none);
+    shot.trace.resize(s.written); void* p=nullptr; CHECK(trace->Map(0,nullptr,&p)); memcpy(shot.trace.data(),p,shot.trace.size()*4); trace->Unmap(0,&none);
     return shot;
 }
 static void say(bool ok,const std::string& text) { failures+=!ok; printf("%s %s\n",ok?"PASS":"FAIL",text.c_str()); }
@@ -296,6 +308,10 @@ static Expected reference(Scene& s,World w,const Shape& o={}) {
     if (e.plain.hidden) say(false,"the module stays passive without marks");
     return e;
 }
+static float half(unsigned short h) {
+    const int e=(h>>10)&31; const float m=float(h&1023)/1024; const float v=e?ldexpf(1+m,e-15):ldexpf(m,-14); return h&0x8000?-v:v;
+}
+static const unsigned short* shorts(const Shot& s,const char* n) { return reinterpret_cast<const unsigned short*>(s.floats(n)); }
 static bool warm(Scene& s,const World& w) {
     for (int i=0;i<600;++i) { const auto before=count(); frame(s,w,{},false); if (count()[3]>before[3] && count()[7]>before[7]) return true; if (i>20) Sleep(5); }
     return false;
@@ -313,12 +329,22 @@ static void verify(const char* name,Scene& s,const Shot& got,const Expected& e,b
             if (depth[i]!=(model?bare[i]:1.f)) { say(false,std::string(name)+": hidden depth at "+std::to_string(i)+" is "+std::to_string(depth[i])+", expected "+std::to_string(model?bare[i]:1.f)); return; }
             if (model) want[i]=bare[i];
         }
-        for (const char* c:{"color0","color1","color2","color3","color4","velocity"}) {
+        for (const char* c:{"color1","color2","color3","color4"}) {
             size_t a=0,b=0; while (e.bare.names[a]!=c) ++a; while (got.names[b]!=std::string("hidden ")+c) ++b;
             const UINT t=e.bare.size[a]; size_t wrong=0,first=0;
             for (size_t i=0;i<n;++i) if (plain[i]!=bare[i] && memcmp(&e.bare.data[a][i*t],&got.data[b][i*t],t)) { if (!wrong) first=i; ++wrong; }
             if (wrong) { say(false,std::string(name)+": hidden "+c+" differs in "+std::to_string(wrong)+" of "+std::to_string(covered)+", first "+std::to_string(first)); return; }
         }
+        // Whole pictures for the trace. Motion is exact, light is learned from the visible surfaces.
+        const auto motion=reinterpret_cast<const UINT64*>(got.floats("world velocity")),motionPlain=reinterpret_cast<const UINT64*>(e.plain.floats("velocity")),motionBare=reinterpret_cast<const UINT64*>(e.bare.floats("velocity"));
+        for (size_t i=0;i<n;++i) if (motion[i]!=(plain[i]!=bare[i]?motionBare:motionPlain)[i]) { say(false,std::string(name)+": motion of the world at "+std::to_string(i)); return; }
+        const auto lit=shorts(got,"previous"),litPlain=shorts(e.plain,"color0"),litBare=shorts(e.bare,"color0"); float worst=0; size_t where=0;
+        for (size_t i=0;i<n;++i) for (UINT k=0;k<3;++k) {
+            const float have=half(lit[i*4+k]);
+            if (plain[i]==bare[i]) { if (lit[i*4+k]!=litPlain[i*4+k]) { say(false,std::string(name)+": finished color of a visible pixel at "+std::to_string(i)); return; } }
+            else if (covered<n) { const float want2=half(litBare[i*4+k]),off=std::fabs(have-want2)/(want2+2.f); if (off>worst) { worst=off; where=i; } }
+        }
+        if (worst>.04f) { say(false,std::string(name)+": light on the hidden world is off by "+std::to_string(worst)+" at "+std::to_string(where)+", "+std::to_string(half(lit[where*4]))+" for "+std::to_string(half(litBare[where*4]))); return; }
         UINT sw=s.w,sh=s.h; std::vector<float> below(want.begin(),want.begin()+n);
         for (UINT m=0;m<s.mips;++m) {
             const UINT lw=std::max(s.pw>>m,1u),lh=std::max(s.ph>>m,1u),w=std::min((sw+1)/2,lw),h=std::min((sh+1)/2,lh); std::vector<float> level(size_t(w)*h);
@@ -328,7 +354,12 @@ static void verify(const char* name,Scene& s,const Shot& got,const Expected& e,b
     }
     size_t wrong=0,first=0; for (UINT i=0;i<s.total;++i) if (got.trace[i]!=want[i]) { if (!wrong) first=i; ++wrong; }
     if (wrong) say(false,std::string(name)+": trace input differs in "+std::to_string(wrong)+", first "+std::to_string(first)+" got "+std::to_string(got.trace[first])+" want "+std::to_string(want[first]));
-    else say(true,std::string(name)+", covered pixels "+std::to_string(covered));
+    else {
+        // What the trace read of the motion and of the last finished color.
+        const auto v=shorts(active?got:e.plain,active?"world velocity":"velocity"),c=shorts(active?got:e.plain,active?"previous":"color0"); size_t bad=0;
+        for (size_t i=0;i<n;++i) bad+=std::fabs(got.trace[s.total+i]-v[i*4]/65535.f)>1e-6f || got.trace[s.total+n+i]!=half(c[i*4]);
+        say(!bad,std::string(name)+", covered pixels "+std::to_string(covered)+(bad?", wrong motion or color for the trace "+std::to_string(bad):""));
+    }
 }
 
 // fixture.exe checks validation. plain runs without the debug layer, the way the game does. warp uses the software adapter.
@@ -359,6 +390,8 @@ float material(V v):SV_Depth{uint m=M0[uint2(v.p.xy)];if(!m)discard;return float
 G nanite(V v){return shade(float(M0[uint2(v.p.xy)]&255),v.p.xy);}
 N naniteMoving(V v){G g=nanite(v);N n;n.a=g.a;n.b=g.b;n.c=g.c;n.d=g.d;n.e=g.e;n.v=float4(.5,.75,v.id/256,1);return n;}
 float copyDepth(V v):SV_Depth{return D0[uint2(v.p.xy)];}
+Texture2D<float4> C0:register(t0);
+float4 lit(V v):SV_Target{return D1[uint2(v.p.xy)]>0?float4(C0[uint2(v.p.xy)].rgb*3,1):float4(1,2,4,1);}
 )";
     const char compute[]=R"(
 cbuffer C:register(b0){uint W,H,PW,PH,Mips;}
@@ -369,7 +402,7 @@ Texture2D<float2> Source:register(t0); Texture2D<float> Scene:register(t1); RWTe
 )";
     const char tracing[]=R"(
 cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStructuredBuffer<float> O:register(u0);
-[numthreads(8,8,1)] void trace(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;uint base=W*H;for(uint m=0;m<Mips;++m){uint2 s=max(uint2(PW,PH)>>m,1);if(all(p<s))O[base+p.y*s.x+p.x]=T[8].Load(int3(p,m)).r;base+=s.x*s.y;}}
+[numthreads(8,8,1)] void trace(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;uint base=W*H;for(uint m=0;m<Mips;++m){uint2 s=max(uint2(PW,PH)>>m,1);if(all(p<s))O[base+p.y*s.x+p.x]=T[8].Load(int3(p,m)).r;base+=s.x*s.y;}if(p.x<W&&p.y<H){O[base+p.y*W+p.x]=T[3][p].r;O[base+W*H+p.y*W+p.x]=T[11][p].r;}}
 [numthreads(8,8,1)] void other(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;}
 )";
     auto compile=[](const char* text,const char* entry,const char* target) { ComPtr<ID3DBlob> b,e; if (FAILED(D3DCompile(text,strlen(text),nullptr,nullptr,nullptr,entry,target,D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&b,&e))) { printf("%s: %s\n",entry,e?static_cast<char*>(e->GetBufferPointer()):"?"); exit(2); } return b; };
@@ -400,7 +433,7 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
         D3D12_GRAPHICS_PIPELINE_STATE_DESC d{}; d.pRootSignature=root.Get(); d.VS={vs->GetBufferPointer(),vs->GetBufferSize()}; if (ps) d.PS={ps->GetBufferPointer(),ps->GetBufferSize()};
         d.PrimitiveTopologyType=D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE; d.SampleMask=UINT_MAX; d.SampleDesc.Count=1; d.RasterizerState.FillMode=D3D12_FILL_MODE_SOLID; d.RasterizerState.CullMode=D3D12_CULL_MODE_NONE; d.RasterizerState.DepthClipEnable=TRUE;
         for (auto& b:d.BlendState.RenderTarget) b.RenderTargetWriteMask=15;
-        d.DSVFormat=dsv; auto& x=d.DepthStencilState; x.DepthEnable=TRUE; x.DepthFunc=test; x.DepthWriteMask=write?D3D12_DEPTH_WRITE_MASK_ALL:D3D12_DEPTH_WRITE_MASK_ZERO; x.StencilEnable=stencil; x.StencilReadMask=x.StencilWriteMask=255;
+        d.DSVFormat=dsv; auto& x=d.DepthStencilState; x.DepthEnable=dsv!=DXGI_FORMAT_UNKNOWN; x.DepthFunc=test; x.DepthWriteMask=write?D3D12_DEPTH_WRITE_MASK_ALL:D3D12_DEPTH_WRITE_MASK_ZERO; x.StencilEnable=stencil; x.StencilReadMask=x.StencilWriteMask=255;
         x.FrontFace=x.BackFace={D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_REPLACE,ANY};
         d.NumRenderTargets=UINT(formats.size()); std::copy(formats.begin(),formats.end(),d.RTVFormats);
         if (!streamed) { CHECK(dev->CreateGraphicsPipelineState(&d,IID_PPV_ARGS(&out))); return; }
@@ -421,7 +454,7 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
     graphics(emitCode,GE,true,false,{DXGI_FORMAT_R32_UINT,V4},pass.emit,true); graphics(compile(hlsl,"stencil","ps_5_1"),ANY,false,true,{},pass.stencil); graphics(materialCode,ANY,true,false,{},pass.material,true);
     graphics(compile(hlsl,"color","ps_5_1"),EQ,false,true,five,pass.color); graphics(compile(hlsl,"color","ps_5_1"),GE,false,true,five,pass.sky);
     graphics(compile(hlsl,"nanite","ps_5_1"),EQ,false,false,five,pass.nanite); graphics(compile(hlsl,"naniteMoving","ps_5_1"),EQ,false,false,six,pass.naniteMoving);
-    graphics(compile(hlsl,"copyDepth","ps_5_1"),ANY,true,false,{},pass.copyDepth); graphics(nullptr,GE,true,true,{},pass.water);
+    graphics(compile(hlsl,"copyDepth","ps_5_1"),ANY,true,false,{},pass.copyDepth); graphics(nullptr,GE,true,true,{},pass.water); graphics(compile(hlsl,"lit","ps_5_1"),ANY,false,false,{colorFormat[0]},pass.lit,false,DXGI_FORMAT_UNKNOWN);
     auto computing=[&](ComPtr<ID3DBlob> cs,ComPtr<ID3D12PipelineState>& out,bool streamed) {
         D3D12_COMPUTE_PIPELINE_STATE_DESC d{}; d.pRootSignature=root.Get(); d.CS={cs->GetBufferPointer(),cs->GetBufferSize()};
         if (!streamed) { CHECK(dev->CreateComputePipelineState(&d,IID_PPV_ARGS(&out))); return; }
@@ -439,9 +472,9 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
     say(warm(s,view),"the layer becomes active");
     verify("bow over land, Nanite, a creature and the sky",s,frame(s,view),normal);
     verify("the other depth texture",s,frame(s,view),normal);
-    { Shape o; o.calls={{sPrologue,sLand,sMoving},{sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sTrace}}; verify("depth and Nanite depth in two calls",s,frame(s,view,o),normal); }
-    { Shape o; o.recorded={sTrace,sColor,sBetween,sNaniteMoving,sEmit,sSky,sMoving,sNanite,sCustom,sLand,sPrologue,sWater,sMask,sCull,sEndStencil,sEndMotion,sBegin}; verify("lists recorded out of order",s,frame(s,view,o),normal); }
-    { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sTrace}}; verify("the whole frame in one call",s,frame(s,view,o),normal); }
+    { Shape o; o.calls={{sPrologue,sLand,sMoving},{sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace},{sFinish}}; verify("depth and Nanite depth in two calls",s,frame(s,view,o),normal); }
+    { Shape o; o.recorded={sFinish,sTrace,sLight,sColor,sBetween,sNaniteMoving,sEmit,sSky,sMoving,sNanite,sCustom,sLand,sPrologue,sWater,sMask,sCull,sEndStencil,sEndMotion,sBegin}; verify("lists recorded out of order",s,frame(s,view,o),normal); }
+    { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater,sLight,sTrace,sFinish}}; verify("the whole frame in one call",s,frame(s,view,o),normal); }
     { Shape o; o.otherTrace=true; auto g=frame(s,view,o); say(std::equal(g.trace.begin(),g.trace.begin()+200*121,g.floats("water")),"another shader with the same table keeps its inputs"); }
     { Shape o; o.opaqueTrace=true; auto g=frame(s,view,o); say(std::equal(g.trace.begin(),g.trace.begin()+200*121,g.floats("depth")),"the opaque trace keeps its inputs"); }
     auto variant=[&](const char* name,const World& w,const Shape& o={}) { const auto e=reference(s,w); if (!warm(s,w)) { say(false,std::string(name)+": not active"); return; } verify(name,s,frame(s,w,o),e); };
@@ -460,7 +493,7 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
         const auto n=count(); std::string why; bool ok=true; for (int i=0;i<20;++i) ok=ok && same(frame(s,view,o),e.plain,why);
         say(ok,std::string(name)+(why.empty()?"":": "+why)); say(count()[3]==n[3],std::string(name)+" uses no layer"); warm(s,view);
     };
-    { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor},{sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sTrace}}; strange("model colors and Nanite colors in two calls",o); }
+    { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor},{sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}}; strange("model colors and Nanite colors in two calls",o); }
     { Shape o; o.clearInColor=true; strange("a clear inside the color list",o); }
     { Shape o; o.noNanite=true; strange("a frame without Nanite depth",o); }
     verify("the known order returns",s,frame(s,view),normal);
@@ -476,6 +509,27 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
         for (int i=0;i<300;++i) { const float x=path*float(i%50)/50-30; w=view; for (auto& b:w.models) { b.x0+=x; b.x1+=x; } frame(s,w,{},false); }
         const auto last=frame(s,w); say(count()[3]-n[3]==301,"three hundred frames of a moving model use the layer"); const auto e=reference(s,w); verify("the last of them",s,last,e);
     }
+#ifdef SSR_DIAGNOSTIC
+    {   // The dump of one frame has to hold the same bytes as the stand's own copies.
+        warm(s,view); DeleteFileW(L"FixtureFix.frame.bin"); wchar_t name[80]; swprintf_s(name,L"Local\\KrinikOblivionSSRFix.frame.%lu",GetCurrentProcessId());
+        HANDLE e=OpenEventW(EVENT_MODIFY_STATE,FALSE,name); say(e!=nullptr,"the dump can be requested"); if (e) { SetEvent(e); CloseHandle(e); }
+        const auto shot=frame(s,view); for (int i=0;i<3;++i) frame(s,view,{},false); Sleep(700);
+        FILE* f=nullptr; size_t found=0,equal=0;
+        if (!_wfopen_s(&f,L"FixtureFix.frame.bin",L"rb") && f) {
+            struct Head { std::string name; UINT w,h,pitch,format; UINT64 size; }; std::vector<Head> heads; char line[200];
+            while (fgets(line,200,f) && line[0]!='\n') { char n2[40]; Head x; if (sscanf_s(line,"%39s %u %u %u %u %llu",n2,40u,&x.w,&x.h,&x.pitch,&x.format,&x.size)==6) { x.name=n2; heads.push_back(x); } }
+            for (auto& x:heads) {
+                std::vector<unsigned char> v(size_t(x.size)); if (fread(v.data(),1,v.size(),f)!=v.size()) break;
+                const char* pairs[][2]={{"depth","depth"},{"velocity","velocity"},{"color1","color1"},{"world","hidden depth"},{"hidden1","hidden color1"},{"hidden4","hidden color4"},{"worldvelocity","world velocity"},{"finished","color0"},{"previous","previous"}};
+                for (auto& p:pairs) if (x.name==p[0]) for (size_t i=0;i<shot.names.size();++i) if (shot.names[i]==p[1]) {
+                    ++found; bool ok=true; const UINT t=shot.size[i]; for (UINT y=0;y<x.h;++y) ok=ok && !memcmp(&v[size_t(y)*x.pitch],&shot.data[i][size_t(y)*x.w*t],size_t(x.w)*t); equal+=ok; if (!ok) printf("differs: %s\n",p[0]);
+                }
+            }
+            fclose(f);
+        }
+        say(found==9 && equal==9,"the dump holds the frame, "+std::to_string(equal)+" of "+std::to_string(found)+" images");
+    }
+#endif
     const auto n=count();
     printf("frames %llu ordered %llu models %llu hidden %llu broken %llu guessed %llu traces %llu replaced %llu unresolved %llu mismatched %llu waits %llu pending %llu\n",n[0],n[1],n[2],n[3],n[4],n[5],n[6],n[7],n[8],n[9],n[10],n[11]);
     say(!n[5] && !n[8] && !n[9],"no guessed state, no unknown input");
