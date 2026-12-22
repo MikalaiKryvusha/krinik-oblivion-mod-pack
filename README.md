@@ -134,7 +134,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionTweaks | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. | 1.0.0 (10) | 22 Dec, 18:36 |
 | KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (3) | 22 Dec, 15:52 |
-| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. | 1.0.0 (10) | 22 Dec, 20:22 |
+| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. | 1.0.0 (11) | 22 Dec, 21:29 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. | 1.0.0 (1) | 21 Dec, 18:33 |
@@ -485,7 +485,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionTweaks | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. | 1.0.0 (10) | 22 дек, 18:36 |
 | KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (3) | 22 дек, 15:52 |
-| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. | 1.0.0 (10) | 22 дек, 20:22 |
+| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. | 1.0.0 (11) | 22 дек, 21:29 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. | 1.0.0 (1) | 21 дек, 18:33 |

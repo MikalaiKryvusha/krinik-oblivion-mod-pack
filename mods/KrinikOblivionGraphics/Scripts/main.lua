@@ -221,6 +221,48 @@ RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(
 RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) end))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
 
+-- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
+-- pack without the sliders would get it on every quality level. So once, at the start, the sliders that still hold their
+-- default take the number of the player's own level. Numbers of game 1.512, lowest level first, measured in the game.
+-- Shrubs 0 and Nanite 2 of the Low level lie outside the tracks, the nearest end stands for them as in follow().
+local levels = {
+    ["grass.DensityScale"]={"FoliageQuality","0.40","0.40","0.80","1.00"},
+    ["foliage.DensityScale"]={"FoliageQuality","0.10","0.40","0.80","1.00"},
+    ["grass.CullDistanceScale"]={"ViewDistanceQuality","0.80","0.80","1.00","1.00"},
+    ["r.ViewDistanceScale"]={"ViewDistanceQuality","0.20","0.50","0.80","1.00"},
+    ["r.Nanite.MaxPixelsPerEdge"]={"EffectsQuality","1.50","1.50","1.50","1.00"},
+    ["r.Shadow.DistanceScale"]={"ShadowQuality","0.60","0.70","0.85","1.00"},
+    ["r.Shadow.Virtual.SMRT.RayCountDirectional"]={"ShadowQuality","4","4","4","16"},
+}
+-- The mark lies among the saved settings and goes to the disk with them. Until then the next start repeats the step.
+local mark = "KrinikOblivionGraphics.Levels"
+local adopted = false
+local function adoptLevels()
+    if adopted then return end
+    local s=FindFirstOf("AltarGameUserSetting")
+    if not s or not s:IsValid() then return end
+    local saved,default=s.SavedSettings,s.DefaultSavedSettings
+    local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
+    if read(saved,mark) then adopted=true return end
+    local changes={}
+    for name,row in pairs(levels) do
+        local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
+        -- Not known yet, as on the very first start of the game. A later call decides.
+        if not level or not now then return end
+        local wanted=row[(tonumber(level) or 9)+2]
+        if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
+    end
+    for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
+    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 1"})
+    if #changes>0 then s:ApplyAltarCVARSettings(false) end
+    adopted=true
+    print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
+end
+local function adopt()
+    local ok,err=pcall(adoptLevels)
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+end
+
 local installed={}
 local function bind()
     for suffix,callback in pairs({[":SyncEditableText"]=syncLabel,[":SetSliderProperties"]=layout}) do
@@ -247,4 +289,6 @@ local function queue()
     end)
 end
 NotifyOnNewObject(asset,queue)
-ExecuteInGameThread(bind)
+ExecuteInGameThread(function() adopt() bind() end)
+-- For a player who starts the game for the first time: the levels are known at the latest in the world.
+RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",adopt)
