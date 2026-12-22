@@ -5,6 +5,7 @@
 // draws of the models go to a texture of the module. Nanite sees the bare world and shades it with its usual calls.
 //   split    keeps the depth of the covered pixels and puts the models into the scene depth, right after Nanite wrote it.
 //   restore  keeps the colors of the covered pixels before the engine draws the models over them.
+//   forget   gives up in a frame with an unexpected order. The picture of the game stays as it is.
 // Every pass that reads the scene afterwards finds the values of the original order.
 #include "gpu.hpp"
 #include "screen.h"
@@ -12,6 +13,7 @@
 #include "models.h"
 #include "keep.h"
 #include "restore.h"
+#include "forget.h"
 #include <memory>
 
 namespace ssr {
@@ -61,7 +63,7 @@ class HiddenLayers {
     static constexpr UINT maxLayers=4;
     ComPtr<ID3D12Device> device;
     ComPtr<ID3D12RootSignature> root;
-    ComPtr<ID3D12PipelineState> worldPass,modelPass;
+    ComPtr<ID3D12PipelineState> worldPass,modelPass,forgetPass;
     ComPtr<ID3D12DescriptorHeap> targets,depths;      // views of the engine's textures, rewritten for every step
     std::unique_ptr<Layer> items[maxLayers];
     std::atomic<UINT> ready{0};
@@ -137,7 +139,8 @@ public:
         auto& s=m.DepthStencilState;
         s.StencilEnable=TRUE; s.StencilReadMask=s.StencilWriteMask=0xff;
         s.FrontFace=s.BackFace={D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_KEEP,D3D12_STENCIL_OP_REPLACE,D3D12_COMPARISON_FUNC_ALWAYS};
-        return create(w,worldPass) && create(m,modelPass) && heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,2,targets) && heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,1,depths);
+        const auto f=pass({g_forget,sizeof(g_forget)},D3D12_COMPARISON_FUNC_ALWAYS,true);
+        return create(w,worldPass) && create(m,modelPass) && create(f,forgetPass) && heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV,2,targets) && heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV,1,depths);
     }
     // Entries are published once and never move or change, so readers need no lock.
     Layer* find(const Layout& layout) const {
@@ -216,6 +219,21 @@ public:
         b.add(l.modelDepth.Get(),0,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_DEPTH_WRITE);
         b.put(list);
         list->ClearDepthStencilView(l.modelDepthTarget,D3D12_CLEAR_FLAG_DEPTH,0,0,0,nullptr);
+    }
+    void forget(const Lists::Work& w,Layer& l,const Surface& material) {
+        auto list=w.list;
+        const auto read=D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,write=D3D12_RESOURCE_STATE_DEPTH_WRITE;
+        Barriers b;
+        lists.read(w,0,l.worldDepth.Get(),depthRead);
+        b.add(l.worldDepth.Get(),0,write,read); b.add(material.resource,all,material.state,write); b.put(list);
+        prepare(list,l);
+        list->SetGraphicsRootDescriptorTable(0,lists.gpu(w));
+        D3D12_DEPTH_STENCIL_VIEW_DESC dv{}; dv.Format=depthFormat; dv.ViewDimension=D3D12_DSV_DIMENSION_TEXTURE2D;
+        const CPU target=at(depths.Get(),0,depthStep);
+        rawDepthView(device.Get(),material.resource,&dv,target);
+        list->OMSetRenderTargets(0,nullptr,FALSE,&target);
+        triangle(list,forgetPass.Get(),0);
+        b.add(l.worldDepth.Get(),0,read,write); b.add(material.resource,all,write,material.state); b.put(list);
     }
     // The transitions also separate the engine's Nanite lists from its model lists inside one submission.
     void restore(const Lists::Work& w,Layer& l,const Surface* color,const Surface& velocity,const Surface& mask) {

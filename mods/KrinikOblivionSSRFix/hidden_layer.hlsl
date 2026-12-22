@@ -19,6 +19,13 @@ float models(float4 p:SV_Position):SV_Depth
     if (model<=0) discard;
     return model;
 }
+// Only when the frame takes another order than expected: the covered pixels lose their Nanite material, so nothing is
+// shaded over the models. 0 is no material.
+float forget(float4 p:SV_Position):SV_Depth
+{
+    if (SceneDepth[uint2(p.xy)]>=1) discard;
+    return 0;
+}
 // Step 3. The covered pixels hold the shaded world until the models are drawn again. The depth test against the world
 // depth of step 1 selects them.
 Texture2D<float4> Color[8]:register(t0);

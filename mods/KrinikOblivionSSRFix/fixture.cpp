@@ -303,9 +303,9 @@ static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
     return shot;
 }
 static void say(bool ok,const std::string& text) { failures+=!ok; printf("%s %s\n",ok?"PASS":"FAIL",text.c_str()); }
-// The first twelve images belong to the game.
-static bool same(const Shot& a,const Shot& b,std::string& why) {
-    for (size_t i=0;i<12;++i) if (a.data[i]!=b.data[i]) {
+// The first twelve images belong to the game. finished leaves out the two that are taken between the passes.
+static bool same(const Shot& a,const Shot& b,std::string& why,bool finished=false) {
+    for (size_t i=0;i<12;++i) if (a.data[i]!=b.data[i] && !(finished && a.names[i].find("between")!=std::string::npos)) {
         size_t n=0,first=0; for (size_t k=0;k<a.data[i].size();k+=a.size[i]) if (memcmp(&a.data[i][k],&b.data[i][k],a.size[i])) { if (!n) first=k/a.size[i]; ++n; }
         why=a.names[i]+": "+std::to_string(n)+" pixels differ, first "+std::to_string(first); return false;
     }
@@ -502,8 +502,9 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips;} Texture2D T[15]:register(t0); RWStr
     { World w=view; w.models={{-90,-90,-10,-10,.5f,0,0,40,4,.6f}}; const auto e=reference(s,w); say(warm(s,w),"a marked model outside the screen"); verify("nothing is covered",s,frame(s,w),e); }
     // Orders the module does not know keep the picture of the game.
     auto strange=[&](const char* name,const Shape& o) {
-        const auto e=reference(s,view,o); warm(s,view); frame(s,view,o,false);      // the first unknown frame may show the hidden world
-        const auto n=count(); std::string why; bool ok=true; for (int i=0;i<20;++i) ok=ok && same(frame(s,view,o),e.plain,why);
+        const auto e=reference(s,view,o); warm(s,view); std::string why; // Without Nanite depth the models return to the depth only before the colors. Known limit of one frame.
+        bool ok=same(frame(s,view,o),e.plain,why,o.noNanite); say(ok,std::string(name)+", the first frame"+(why.empty()?"":": "+why));
+        const auto n=count(); why.clear(); ok=true; for (int i=0;i<20;++i) ok=ok && same(frame(s,view,o),e.plain,why);
         say(ok,std::string(name)+(why.empty()?"":": "+why)); say(count()[3]==n[3],std::string(name)+" uses no layer"); warm(s,view);
     };
     { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor},{sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}}; strange("model colors and Nanite colors in two calls",o); }

@@ -28,7 +28,7 @@ constexpr UINT traceInputs=15,sceneDepthInput=1,velocityInput=3,pyramidInput=8,h
 
 struct Stats {
     std::atomic<UINT64> traces{0},replaced{0},unresolved{0},waiting{0},mismatched{0};   // water trace
-    std::atomic<UINT64> frames{0},ordered{0},models{0},hidden{0},broken{0},guessed{0};  // hidden layer
+    std::atomic<UINT64> frames{0},ordered{0},models{0},hidden{0},finished{0},broken{0},guessed{0};  // hidden layer
     Timing record,submit;                     // CPU ticks of QueryPerformanceCounter
     std::atomic<const char*> layer{"no frame yet"};                                     // what the last frame decided
     std::atomic<UINT64> formats{0};           // scene formats, one byte each: colors, velocity, mask
@@ -206,6 +206,7 @@ struct Note {
     Layer* layer=nullptr;
     ID3D12Resource* nanite=nullptr;           // scene depth that receives the Nanite depth here
     View velocity,mask;
+    ID3D12Resource* material=nullptr;         // depth that tells Nanite the material of a pixel
     ID3D12Resource* color=nullptr;            // scene depth of ordinary color draws
     View colors[maxColors]; UINT count=0;
     bool fixed=false;                         // the list holds more than draws and cannot move
@@ -499,6 +500,7 @@ inline void STDMETHODCALLTYPE onDrawIndexed(List* s,UINT n,UINT instances,UINT f
         notes.add(s,[&](Note& x) { x.nanite=here.depth; x.mask=mask; x.velocity=velocity; });
     } else if (here.pipelineList==s && here.pass==Pass::naniteMaterial) {
         materialDepths.learn(key(here.depth));
+        notes.add(s,[&](Note& x) { x.material=here.depth; });
     } else if (here.role==Role::custom && here.marking && here.indexList==s) {
         marks.learn(key(here.index,n,first,base));
     } else if (here.role==Role::depth && here.layer && here.indexList==s && marks.has(key(here.index,n,first,base))) {

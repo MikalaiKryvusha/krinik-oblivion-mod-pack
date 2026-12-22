@@ -46,6 +46,7 @@ class Submission {
         bool nanite=false,models=false,split=false,shaded=false,hidden=false,surveyed=false;
     } frame;
     View velocity,mask,surfaces[maxColors];
+    ID3D12Resource* material=nullptr;
     States states;
     std::vector<Note> found;
     std::vector<ID3D12CommandList*> out;
@@ -114,6 +115,15 @@ class Submission {
         frameDump.finish(lists.last()+1);
     }
 #endif
+    // The frame takes an order the module does not know. It keeps its picture, and the next frames use the original order.
+    void forget(ID3D12CommandQueue* queue) {
+        ++stats.broken;
+        State s=D3D12_RESOURCE_STATE_DEPTH_WRITE;                             // the game never moves it out of this state
+        states.get(material,0,s);
+        add(queue,layers.restoreCost,true,[&](const Lists::Work& w) { layers.forget(w,*frame.layer,{material,s}); });
+        frame.hidden=frame.split=frame.models=false;
+        good=0; active=nullptr;
+    }
     // Before the list that holds the water trace.
     void trace(ID3D12CommandQueue* queue,const Note& x) {
         auto& l=*x.layer;
@@ -144,7 +154,7 @@ class Submission {
         add(queue,light.finishCost,true,[&](const Lists::Work& w) {
             if (frame.surveyed && frame.layer==l) light.finish(w,*l,{color,s}); else light.copy(w,{color,s},l->previous.Get());
         });
-        l->previousEpoch=epoch.load();
+        l->previousEpoch=epoch.load(); ++stats.finished;
 #ifdef SSR_DIAGNOSTIC
         dumpPrevious(queue,*l);
 #endif
@@ -157,7 +167,7 @@ class Submission {
         now.width=size.Width; now.height=size.Height; now.colors=color.count;
         for (UINT i=0;i<color.count;++i) now.color[i]=color.colors[i].format;
         now.velocity=velocity.format; now.mask=mask.format;
-        for (auto r:{color.color,velocity.resource,mask.resource}) if (r) watched.learn(key(r));
+        for (auto r:{color.color,velocity.resource,mask.resource,material}) if (r) watched.learn(key(r));
         for (UINT i=0;i<color.count;++i) watched.learn(key(color.colors[i].resource));
         State s;
         bool known=velocity.resource && mask.resource && states.get(velocity.resource,0,s) && states.get(mask.resource,0,s) &&
@@ -198,8 +208,8 @@ public:
             if (color && frame.models && !frame.split) split(queue);          // the Nanite depth never came
             if (color && frame.split && !frame.hidden) {
                 if (int(i)<last && !x.fixed) { later.push_back(i); continue; }
-                if (int(i)<last || !frame.shaded) ++stats.broken;             // the next frames use the original order
                 restore(queue,x);
+                if (int(i)<last || !frame.shaded) forget(queue);              // Nanite colors may still come
             }
             if (x.target) trace(queue,x);
             out.push_back(from[i]);
@@ -208,7 +218,7 @@ public:
             frame.shaded=frame.shaded || x.shaded;
             if (x.nanite) {
                 ++epoch;
-                velocity=x.velocity; mask=x.mask;
+                velocity=x.velocity; mask=x.mask; if (x.material) material=x.material;
                 if (frame.models && frame.depth==x.nanite && !frame.split) split(queue); else frame={x.nanite};
                 frame.nanite=true;
             }
