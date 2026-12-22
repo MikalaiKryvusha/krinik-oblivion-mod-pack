@@ -115,4 +115,5 @@ LoopAsync(PERIOD_MS, function()
     return false
 end)
 
+require("KrinikStatus")
 log("loaded")

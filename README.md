@@ -1,5 +1,9 @@
 <a id="english"></a>
 
+> **0.5.0 development branch.** For the published mod pack 0.4.1 and launcher 0.5.1, see the [current installation guide](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#install-and-play). [KrinikOblivionDevTools](mods/KrinikOblivionDevTools/README.md) is an optional developer tool. The 0.4.0 instructions below are historical.
+>
+> **Ветка разработки 0.5.0.** Для установки сборки 0.4.1 и лаунчера 0.5.1 откройте [действующее руководство](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#как-установить). [KrinikOblivionDevTools](mods/KrinikOblivionDevTools/README.md) нужен для диагностики. Ниже сохранена инструкция к версии 0.4.0.
+
 [![The Imperial City on Lake Rumare](art/storefront/komp-cover.webp)](design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp)
 
 # Krinik Oblivion Mod Pack
