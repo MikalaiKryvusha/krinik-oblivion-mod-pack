@@ -2,7 +2,6 @@
 // Plan 140. Reconcile one *private*, completely initialized TES reference.
 // No native pointer is stored here. The owner of the synchronous TES call
 // must recheck the same observation at the write, without yielding.
-// A detached reference still owns resources. It is not an absent receipt.
 #include "birth_handoff.hpp"
 
 namespace komp::birth {
@@ -16,14 +15,23 @@ struct Binding {
 enum class Membership { unknown, missing, owned, conflict };
 struct Observation {
     // Independently recovered from the current allocation, not the request.
+    // Meaningful only while the body is owned. Freed memory is never read.
     Binding actual;
+    // The adapter's own record of the allocation. It is cleared before the
+    // native destructor starts, so a lost reply can never free twice.
+    Membership body;
     Membership map, process;
     bool settled; // previous writer has finished, no late completion
 };
-enum class Step { reconcile, insertForm, addProcess, withdrawForm, detached, registered };
+
+// destroy is one synchronous call on the TES thread: the engine's own
+// SetTemporary, which withdraws our map entry by number, then the deleting
+// destructor. A temporary form skips every removal by number, so nothing may
+// run between the two and no later cleanup of this body exists.
+enum class Step { reconcile, insertForm, addProcess, destroy, destroyed, registered };
 
 class Registration {
-    enum class Phase { initial, inserting, adding, withdrawing, detached, registered };
+    enum class Phase { initial, inserting, adding, destroying, destroyed, registered };
     const Binding binding_;
     Phase phase_{Phase::initial};
     bool cancelling_{};
@@ -39,7 +47,14 @@ public:
     // One decision for each new observation. Disagreement or uncertain
     // ownership never authorizes a write. Neither read scans the world.
     Step observe(const Observation& seen, bool cancel=false) noexcept {
-        if (seen.actual!=binding_) return Step::reconcile;
+        // Final. The number may already belong to somebody else.
+        if (phase_==Phase::destroyed) return Step::destroyed;
+        if (seen.body==Membership::missing) {
+            if (phase_!=Phase::destroying || !seen.settled) return Step::reconcile;
+            phase_=Phase::destroyed;
+            return Step::destroyed;
+        }
+        if (seen.body!=Membership::owned || seen.actual!=binding_) return Step::reconcile;
         cancelling_ |= cancel;
         if (!seen.settled) return Step::reconcile;
         const bool present=seen.map==Membership::owned;
@@ -50,8 +65,6 @@ public:
 
         if (phase_==Phase::registered)
             return present && listed ? Step::registered : Step::reconcile;
-        if (phase_==Phase::detached)
-            return !present && !listed ? Step::detached : Step::reconcile;
 
         // A lost response to an add is not a request to add a second node.
         if (listed) {
@@ -64,12 +77,8 @@ public:
         if (!present && phase_==Phase::adding) return Step::reconcile;
         if (present && phase_==Phase::initial) return Step::reconcile;
         if (cancelling_) {
-            if (present) {
-                phase_=Phase::withdrawing;
-                return Step::withdrawForm;
-            }
-            phase_=Phase::detached;
-            return Step::detached;
+            phase_=Phase::destroying;
+            return Step::destroy;
         }
         if (!present) {
             phase_=Phase::inserting;
