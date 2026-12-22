@@ -1,5 +1,5 @@
 const profiles = {
-  fixed: { name: 'Исправленная ваниль', note: 'Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.' },
+  fixed: { name: 'Исправленная ваниль', note: 'Исправляет ошибки игры и дополнений, сохраняя привычный игровой процесс.' },
   full: { name: 'Полная сборка Krinik Oblivion Mod Pack', note: 'Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.' },
 };
 
@@ -21,6 +21,8 @@ const status = `
 const install = '<button class="plate primary" type="button" data-action="install">Установить сборку</button>';
 const route = new URLSearchParams(location.search);
 const previewState = route.get('state');
+// Replay a known pair of releases for the next launcher's KUIPS comparison.
+const priorityDemo = ['notice', 'compact'].includes(route.get('priority'));
 const modes = [
   ['mods', 'Моды'],
   ['updates', 'Обновления'],
@@ -53,31 +55,44 @@ function choices(group) {
 
 function updateNotices({ packVersion, launcherVersion }) {
   const notices = [];
-  if (packVersion) notices.push(`
-    <li><p>Доступна новая версия сборки <strong>${packVersion}</strong></p>
-    <button class="plate" type="button" data-action="pack-update">Обновить сборку</button></li>`);
+  // Prototype 1.1.0. GitHub renders release headings without IDs.
+  // The interface picker sets the matching fragment on every language change.
+  const notes = tag => `<a class="release-notes" data-tag="${tag}" target="_blank" rel="noopener noreferrer">Что нового</a>`;
+  const waiting = priorityDemo && packVersion && launcherVersion;
+  if (packVersion && !waiting) notices.push(`
+    <li><p>Новая версия сборки <strong>${packVersion}</strong></p>
+    <button class="plate" type="button" data-action="pack-update">Обновить сборку</button>
+    ${notes('v' + packVersion)}</li>`);
   if (launcherVersion) notices.push(`
-    <li><p>Доступна новая версия лаунчера <strong>${launcherVersion}</strong></p>
-    <button class="plate" type="button" data-action="launcher-update">Обновить лаунчер</button></li>`);
+    <li><p>Новая версия лаунчера <strong>${launcherVersion}</strong></p>
+    <button class="plate" type="button" data-action="launcher-update">Обновить лаунчер</button>
+    ${notes('launcher-v' + launcherVersion)}</li>`);
+  if (waiting && route.get('priority') === 'notice') notices.push(`
+    <li class="pack-waiting">
+      <p>Новая версия сборки <strong>${packVersion}</strong></p>
+      <span class="update-requirement">Требуется обновление лаунчера</span>
+      ${notes('v' + packVersion)}
+    </li>`);
   return notices.length
     ? `<ul class="update-notices update-list" aria-label="Доступные обновления">${notices.join('')}</ul>`
     : '';
 }
 
 function stronghold() {
-  const installed = previewState === 'installed' || previewState === 'installed-updates';
+  const installed = priorityDemo || ['installed', 'installed-updates', 'pack-update'].includes(previewState);
   // Николай 2026-12-11 22:58 (кадр окна 0.2.0) и 22:59 «другие убирай»: у установленной сборки один расклад — «⚙ Настройки сборки» узкой
   // плашкой по центру над «Играть»; варианты «Две кнопки рядом» и «Играть и шестерёнка» сняты с листа.
   const playButton = '<button class="plate primary menu-play" type="button" data-action="play">Играть</button>';
   const settingsButton = '<button class="plate build-settings" type="button" data-action="setup">Настройки сборки</button>';
   const actionMenu = installed ? `<div class="rail menu-conan">${playButton}${settingsButton}</div>` : '';
-  const matchPackUpdate = previewState === 'installed-updates';
-  const hasLauncherUpdate = matchPackUpdate || previewState === 'launcher-update';
+  const matchPackUpdate = ['installed-updates', 'pack-update'].includes(previewState);
+  const hasLauncherUpdate = ['installed-updates', 'launcher-update'].includes(previewState);
+  const publishedExample = route.get('example') === 'published';
   return `
     <div class="stronghold-heading">
-      ${brand('0.3.0')}
-      ${updateNotices({ packVersion: installed && matchPackUpdate ? '0.4.0' : null,
-        launcherVersion: hasLauncherUpdate ? '0.4.0' : null })}
+      ${brand(priorityDemo && previewState === 'installed' ? '0.4.1' : publishedExample ? '0.3.0' : '0.4.0')}
+      ${updateNotices({ packVersion: matchPackUpdate ? (publishedExample ? '0.4.0' : '0.4.1') : null,
+        launcherVersion: hasLauncherUpdate ? (priorityDemo ? '0.4.1' : publishedExample ? '0.4.0' : '1.1.0') : null })}
     </div>
     <div class="stronghold-status">
       <div class="window-controls" aria-hidden="true">
@@ -85,7 +100,7 @@ function stronghold() {
         <span class="window-control"><span class="window-icon icon-minimize"></span></span>
         <span class="window-control"><span class="window-icon icon-close"></span></span>
       </div>
-      <p class="launcher-version">Лаунчер <span>0.3.0</span></p>
+      <p class="launcher-version">Лаунчер <span>${publishedExample ? '0.3.0' : hasLauncherUpdate ? '0.4.0' : priorityDemo ? '0.4.1' : '1.1.0'}</span></p>
     </div>
     ${actionMenu || `<div class="rail" aria-label="Установка и действия со сборкой">
       <div class="install-status${installed ? ' installed-status' : ''}">
@@ -182,7 +197,7 @@ const dialogTitle = dialog.querySelector('#dialog-title');
 const dialogBody = dialog.querySelector('#dialog-body');
 const preference = new WeakMap();
 const languageNames = { ru: 'Русский текст', en: 'Английский текст' };
-const voices = ['Оригинальная', 'SynthVoiceRu', 'Русская (вариант 2)'];
+const voices = ['Оригинальная', 'SynthVoiceRu'];
 
 const requestedScreen = route.get('screen');
 const focused = previews.find(({ id }) => id === requestedScreen);
@@ -195,7 +210,8 @@ for (const { id, name, content } of focused ? [focused] : previews) {
     <h1 class="preview-label">${name}</h1>
     <article class="launcher ${id}" data-screen="${id}" aria-label="KOMP · ${name}">${content}</article>`;
   const launcher = section.querySelector('.launcher');
-  preference.set(launcher, { pack: 'full', language: 'ru', voice: voices[1] });
+  preference.set(launcher, { pack: 'full', language: route.get('text') === 'en' ? 'en' : 'ru',
+    voice: route.get('voice') === 'original' ? voices[0] : voices[1] });
   previewRoot.append(section);
   if (id === 'stronghold' && previewState === 'install-progress') exampleInstall(launcher);
   if (id === 'stronghold' && previewState === 'download-progress')
@@ -209,7 +225,7 @@ const messages = {
   report: ['Отзыв', 'В лаунчере здесь открывается окно отзыва. Вы можете написать Кринику и по желанию собрать журналы игры.'],
   guide: ['Руководство', 'В лаунчере эта кнопка открывает руководство игрока.'],
   play: ['Запуск игры', 'Эта кнопка запускает Oblivion Remastered с установленной сборкой.'],
-  'pack-update': ['Обновление сборки', 'Доступна версия сборки 0.2.0.'],
+  'pack-update': ['Обновление сборки', 'Доступна версия сборки 0.4.1.'],
   'launcher-update': ['Обновление лаунчера', 'Доступна версия лаунчера 1.1.0.'],
 };
 
@@ -303,15 +319,14 @@ function showSummary(state, includeVoice = true) {
 
 function showSetup(launcher, installing = false, onPlan = null, available = null, folderPicker = null) {
   const state = preference.get(launcher);
-  // Николай 2026-12-11 22:30: в «Настройках сборки» — вариант, язык и «Удалить сборку». Озвучку задаёт вариант (полная русская — SynthVoiceRu),
-  // выбора озвучки нет нигде, как в окне 0.2.0 (native-preview.js передаёт onPlan, и chooseVoice там всегда ложно).
-  const chooseVoice = false;
+  // Standalone Stronghold mockup only. The older bridge still uses paired profiles.
+  const chooseVoice = launcher.matches('.stronghold') && !onPlan;
   dialogBody.innerHTML = `
     <form class="dialog-form">
       <label class="game-folder-label">Папка игры<span class="game-folder-field"><input name="gameFolder" type="text" spellcheck="false"><button type="button" class="folder-browse">Обзор…</button></span></label>
       <div class="preferences${chooseVoice ? '' : ' first-install-language'}">
-        <label>Язык сборки<span class="select-field"><select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></span></label>
-        ${chooseVoice ? `<label>Озвучка<select name="voice">${voices.map(voice => `<option>${voice}</option>`).join('')}</select></label>` : ''}
+        <label>${chooseVoice ? 'Язык текста' : 'Язык сборки'}<span class="select-field"><select name="language"><option value="ru">Русский</option><option value="en">Английский</option></select></span></label>
+        ${chooseVoice ? `<label>Озвучка<span class="select-field"><select name="voice"><option value="${voices[0]}">Английская (оригинал)</option><option value="${voices[1]}">Русская (SynthVoiceRu)</option></select></span></label>` : ''}
       </div>
       ${choices('dialog-pack')}
       <div class="dialog-buttons">
@@ -391,6 +406,14 @@ previewRoot.addEventListener('click', event => {
   if (!button) return;
   const launcher = button.closest('.launcher');
   const { action } = button.dataset;
+  if (priorityDemo && ['launcher-update', 'pack-update'].includes(action)) {
+    const next = new URL(location.href);
+    const pendingPack = previewState === 'installed-updates';
+    next.searchParams.set('state', pendingPack ? 'pack-update' : 'installed');
+    next.searchParams.set('ui', document.documentElement.lang);
+    location.assign(next);
+    return;
+  }
   if (action === 'setup') {
     showSetup(launcher);
   } else if (action === 'install' && launcher.matches('.stronghold')) {

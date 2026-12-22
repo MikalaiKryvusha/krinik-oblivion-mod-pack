@@ -9,9 +9,14 @@
   const toggle = picker.firstElementChild;
   const menu = picker.lastElementChild;
   const choices = [...menu.children];
-  const savedLanguage = localStorage.getItem('komp.interfaceLanguage');
+  const savedLanguage = new URLSearchParams(location.search).get('ui') || localStorage.getItem('komp.interfaceLanguage');
   let language = ['ru', 'en'].includes(savedLanguage) ? savedLanguage : (navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en');
   const labels = new Map(Object.entries({
+    'Требуется обновление лаунчера':'Launcher update required',
+    'Что нового':'What’s new', 'Язык текста':'Text language', 'Руководство':'Guide',
+    'Новая версия сборки':'New mod pack version', 'Новая версия лаунчера':'New launcher version',
+    'Английская (оригинал)':'English (original)', 'Русская (SynthVoiceRu)':'Russian (SynthVoiceRu)',
+    'Версия игры: 1.512.105.0 · билд 237883':'Game version: 1.512.105.0 · build 237883',
     'Лаунчер':'Launcher','Установить сборку':'Install mod pack','О сборке':'About','Отзыв':'Feedback','Играть':'Play',
     'Сборка ещё не опубликована.':'The mod pack has not been published yet.','Проверяем выпуски KOMP…':'Checking KOMP releases…',
     'Для этой версии игры пока нет выпуска.':'No release is available for this game version.','Для этого выпуска нужны файлы Deluxe.':'This release requires the Deluxe files.',
@@ -28,7 +33,7 @@
     'Установка сборки':'Install mod pack','Восстановить сборку':'Repair installation','Сменить папку':'Change folder',
     'Выбрать папку':'Select folder','Папка игры':'Game folder','Обзор…':'Browse…','Выберите копию игры':'Select a game installation',
     'Исправленная ваниль':'Fixed Vanilla','Полная сборка Krinik Oblivion Mod Pack':'Full Krinik Oblivion Mod Pack',
-    'Сохраняет привычный игровой процесс. Включает три патча: Unofficial Oblivion Remastered Patch 1.0.9, Unofficial Oblivion Remastered Patch Deluxe 1.0.2 и OblivionPerfFix 2.0.0.':'Keeps the original gameplay with the Unofficial Oblivion Remastered Patch 1.0.9, its Deluxe patch 1.0.2 and OblivionPerfFix 2.0.0.',
+    'Исправляет ошибки игры и дополнений, сохраняя привычный игровой процесс.':'Fixes bugs in the game and its expansions while keeping the original gameplay.',
     'Меняет игровой процесс, делает игру удобнее и даёт больше поводов исследовать живой мир Сиродила.':'Expands gameplay and gives you more freedom to explore Cyrodiil.',
     'Язык сборки':'Mod pack language','Английский':'English','Русский':'Russian','Озвучка':'Voices','Применить':'Apply',
     'Николай Кривуша':'Mikalai Kryvusha','Автор Krinik Oblivion Mod Pack':'Creator of Krinik Oblivion Mod Pack','Почта':'Email',
@@ -97,7 +102,18 @@
     toggle.firstElementChild.textContent = language.toUpperCase();
     toggle.setAttribute('aria-label',language === 'en' ? 'Interface language' : 'Язык интерфейса');
     choices.forEach(button => button.setAttribute('aria-checked', String(button.lang === language)));
-    renderNode(panel.closest('.stronghold'));
+    const root = panel.closest('.stronghold');
+    const heading = language === 'ru' ? 'Русский' : 'English';
+    for (const link of root.querySelectorAll('a.release-notes')) {
+      const url = new URL('https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/tag/' + link.dataset.tag);
+      url.hash = heading.toLowerCase() + ':~:text=' + heading;
+      link.href = url.href;
+      const pack = link.dataset.tag.startsWith('v');
+      const product = language === 'ru' ? (pack ? 'сборке' : 'лаунчере') : (pack ? 'the mod pack' : 'the launcher');
+      const version = link.closest('li').querySelector('strong').textContent;
+      link.setAttribute('aria-label', (language === 'ru' ? 'Что нового в ' : 'What’s new in ') + product + ' ' + version);
+    }
+    renderNode(root);
     renderNode(document.querySelector('#details'));
   }
   toggle.addEventListener('click',() => {

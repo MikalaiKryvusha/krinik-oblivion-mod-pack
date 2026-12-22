@@ -3,7 +3,7 @@
  "project": "KOMP",
  "description": "Лаунчер Krinik Oblivion Mod Pack для Oblivion Remastered.",
  "title": "Имперская застава · Старая бумага",
- "subtitle": "Окна оформлены в стиле старой бумаги. На экране первой установки видна кнопка «Установить сборку». Под названием расположена область уведомлений. Номера сборки на кадрах даны для примера.",
+ "subtitle": "Сначала обновите лаунчер. Сравните варианты А и Б слева. Справа показано окно после перезапуска. Номера версий приведены для примера.",
  "cover": "design/assets/KOMP_Wallpaper_1_v1_digitalart_4K_3840x2160.webp",
  "lang": "ru",
  "screen": {
@@ -15,9 +15,90 @@
   "format": "webp",
   "scale": 4,
   "details": false,
-  "out": "design/flow-map/screens-stronghold"
+  "out": "design/flow-map/screens-stronghold",
+  "locale": "ru-RU"
  },
  "screens": [
+  {
+   "id": "priority-a-ru",
+   "name": "А · Только лаунчер · RU",
+   "address": "?screen=stronghold&state=installed-updates&priority=compact&ui=ru",
+   "wait": "a.release-notes[href]",
+   "file": "design/flow-map/screens-stronghold/priority-a-ru.webp",
+   "note": "Игрок видит только обновление лаунчера. Можно сразу играть.",
+   "x": 380,
+   "y": 260
+  },
+  {
+   "id": "priority-b-ru",
+   "name": "Б · Обе версии · RU",
+   "address": "?screen=stronghold&state=installed-updates&priority=notice&ui=ru",
+   "wait": "a.release-notes[href]",
+   "file": "design/flow-map/screens-stronghold/priority-b-ru.webp",
+   "note": "Обновить можно только лаунчер. Ниже видны новая версия сборки и причина ожидания.",
+   "x": 1890,
+   "y": 260
+  },
+  {
+   "id": "priority-restart-ru",
+   "name": "После перезапуска · RU",
+   "address": "?screen=stronghold&state=pack-update&priority=notice&ui=ru",
+   "wait": "a.release-notes[href]",
+   "file": "design/flow-map/screens-stronghold/priority-restart-ru.webp",
+   "note": "Лаунчер проверил версии заново. Теперь можно обновить сборку.",
+   "x": 3400,
+   "y": 260
+  },
+  {
+   "id": "priority-current-ru",
+   "name": "Сборка обновлена · RU",
+   "address": "?screen=stronghold&state=installed&priority=notice&ui=ru",
+   "wait": ".menu-play",
+   "file": "design/flow-map/screens-stronghold/priority-current-ru.webp",
+   "note": "Игрок может запустить игру. Доступных обновлений нет.",
+   "x": 4910,
+   "y": 260
+  },
+  {
+   "id": "priority-a-en",
+   "name": "А · Только лаунчер · EN",
+   "address": "?screen=stronghold&state=installed-updates&priority=compact&ui=en",
+   "wait": "a.release-notes[href]",
+   "file": "design/flow-map/screens-stronghold/priority-a-en.webp",
+   "note": "Игрок видит только обновление лаунчера. Можно сразу играть.",
+   "x": 380,
+   "y": 1848
+  },
+  {
+   "id": "priority-b-en",
+   "name": "Б · Обе версии · EN",
+   "address": "?screen=stronghold&state=installed-updates&priority=notice&ui=en",
+   "wait": "a.release-notes[href]",
+   "file": "design/flow-map/screens-stronghold/priority-b-en.webp",
+   "note": "Обновить можно только лаунчер. Ниже видны новая версия сборки и причина ожидания.",
+   "x": 1890,
+   "y": 1848
+  },
+  {
+   "id": "priority-restart-en",
+   "name": "После перезапуска · EN",
+   "address": "?screen=stronghold&state=pack-update&priority=notice&ui=en",
+   "wait": "a.release-notes[href]",
+   "file": "design/flow-map/screens-stronghold/priority-restart-en.webp",
+   "note": "Лаунчер проверил версии заново. Теперь можно обновить сборку.",
+   "x": 3400,
+   "y": 1848
+  },
+  {
+   "id": "priority-current-en",
+   "name": "Сборка обновлена · EN",
+   "address": "?screen=stronghold&state=installed&priority=notice&ui=en",
+   "wait": ".menu-play",
+   "file": "design/flow-map/screens-stronghold/priority-current-en.webp",
+   "note": "Игрок может запустить игру. Доступных обновлений нет.",
+   "x": 4910,
+   "y": 1848
+  },
   {
    "id": "stronghold-home",
    "name": "Первая установка",
@@ -26,12 +107,12 @@
    "note": "Кнопка «Установить сборку» внизу справа. Слева внизу «О сборке», «Руководство» и «Отзыв».",
    "file": "design/flow-map/screens-stronghold/stronghold-home.webp",
    "x": 380,
-   "y": 260
+   "y": 5024
   },
   {
    "id": "stronghold-install",
-   "name": "Язык сборки и вариант установки",
-   "address": "?screen=stronghold",
+   "name": "Установка · русский текст и английская речь",
+   "address": "?screen=stronghold&voice=original&ui=ru",
    "wait": "[data-screen=stronghold]",
    "steps": [
     {
@@ -39,10 +120,10 @@
      "wait": "#details[open]"
     }
    ],
-   "note": "В окне установки выбирают папку игры, язык сборки и вариант: «Исправленная ваниль» или «Полная сборка Krinik Oblivion Mod Pack». Озвучку задаёт вариант.",
+   "note": "Язык окна, текст игры и голоса задаются независимо.",
    "file": "design/flow-map/screens-stronghold/stronghold-install.webp",
    "x": 1890,
-   "y": 260
+   "y": 5024
   },
   {
    "id": "stronghold-download-progress",
@@ -52,7 +133,7 @@
    "note": "Пример показаний при загрузке. Игрок видит объём, скорость и время.",
    "file": "design/flow-map/screens-stronghold/stronghold-download-progress.webp",
    "x": 3400,
-   "y": 260
+   "y": 5024
   },
   {
    "id": "stronghold-install-progress",
@@ -62,7 +143,7 @@
    "note": "После выбора варианта и языка окно выбора закрывается. На главном экране видны операция и ход установки.",
    "file": "design/flow-map/screens-stronghold/stronghold-install-progress.webp",
    "x": 4910,
-   "y": 260
+   "y": 5024
   },
   {
    "id": "stronghold-installed",
@@ -72,12 +153,12 @@
    "note": "«Играть» внизу справа, над ней по центру узкая плашка «Настройки сборки», как в окне 0.2.0.",
    "file": "design/flow-map/screens-stronghold/stronghold-installed.webp",
    "x": 380,
-   "y": 4644
+   "y": 9408
   },
   {
    "id": "stronghold-settings",
-   "name": "Настройки сборки",
-   "address": "?screen=stronghold&state=installed",
+   "name": "Настройки · английский текст и русская речь",
+   "address": "?screen=stronghold&state=installed&text=en&ui=ru",
    "wait": "[data-screen=stronghold]",
    "steps": [
     {
@@ -85,10 +166,10 @@
      "wait": "#details[open]"
     }
    ],
-   "note": "Папка игры, язык и вариант сборки. «Удалить сборку» стоит слева, «Применить» справа.",
+   "note": "Игрок меняет озвучку или текст и нажимает «Применить».",
    "file": "design/flow-map/screens-stronghold/stronghold-settings.webp",
    "x": 1890,
-   "y": 4644
+   "y": 9408
   },
   {
    "id": "stronghold-remove",
@@ -108,17 +189,17 @@
    "note": "Один вопрос, по умолчанию «Нет». После удаления лаунчер остаётся открытым и предлагает «Установить сборку».",
    "file": "design/flow-map/screens-stronghold/stronghold-remove.webp",
    "x": 3400,
-   "y": 4644
+   "y": 9408
   },
   {
    "id": "stronghold-installed-updates",
-   "name": "Обновления после установки",
-   "address": "?screen=stronghold&state=installed-updates",
-   "wait": "[data-screen=stronghold]",
-   "note": "Плашки обновления сборки и лаунчера находятся слева, «Настройки сборки» стоит над кнопкой «Играть».",
+   "name": "Оба обновления · RU",
+   "address": "?screen=stronghold&state=installed-updates&ui=ru",
+   "wait": "a.release-notes[href]",
+   "note": "Под кнопкой обновления открывается русское описание именно этого выпуска в браузере. Загрузка не начинается.",
    "file": "design/flow-map/screens-stronghold/stronghold-installed-updates.webp",
    "x": 380,
-   "y": 5852
+   "y": 3436
   },
   {
    "id": "stronghold-about",
@@ -134,7 +215,7 @@
    "note": "Почта автора и два полных адреса GitHub.",
    "file": "design/flow-map/screens-stronghold/stronghold-about.webp",
    "x": 380,
-   "y": 1848
+   "y": 6612
   },
   {
    "id": "stronghold-language",
@@ -150,7 +231,7 @@
    "note": "Список языков, как в окне 0.2.0: тёмная плашка с золотой каймой, текущий язык отмечен золотой полосой слева.",
    "file": "design/flow-map/screens-stronghold/stronghold-language.webp",
    "x": 1890,
-   "y": 1848
+   "y": 6612
   },
   {
    "id": "stronghold-feedback",
@@ -166,7 +247,7 @@
    "note": "Поле отзыва и одна кнопка «Написать письмо». В программе это своё окно Windows со значком сборки в заголовке; его закрывает «×» заголовка.",
    "file": "design/flow-map/screens-stronghold/stronghold-feedback.webp",
    "x": 3400,
-   "y": 1848
+   "y": 6612
   },
   {
    "id": "stronghold-feedback-sent",
@@ -186,7 +267,7 @@
    "note": "Почтовая программа открыла письмо Кринику: тема, текст игрока и архив журналов игры во вложении (Simple MAPI).",
    "file": "design/flow-map/screens-stronghold/stronghold-feedback-sent.webp",
    "x": 4910,
-   "y": 1848
+   "y": 6612
   },
   {
    "id": "stronghold-feedback-mailto",
@@ -206,17 +287,69 @@
    "note": "Почтовой программы с Simple MAPI нет: письмо открывается по ссылке mailto, а Проводник показывает выделенный архив журналов.",
    "file": "design/flow-map/screens-stronghold/stronghold-feedback-mailto.webp",
    "x": 4910,
-   "y": 3056
+   "y": 7820
   },
   {
    "id": "stronghold-launcher-update",
    "name": "Новая версия лаунчера",
    "address": "?screen=stronghold&state=launcher-update",
    "wait": "[data-screen=stronghold]",
-   "note": "Лаунчер можно обновить до установки сборки. Уведомление появляется под названием слева.",
+   "note": "До установки сборки можно прочитать, что изменилось в лаунчере, и обновить его отдельно.",
    "file": "design/flow-map/screens-stronghold/stronghold-launcher-update.webp",
+   "x": 4910,
+   "y": 3436
+  },
+  {
+   "id": "stronghold-updates-en",
+   "name": "Оба обновления · EN",
+   "address": "?screen=stronghold&state=installed-updates&ui=en",
+   "wait": "a.release-notes[href]",
+   "note": "Обе ссылки открывают раздел English, даже если игрок выбрал русский текст и озвучку.",
+   "file": "design/flow-map/screens-stronghold/stronghold-updates-en.webp",
+   "x": 1890,
+   "y": 3436
+  },
+  {
+   "id": "stronghold-pack-update",
+   "name": "Новая версия сборки",
+   "address": "?screen=stronghold&state=pack-update&ui=ru",
+   "wait": "a.release-notes[href]",
+   "note": "Доступно только обновление сборки. Пустого места для второй плашки нет.",
+   "file": "design/flow-map/screens-stronghold/stronghold-pack-update.webp",
+   "x": 3400,
+   "y": 3436
+  },
+  {
+   "id": "stronghold-install-en",
+   "name": "Установка · EN",
+   "address": "?screen=stronghold&voice=original&ui=en",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=install]",
+     "wait": "#details[open]"
+    }
+   ],
+   "note": "Английский интерфейс лаунчера. Русский текст и оригинальные голоса.",
+   "file": "design/flow-map/screens-stronghold/stronghold-install-en.webp",
    "x": 380,
-   "y": 7440
+   "y": 10996
+  },
+  {
+   "id": "stronghold-settings-en",
+   "name": "Настройки · EN",
+   "address": "?screen=stronghold&state=installed&text=en&ui=en",
+   "wait": "[data-screen=stronghold]",
+   "steps": [
+    {
+     "click": "button[data-action=setup]",
+     "wait": "#details[open]"
+    }
+   ],
+   "note": "Английский текст и русские голоса. Язык интерфейса не меняется.",
+   "file": "design/flow-map/screens-stronghold/stronghold-settings-en.webp",
+   "x": 1890,
+   "y": 10996
   }
  ],
  "links": [
@@ -269,9 +402,109 @@
    "from": "stronghold-feedback",
    "to": "stronghold-feedback-mailto",
    "label": "Нет почтовой программы с MAPI"
+  },
+  {
+   "from": "stronghold-installed-updates",
+   "to": "stronghold-updates-en",
+   "label": "RU → English"
+  },
+  {
+   "from": "priority-b-ru",
+   "to": "priority-restart-ru",
+   "label": "Обновить лаунчер"
+  },
+  {
+   "from": "priority-restart-ru",
+   "to": "priority-current-ru",
+   "label": "Обновить сборку"
+  },
+  {
+   "from": "priority-b-en",
+   "to": "priority-restart-en",
+   "label": "Update launcher"
+  },
+  {
+   "from": "priority-restart-en",
+   "to": "priority-current-en",
+   "label": "Update mod pack"
   }
  ],
  "layout": [
+  {
+   "name": "Сначала лаунчер · русский",
+   "places": [
+    [
+     "priority-a-ru",
+     0,
+     0
+    ],
+    [
+     "priority-b-ru",
+     1,
+     0
+    ],
+    [
+     "priority-restart-ru",
+     2,
+     0
+    ],
+    [
+     "priority-current-ru",
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Сначала лаунчер · английский",
+   "places": [
+    [
+     "priority-a-en",
+     0,
+     0
+    ],
+    [
+     "priority-b-en",
+     1,
+     0
+    ],
+    [
+     "priority-restart-en",
+     2,
+     0
+    ],
+    [
+     "priority-current-en",
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Предыдущий макет двух кнопок · для сравнения",
+   "places": [
+    [
+     "stronghold-installed-updates",
+     0,
+     0
+    ],
+    [
+     "stronghold-updates-en",
+     1,
+     0
+    ],
+    [
+     "stronghold-pack-update",
+     2,
+     0
+    ],
+    [
+     "stronghold-launcher-update",
+     3,
+     0
+    ]
+   ]
+  },
   {
    "name": "Первая установка",
    "places": [
@@ -344,20 +577,20 @@
      "stronghold-remove",
      2,
      0
-    ],
-    [
-     "stronghold-installed-updates",
-     0,
-     1
     ]
    ]
   },
   {
-   "name": "Обновление лаунчера",
+   "name": "Выбор языков · английское окно",
    "places": [
     [
-     "stronghold-launcher-update",
+     "stronghold-install-en",
      0,
+     0
+    ],
+    [
+     "stronghold-settings-en",
+     1,
      0
     ]
    ]
@@ -365,28 +598,43 @@
  ],
  "rows": [
   {
-   "name": "Первая установка",
+   "name": "Сначала лаунчер · русский",
    "y": 260,
    "height": 1208
   },
   {
-   "name": "Окна главного экрана",
+   "name": "Сначала лаунчер · английский",
    "y": 1848,
+   "height": 1208
+  },
+  {
+   "name": "Предыдущий макет двух кнопок · для сравнения",
+   "y": 3436,
+   "height": 1208
+  },
+  {
+   "name": "Первая установка",
+   "y": 5024,
+   "height": 1208
+  },
+  {
+   "name": "Окна главного экрана",
+   "y": 6612,
    "height": 2416
   },
   {
    "name": "Сборка установлена",
-   "y": 4644,
-   "height": 2416
+   "y": 9408,
+   "height": 1208
   },
   {
-   "name": "Обновление лаунчера",
-   "y": 7440,
+   "name": "Выбор языков · английское окно",
+   "y": 10996,
    "height": 1208
   }
  ],
  "sheet": {
   "width": 6540,
-  "height": 9148
+  "height": 12704
  }
 }
