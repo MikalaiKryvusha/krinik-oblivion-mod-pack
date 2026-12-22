@@ -44,8 +44,8 @@ static HANDLE done;
 static int failures=0;
 static UINT(*hiddenLayer)(ID3D12Resource**,ID3D12Resource**);
 static void(*counters)(UINT64*);
-// frames, ordered, models, hidden, broken, guessed, traces, replaced, unresolved, mismatched, waits, pending, far traces, far replaced
-static std::vector<UINT64> count() { std::vector<UINT64> n(14); counters(n.data()); return n; }
+// frames, ordered, models, hidden, broken, guessed, traces, replaced, unresolved, mismatched, waits, pending, far traces, far replaced, late, torn
+static std::vector<UINT64> count() { std::vector<UINT64> n(16); counters(n.data()); return n; }
 
 struct Passes { ComPtr<ID3D12PipelineState> land,moving,marked,visibility,cull,emit,emitLate,stencil,material,color,sky,nanite,naniteMoving,copyDepth,water,lit,decal,trace,distant,other; } pass;
 
@@ -156,7 +156,8 @@ enum Step { sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween,sDecals,sBegin,
 struct Shape {
     std::vector<std::vector<int>> calls{{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sDecals},{sBegin,sColor,sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
     std::vector<int> recorded{};              // order of recording, submission order when empty
-    bool clearInColor=false,otherTrace=false,opaqueTrace=false,opaqueFar=false,noNanite=false;
+    bool clearInColor=false,otherTrace=false,opaqueTrace=false,opaqueFar=false,noNanite=false,noMoving=false;
+    bool ahead=false;                         // two frames, the second one is recorded before the first one is submitted
 };
 struct Shot { std::vector<std::string> names; std::vector<std::vector<unsigned char>> data; std::vector<UINT> size; std::vector<float> trace; bool hidden=false;
     const float* floats(const char* n) const { for (size_t i=0;i<names.size();++i) if (names[i]==n) return reinterpret_cast<const float*>(data[i].data()); return nullptr; } };
@@ -226,6 +227,7 @@ static void record(int what,List* l,Scene& s,const World& w,const Shape& o) {
     case sMask: barrier(l,s.mask.Get(),SR,CS); barrier(l,s.mask.Get(),CS,SR); break;
     case sNanite: case sNaniteMoving: {
         const bool moving=what==sNaniteMoving; const CPU m=s.dsv(4);
+        if (moving && o.noMoving) break;
         if (moving) { colors[5]=colors[4]; colors[4]=s.rtv(5); }
         bind(l,s,moving?pass.naniteMoving.Get():pass.nanite.Get(),{Scene::vMask}); l->OMSetRenderTargets(moving?6:5,colors,FALSE,&m);
         // One draw per material over the whole screen. The material depth selects the pixels.
@@ -252,7 +254,7 @@ static void record(int what,List* l,Scene& s,const World& w,const Shape& o) {
         break; }
     case sTrace: {
         const UINT in=o.opaqueTrace?now:Scene::vWater,none=Scene::vNone;
-        bind(l,s,o.otherTrace?pass.other.Get():pass.trace.Get(),{none,in,none,Scene::vVelocity,none,none,none,none,Scene::vPyramid,none,none,Scene::vHistory,none,none,Scene::vWater},Scene::vOut);
+        bind(l,s,o.otherTrace?pass.other.Get():pass.trace.Get(),{none,in,none,Scene::vVelocity,none,none,none,none,Scene::vPyramid,none,none,Scene::vHistory,Scene::vHistory,none,Scene::vWater},Scene::vOut);
         UINT c[6]={s.w,s.h,s.pw,s.ph,s.mips,s.farAt}; l->SetComputeRoot32BitConstants(2,6,c,0); l->Dispatch((std::max(s.w,s.pw)+7)/8,(std::max(s.h,s.ph)+7)/8,1);
         // The far trace follows in the same list.
         const UINT at=o.opaqueTrace||o.opaqueFar?now:Scene::vWater;
@@ -269,12 +271,19 @@ static Shot frame(Scene& s,const World& w,const Shape& o={},bool keep=true) {
     static std::vector<std::unique_ptr<Recorder>> recorders;
     while (recorders.size()<sCount+1) recorders.push_back(std::make_unique<Recorder>());
     std::vector<int> order=o.recorded; if (order.empty()) for (auto& c:o.calls) order.insert(order.end(),c.begin(),c.end());
-    for (int what:order) { auto& r=*recorders[what]; CHECK(r.alloc->Reset()); CHECK(r.list->Reset(r.alloc.Get(),nullptr)); record(what,r.list.Get(),s,w,o); CHECK(r.list->Close()); }
+    static std::vector<std::unique_ptr<Recorder>> before;
+    while (before.size()<sCount) before.push_back(std::make_unique<Recorder>());
+    using Set=std::vector<std::unique_ptr<Recorder>>;
+    auto write=[&](Set& set) { for (int what:order) { auto& r=*set[what]; CHECK(r.alloc->Reset()); CHECK(r.list->Reset(r.alloc.Get(),nullptr)); record(what,r.list.Get(),s,w,o); CHECK(r.list->Close()); } };
+    auto send=[&](Set& set) { for (auto& c:o.calls) { std::vector<ID3D12CommandList*> l; for (int what:c) l.push_back(set[what]->list.Get()); queue->ExecuteCommandLists(UINT(l.size()),l.data()); } };
+    if (o.ahead) { write(before); ++s.frame; }
+    write(recorders);
+    if (o.ahead) send(before);
     // Another direct queue submits while the notes of this frame wait, the way frame generation presents.
     static ComPtr<ID3D12CommandQueue> second; static std::unique_ptr<Recorder> idle;
     if (!second) { D3D12_COMMAND_QUEUE_DESC q{}; CHECK(dev->CreateCommandQueue(&q,IID_PPV_ARGS(&second))); idle=std::make_unique<Recorder>(); }
     { ID3D12CommandList* one[]={idle->list.Get()}; second->ExecuteCommandLists(1,one); CHECK(second->Signal(fence.Get(),++step)); CHECK(fence->SetEventOnCompletion(step,done)); WaitForSingleObject(done,5000); }
-    for (auto& c:o.calls) { std::vector<ID3D12CommandList*> l; for (int what:c) l.push_back(recorders[what]->list.Get()); queue->ExecuteCommandLists(UINT(l.size()),l.data()); }
+    send(recorders);
     const UINT now=s.frame++&1;
     Shot shot;
     if (!keep) { wait(); return shot; }
@@ -332,7 +341,8 @@ static bool warm(Scene& s,const World& w) {
     patience=30;
     return false;
 }
-static void verify(const char* name,Scene& s,const Shot& got,const Expected& e,bool active=true) {
+// late: the motion of moving Nanite objects is not known yet in such a frame and stays zero. Everything else is exact.
+static void verify(const char* name,Scene& s,const Shot& got,const Expected& e,bool active=true,bool late=false) {
     std::string why; const size_t n=size_t(s.w)*s.h;
     if (!same(got,e.plain,why)) { say(false,std::string(name)+": visible "+why); return; }
     auto plain=e.plain.floats("depth"),bare=e.bare.floats("depth"),water=e.plain.floats("water");
@@ -353,7 +363,7 @@ static void verify(const char* name,Scene& s,const Shot& got,const Expected& e,b
         }
         // Whole pictures for the trace. Motion is exact, light is learned from the visible surfaces.
         const auto motion=reinterpret_cast<const UINT64*>(got.floats("world velocity")),motionPlain=reinterpret_cast<const UINT64*>(e.plain.floats("velocity")),motionBare=reinterpret_cast<const UINT64*>(e.bare.floats("velocity"));
-        for (size_t i=0;i<n;++i) if (motion[i]!=(plain[i]!=bare[i]?motionBare:motionPlain)[i]) { say(false,std::string(name)+": motion of the world at "+std::to_string(i)); return; }
+        for (size_t i=0;i<n;++i) if (motion[i]!=(plain[i]!=bare[i]?motionBare:motionPlain)[i] && !(late && !motion[i])) { say(false,std::string(name)+": motion of the world at "+std::to_string(i)); return; }
         const auto lit=shorts(got,"previous"),litPlain=shorts(e.plain,"color0"),litBare=shorts(e.bare,"color0"); float worst=0; size_t where=0;
         for (size_t i=0;i<n;++i) for (UINT k=0;k<3;++k) {
             const float have=half(lit[i*4+k]);
@@ -426,7 +436,7 @@ Texture2D<float2> Source:register(t0); Texture2D<float> Scene:register(t1); RWTe
 )";
     const char tracing[]=R"(
 cbuffer C:register(b0){uint W,H,PW,PH,Mips,Far;} Texture2D T[24]:register(t0); RWStructuredBuffer<float> O:register(u0);
-[numthreads(8,8,1)] void trace(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;uint base=W*H;for(uint m=0;m<Mips;++m){uint2 s=max(uint2(PW,PH)>>m,1);if(all(p<s))O[base+p.y*s.x+p.x]=T[8].Load(int3(p,m)).r;base+=s.x*s.y;}if(p.x<W&&p.y<H){O[base+p.y*W+p.x]=T[3][p].r;O[base+W*H+p.y*W+p.x]=T[14][p].r==T[1][p].r?T[11][p].r:-1;}}
+[numthreads(8,8,1)] void trace(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;uint base=W*H;for(uint m=0;m<Mips;++m){uint2 s=max(uint2(PW,PH)>>m,1);if(all(p<s))O[base+p.y*s.x+p.x]=T[8].Load(int3(p,m)).r;base+=s.x*s.y;}if(p.x<W&&p.y<H){O[base+p.y*W+p.x]=T[3][p].r;O[base+W*H+p.y*W+p.x]=T[14][p].r==T[1][p].r&&T[12][p].r==T[11][p].r?T[11][p].r:-1;}}
 [numthreads(8,8,1)] void distant(uint2 p:SV_DispatchThreadID){uint base=Far;if(p.x<PW&&p.y<PH)O[base+p.y*PW+p.x]=T[23].Load(int3(p,0)).r;base+=PW*PH;if(p.x<W&&p.y<H){uint i=base+p.y*W+p.x;O[i]=T[11][p].r==T[22][p].r?T[11][p].r:-1;O[i+W*H]=T[12][p].r;O[i+2*W*H]=T[21][p].r;}}
 [numthreads(8,8,1)] void other(uint2 p:SV_DispatchThreadID){if(p.x<W&&p.y<H)O[p.y*W+p.x]=T[1][p].r;}
 )";
@@ -525,12 +535,40 @@ cbuffer C:register(b0){uint W,H,PW,PH,Mips,Far;} Texture2D T[24]:register(t0); R
         const auto n=count(); why.clear(); ok=true; for (int i=0;i<20;++i) ok=ok && same(frame(s,view,o),e.plain,why);
         say(ok,std::string(name)+(why.empty()?"":": "+why)); say(count()[3]==n[3],std::string(name)+" uses no layer"); warm(s,view);
     };
-    { Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor},{sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}}; strange("model colors and Nanite colors in two calls",o); }
     { Shape o; o.clearInColor=true; strange("a clear inside the color list",o); }
     { Shape o; o.noNanite=true; strange("a frame without Nanite depth",o); }
+    // One frame of the game in a few hundred: a part of the Nanite colors comes one call later.
+    {   Shape o; o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite},{sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
+        auto late=[&](const char* name,const Shape& cut) {
+            for (int i=0;i<3;++i) frame(s,view,{},false);                   // the hidden surface of the frame before is complete
+            const auto n=count(); const auto g=frame(s,view,cut); const auto m=count(); std::string why; bool ok=same(g,normal.plain,why); say(ok,std::string(name)+" keeps the picture"+(ok?"":": "+why));
+            say(m[14]==n[14]+1 && m[4]==n[4],std::string(name)+" is a late frame, the layer stays"); verify(name,s,g,normal,true,true);
+            verify((std::string("the frame after ")+name).c_str(),s,frame(s,view),normal);
+        };
+        late("a part of the Nanite colors one call later",o);
+        o.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor},{sMask,sNanite,sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
+        late("all Nanite colors one call later",o);
+        // The frame before had fewer lists, so the cut is not noticed until the models are drawn.
+        { World few=view; few.nanite.resize(1); Shape one; one.noMoving=true; for (int i=0;i<3;++i) frame(s,few,one,false);
+          Shape cut; cut.calls={{sPrologue,sLand,sMoving,sCull,sEmit,sCustom,sBetween},{sBegin,sColor,sMask,sNanite},{sNaniteMoving,sEndMotion,sSky,sEndStencil,sWater},{sLight,sTrace,sFinish}};
+          const auto n=count(); const auto g=frame(s,view,cut); const auto m=count(); std::string why; const bool ok=same(g,normal.plain,why); say(ok && m[15]==n[15]+1,"a cut that was not expected keeps the picture"+(ok?std::string():": "+why)); }
+        // A long row of them ends the layer, one ordinary frame in between does not.
+        { const auto n=count(); for (int i=0;i<30;++i) frame(s,view,i%6==5?Shape{}:o,false); const auto m=count(); say(m[4]==n[4],"rows of five late frames keep the layer"); }
+        { const auto n=count(); for (int i=0;i<12;++i) frame(s,view,o,false); const auto m=count(); say(m[4]==n[4]+1,"nine late frames in a row end it"); }
+        warm(s,view); }
     verify("the known order returns",s,frame(s,view),normal);
     for (int i=0;i<3;++i) { World w=view; w.marked=false; frame(s,w,{},false); }
     { World w=view; w.marked=false; for (int i=0;i<12;++i) frame(s,w,{},false); verify("the original inputs return without marks",s,frame(s,w),normal,false); }
+    {   // The first frame of a returning layer has no finished color of the world yet. The water must not notice it.
+        bool found=false,ok=false;
+        for (int i=0;i<40 && !found;++i) { const auto n=count(); const auto g=frame(s,view); found=count()[3]>n[3]; if (found) ok=std::equal(g.floats("water"),g.floats("water")+200*121,g.trace.begin()) && std::equal(g.floats("water"),g.floats("water")+200*121,g.trace.begin()+s.farAt+s.pw*s.ph); }
+        say(found && ok,"the first frame of a returning layer leaves the water alone"); verify("the second one serves it",s,frame(s,view),normal);
+        // The same with the next frame already recorded while the layer was still off.
+        World w=view; w.marked=false; for (int i=0;i<12;++i) frame(s,w,{},false);
+        Shape o; o.ahead=true; auto n=count(); frame(s,view,o,false); const bool none=count()[3]==n[3];
+        n=count(); const auto g=frame(s,view); ok=count()[3]==n[3]+1 && std::equal(g.floats("water"),g.floats("water")+200*121,g.trace.begin()) && std::equal(g.floats("water"),g.floats("water")+200*121,g.trace.begin()+s.farAt+s.pw*s.ph);
+        say(none && ok,"a frame recorded ahead leaves the water alone too"); verify("the frame after it serves the water",s,frame(s,view),normal);
+    }
     {   // Another resolution and back.
         World w=view; for (auto* v:{&w.land,&w.nanite,&w.moving,&w.models}) for (auto& b:*v) { b.x0*=333.f/200; b.x1*=333.f/200; b.y0*=190.f/121; b.y1*=190.f/121; }
         const auto e=reference(big,w); say(warm(big,w),"another resolution becomes active"); verify("another resolution",big,frame(big,w),e);

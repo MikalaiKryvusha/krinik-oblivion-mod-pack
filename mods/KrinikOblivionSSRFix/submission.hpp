@@ -11,8 +11,13 @@
 //                                  model colors
 //   the rest                       the rest
 // The color lists move only inside one ExecuteCommandLists call and only when they hold nothing but draws.
+//
+// About one frame in a hundred the Nanite colors, or a part of them, come one call later. Nothing can move across calls.
+// Such a frame keeps the order of the game: the covered pixels leave the material depth, so the models stay on top. The
+// water still gets the hidden depth of this frame, with the surface of the hidden world from the frame before.
 #include "recording.hpp"
 #include "vtable.hpp"
+#include <utility>
 
 namespace ssr {
 // States of the watched textures between two command lists. Used by the submission thread only.
@@ -40,11 +45,14 @@ public:
 
 class Submission {
     static constexpr UINT settle=8;           // frames in the inspected order before the module changes anything
+    static constexpr UINT patience=8;         // late frames in a row before it gives up
     struct Frame {
         ID3D12Resource* depth=nullptr;
         Layer* layer=nullptr;
-        bool nanite=false,models=false,split=false,shaded=false,hidden=false,surveyed=false;
+        bool nanite=false,models=false,split=false,hidden=false,cleared=false,late=false,surveyed=false;
+        UINT shaded=0;                        // Nanite color lists seen so far
     } frame;
+    UINT usual=0,lateRow=0;                   // Nanite color lists of the last frame, late frames in a row
     View velocity,mask,surfaces[maxColors];
     ID3D12Resource* material=nullptr;
     States states;
@@ -52,6 +60,8 @@ class Submission {
     std::vector<ID3D12CommandList*> out;
     std::vector<UINT> later;
     UINT good=0;
+    bool open=false;                          // the picture in work shows a model in front of the world
+    UINT64 since=0;                           // frame that switched the layer on
 
     State state(ID3D12Resource* r,UINT plane,State expected) {
         State s;
@@ -73,12 +83,14 @@ class Submission {
         frame.split=true; frame.hidden=false;
         ++stats.models;
     }
-    void restore(ID3D12CommandQueue* queue,const Note& colors) {
+    // A new frame starts with its first depth list.
+    void begin(ID3D12Resource* depth) { if (frame.shaded) usual=frame.shaded; frame={depth}; }
+    void restore(ID3D12CommandQueue* queue,const Note& colors,bool shaded) {
         Surface color[maxColors];
         for (UINT i=0;i<colors.count;++i) color[i]={colors.colors[i].resource,state(colors.colors[i].resource,0,D3D12_RESOURCE_STATE_RENDER_TARGET)};
         const Surface v{velocity.resource,state(velocity.resource,0,D3D12_RESOURCE_STATE_RENDER_TARGET)};
         const Surface m{mask.resource,state(mask.resource,0,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE)};
-        add(queue,layers.restoreCost,true,[&](const Lists::Work& w) { layers.restore(w,*frame.layer,color,v,m); });
+        add(queue,layers.restoreCost,true,[&](const Lists::Work& w) { layers.restore(w,*frame.layer,color,v,m,shaded); });
         frame.hidden=true;
         ++stats.hidden;
     }
@@ -115,14 +127,18 @@ class Submission {
         frameDump.finish(lists.last()+1);
     }
 #endif
-    // The frame takes an order the module does not know. It keeps its picture, and the next frames use the original order.
-    void forget(ID3D12CommandQueue* queue) {
-        ++stats.broken;
+    // No Nanite list from here on touches the covered pixels.
+    void clear(ID3D12CommandQueue* queue) {
         State s=D3D12_RESOURCE_STATE_DEPTH_WRITE;                             // the game never moves it out of this state
         states.get(material,0,s);
         add(queue,layers.restoreCost,true,[&](const Lists::Work& w) { layers.forget(w,*frame.layer,{material,s}); });
-        frame.hidden=frame.split=frame.models=false;
-        good=0; active=nullptr;
+        frame.cleared=true;
+    }
+    // The frame takes an order the module does not know. It keeps its picture, and the next frames use the original order.
+    void giveUp() {
+        ++stats.broken;
+        frame.hidden=frame.split=frame.models=frame.late=false;
+        good=lateRow=0; active=nullptr;
     }
     // Before the list that holds the water trace.
     void trace(ID3D12CommandQueue* queue,const Note& x) {
@@ -147,8 +163,11 @@ class Submission {
         dumpFinished(queue,color);
 #endif
         const auto l=active.load();
+        const bool shown=std::exchange(open,false);
         State s;
-        if (!l || !states.get(color,0,s)) return;
+        // A picture with a visible model is no picture of the world. The water waits for the next one. The frame that switched
+        // the layer on drew its models before their marks were known.
+        if (!l || shown || since==epoch || !states.get(color,0,s)) return;
         const auto d=color->GetDesc();
         if (d.Width!=l->layout.width || d.Height!=l->layout.height) return;
         add(queue,light.finishCost,true,[&](const Lists::Work& w) {
@@ -186,6 +205,7 @@ class Submission {
             else if (!layer->clean) add(queue,layers.splitCost,true,[&](const Lists::Work& w) { layers.clear(w.list,*layer); });
         }
         stats.layer=why?why:"in use";
+        if (layer && active.load()!=layer) since=epoch;
         active=layer;
     }
 public:
@@ -193,13 +213,16 @@ public:
     bool run(ID3D12CommandQueue* queue,UINT n,ID3D12CommandList* const* from) {
         if (!notes.take(n,from,found)) return false;
         Clock clock(stats.submit);
-        int last=-1; UINT before=0; bool ordered=true; const Note* colors=nullptr;
-        for (UINT i=0;i<n;++i) if (found[i].shaded) last=int(i);
+        int last=-1; UINT before=0,shaded=0; bool ordered=true; const Note* colors=nullptr;
+        for (UINT i=0;i<n;++i) if (found[i].shaded) { last=int(i); ++shaded; }
+        // A frame change inside this call starts its own count, see below.
+        shaded+=frame.shaded;
         out.clear(); later.clear();
         for (UINT i=0;i<n;++i) {
             auto& x=found[i];
+            open=open || x.open;
             if (x.models) {
-                if (frame.depth!=x.models || frame.split) frame={x.models};
+                if (frame.depth!=x.models || frame.split) { shaded-=frame.shaded; begin(x.models); }
                 frame.models=true; frame.layer=x.layer;
             }
             const bool color=x.color && x.color==frame.depth;
@@ -207,33 +230,43 @@ public:
             if (color && int(i)<last) { ++before; ordered=ordered && !x.fixed; }
             if (color && frame.models && !frame.split) split(queue);          // the Nanite depth never came
             if (color && frame.split && !frame.hidden) {
-                if (int(i)<last && !x.fixed) { later.push_back(i); continue; }
-                restore(queue,x);
-                if (int(i)<last || !frame.shaded) {                           // Nanite colors may still come
-                    stats.retreat=UINT64(i)<<32|UINT64(UINT(last+1))<<16|UINT64(n)<<8|(x.fixed?1:0)|(frame.nanite?2:0)|(frame.shaded?4:0);
-                    forget(queue);
+                const bool whole=shaded && shaded>=usual;                     // every Nanite color is here or was before
+                if (whole && int(i)<last && !x.fixed) { later.push_back(i); continue; }
+                const bool done=whole && int(i)>last;
+                restore(queue,x,done);
+                if (done) lateRow=0;
+                else {
+                    clear(queue);
+                    frame.late=true; ++stats.late;
+                    if (!frame.nanite || (x.fixed && int(i)<last) || ++lateRow>patience) {
+                        stats.retreat=UINT64(i)<<32|UINT64(UINT(last+1))<<16|UINT64(n)<<8|(x.fixed?1:0)|(frame.nanite?2:0)|(frame.shaded?4:0);
+                        giveUp();
+                    }
                 }
             }
+            // More Nanite colors than the frame before had. The models are drawn already.
+            if (x.shaded && frame.hidden && !frame.cleared) { clear(queue); ++stats.torn; }
             if (x.target) trace(queue,x);
             out.push_back(from[i]);
             states.apply(x.changes);
             if (x.finished) finish(queue,x.finished);
-            frame.shaded=frame.shaded || x.shaded;
+            if (x.shaded) ++frame.shaded;
             if (x.nanite) {
                 ++epoch;
                 velocity=x.velocity; mask=x.mask; if (x.material) material=x.material;
-                if (frame.models && frame.depth==x.nanite && !frame.split) split(queue); else frame={x.nanite};
+                if (frame.models && frame.depth==x.nanite && !frame.split) split(queue); else { shaded-=frame.shaded; begin(x.nanite); }
                 frame.nanite=true;
             }
             if (int(i)==last && !later.empty()) {
-                restore(queue,found[later[0]]);
+                restore(queue,found[later[0]],true); lateRow=0;
                 for (UINT k:later) out.push_back(from[k]);
             }
         }
 #ifdef SSR_DIAGNOSTIC
         if (colors && before && frame.nanite && (colors->color->GetDesc().Width<<32|colors->color->GetDesc().Height)==traceSize) dumpSurfaces(queue,*colors);
 #endif
-        if (colors && (before || !colors->fixed)) { judge(queue,*colors,before && ordered && frame.nanite); frame.nanite=false; }
+        // A late frame decides nothing about the next ones.
+        if (colors && (before || !colors->fixed)) { if (!frame.late) judge(queue,*colors,before && ordered && frame.nanite); frame.nanite=false; }
         rawExecute(queue,UINT(out.size()),out.data());
         lists.submitted(queue);
         return true;

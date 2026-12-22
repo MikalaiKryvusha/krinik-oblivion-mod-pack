@@ -29,7 +29,7 @@ using List=ID3D12GraphicsCommandList;
 using Pipeline=ID3D12PipelineState;
 // Reserved custom stencil value of the first-person models. The game's own objects use 0 in the inspected scenes.
 constexpr UINT marker=243;
-constexpr UINT traceInputs=15,sceneDepthInput=1,velocityInput=3,pyramidInput=8,historyColorInput=11,historyDepthInput=14;
+constexpr UINT traceInputs=15,sceneDepthInput=1,velocityInput=3,pyramidInput=8,historyColorInput=11,translucentColorInput=12,historyDepthInput=14;
 // The second trace continues where the first one found nothing. It ends with sixteen steps across the screen that find far
 // shores. A step counts only where the stored depth is close to the ray, so a bow in front of a shore hides it here too.
 constexpr UINT farInputs=24,farDepth=11,farVelocity=12,farColor=21,farHistoryDepth=22,farPyramid=23;
@@ -38,6 +38,7 @@ struct Stats {
     std::atomic<UINT64> traces{0},replaced{0},unresolved{0},waiting{0},mismatched{0};   // water trace
     std::atomic<UINT64> farTraces{0},farReplaced{0},farAlone{0};                        // its continuation
     std::atomic<UINT64> frames{0},ordered{0},models{0},hidden{0},finished{0},broken{0},guessed{0};  // hidden layer
+    std::atomic<UINT64> late{0},torn{0};      // frames whose Nanite colors came in a later call, expected and not expected
     Timing record,submit;                     // CPU ticks of QueryPerformanceCounter
     std::atomic<const char*> layer{"no frame yet"};                                     // what the last frame decided
     std::atomic<UINT64> retreat{0};           // last unexpected frame: color list, last Nanite list, lists of the call, flags
@@ -215,6 +216,7 @@ struct Note {
     ID3D12CommandList* list=nullptr;
     UINT64 epoch=0;
     ID3D12Resource* models=nullptr;           // scene depth whose marked draws went to the layer
+    bool open=false;                          // a marked model went into the scene depth itself
     Layer* layer=nullptr;
     ID3D12Resource* nanite=nullptr;           // scene depth that receives the Nanite depth here
     View velocity,mask;
@@ -320,7 +322,7 @@ struct Recording {
     List* indexList; UINT64 index;
     List* busyList;                           // holds a transition or a clear since its reset
     // What the first water trace of a list received. The second one follows in the same list.
-    struct { List* list; ID3D12Resource* scene; Target* target; Layer* layer; bool color; } traced;
+    struct { List* list; ID3D12Resource* scene; Target* target; Layer* layer; } traced;
 };
 inline thread_local Recording here{};
 // A layer above the runtime can forward to the same entry point. Only the outer call carries the game's objects.
@@ -518,7 +520,12 @@ inline void STDMETHODCALLTYPE onDrawIndexed(List* s,UINT n,UINT instances,UINT f
         notes.add(s,[&](Note& x) { x.material=here.depth; });
     } else if (here.role==Role::custom && here.marking && here.indexList==s) {
         marks.learn(key(here.index,n,first,base));
-    } else if (here.role==Role::depth && here.layer && here.indexList==s && marks.has(key(here.index,n,first,base))) {
+    } else if (here.role==Role::depth && here.indexList==s && marks.has(key(here.index,n,first,base))) {
+        if (!here.layer) {
+            notes.add(s,[](Note& x) { x.open=true; });
+            originalDrawIndexed(s,n,instances,first,base,offset);
+            return;
+        }
         // The model waits in the layer. The submission puts it into the scene depth after Nanite.
         originalSetRenderTargets(s,1,&here.layer->modelVelocityTarget,FALSE,&here.layer->modelDepthTarget);
         originalDrawIndexed(s,n,instances,first,base,offset);
@@ -553,15 +560,17 @@ inline bool replace(List* list,const CPU* from,CPU (&to)[traceInputs]) {
     if (!depthTexture(depthInfo) || !pyramidTexture(pyramidInfo)) { ++stats.unresolved; return false; }
     auto target=world.find(depthInfo,pyramidInfo);
     if (!target) { ++stats.waiting; preparation.request(scene,depthInfo,pyramidInfo); return false; }
+    notes.add(list,[&](Note& n) { n.traced=scene; n.target=target; n.layer=layer; });
+    // The color belongs to the frame before. Without it the ray would pass the bow and find the bow's own color behind it.
+    if (layer->previousEpoch+2<=epoch) { ++stats.waiting; return false; }
     std::copy_n(from,traceInputs,to);
     to[sceneDepthInput]=to[historyDepthInput]=target->depthView;             // the game uses one view for both
     to[pyramidInput]=target->pyramidView;
     to[velocityInput]=layer->velocityView;
-    // The color belongs to the frame before. It is there once the layer has finished a frame.
-    const bool color=layer->previousEpoch+2>epoch;
-    if (color) to[historyColorInput]=layer->previousView;
-    here.traced={list,scene,target,layer,color};
-    notes.add(list,[&](Note& n) { n.traced=scene; n.target=target; n.layer=layer; });
+    to[historyColorInput]=layer->previousView;
+    // The game binds the same picture a second time for its search along translucent surfaces.
+    if (shaderViews.find(from[translucentColorInput].ptr).resource==historyColor) to[translucentColorInput]=layer->previousView;
+    here.traced={list,scene,target,layer};
     ++stats.replaced;
     return true;
 }
@@ -578,7 +587,7 @@ inline bool replaceFar(List* list,const CPU* from,CPU (&to)[farInputs]) {
     to[farDepth]=to[farHistoryDepth]=t.target->depthView;
     to[farPyramid]=t.target->furthestView;
     to[farVelocity]=t.layer->velocityView;
-    if (t.color) to[farColor]=t.layer->previousView;
+    to[farColor]=t.layer->previousView;
     ++stats.farReplaced;
     return true;
 }

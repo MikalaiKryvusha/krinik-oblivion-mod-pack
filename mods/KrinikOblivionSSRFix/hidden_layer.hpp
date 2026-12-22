@@ -5,7 +5,7 @@
 // draws of the models go to a texture of the module. Nanite sees the bare world and shades it with its usual calls.
 //   split    keeps the depth of the covered pixels and puts the models into the scene depth, right after Nanite wrote it.
 //   restore  keeps the colors of the covered pixels before the engine draws the models over them.
-//   forget   gives up in a frame with an unexpected order. The picture of the game stays as it is.
+//   forget   takes the covered pixels out of the engine's material depth, so no later Nanite list paints over the models.
 // Every pass that reads the scene afterwards finds the values of the original order.
 #include "gpu.hpp"
 #include "screen.h"
@@ -237,7 +237,8 @@ public:
         b.add(l.worldDepth.Get(),0,read,write); b.add(material.resource,all,write,material.state); b.put(list);
     }
     // The transitions also separate the engine's Nanite lists from its model lists inside one submission.
-    void restore(const Lists::Work& w,Layer& l,const Surface* color,const Surface& velocity,const Surface& mask) {
+    // shaded: the covered pixels hold the finished surface of the world. Otherwise the layer keeps that of the last frame.
+    void restore(const Lists::Work& w,Layer& l,const Surface* color,const Surface& velocity,const Surface& mask,bool shaded) {
         auto list=w.list;
         const auto read=D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,write=D3D12_RESOURCE_STATE_RENDER_TARGET;
         const UINT n=l.layout.colors;
@@ -268,9 +269,11 @@ public:
         b.add(mask.resource,all,write,mask.state);
         b.add(l.modelVelocity.Get(),all,read,write);                         // free from here on, the first color may use it
         b.put(list);
-        list->SetGraphicsRootDescriptorTable(0,lists.gpu(w));
-        list->OMSetRenderTargets(n,l.colorTargets,FALSE,&l.worldDepthTarget);
-        triangle(list,l.keepPass.Get(),front);
+        if (shaded) {
+            list->SetGraphicsRootDescriptorTable(0,lists.gpu(w));
+            list->OMSetRenderTargets(n,l.colorTargets,FALSE,&l.worldDepthTarget);
+            triangle(list,l.keepPass.Get(),front);
+        }
         for (UINT i=0;i<n;++i) b.add(color[i].resource,all,read,color[i].state);
         b.put(list);
     }
