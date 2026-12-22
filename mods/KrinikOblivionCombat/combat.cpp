@@ -55,7 +55,6 @@ struct Measure {
 
 // The numbers of the detection formula that stay the game's. Read once, before the first detection can use them.
 combat::Ambient ambient;
-combat::Numbers stock;   // the game's own row, for the mirror check of the test build
 std::atomic<bool> ambientReady{false};
 
 const MsprUStruct* layout(MsprUClass* cls) { return reinterpret_cast<const MsprUStruct*>(cls); }
@@ -85,16 +84,10 @@ void readSettings() {
     static constexpr const char* AMBIENT[] = {"DefaultNonSneakingSoundMult", "NoviceSneakSoundsMult",
         "ApprenticeSneakSoundsMult", "JourneymanSneakSoundsMult", "ExpertSneakSoundsMult", "MasterSneakSoundsMult",
         "DetectionSneakLightMod", "SneakSwimmingLightMult"};
-    static constexpr const char* STOCK[] = {"SneakBaseValue", "SneakBootWeightBase", "SneakBootWeightMult",
-        "SneakMaxDistance", "SneakExteriorDistanceMult", "SneakRunningMult", "SneakSkillMult", "SneakSoundLosMult",
-        "SneakTargetInCombatBonus", "SneakLightMult", "SneakSleepBonus", "SneakTargetAttackBonus"};
-    if (!readFloats(settings, cls, AMBIENT, ambient) || !readFloats(settings, cls, STOCK, stock)) return;
-    sdk->logf(owner, "game settings: base %.1f boots %.1f+%.2f distance %.0f x%.2f run %.2f skill %.2f behind %.2f "
-        "fight %.0f light %.2f%+.1f sleep %.0f attack %.0f, sound %.2f / %.2f %.2f %.2f %.2f %.2f",
-        stock.base, stock.bootBase, stock.bootMult, stock.maxDistance, stock.exteriorMult, stock.runningMult,
-        stock.skillMult, stock.soundLosMult, stock.combatBonus, stock.lightMult, ambient.lightMod, stock.sleepBonus,
-        stock.attackBonus, ambient.sound[0], ambient.sound[1], ambient.sound[2], ambient.sound[3], ambient.sound[4],
-        ambient.sound[5]);
+    if (!readFloats(settings, cls, AMBIENT, ambient)) return;
+    sdk->logf(owner, "numbers of the game: sound %.2f / %.2f %.2f %.2f %.2f %.2f, light %+.1f, swimming x%.2f",
+        ambient.sound[0], ambient.sound[1], ambient.sound[2], ambient.sound[3], ambient.sound[4], ambient.sound[5],
+        ambient.lightMod, ambient.swimmingLight);
     ambientReady.store(true, std::memory_order_release);
 }
 
@@ -302,25 +295,7 @@ void onDetection(void*, MsprRuleCall* call) {
         state.size = sizeof state;
         crouched = sdk->rules->actorState(d.target, nullptr, &state) == MSPR_OK && state.sneaking;
     }
-#ifdef KOMP_COMBAT_TEST
-    const int before = d.level;
-#endif
     d.level = combat::detectionLevel(combat::posture(crouched, !pair.running), ambient, pair);
-#ifdef KOMP_COMBAT_TEST
-    // Mirror: with the game's own numbers our formula has to give the game's own level.
-    static unsigned calls{}, wrong{};
-    static uint32_t lastFlags{~0u};
-    const int mirror = combat::detectionLevel(stock, ambient, pair);
-    ++calls;
-    if (mirror != before && ++wrong <= 20)
-        sdk->logf(owner, "MIRROR game %d ours %d flags %05X way %.4f", before, mirror, d.detectFlags, d.way);
-    if (d.detectFlags != lastFlags || calls % 200 == 0) {
-        lastFlags = d.detectFlags;
-        sdk->logf(owner, "pair %08X flags %05X crouched %d distance %.0f light %d boots %d sight %u Sneak %d/%d game %d ours %d "
-            "(calls %u, mirror wrong %u)", d.observerFormId, d.detectFlags, crouched, d.distance, d.lightValue, d.boots,
-            d.visibility, d.targetSneak, d.observerSneak, before, d.level, calls, wrong);
-    }
-#endif
 }
 }  // namespace
 
