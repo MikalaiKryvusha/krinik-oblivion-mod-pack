@@ -46,6 +46,9 @@ local function update(pawn, strength)
     overlay:SetScalarParameterValue(FName("MaxRefraction"),1+0.035*fraction)
     local current = {}
     for _,c in ipairs(meshes) do
+        -- About 0.1 s before the effect starts the engine dissolves every mesh by 0.05 per percent of
+        -- strength. The body kept it for half a second under our layer and looked almost gone.
+        if c.DitherScale~=0 then c:SetDitherScale(0.0) end
         local mat = c.OverlayMaterial
         if not valid(mat) or owned(mat) then
             if not valid(mat) or mat:GetAddress()~=overlay:GetAddress() then c:SetOverlayMaterial(overlay) end
