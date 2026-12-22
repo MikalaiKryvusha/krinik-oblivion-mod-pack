@@ -55,7 +55,9 @@ struct Measure {
 
 // The numbers of the detection formula that stay the game's. Read once, before the first detection can use them.
 combat::Ambient ambient;
+combat::Numbers stock;   // what every pair without the hero keeps
 std::atomic<bool> ambientReady{false};
+bool detectionHooked;
 
 const MsprUStruct* layout(MsprUClass* cls) { return reinterpret_cast<const MsprUStruct*>(cls); }
 
@@ -84,11 +86,27 @@ void readSettings() {
     static constexpr const char* AMBIENT[] = {"DefaultNonSneakingSoundMult", "NoviceSneakSoundsMult",
         "ApprenticeSneakSoundsMult", "JourneymanSneakSoundsMult", "ExpertSneakSoundsMult", "MasterSneakSoundsMult",
         "DetectionSneakLightMod", "SneakSwimmingLightMult"};
-    if (!readFloats(settings, cls, AMBIENT, ambient)) return;
-    sdk->logf(owner, "numbers of the game: sound %.2f / %.2f %.2f %.2f %.2f %.2f, light %+.1f, swimming x%.2f",
+    static constexpr const char* STOCK[] = {"SneakBaseValue", "SneakBootWeightBase", "SneakBootWeightMult",
+        "SneakMaxDistance", "SneakExteriorDistanceMult", "SneakRunningMult", "SneakSkillMult", "SneakSoundLosMult",
+        "SneakTargetInCombatBonus", "SneakLightMult", "SneakSleepBonus", "SneakTargetAttackBonus"};
+    if (!readFloats(settings, cls, AMBIENT, ambient) || !readFloats(settings, cls, STOCK, stock)) return;
+    sdk->logf(owner, "numbers of the game: sound %.2f / %.2f %.2f %.2f %.2f %.2f, light %+.1f, swimming x%.2f, reach %.0f x%.2f",
         ambient.sound[0], ambient.sound[1], ambient.sound[2], ambient.sound[3], ambient.sound[4], ambient.sound[5],
-        ambient.lightMod, ambient.swimmingLight);
+        ambient.lightMod, ambient.swimmingLight, stock.maxDistance, stock.exteriorMult);
+    // The handler first, the wider reach second: from here on it holds the pairs without the hero to the old one.
     ambientReady.store(true, std::memory_order_release);
+    float reach = stock.maxDistance, outside = stock.exteriorMult;
+    for (const auto& row : combat::POSTURES) {
+        reach = std::max(reach, row.maxDistance);
+        outside = std::max(outside, row.exteriorMult);
+    }
+    const struct { const char* name; float value; } wider[] = {{STOCK[3], reach}, {STOCK[4], outside}};
+    for (const auto& w : wider) {
+        MsprFProperty* p{};
+        if (sdk->ue->findProperty(layout(cls), w.name, &p) != MSPR_OK || !p ||
+            sdk->ue->writeProperty(settings, p, 0, &w.value, sizeof w.value, 0) != MSPR_OK)
+            sdk->logf(owner, "%s stays the game's, nobody notices the hero from farther away", w.name);
+    }
 }
 
 // An object of the HUD. The game keeps one HUD for the whole session, so it is looked up once and again only if lost.
@@ -187,7 +205,7 @@ void flash(void*) {
 void world(void*, const MsprEvent* event) {
     const auto* change = static_cast<const MsprWorldChange*>(event->data);
     if (!change || change->phase != MSPR_WORLD_READY) return;
-    if (!ambientReady.load(std::memory_order_relaxed)) readSettings();
+    if (detectionHooked && !ambientReady.load(std::memory_order_relaxed)) readSettings();
     notices.get();   // found behind the loading screen, not in the middle of a fight
     reticle.get();
 }
@@ -277,7 +295,7 @@ void onEffect(void*, MsprRuleCall* call) {
     e.magnitude *= multiplier;
 }
 
-// One observer looks for the hero. Everything the formula takes is in the call, so nothing is kept between calls.
+// One observer looks for one target. Everything the formula takes is in the call, so nothing is kept between calls.
 void onDetection(void*, MsprRuleCall* call) {
     if (!MSPR_RULE_HAS(call, MsprRuleDetection, boots) || !ambientReady.load(std::memory_order_acquire)) return;
     auto& d = *as<MsprRuleDetection>(call);
@@ -288,6 +306,11 @@ void onDetection(void*, MsprRuleCall* call) {
         d.visibility != 0, is(MSPR_DETECT_MOVING), is(MSPR_DETECT_SNEAKING), is(MSPR_DETECT_RUNNING),
         is(MSPR_DETECT_IN_COMBAT), is(MSPR_DETECT_ATTACK), is(MSPR_DETECT_UNDERWATER), is(MSPR_DETECT_SLEEPING),
         is(MSPR_DETECT_OUTSIDE)};
+    const bool loop = is(MSPR_DETECT_FRESH);
+    if (!(call->who & MSPR_RULE_WHO_TARGET)) {
+        d.level = combat::noticed(stock, ambient, pair, loop);
+        return;
+    }
     // In a fight the game tells its formula that nobody sneaks. The hero's boots and pose are still his own.
     bool crouched = pair.sneaking;
     if (pair.inCombat && !crouched) {
@@ -295,7 +318,7 @@ void onDetection(void*, MsprRuleCall* call) {
         state.size = sizeof state;
         crouched = sdk->rules->actorState(d.target, nullptr, &state) == MSPR_OK && state.sneaking;
     }
-    d.level = combat::detectionLevel(combat::posture(crouched, !pair.running), ambient, pair);
+    d.level = combat::noticed(combat::posture(crouched, !pair.running), ambient, pair, loop);
 }
 }  // namespace
 
@@ -310,12 +333,13 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
         {MSPR_RULE_DAMAGE, MSPR_RULE_PLAYER_ACTOR, onDamage, "headshots"},
         {MSPR_RULE_SNEAK_ATTACK, MSPR_RULE_PLAYER_ACTOR, onSneakAttack, "sneak shots"},
         {MSPR_RULE_EFFECT, MSPR_RULE_PLAYER_ACTOR, onEffect, "hidden spells"},
-        {MSPR_RULE_DETECTION, MSPR_RULE_PLAYER_TARGET, onDetection, "detection"},
+        {MSPR_RULE_DETECTION, 0, onDetection, "detection"},
     };
     for (const auto& rule : rules) {
         MsprRuleHook* hook{};
         const auto status = api->rules->hook(rule.point, MSPR_RULE_BEFORE | rule.side, rule.handler, nullptr, &hook);
-        if (status != MSPR_OK) api->logf(self, "%s stay the game's: %s", rule.name, api->statusName(status));
+        if (status != MSPR_OK) api->logf(self, "%s: the game's own numbers stay, %s", rule.name, api->statusName(status));
+        else if (rule.handler == onDetection) detectionHooked = true;
     }
     api->logf(self, "KrinikOblivionCombat 1.0.0 build %u %s API=%u", unsigned(KOMP_BUILD), KOMP_TIME, api->version);
     return 0;

@@ -92,4 +92,13 @@ inline int detectionLevel(const Numbers& n, const Ambient& a, const Pair& p) {
     return level > 0.0f && level < 1.0f ? 1 : int(level);
 }
 
+// The detection loop (0x66A1C40) asks its formula only about targets within the game's reach and notes -50 for the
+// others (iAICombatMinDetection). The module widens that reach once, to the longest of POSTURES, and holds each pair
+// to its own reach here. A question from elsewhere in the game knows no such border, the formula answers it with 0.
+constexpr int OUT_OF_REACH = -50;
+inline int noticed(const Numbers& n, const Ambient& a, const Pair& p, bool loop) {
+    const float reach = n.maxDistance * (p.outside ? n.exteriorMult : 1.0f);
+    return loop && !p.attack && p.distance > reach ? OUT_OF_REACH : detectionLevel(n, a, p);
+}
+
 }  // namespace combat
