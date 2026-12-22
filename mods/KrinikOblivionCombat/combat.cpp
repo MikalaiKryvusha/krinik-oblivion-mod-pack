@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <unordered_map>
 #include "msprsdk_ue.h"
 #include "msprsdk_rules.h"
 #include "msprsdk_scene.h"
@@ -160,16 +161,35 @@ bool call(MsprUObject* object, const char* name, void* parms, uint32_t size) {
 
 // ---------------------------------------------------------------- the Unreal thread: which bone an arrow goes into
 
-// Every arrow that hits somebody leaves Unreal through one function of the game, 0x48652E0(attacker, target, arrow),
-// whether its hit box touched the target or the arrow itself struck it. The hit box knows no bone, and the game's own
-// event with the bone (VAmmunition:OnBounce) can come after the damage is counted: 1.4 ms after it on 22 December 2026.
-// So the bone is looked up right here, before the hit is sent.
-// KNOWN DEFECT of build 2: on 5 of 23 arrows of the game run c2 the damage was counted a frame before this place. The
-// cause is open, the next step is in the plan NEW_combat_mods.md.
+// The damage of an arrow comes from one of two places, whichever is first:
+//   Unreal sends the hits it sees through 0x48652E0(attacker, target, arrow), on its game thread.
+//   The TES side has the arrow in its own physics too and counts a touch itself: 0x6665690(arrow, point, normal, actor).
+//   Its body is wider than the mesh, so an arrow that ends a frame just before the skin is counted there first. On
+//   22 December 2026 that was one arrow in five.
+// Neither knows the bone, and the game's own event with it (VAmmunition:OnBounce) can come after the damage. So the bone
+// is looked up before the hit counts: at Unreal's send, or, for a touch of the TES side, by asking Unreal while it waits.
 combat::ArrowsInHeads inHeads;
+combat::WaitingHits waiting;
 using SendArrowHit = void (*)(MsprUObject* attacker, MsprUObject* target, MsprUObject* arrow);
+using CountTouch = void (*)(void* arrow, const float* point, const float* normal, void* target);
 SendArrowHit sendArrowHit;
-constexpr uint32_t GAME_BUILD = 0xF19077A4, SEND_ARROW_HIT = 0x48652E0, ARROW_TIME = 0x48345C8;
+CountTouch countTouch;
+constexpr uint32_t GAME_BUILD = 0xF19077A4, SEND_ARROW_HIT = 0x48652E0, ARROW_TIME = 0x48345C8,
+    COUNT_TOUCH = 0x6665690, PLAYER = 0x941F708, ARROW_SHOOTER = 0x168, ARROW_STATE = 0x150;
+
+// The Unreal bodies of arrows and actors by their TES reference, from the event that pairs the two. Game thread only.
+std::unordered_map<const void*, MsprWeak> bodies;
+constexpr uint32_t FORM_AMMO = 34;
+void paired(void*, const MsprEvent* event) {
+    const auto* ref = static_cast<const MsprRefPaired*>(event->data);
+    if (!MSPR_REF_HAS(ref, baseType) || !ref->tesRef || !(ref->flags & MSPR_OBJECT_ACTOR || ref->baseType == FORM_AMMO)) return;
+    if (ref->phase == MSPR_REF_PAIRED) sdk->ue->weakMake(ref->actor, &bodies[ref->tesRef]);
+    else if (ref->phase == MSPR_REF_UNPAIRED) bodies.erase(ref->tesRef);
+}
+MsprUObject* bodyOf(const void* ref) {
+    const auto found = bodies.find(ref);
+    return found == bodies.end() ? nullptr : sdk->ue->weakGet(&found->second);
+}
 
 MsprUObject* objectIn(MsprUObject* object, const char* name) {
     MsprFProperty* p{};
@@ -224,19 +244,29 @@ struct LineTrace {
 
 // The bone on the arrow's way through the target, "" when the line passes the body by.
 bool boneAhead(MsprUObject* attacker, MsprUObject* target, MsprUObject* arrow, char (&name)[64]) {
-    MsprUObject* mesh = objectIn(target, "MainSkeletalMeshComponent");
-    if (!mesh) mesh = objectIn(target, "Mesh");
-    MsprUObject* const both[] = {arrow, attacker};
+    MsprUObject* mesh = target ? objectIn(target, "MainSkeletalMeshComponent") : nullptr;
+    if (!mesh && target) mesh = objectIn(target, "Mesh");
+    if (!mesh || !lineTrace.find()) return false;
     MsprVec3 at[2]{}, way{};
-    uint8_t got[2]{};
-    if (!mesh || !lineTrace.find() || sdk->scene->locations(both, 2, at, got) != MSPR_OK || !got[0]) return false;
-    if (!call(arrow, "GetVelocity", &way, sizeof way) || !(way.x * way.x + way.y * way.y + way.z * way.z > 1)) {
-        // An arrow in its first frame has no speed yet: it flies from the one who shot it.
-        if (!got[1]) return false;
-        way = {at[0].x - at[1].x, at[0].y - at[1].y, at[0].z - at[1].z};
+    if (!arrow) {
+        // At arm's length the TES side counts the shot before the arrow has a body: it goes where the hero looks.
+        MsprCamera eye{};
+        eye.size = sizeof eye;
+        if (sdk->scene->camera(&eye) != MSPR_OK) return false;
+        at[0] = eye.location;
+        way = eye.forward;
+    } else {
+        MsprUObject* const both[] = {arrow, attacker};
+        uint8_t got[2]{};
+        if (sdk->scene->locations(both, attacker ? 2 : 1, at, got) != MSPR_OK || !got[0]) return false;
+        if (!call(arrow, "GetVelocity", &way, sizeof way) || !(way.x * way.x + way.y * way.y + way.z * way.z > 1)) {
+            // An arrow in its first frame has no speed yet: it flies from the one who shot it.
+            if (!got[1]) return false;
+            way = {at[0].x - at[1].x, at[0].y - at[1].y, at[0].z - at[1].z};
+        }
     }
     const double length = std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z);
-    if (!(length > 1)) return false;
+    if (!(length > .5)) return false;
     // An arrow makes 50 m a second, 80 cm in a slow frame. The box may touch before the body or report after it.
     const double reach = 300 / length;
     const MsprVec3 from{at[0].x - way.x * reach, at[0].y - way.y * reach, at[0].z - way.z * reach},
@@ -259,8 +289,54 @@ void onArrowSent(MsprUObject* attacker, MsprUObject* target, MsprUObject* arrow)
             inHeads.sent(shot.tesRef, combat::isHead(bone));
             sdk->logf(owner, "arrow into «%s»", bone);
         }
+        // This hit is on its way now, the same arrow's touch must not count as well.
+        if (shot.tesRef && waiting.drop(shot.tesRef)) sdk->logf(owner, "its touch waited and is dropped");
     }
     sendArrowHit(attacker, target, arrow);
+}
+
+// Unreal's game thread, a moment after the TES side has asked.
+void nameBone(void* place) {
+    auto& p = *static_cast<combat::WaitingHits::Place*>(place);
+    if (!combat::WaitingHits::asked(p)) return;   // dropped meanwhile
+    Measure measure{arrowCost};
+    auto* arrow = bodyOf(p.touch.arrow);
+    char bone[64]{};
+    const bool known = boneAhead(bodyOf(p.touch.shooter), bodyOf(p.touch.target), arrow, bone);
+    inHeads.sent(p.touch.arrow, known && combat::isHead(bone));
+    sdk->logf(owner, known ? "arrow into «%s», touched on the TES side first%s" : "a touch without a bone%s%s", bone,
+        arrow ? "" : ", the arrow has no body yet");
+    combat::WaitingHits::answer(p);
+}
+
+// ---------------------------------------------------------------- the TES thread: a touch waits for its bone
+
+template <class T>
+T& at(void* object, uint32_t offset) { return *reinterpret_cast<T*>(static_cast<char*>(object) + offset); }
+double milliseconds(int64_t since) { return double(Clock::now().time_since_epoch().count() - since) * 1000.0 * Clock::period::num / Clock::period::den; }
+
+void onTouch(void* arrow, const float* point, const float* normal, void* target) {
+    void* const hero = *reinterpret_cast<void**>(sdk->gameBase + PLAYER);
+    if (arrow && target && hero && at<void*>(arrow, ARROW_SHOOTER) == hero) {
+        // The arrow stays in flight while it waits, so the physics can report it again: the first touch counts.
+        if (waiting.waits(arrow)) return;
+        combat::Touch touch{arrow, target, hero, {point[0], point[1], point[2]}, {normal[0], normal[1], normal[2]},
+            Clock::now().time_since_epoch().count()};
+        if (auto* place = waiting.put(touch)) {
+            if (sdk->ue->runOnGameThread(nameBone, place) == MSPR_OK) return;
+            combat::WaitingHits::answer(*place);   // nobody will: it counts at the next tick as in the game
+            return;
+        }
+        sdk->logf(owner, "too many touches at once, this one counts without its bone");
+    }
+    countTouch(arrow, point, normal, target);
+}
+void countWaiting(void*, const MsprEvent*) {
+    waiting.release([](const combat::Touch& t) {
+        const auto state = at<uint32_t>(t.arrow, ARROW_STATE);   // 0 in flight, 1 stuck, 3 done with
+        sdk->logf(owner, "the touch counts after %.1f ms, arrow state %u", milliseconds(t.since), state);
+        if (state <= 1) countTouch(t.arrow, t.point, t.normal, t.target);
+    });
 }
 
 bool watchArrows() {
@@ -270,18 +346,31 @@ bool watchArrows() {
         0xc8,0x0f,0x29,0x74,0x24,0x30,0x48,0x8b,0xd9,0x48,0x8b,0xa8,0x20,0x01,0x00,0x00,0x48,0x8b,0x82,0xb8,0x07,0x00,0x00
         };
     static constexpr uint8_t LENGTHS[] = {5, 5, 5, 5, 2, 2, 2, 4, 7, 3, 5, 3, 7, 7};
-    MsprHookSpec spec{sizeof spec};
-    spec.name = "an arrow's hit sent";
-    spec.target = reinterpret_cast<void*>(sdk->gameBase + SEND_ARROW_HIT);
-    spec.detour = reinterpret_cast<void*>(&onArrowSent);
-    spec.original = reinterpret_cast<void**>(&sendArrowHit);
-    spec.expected = STOCK;
-    spec.expectedSize = sizeof STOCK;
-    spec.lengths = LENGTHS;
-    spec.lengthCount = sizeof LENGTHS;
-    MsprHook* hook{};
-    auto status = sdk->hookCreate(&spec, &hook);
-    if (status == MSPR_OK) status = sdk->hookInstall(&hook, 1);
+    static constexpr uint8_t TOUCH[27] = {0x40,0x55,0x53,0x56,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x8d,0xac,0x24,
+        0x70,0xfe,0xff,0xff,0x48,0x81,0xec,0x90,0x02,0x00,0x00};
+    static constexpr uint8_t TOUCH_LENGTHS[] = {2, 1, 1, 2, 2, 2, 2, 8, 7};
+    const auto place = [](const char* name, uint32_t target, void* detour, void* original, const auto& stock, const auto& lengths) {
+        MsprHookSpec spec{sizeof spec};
+        spec.name = name;
+        spec.target = reinterpret_cast<void*>(sdk->gameBase + target);
+        spec.detour = detour;
+        spec.original = static_cast<void**>(original);
+        spec.expected = stock;
+        spec.expectedSize = sizeof stock;
+        spec.lengths = lengths;
+        spec.lengthCount = sizeof lengths;
+        return spec;
+    };
+    const MsprHookSpec specs[] = {
+        place("an arrow's hit sent", SEND_ARROW_HIT, reinterpret_cast<void*>(&onArrowSent), &sendArrowHit, STOCK, LENGTHS),
+        place("an arrow's touch", COUNT_TOUCH, reinterpret_cast<void*>(&onTouch), &countTouch, TOUCH, TOUCH_LENGTHS)};
+    // All or nothing: with one of the two alone a headshot would double only sometimes.
+    static MsprSubscription *pairs, *ticks;
+    MsprHook* hooks[2]{};
+    auto status = sdk->subscribe(MSPR_EVENT_REF_PAIRED, paired, nullptr, &pairs);
+    if (status == MSPR_OK) status = sdk->subscribe(MSPR_EVENT_TES_TICK, countWaiting, nullptr, &ticks);
+    for (int i = 0; i < 2 && status == MSPR_OK; ++i) status = sdk->hookCreate(&specs[i], &hooks[i]);
+    if (status == MSPR_OK) status = sdk->hookInstall(hooks, 2);
     if (status != MSPR_OK) sdk->logf(owner, "headshots: the game's own numbers stay, %s", sdk->statusName(status));
     return status == MSPR_OK;
 }
@@ -355,6 +444,7 @@ void flash(void*) {
 
 void world(void*, const MsprEvent* event) {
     const auto* change = static_cast<const MsprWorldChange*>(event->data);
+    if (change && change->phase == MSPR_WORLD_LEFT) waiting.drop(nullptr);   // its arrows go with it
     if (!change || change->phase != MSPR_WORLD_READY) return;
     if (detectionHooked && !ambientReady.load(std::memory_order_relaxed)) readSettings();
     notices.get();   // found behind the loading screen, not in the middle of a fight
