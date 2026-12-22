@@ -159,5 +159,6 @@ LoopAsync(PERIOD_MS, function()
     return false
 end)
 
+require("KrinikCameraDistance")
 require("KrinikStatus")
 log("loaded")
