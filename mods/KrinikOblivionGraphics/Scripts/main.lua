@@ -100,6 +100,10 @@ local function sync(s)
     s:SetValue(name==limit and position(bounds,n) or n)
     label(s,n,name)
 end
+-- The game leaves the engine alone when the row already holds the number, so the variable is set directly.
+local function force(k, s, name, n)
+    k:ExecuteConsoleCommand(s,name.." "..string.format("%.2f",n),nil,true)
+end
 -- The rows on the page. Pages of earlier visits stay in memory for a while without a parent. They still answer to a
 -- changed variable, with the zero of their lost row, so nothing here may touch them.
 local function rows()
@@ -113,34 +117,38 @@ end
 -- A quality level sets several variables of its group in the engine and tells only its own row. The sliders of those
 -- variables take the new value through the game's own call, so the number, the engine and the saved setting stay equal.
 -- The last choice of the player wins. A level outside a track (shrubs 0, Nanite 2) moves the slider to the nearest end.
--- The distance of lights belongs to the pack: the slider keeps its value and puts it back into the engine.
-local function follow()
+-- The distance of lights belongs to the pack: the slider keeps its value and puts it back into the engine. The same
+-- holds for all sliders when no other level was chosen, as after Reset, which applies the old level once more.
+local function follow(chosen)
     local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
     for _,row in ipairs(rows()) do
         local s=row.Slider
         local bounds,name=spec(s)
         if bounds and name~=limit then
             local shown,n=s.SettingData.Value,k:GetConsoleVariableFloatValue(name)
-            local x=name==lights and shown or math.max(bounds.MinValue,math.min(n,bounds.MaxValue))
-            if math.abs(x-shown)>0.001 or math.abs(x-n)>0.001 then
+            local x=chosen and name~=lights and math.max(bounds.MinValue,math.min(n,bounds.MaxValue)) or shown
+            if math.abs(x-shown)>0.001 then
                 row:ApplyNewValue(x,false,false)
                 s:SetValue(x)
                 label(s,x,name)
+            elseif math.abs(x-n)>0.001 then
+                force(k,s,name,x)
             end
         end
     end
 end
--- Applying the level that is already set is not a choice and leaves the player's own numbers alone. One pass, two
--- frames later, serves all groups that a preset changes.
-local following=false
+-- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
+local pending
 local function levelChanged(w,v)
     local class=w:GetClass():GetFName():ToString()
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
-    if following or math.abs(w:GetCurrentWidgetValue()-v:get())<0.5 then return end
-    following=true
+    local other=math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5
+    if pending~=nil then pending=pending or other return end
+    pending=other
     ExecuteInGameThreadAfterFrames(2,function()
-        following=false
-        local ok,err=pcall(follow)
+        local chosen=pending
+        pending=nil
+        local ok,err=pcall(follow,chosen)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end
@@ -186,7 +194,7 @@ local function layout(s)
         local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
         local n=s.SettingData.Value
         if n>=bounds.MinValue and n<=bounds.MaxValue and math.abs(k:GetConsoleVariableFloatValue(name)-n)>0.001 then
-            k:ExecuteConsoleCommand(s,name.." "..string.format("%.1f",n),nil,true)
+            force(k,s,name,n)
         end
     end
     label(s, s.SettingData.Value,name)
