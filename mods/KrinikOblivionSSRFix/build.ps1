@@ -15,11 +15,10 @@ $root=(Resolve-Path -LiteralPath $MinHook).Path
 $out=(New-Item -ItemType Directory -Force -Path $OutputDir).FullName
 Push-Location $out
 try {
-    $entries=@('remove_marked','fill_columns','fill_rows','reduce')
-    $defines=@()
-    if($Diagnostic){$entries+='dump';$defines=@('/D','SSR_DIAGNOSTIC=1')}
-    foreach($entry in $entries) {
-        & fxc.exe @defines /nologo /T cs_5_1 /E $entry /O3 /WX /Qstrip_debug /Qstrip_reflect "/Fh$entry.h" "$PSScriptRoot/world_depth.hlsl"
+    $entries=[ordered]@{uncover='cs world_depth';reduce='cs world_depth';screen='vs hidden_layer';world='ps hidden_layer';models='ps hidden_layer';keep='ps hidden_layer';restore='ps hidden_layer'}
+    foreach($entry in $entries.Keys) {
+        $stage,$file=$entries[$entry] -split ' '
+        & fxc.exe /nologo /T "${stage}_5_1" /E $entry /O3 /WX /Qstrip_debug /Qstrip_reflect "/Fh$entry.h" "$PSScriptRoot/$file.hlsl"
         if($LASTEXITCODE){throw "Shader $entry failed"}
     }
     $flags=@('/nologo','/std:c++20','/utf-8','/EHsc','/O2','/MT','/W4','/WX',"/I$root/include","/I$out")

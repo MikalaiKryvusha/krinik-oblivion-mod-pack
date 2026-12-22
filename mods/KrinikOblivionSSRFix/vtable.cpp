@@ -17,15 +17,22 @@ bool entries(void* any,Entries& out) {
                           IID_ID3D12GraphicsCommandList,reinterpret_cast<void**>(&list)))
          && SUCCEEDED(device->lpVtbl->CreateCommandQueue(device,&desc,IID_ID3D12CommandQueue,reinterpret_cast<void**>(&queue)));
     if (ok) {
+        out.reset=reinterpret_cast<void*>(list->lpVtbl->Reset);
         out.setPipelineState=reinterpret_cast<void*>(list->lpVtbl->SetPipelineState);
         out.setStencilRef=reinterpret_cast<void*>(list->lpVtbl->OMSetStencilRef);
         out.setRenderTargets=reinterpret_cast<void*>(list->lpVtbl->OMSetRenderTargets);
+        out.setIndexBuffer=reinterpret_cast<void*>(list->lpVtbl->IASetIndexBuffer);
+        out.drawIndexed=reinterpret_cast<void*>(list->lpVtbl->DrawIndexedInstanced);
+        out.clearTarget=reinterpret_cast<void*>(list->lpVtbl->ClearRenderTargetView);
+        out.clearDepth=reinterpret_cast<void*>(list->lpVtbl->ClearDepthStencilView);
         out.resourceBarrier=reinterpret_cast<void*>(list->lpVtbl->ResourceBarrier);
         out.execute=reinterpret_cast<void*>(queue->lpVtbl->ExecuteCommandLists);
         out.createShaderView=reinterpret_cast<void*>(device->lpVtbl->CreateShaderResourceView);
+        out.createTargetView=reinterpret_cast<void*>(device->lpVtbl->CreateRenderTargetView);
         out.createDepthView=reinterpret_cast<void*>(device->lpVtbl->CreateDepthStencilView);
         out.copyDescriptors=reinterpret_cast<void*>(device->lpVtbl->CopyDescriptors);
         out.createCompute=reinterpret_cast<void*>(device->lpVtbl->CreateComputePipelineState);
+        out.createGraphics=reinterpret_cast<void*>(device->lpVtbl->CreateGraphicsPipelineState);
         out.createStream=reinterpret_cast<void*>(device->lpVtbl->CreatePipelineState);
         out.createWritableView=reinterpret_cast<void*>(device->lpVtbl->CreateUnorderedAccessView);
         out.executeIndirect=reinterpret_cast<void*>(list->lpVtbl->ExecuteIndirect);

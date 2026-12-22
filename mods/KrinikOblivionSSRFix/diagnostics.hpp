@@ -1,7 +1,7 @@
 #pragma once
 // Diagnostic build only. Copies the two outputs of the next water trace, hit distance and radiance, to a local file.
 // CopyTextureRegion leaves the compute state of the game's list intact.
-#include "world_depth.hpp"
+#include "gpu.hpp"
 #include <cstdio>
 
 namespace ssr {
