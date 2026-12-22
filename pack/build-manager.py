@@ -27,7 +27,9 @@ def build(destination, pack_version=None):
         shutil.copyfile(ROOT / "feedback/KrinikOblivionFeedback.exe.config",
                         mod / "Feedback/KrinikOblivionFeedback.exe.config")
         read_version = runpy.run_path(str(ROOT / "KrinikOblivionLauncher/build.py"))["version"]
-        version = read_version()
+        # The unchanged reporter has its own version. A launcher-only release must
+        # not change the assembly shared by all four editions (plan 149).
+        version = "0.4.0"
         label = runpy.run_path(str(ROOT / "pack/version_label.py"))["for_release"]
         (mod / "version.png").write_bytes(label(pack_version or read_version("PackVersion")))
         info = Path(temp) / "Version.cs"
@@ -42,11 +44,14 @@ def build(destination, pack_version=None):
         csc = Path(directory) / sdk / "Roslyn/bincore/csc.dll"
         refs = ["mscorlib", "System", "System.Core", "System.Xml", "System.Windows.Forms", "System.Drawing",
                 "System.IO.Compression", "System.IO.Compression.FileSystem"]
+        # A Windows checkout may use CRLF. Embed the manifest with the release's LF bytes.
+        manifest = Path(temp) / "feedback.manifest"
+        manifest.write_bytes((ROOT / "feedback/feedback.manifest").read_bytes().replace(b"\r\n", b"\n"))
         subprocess.run(["dotnet", str(csc), "/nologo", "/target:winexe", "/langversion:5", "/codepage:65001",
                         "/noconfig", "/nostdlib+", "/deterministic+", "/pathmap:" + str(Path(temp)) + "=/generated",
                         "/optimize+", "/out:" + str(mod / "Feedback/KrinikOblivionFeedback.exe"),
                         "/win32icon:" + str(ROOT / "launcher/Komp.Launcher.ico"),
-                        "/win32manifest:" + str(ROOT / "feedback/feedback.manifest"),
+                        "/win32manifest:" + str(manifest),
                         # Бумага и плашка окна отзыва — те же картинки и имена ресурсов, что в лаунчере (FeedbackWindow.LoadImage).
                         "/resource:" + str(ROOT / "KrinikOblivionLauncher/res/panel-ivory.png") + ",res.panel-ivory.png",
                         "/resource:" + str(ROOT / "KrinikOblivionLauncher/res/plate-primary.png") + ",res.plate-primary.png",

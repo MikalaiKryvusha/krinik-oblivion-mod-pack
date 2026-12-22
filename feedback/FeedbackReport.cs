@@ -19,6 +19,9 @@ namespace Krinik.Feedback
         // Поставленная сборка из журнала раскладки (.komp\installation.json): вариант full|fixed, язык ru|en, версия; null — журнала нет.
         // Окно отзыва подставляет их в письмо (Николай 2026-12-12 01:15: «сразу подставляй нужные данные о клиенте и его сборке»).
         internal string Profile, Language, PackVersion;
+        internal bool HasReceipt;
+        // Only numeric release labels and the launcher's RC spellings may enter the draft.
+        const string ReleaseLabel = @"[0-9]{1,10}\.[0-9]{1,10}(?:\.[0-9]{1,10})?(?:-(?i:RC)\.?[1-9][0-9]{0,9})?";
         const int TailBytes = 192 * 1024;
         static readonly Encoding Utf8 = new UTF8Encoding(false);
         [StructLayout(LayoutKind.Sequential, Pack=4)] struct FileInfoByHandle {
@@ -113,6 +116,7 @@ namespace Krinik.Feedback
                 var receipt=Path.Combine(game,@".komp\installation.json");
                 if (File.Exists(receipt))
                 {
+                    report.HasReceipt = true;
                     // This journal can be large. Only three constrained scalar values enter the report.
                     try {
                         CheckPlain(receipt);
@@ -120,7 +124,7 @@ namespace Krinik.Feedback
                         using(var r=new StreamReader(f)) {
                             CheckHandle(f);
                             var chars=new char[4096];var header=new string(chars,0,r.ReadBlock(chars,0,chars.Length));
-                            foreach(var spec in new[]{new[]{"profile","full|fixed"}, new[]{"language","ru|en"},new[]{"version",@"\d+\.\d+\.\d+"}}){
+                            foreach(var spec in new[]{new[]{"profile","full|fixed"}, new[]{"language","ru|en"},new[]{"version",ReleaseLabel}}){
                                 var m=Regex.Match(header,"\""+spec[0]+"\"\\s*:\\s*\"("+spec[1]+")\"");
                                 if(!m.Success)continue;
                                 summary.AppendLine(spec[0]+": "+m.Groups[1].Value);

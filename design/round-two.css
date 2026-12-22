@@ -143,6 +143,7 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 /* 22:21 «вот тут в ряд и отзыв поставь»: «Отзыв» — третьей в том же ряду */
 .stronghold .feedback-button { left: 415px; }
 .pack-version {
+  text-shadow: 0 1px 5.33px rgba(20, 11, 6, .647);
   margin-top: 9px;
   color: #ffffff; /* Николай 2026-12-11 22:29 «цвет версии белым» — как логотип */
   font: 600 21px/1 var(--serif);
@@ -283,11 +284,39 @@ button:focus-visible, select:focus-visible, label:has(input:focus-visible) {
 .update-notices > div + div { border-top: 1px solid #a2845a5c; padding-top: 8px; }
 .update-notices.update-list { margin: 0; padding: 0; gap: 12px; list-style: none; border: 0; background: none; box-shadow: none; }
 .update-list > li {
-  padding: 0 5px; border: 14px solid transparent;
+  display: grid;
+  justify-items: center;
+  padding: 2px 5px 0; border: 14px solid transparent;
   border-image: var(--ivory-modal) 160 fill / 14px stretch;
   filter: drop-shadow(0 3px 4px #110c085c);
 }
+/* A quiet text action on the same parchment, under each update button. */
+.release-notes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 2px 14px 0;
+  color: #644527;
+  font: 400 15px/1.2 var(--serif);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.release-notes:hover, .release-notes:focus-visible {
+  color: #35200d;
+  text-decoration: underline;
+}
+.release-notes:focus-visible { outline: 1px dotted currentColor; outline-offset: -2px; }
+.release-notes:active { color: #8a4319; }
 .update-list.update-notices p, .update-list.update-notices strong { color: #412e1e; text-shadow: none; }
+.pack-waiting .update-requirement {
+  display: block;
+  width: 100%;
+  padding: 9px 0 3px;
+  background: linear-gradient(90deg, transparent, #9e7547 26% 74%, transparent) center top / 87% 1px no-repeat;
+  color: #57391f;
+  font: 500 16px/1.35 var(--serif);
+}
 .update-notices p { color: #eee0be; font: 500 17px var(--serif); margin: 0 0 6px; }
 .update-notices strong { color: #f4d18e; }
 .update-notices .plate {
