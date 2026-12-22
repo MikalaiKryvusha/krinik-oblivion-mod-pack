@@ -1,14 +1,20 @@
 // KrinikOblivionCombat: arrows in the head, spells from hiding, and how well the hero hides.
 // Each rule changes one number of the game's own calculation, before the game applies its difficulty.
-// [NOT-TESTED] in the game. The arithmetic is compared with the game's code offline: tools/pack050/test_combat.py.
+// [NOT-TESTED] in the game as a whole. The arithmetic is compared with the game's code offline: tools/pack050/test_combat.py.
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include "msprsdk_ue.h"
 #include "msprsdk_rules.h"
+#include "msprsdk_scene.h"
 #include "rules.hpp"
 #include "build_info.h"
 
@@ -16,10 +22,10 @@ MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
     sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
     {1,0,0,KOMP_BUILD}, "krinik.oblivion.combat", "KrinikOblivionCombat", "Krinik",
     0,0,0,0,
-    "An arrow in the head deals double damage. Spells cast while hidden deal up to three times the damage. "
+    "An arrow in the head deals double damage and stays in it. Spells cast while hidden deal up to three times the damage. "
     "Boots, light and pace decide how well you hide.",
     "", "ue4ss:BowHeadshotDamage;ue4ss:SpellSneak;ue4ss:BetterSneak",
-    "Стрела в голову наносит двойной урон. Заклинания из укрытия наносят до трёх раз больше урона. "
+    "Стрела в голову наносит двойной урон и остаётся в ней торчать. Заклинания из укрытия наносят до трёх раз больше урона. "
     "Обувь, свет и шаг решают, насколько хорошо вы прячетесь."
 };
 
@@ -44,7 +50,7 @@ struct Costs {
         count = 0; sum = worst = 0; next = now + std::chrono::minutes(1);
     }
 };
-Costs hitCost{"hits"}, detectionCost{"detection"}, screenCost{"screen"};
+Costs hitCost{"hits"}, detectionCost{"detection"}, screenCost{"screen"}, arrowCost{"arrows"};
 struct Measure {
     Costs& costs;
     Clock::time_point begin = Clock::now();
@@ -152,6 +158,149 @@ bool call(MsprUObject* object, const char* name, void* parms, uint32_t size) {
         sdk->ue->callFunction(object, fn, parms, size) == MSPR_OK;
 }
 
+// ---------------------------------------------------------------- the Unreal thread: which bone an arrow goes into
+
+// Every arrow that hits somebody leaves Unreal through one function of the game, 0x48652E0(attacker, target, arrow),
+// whether its hit box touched the target or the arrow itself struck it. The hit box knows no bone, and the game's own
+// event with the bone (VAmmunition:OnBounce) can come after the damage is counted: 1.4 ms after it on 22 December 2026.
+// So the bone is looked up right here, before the hit is sent.
+combat::ArrowsInHeads inHeads;
+using SendArrowHit = void (*)(MsprUObject* attacker, MsprUObject* target, MsprUObject* arrow);
+SendArrowHit sendArrowHit;
+constexpr uint32_t GAME_BUILD = 0xF19077A4, SEND_ARROW_HIT = 0x48652E0, ARROW_TIME = 0x48345C8;
+
+MsprUObject* objectIn(MsprUObject* object, const char* name) {
+    MsprFProperty* p{};
+    MsprUObject* value{};
+    if (sdk->ue->findProperty(layout(sdk->ue->classOf(object)), name, &p) != MSPR_OK || !p) return nullptr;
+    return sdk->ue->readProperty(object, p, 0, &value, sizeof value) == MSPR_OK ? value : nullptr;
+}
+
+// UPrimitiveComponent::K2_LineTraceComponent: the first body of this one mesh on a line, by the name of its bone.
+struct LineTrace {
+    MsprUFunction* fn{};
+    uint32_t size{}, result{};
+    int32_t start{}, end{}, bone{};
+    bool tried{};
+    bool find() {
+        if (tried) return fn != nullptr;
+        tried = true;
+        MsprUClass* cls{};
+        MsprUFunction* found{};
+        MsprFunctionInfo info{};
+        info.size = sizeof info;
+        if (sdk->ue->findClass("/Script/Engine.PrimitiveComponent", &cls) != MSPR_OK || !cls ||
+            sdk->ue->findFunction(cls, "K2_LineTraceComponent", &found) != MSPR_OK || !found ||
+            sdk->ue->functionInfo(found, &info) != MSPR_OK) return false;
+        const struct { const char* name; int32_t* offset; int32_t bytes; } wanted[] = {
+            {"TraceStart", &start, sizeof(MsprVec3)}, {"TraceEnd", &end, sizeof(MsprVec3)}, {"BoneName", &bone, sizeof(MsprFName)}};
+        for (const auto& w : wanted) {
+            MsprFProperty* p{};
+            MsprPropertyInfo about{};
+            about.size = sizeof about;
+            if (sdk->ue->findProperty(reinterpret_cast<const MsprUStruct*>(found), w.name, &p) != MSPR_OK || !p ||
+                sdk->ue->propertyInfo(p, &about) != MSPR_OK || about.elementSize != w.bytes) return false;
+            *w.offset = about.offset;
+        }
+        size = info.parmsSize;
+        result = info.returnValueOffset;
+        if (size > sizeof(Parms) || result >= size) return false;
+        fn = found;
+        return true;
+    }
+    using Parms = uint8_t[1024];
+    bool bone_on(MsprUObject* mesh, const MsprVec3& from, const MsprVec3& to, char (&name)[64]) {
+        alignas(16) Parms parms{};
+        std::memcpy(parms + start, &from, sizeof from);
+        std::memcpy(parms + end, &to, sizeof to);
+        MsprFName found{};
+        if (sdk->ue->callFunction(mesh, fn, parms, size) != MSPR_OK || !(parms[result] & 1)) return false;
+        std::memcpy(&found, parms + bone, sizeof found);
+        return sdk->ue->nameToUtf8(found, name, sizeof name, nullptr) == MSPR_OK;
+    }
+} lineTrace;
+
+// The bone on the arrow's way through the target, "" when the line passes the body by.
+bool boneAhead(MsprUObject* attacker, MsprUObject* target, MsprUObject* arrow, char (&name)[64]) {
+    MsprUObject* mesh = objectIn(target, "MainSkeletalMeshComponent");
+    if (!mesh) mesh = objectIn(target, "Mesh");
+    MsprUObject* const both[] = {arrow, attacker};
+    MsprVec3 at[2]{}, way{};
+    uint8_t got[2]{};
+    if (!mesh || !lineTrace.find() || sdk->scene->locations(both, 2, at, got) != MSPR_OK || !got[0]) return false;
+    if (!call(arrow, "GetVelocity", &way, sizeof way) || !(way.x * way.x + way.y * way.y + way.z * way.z > 1)) {
+        // An arrow in its first frame has no speed yet: it flies from the one who shot it.
+        if (!got[1]) return false;
+        way = {at[0].x - at[1].x, at[0].y - at[1].y, at[0].z - at[1].z};
+    }
+    const double length = std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z);
+    if (!(length > 1)) return false;
+    // An arrow makes 50 m a second, 80 cm in a slow frame. The box may touch before the body or report after it.
+    const double reach = 300 / length;
+    const MsprVec3 from{at[0].x - way.x * reach, at[0].y - way.y * reach, at[0].z - way.z * reach},
+        to{at[0].x + way.x * reach, at[0].y + way.y * reach, at[0].z + way.z * reach};
+    name[0] = 0;
+    lineTrace.bone_on(mesh, from, to, name);
+    return true;
+}
+
+void onArrowSent(MsprUObject* attacker, MsprUObject* target, MsprUObject* arrow) {
+    MsprSceneActor shooter{};
+    if (attacker && target && arrow && sdk->scene->actorOf(attacker, &shooter) == MSPR_OK && (shooter.flags & MSPR_ACTOR_PLAYER)) {
+        Measure measure{arrowCost};
+        MsprSceneObject shot{};
+        shot.size = sizeof shot;
+        char bone[64]{};
+        if (sdk->scene->objectOf(arrow, &shot) != MSPR_OK || !shot.tesRef) sdk->logf(owner, "an arrow without its reference");
+        else if (!boneAhead(attacker, target, arrow, bone)) sdk->logf(owner, "the bone of this arrow is not known");
+        else {
+            inHeads.sent(shot.tesRef, combat::isHead(bone));
+            sdk->logf(owner, "arrow into «%s»", bone);
+        }
+    }
+    sendArrowHit(attacker, target, arrow);
+}
+
+bool watchArrows() {
+    // The whole start of the function: it shows where the game keeps the pair of an arrow, and no other build has it.
+    static constexpr uint8_t STOCK[62] = {0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,
+        0x89,0x7c,0x24,0x20,0x41,0x54,0x41,0x56,0x41,0x57,0x48,0x83,0xec,0x40,0x48,0x8b,0x81,0xb8,0x07,0x00,0x00,0x4d,0x8b,
+        0xc8,0x0f,0x29,0x74,0x24,0x30,0x48,0x8b,0xd9,0x48,0x8b,0xa8,0x20,0x01,0x00,0x00,0x48,0x8b,0x82,0xb8,0x07,0x00,0x00
+        };
+    static constexpr uint8_t LENGTHS[] = {5, 5, 5, 5, 2, 2, 2, 4, 7, 3, 5, 3, 7, 7};
+    MsprHookSpec spec{sizeof spec};
+    spec.name = "an arrow's hit sent";
+    spec.target = reinterpret_cast<void*>(sdk->gameBase + SEND_ARROW_HIT);
+    spec.detour = reinterpret_cast<void*>(&onArrowSent);
+    spec.original = reinterpret_cast<void**>(&sendArrowHit);
+    spec.expected = STOCK;
+    spec.expectedSize = sizeof STOCK;
+    spec.lengths = LENGTHS;
+    spec.lengthCount = sizeof LENGTHS;
+    MsprHook* hook{};
+    auto status = sdk->hookCreate(&spec, &hook);
+    if (status == MSPR_OK) status = sdk->hookInstall(&hook, 1);
+    if (status != MSPR_OK) sdk->logf(owner, "headshots: the game's own numbers stay, %s", sdk->statusName(status));
+    return status == MSPR_OK;
+}
+
+// VAmmunition:OnBounce gives an arrow the time it stays in what it hit. In a person it asks whether the bone's name has
+// «head» in it and then takes 0 seconds, so the arrow is gone at once. With this jump the head gets the time of the body.
+void keepArrowsInHeads() {
+    static constexpr uint8_t STOCK[] = {0x40,0x84,0xff, 0x74,0x05, 0x0f,0x57,0xf6, 0xeb,0x08, 0xf3,0x0f,0x10,0xb6,0x14,0x02,0x00,0x00};
+    auto* at = reinterpret_cast<uint8_t*>(sdk->gameBase + ARROW_TIME);
+    DWORD old{};
+    if (std::memcmp(at, STOCK, sizeof STOCK) || !VirtualProtect(at + 3, 1, PAGE_EXECUTE_READWRITE, &old)) {
+        sdk->logf(owner, "arrows disappear from heads as in the game: its code is another one");
+        return;
+    }
+    at[3] = 0xEB;   // je -> jmp
+    VirtualProtect(at + 3, 1, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), at + 3, 1);
+}
+
+// ---------------------------------------------------------------- the Unreal thread: what the player reads
+
 // The game's line «Sneak attack for {MultiplierValue}x damage!» in the player's language, with a spell's multiplier.
 void announceSpell(void* hundredths) {
     Measure measure{screenCost};
@@ -224,7 +373,15 @@ float skill(void* actor, uint32_t code) {
 void onDamage(void*, MsprRuleCall* call) {
     if (!MSPR_RULE_HAS(call, MsprRuleHit, shotFlags)) return;
     auto& hit = *as<MsprRuleHit>(call);
-    if (hit.kind != MSPR_HIT_BOW || !(hit.hitFlags & MSPR_HIT_HEAD) || !(hit.damage > 0)) return;
+    if (hit.kind != MSPR_HIT_BOW) return;
+    // One answer for all damage calls of a hit, its reflected share too.
+    static uint64_t last{};
+    static bool head{};
+    if (hit.hitId != last || !last) {
+        last = hit.hitId;
+        head = inHeads.take(hit.arrow);
+    }
+    if (!head || !(hit.damage > 0)) return;
     Measure measure{hitCost};
     const float before = hit.damage;
     hit.damage *= combat::HEADSHOT;
@@ -323,9 +480,12 @@ void onDetection(void*, MsprRuleCall* call) {
 }  // namespace
 
 MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
-    if (!MSPR_API_COMPATIBLE(api) || !MSPR_RULES_HAS(api->rules, actorValue)) return 1;
+    if (!MSPR_API_COMPATIBLE(api) || !MSPR_RULES_HAS(api->rules, actorValue) || !MSPR_SCENE_HAS(api->scene, locations)) return 1;
     sdk = api;
     owner = self;
+    // Two places are taken by their address, so only on the build they were read from.
+    if (api->gameTimeDateStamp != GAME_BUILD) api->logf(self, "headshots: another build of the game, its own numbers stay");
+    else if (watchArrows()) keepArrowsInHeads();
     static MsprSubscription* worlds;
     if (api->subscribe(MSPR_EVENT_WORLD, world, nullptr, &worlds) != MSPR_OK) return 1;
     // Each rule stands on its own: one place the game or another program refuses does not take the others along.

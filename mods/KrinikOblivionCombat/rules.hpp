@@ -4,14 +4,49 @@
 // Numbers come from the authors of the mods this module replaces:
 //   Better Sneak 3.5 by priler (Nexus 1921)          the four rows of POSTURES
 //   SpellSneak 1.0.3 (Nexus 4498)                    spellMultiplier
-//   BowHeadshotDamage 2.1.0 (Nexus 2745)             HEADSHOT
+// The arrow in the head is our own: which arrow it is, what it does and that it stays there.
 #pragma once
 #include <algorithm>
+#include <atomic>
 
 namespace combat {
 
-// An arrow in the head. The original adds one more shot, or three to a sneak attack of three: double in both cases.
+// An arrow in the head deals double damage, on top of a sneak attack too.
 constexpr float HEADSHOT = 2.0f;
+
+// The game's own question about a bone: is there «head» in its name, whatever the case. People have «head», many
+// creatures «Head_M».
+inline bool isHead(const char* bone) {
+    for (; *bone; ++bone) {
+        const char* a = bone;
+        const char* b = "head";
+        while (*b && (*a | 0x20) == *b) ++a, ++b;
+        if (!*b) return true;
+    }
+    return false;
+}
+
+// Arrows between two threads: Unreal writes one down when it sends the hit, the TES side takes it when it counts the
+// damage. Only Unreal's game thread calls sent().
+class ArrowsInHeads {
+    static constexpr unsigned SIZE = 16;
+    std::atomic<const void*> slots[SIZE]{};
+    unsigned next{};
+public:
+    // The game uses the memory of an arrow again, so every arrow first clears what an earlier one has left.
+    void sent(const void* arrow, bool head) {
+        take(arrow);
+        if (head) slots[next++ % SIZE].store(arrow, std::memory_order_release);
+    }
+    bool take(const void* arrow) {
+        if (!arrow) return false;
+        for (auto& slot : slots) {
+            const void* mine = arrow;
+            if (slot.compare_exchange_strong(mine, nullptr, std::memory_order_acq_rel)) return true;
+        }
+        return false;
+    }
+};
 
 // A quarter for every full 25 points of Destruction and of Sneak, three times the damage at most.
 inline float spellMultiplier(float destruction, float sneak) {
