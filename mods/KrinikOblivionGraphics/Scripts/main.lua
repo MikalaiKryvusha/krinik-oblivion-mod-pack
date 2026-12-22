@@ -61,18 +61,22 @@ local function applyCap(w,v)
     local bounds,name=spec(w.Slider)
     if name==limit and v:get()==bounds.MaxValue+bounds.StepSize then v:set(0) end
 end
--- The sign for "no limit" is twice as big as the digits, which share the box. Only the drawing is scaled, so the row
--- and the track keep their size. It grows from the edge the text is aligned to: 0 left, 1 centre, 2 right.
-local function enlarge(box, on)
+-- The sign for "no limit" is a digit 8 lying on its side, twice as big as the digits that share the box. The English
+-- menu font has no infinity sign, and in both fonts the turned 8 looks like one. The player can type into the box:
+-- a bare 8 would be taken for a limit of 8, the spaces make the game keep the old value. Only the drawing is turned
+-- and scaled around the centre of the box, the row and the track keep their size.
+local unlimited = " 8 "
+local function turn(box, on)
     if not box or not box:IsValid() then return end
-    box:SetRenderTransformPivot({X=({[0]=0.0,[2]=1.0})[box.Justification] or 0.5,Y=0.5})
+    box:SetRenderTransformPivot({X=0.5,Y=0.5})
+    box:SetRenderTransformAngle(on and 90.0 or 0.0)
     box:SetRenderScale(on and {X=2.0,Y=2.0} or {X=1.0,Y=1.0})
 end
 local function label(s, n, name)
     if s.EditableText and s.EditableText:IsValid() then
-        if name==limit then enlarge(s.EditableText:GetEditableText(),n==0) end
+        if name==limit then turn(s.EditableText:GetEditableText(),n==0) end
         if name==limit and n==0 then
-            local value=FText("∞")
+            local value=FText(unlimited)
             s.EditableText.LastText=value
             s.EditableText:GetEditableText():SetText(value)
             return
