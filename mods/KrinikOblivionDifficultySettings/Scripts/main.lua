@@ -8,8 +8,8 @@ local asset = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/SliderWidget/W
 local setting = "Altar.GameDamageDealtDifficulty"
 local low, high, step, middle = 1000, 1200, 5, 1100
 
--- Where the six steps of the game stand on the scale: Novice, Apprentice, Adept, Journeyman, Expert, Master. The same
--- numbers divided by 50 are `line` in difficulty.cpp. Between two steps both halves of the mod go in a straight line.
+-- Where the six steps of the game stand on the scale: Novice, Apprentice, Adept, Journeyman, Expert, Master. They are
+-- `places` in difficulty.cpp. Between two steps both halves of the mod go in a straight line.
 local places = {-100, -50, 0, 30, 50, 100}
 local function shown(stored)
     if not (stored > 0) then return places[1] end

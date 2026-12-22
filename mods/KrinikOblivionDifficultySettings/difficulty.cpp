@@ -33,10 +33,8 @@ constexpr uint32_t setDealt = 0x6571280, player = 0x941f708, dealtField = 0xa54;
 constexpr uint32_t tables[2] = {0x941f5e0, 0x941f600};
 constexpr int steps = 6;
 
-// The scale is Nikolai's, 22 December 2026: three times the damage at one end, a third at the other, a straight line
-// between them, t = 2 * d. The six stock steps keep their places, d = -1, -0.5, 0, 0.3, 0.5 and 1, so the slider of an
-// existing save stands where the player left it. Their damage is ours now, the stock game had 6 at the ends.
-constexpr float line[steps] = {-2.f, -1.f, 0.f, 0.6f, 1.f, 2.f};
+// Where the six stored steps of the game stand on the slider, so the choice of an existing save stays.
+constexpr float places[steps] = {-100.f, -50.f, 0.f, 30.f, 50.f, 100.f};
 const char* const names[steps] = {"Novice", "Apprentice", "Adept", "Journeyman", "Expert", "Master"};
 
 // The code this mod relies on, with its checksums from build.py.
@@ -59,12 +57,19 @@ bool known(const uint8_t* image) {
     return true;
 }
 
-// The stored setting runs from 0 to 5 through the stock steps, straight lines between them.
-float curve(float setting) {
-    if (!(setting > 0.f)) return line[0];   // also a value that is no number
-    if (setting >= steps - 1) return line[steps - 1];
+// The stored setting runs from 0 to 5 through the places of the steps, straight lines between them.
+float place(float setting) {
+    if (!(setting > 0.f)) return places[0];   // also a value that is no number
+    if (setting >= steps - 1) return places[steps - 1];
     const int step = static_cast<int>(setting);
-    return line[step] + (line[step + 1] - line[step]) * (setting - step);
+    return places[step] + (places[step + 1] - places[step]) * (setting - step);
+}
+
+// The scale is Nikolai's, 22 December 2026: every 50 marks double the damage, 2 at 50 and 4 at 100, to the right for the
+// damage the hero takes, to the left for the damage he deals. The game wants t: a factor of 1 + t above zero, 1 / (1 - t) below.
+float curve(float setting) {
+    const float d = place(setting);
+    return std::copysign(std::exp2(std::fabs(d) / 50.f) - 1.f, d);
 }
 
 void fill(uint8_t* image, float t) {
