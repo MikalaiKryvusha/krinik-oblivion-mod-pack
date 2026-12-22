@@ -24,7 +24,7 @@ When the cave repopulates, each new inhabitant will get its own level. And one o
 
 **Character progression.** We plan to remove the level caps for your character, NPCs and creatures. Even past level 100, you’ll be able to keep developing your character and encounter enemies who can still give you a good fight.
 
-**Nine difficulty settings.** If one setting feels too easy and the next one feels too hard, you’ll have more choices in between. A single slider will adjust both the damage you deal and the damage you take.
+**Difficulty.** We plan to bring back the continuous difficulty slider from the original Oblivion. One slider will adjust both the damage you deal and the damage you take.
 
 **Spellmaking and enchanting.** The higher your Intelligence, the more powerful the spells and enchantments you’ll be able to create.
 
@@ -40,4 +40,4 @@ When the cave repopulates, each new inhabitant will get its own level. And one o
 
 These are plans for Full 0.5.0. There’s no release date yet.
 
-[Available in 0.4.1](0.4.1.en.md) · [Русский](roadmap-0.5.0.ru.md)
+[Available in 0.4.2](0.4.2.en.md) · [Русский](roadmap-0.5.0.ru.md)

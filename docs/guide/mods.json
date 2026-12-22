@@ -50,16 +50,6 @@
     "author": "Caites"
   },
   {
-    "id": "257",
-    "name": "Better FoV",
-    "category": "Interface and camera",
-    "ru": "Угол обзора можно настроить в более широких пределах.",
-    "en": "The field-of-view setting covers a wider range.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/257",
-    "ruOnly": false,
-    "author": "Caites"
-  },
-  {
     "id": "1814",
     "name": "Centered Camera",
     "category": "Interface and camera",
@@ -95,8 +85,8 @@
     "category": "Interface and camera",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
-    "ru": "В углу экрана остаётся только число. Счётчик FPS меньше отвлекает от игры и обновляется дважды в секунду.",
-    "en": "A single number in the corner shows your FPS. It updates twice a second to keep distractions to a minimum.",
+    "ru": "Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде.",
+    "en": "The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before.",
     "author": "Krinik"
   },
   {
@@ -183,8 +173,8 @@
     "id": "krinikoblivionrussiannames",
     "name": "KrinikOblivionRussianNames",
     "category": "Interface and camera",
-    "ru": "В редакторе можно ввести имя по-русски, с пробелами и буквой «ё».",
-    "en": "The character editor accepts Russian names, including spaces and the letter ё.",
+    "ru": "В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии.",
+    "en": "In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianNames",
     "ruOnly": false,
     "author": "Krinik"
@@ -320,6 +310,16 @@
     "author": "xConfused"
   },
   {
+    "id": "krinikobliviongraphics",
+    "name": "KrinikOblivionGraphics",
+    "category": "Light and weather",
+    "ru": "На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации.",
+    "en": "The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
     "id": "krinikoblivionmagiclight",
     "name": "KrinikOblivionMagicLight",
     "category": "Light and weather",
@@ -340,16 +340,6 @@
     "author": "Spifferino"
   },
   {
-    "id": "1971",
-    "name": "Enhanced Light Radius",
-    "category": "Light and weather",
-    "ru": "Свет костров, айлейдских колодцев и других огней виден втрое дальше.",
-    "en": "Campfires, Ayleid wells and other fixed lights can be seen three times as far away.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/1971",
-    "ruOnly": false,
-    "author": "Tewix"
-  },
-  {
     "id": "2821",
     "name": "Brighter Torches",
     "category": "Light and weather",
@@ -358,16 +348,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2821",
     "ruOnly": false,
     "author": "Joldz"
-  },
-  {
-    "id": "2303",
-    "name": "Rabbit's Real Lights and Landscapes",
-    "category": "Light and weather",
-    "ru": "Свет и тени по-новому рисуют пейзажи Сиродила.",
-    "en": "Light and shadow give the landscapes of Cyrodiil a new look.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/2303",
-    "ruOnly": false,
-    "author": "RabbitDoesStuff"
   },
   {
     "id": "3795",
@@ -650,6 +630,16 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikoblivionautoconfirmpoison",
+    "name": "KrinikOblivionAutoConfirmPoison",
+    "category": "Combat and equipment",
+    "ru": "Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие.",
+    "en": "Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionAutoConfirmPoison",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
     "id": "164",
     "name": "Better Reticle",
     "category": "Combat and equipment",
@@ -758,16 +748,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5862",
     "ruOnly": false,
     "author": "mrfliptoy"
-  },
-  {
-    "id": "3444",
-    "name": "AutoConfirmPoison",
-    "category": "Combat and equipment",
-    "ru": "Яд с панели быстрого доступа герой наносит на оружие одним нажатием.",
-    "en": "A poison from the quick-access bar goes onto your weapon in one keypress.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/3444",
-    "ruOnly": false,
-    "author": "Wallam"
   },
   {
     "id": "256",
@@ -970,6 +950,16 @@
     "author": "TheDaveNexus"
   },
   {
+    "id": "krinikoblivionchameleon",
+    "name": "KrinikOblivionChameleon",
+    "category": "Characters and armor",
+    "ru": "«Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица.",
+    "en": "Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
     "id": "445",
     "name": "Young Textures Revamped",
     "category": "Characters and armor",
@@ -1118,16 +1108,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5851",
     "ruOnly": false,
     "author": "donmamonde"
-  },
-  {
-    "id": "invisibility-and-chameleon-visuals-fix",
-    "name": "Invisibility and Chameleon Visuals Fix · Krinik Modified",
-    "category": "Characters and armor",
-    "ru": "Невидимость и хамелеон действуют на всё снаряжение героя, а когда чары спадают, голова, руки, доспехи и оружие видны целиком.",
-    "en": "Invisibility and Chameleon cover all of your gear, and once they wear off, your head, hands, armor and weapon are fully visible again.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/5780",
-    "ruOnly": false,
-    "author": "Zorkanne33"
   },
   {
     "id": "segnetofaza_ru",

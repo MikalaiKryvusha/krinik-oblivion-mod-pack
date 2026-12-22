@@ -1,5 +1,5 @@
 {
-  "version": "0.4.1",
+  "version": "0.4.2",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -117,7 +117,7 @@
       },
       {
         "title": "Установка",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.1 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.2 не проверена.",
         "sections": [
           {
             "title": "Что нужно для игры",
@@ -126,7 +126,7 @@
           {
             "title": "Как установить сборку",
             "steps": [
-              "Скачайте лаунчер [KrinikOblivionLauncher_0.4.1.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
+              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.1.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
               "Запустите файл, и лаунчер сам найдёт Oblivion Remastered на компьютере.",
               "Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.",
               "Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.",
@@ -158,6 +158,10 @@
           {
             "title": "Язык текста",
             "body": "Если после установки русского текста меню осталось на английском, откройте «Настройки», затем «Интерфейс». В пункте «Язык текста» выберите «Русский (v1.0.1)»."
+          },
+          {
+            "title": "Имена героя и класса",
+            "body": "Если выбран русский текст, имя героя и название собственного класса можно ввести кириллицей. С английским текстом игра не принимает русские буквы при вводе имени. Сохранения героя, которого вы уже назвали по-русски, загружаются на обоих языках."
           }
         ]
       },
@@ -167,6 +171,22 @@
           {
             "title": "Как перенести внешность героя",
             "body": "При создании героя откройте вкладку «Облики». Нажмите «Экспорт», подтвердите выбор, введите имя файла и нажмите «Сохранить». Чтобы примерить другой облик, выберите его карточку и нажмите «Импорт». Раса и пол героя изменятся вместе с обликом. Чтобы вернуться к исходному виду, импортируйте сохранённый файл."
+          },
+          {
+            "title": "Как настроить графику",
+            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Сначала выберите уровень качества, затем подстройте отдельные параметры. Например, если вы измените качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить»."
+          },
+          {
+            "title": "Как снять ограничение частоты кадров",
+            "body": "На шкале «Лимит частоты кадров» можно выбрать от 30 до 240 FPS с шагом в 5 кадров. Чтобы снять ограничение, передвиньте ползунок на одно деление правее 240. Рядом со шкалой появится знак ∞."
+          },
+          {
+            "title": "Как нанести яд на оружие",
+            "body": "Возьмите оружие в руки и выберите яд в инвентаре или на панели быстрого доступа. Герой нанесёт яд сразу. Игра больше не спрашивает подтверждения."
+          },
+          {
+            "title": "Как действует «Хамелеон»",
+            "body": "Посмотрите на руки и оружие, пока действуют чары. Переключитесь на вид от третьего лица, чтобы увидеть, как «Хамелеон» скрывает доспехи и щит. Когда чары рассеются, снаряжение снова будет выглядеть как прежде."
           },
           {
             "title": "Свет заклинаний и замедление времени",
@@ -237,7 +257,7 @@
       },
       {
         "title": "Обновление и смена варианта",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.1 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.2 не проверена.",
         "sections": [
           {
             "title": "Обновление",
@@ -287,6 +307,10 @@
               [
                 "Скачивание прервалось",
                 "Если связь прервалась, повторите действие с теми же настройками. Лаунчер проверит сохранённые файлы и продолжит загрузку. Если сервер не отдаёт остаток файла, лаунчер покажет новый объём перед повторной загрузкой."
+              ],
+              [
+                "Лаунчер сообщает, что путь или имя файла слишком длинные",
+                "Выберите для установки игры папку с более коротким путём. В лаунчере нажмите «Указать папку игры» и повторите установку сборки."
               ],
               [
                 "На диске не хватает места",
@@ -344,7 +368,7 @@
       },
       {
         "title": "Благодарности",
-        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык и команде SynthVoiceRu за русскую озвучку. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.1 не входят.",
+        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык и команде SynthVoiceRu за русскую озвучку. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.2 не входят.",
         "sections": []
       },
       {
@@ -367,7 +391,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 126 модов, а с английским текстом и оригинальными голосами их 117. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 124 модов, а с английским текстом и оригинальными голосами их 115. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -404,16 +428,20 @@
             "20 дек, 17:43"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (1)",
-            "20 дек, 17:43"
+            "1.0.0 (10)",
+            "22 дек, 18:36"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (1)",
             "20 дек, 17:43"
           ],
           "KrinikOblivionRussianNames": [
-            "1.0.0 (1)",
-            "20 дек, 17:43"
+            "1.0.0 (3)",
+            "22 дек, 15:52"
+          ],
+          "KrinikOblivionGraphics": [
+            "1.0.0 (10)",
+            "22 дек, 20:22"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -422,6 +450,14 @@
           "KrinikOblivionSlowMotion": [
             "1.0.0 (2)",
             "20 дек, 14:37"
+          ],
+          "KrinikOblivionAutoConfirmPoison": [
+            "1.0.0 (1)",
+            "21 дек, 18:33"
+          ],
+          "KrinikOblivionChameleon": [
+            "1.0.0 (2)",
+            "22 дек, 16:31"
           ],
           "KrinikOblivionRussianLocalisation": [
             "1.0.0 (1)",
@@ -489,7 +525,7 @@
       },
       {
         "title": "Installation",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.1.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.2.",
         "sections": [
           {
             "title": "What you need",
@@ -498,7 +534,7 @@
           {
             "title": "How to install the pack",
             "steps": [
-              "Download the launcher, [KrinikOblivionLauncher_0.4.1.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe). It is best to put it in the game folder, but it runs from any other folder too.",
+              "Download the launcher, [KrinikOblivionLauncher_0.5.1.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe). It is best to put it in the game folder, but it runs from any other folder too.",
               "Run the file, and the launcher finds Oblivion Remastered on your computer by itself.",
               "Click “Install mod pack”. Choose the edition, text language and voices.",
               "Check the download size and required disk space. Confirm the installation and wait for it to finish.",
@@ -530,6 +566,10 @@
           {
             "title": "Text language",
             "body": "For English text, choose “English” in Options → Interface → Text Language. If you installed Russian text, select “Русский (v1.0.1)” there."
+          },
+          {
+            "title": "Character and class names",
+            "body": "With Russian text selected, you can use Russian letters for your character and custom class. With English text, you can still load a character with a Russian name, but you cannot enter a new name in Russian."
           }
         ]
       },
@@ -539,6 +579,22 @@
           {
             "title": "Reuse a character’s appearance",
             "body": "During character creation, open Presets. Choose Export, confirm, enter a file name and select Save. To try another appearance, select its card and choose Import. Your character takes on the race and sex saved in that preset. Import your own file to restore the previous appearance."
+          },
+          {
+            "title": "Adjusting graphics",
+            "body": "Open Settings and select Graphics. Choose a quality level first, then fine-tune individual settings. For example, changing foliage quality sets grass and shrub density again. Click “Apply” to keep your changes."
+          },
+          {
+            "title": "Removing the frame rate limit",
+            "body": "The Frame rate limit slider runs from 30 to 240 FPS in steps of 5. Move it one step past 240 to remove the cap. The ∞ symbol appears beside the slider."
+          },
+          {
+            "title": "Applying poison",
+            "body": "Equip a weapon and select a poison in your inventory or on the quick-access bar. Your character applies the poison immediately without a confirmation prompt."
+          },
+          {
+            "title": "Chameleon",
+            "body": "Look at your hands and weapon while the spell is active. Switch to third person to see the effect on your armor and shield. When the spell wears off, your equipment returns to its usual appearance."
           },
           {
             "title": "Spell lighting and slow motion",
@@ -609,7 +665,7 @@
       },
       {
         "title": "Updates and changing the edition",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.1.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.2.",
         "sections": [
           {
             "title": "Updates",
@@ -661,6 +717,10 @@
                 "If the connection drops, repeat the action with the same settings. The launcher checks the files it kept and resumes the download. If the server requires a complete file instead, the launcher shows the revised download size before restarting it."
               ],
               [
+                "The launcher reports that a path or file name is too long",
+                "Use a shorter installation path for the game. Select the game folder in the launcher and try installing the mod pack again."
+              ],
+              [
                 "There is not enough disk space",
                 "Free up space on the drive where the game is installed and start the installation again."
               ],
@@ -686,7 +746,7 @@
           {
             "title": "Where to find the Feedback button",
             "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window, and in both editions the same button sits below the pack logo in the game's main menu.",
-            "caption": "The Feedback button sits below the logo. Full 0.4.1 also shows its version above the button.",
+            "caption": "The Feedback button in the main menu of the Full edition.",
             "image": "art/storefront/feedback-menu-en.webp"
           },
           {
@@ -716,7 +776,7 @@
       },
       {
         "title": "Thanks",
-        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game, and to the SynthVoiceRu team for the Russian voice-over. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.1.",
+        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game, and to the SynthVoiceRu team for the Russian voice-over. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.2.",
         "sections": []
       },
       {
@@ -739,7 +799,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 126 mods with Russian text and voices, or 117 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 124 mods with Russian text and voices, or 115 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -776,16 +836,20 @@
             "20 Dec, 17:43"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (1)",
-            "20 Dec, 17:43"
+            "1.0.0 (10)",
+            "22 Dec, 18:36"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (1)",
             "20 Dec, 17:43"
           ],
           "KrinikOblivionRussianNames": [
-            "1.0.0 (1)",
-            "20 Dec, 17:43"
+            "1.0.0 (3)",
+            "22 Dec, 15:52"
+          ],
+          "KrinikOblivionGraphics": [
+            "1.0.0 (10)",
+            "22 Dec, 20:22"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -794,6 +858,14 @@
           "KrinikOblivionSlowMotion": [
             "1.0.0 (2)",
             "20 Dec, 14:37"
+          ],
+          "KrinikOblivionAutoConfirmPoison": [
+            "1.0.0 (1)",
+            "21 Dec, 18:33"
+          ],
+          "KrinikOblivionChameleon": [
+            "1.0.0 (2)",
+            "22 Dec, 16:31"
           ],
           "KrinikOblivionRussianLocalisation": [
             "1.0.0 (1)",
