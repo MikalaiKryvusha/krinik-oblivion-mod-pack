@@ -4,6 +4,7 @@ local asset = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/SliderWidget/W
 local limit = "Altar.GraphicsOptions.FrameRateLimit"
 local minCap = 30
 local nanite = "r.Nanite.MaxPixelsPerEdge"
+local lights = "r.LightMaxDrawDistanceScale"
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -60,8 +61,25 @@ local function applyCap(w,v)
     local bounds,name=spec(w.Slider)
     if name==limit and v:get()==bounds.MaxValue+bounds.StepSize then v:set(0) end
 end
+-- The English menu font has no infinity sign. It comes from Roboto, the font of the engine that is always loaded, in
+-- both languages alike. The digits in the same box keep the menu font. Only the drawing is scaled, the row and the
+-- track keep their size.
+local sign = {font="/Engine/EngineFonts/Roboto.Roboto", face="Bold", scale=1.2}
+local digits = {font="/Game/UI/CommonStyle/Fonts/Font_Robinson_Localized.Font_Robinson_Localized", face="Medium", scale=1.0}
+local function dress(box, look)
+    if not box or not box:IsValid() then return end
+    local font=box.WidgetStyle.Font
+    if font.TypefaceFontName:ToString()==look.face then return end
+    local object=StaticFindObject(look.font)
+    if not object or not object:IsValid() then return end
+    font.FontObject=object
+    font.TypefaceFontName=FName(look.face)
+    box:SetFont(font)
+    box:SetRenderScale({X=look.scale,Y=look.scale})
+end
 local function label(s, n, name)
     if s.EditableText and s.EditableText:IsValid() then
+        if name==limit then dress(s.EditableText:GetEditableText(),n==0 and sign or digits) end
         if name==limit and n==0 then
             local value=FText("∞")
             s.EditableText.LastText=value
@@ -81,6 +99,58 @@ local function sync(s)
     if n < bounds.MinValue-0.001 or n > bounds.MaxValue+0.001 then return end
     s:SetValue(name==limit and position(bounds,n) or n)
     label(s,n,name)
+end
+-- The game leaves the engine alone when the row already holds the number, so the variable is set directly.
+local function force(k, s, name, n)
+    k:ExecuteConsoleCommand(s,name.." "..string.format("%.2f",n),nil,true)
+end
+-- The rows on the page. Pages of earlier visits stay in memory for a while without a parent. They still answer to a
+-- changed variable, with the zero of their lost row, so nothing here may touch them.
+local function rows()
+    local list={}
+    for _,row in ipairs(FindAllOf("WBP_Modern_Settings_SliderWidget_C") or {}) do
+        local parent=row:IsValid() and row:GetParent()
+        if parent and parent:IsValid() then list[#list+1]=row end
+    end
+    return list
+end
+-- A quality level sets several variables of its group in the engine and tells only its own row. The sliders of those
+-- variables take the new value through the game's own call, so the number, the engine and the saved setting stay equal.
+-- The last choice of the player wins. A level outside a track (shrubs 0, Nanite 2) moves the slider to the nearest end.
+-- The distance of lights belongs to the pack: the slider keeps its value and puts it back into the engine. The same
+-- holds for all sliders when no other level was chosen, as after Reset, which applies the old level once more.
+local function follow(chosen)
+    local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    for _,row in ipairs(rows()) do
+        local s=row.Slider
+        local bounds,name=spec(s)
+        if bounds and name~=limit then
+            local shown,n=s.SettingData.Value,k:GetConsoleVariableFloatValue(name)
+            local x=chosen and name~=lights and math.max(bounds.MinValue,math.min(n,bounds.MaxValue)) or shown
+            if math.abs(x-shown)>0.001 then
+                row:ApplyNewValue(x,false,false)
+                s:SetValue(x)
+                label(s,x,name)
+            elseif math.abs(x-n)>0.001 then
+                force(k,s,name,x)
+            end
+        end
+    end
+end
+-- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
+local pending
+local function levelChanged(w,v)
+    local class=w:GetClass():GetFName():ToString()
+    if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
+    local other=math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5
+    if pending~=nil then pending=pending or other return end
+    pending=other
+    ExecuteInGameThreadAfterFrames(2,function()
+        local chosen=pending
+        pending=nil
+        local ok,err=pcall(follow,chosen)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+    end)
 end
 local function syncLabel(s)
     local bounds,name=spec(s)
@@ -120,11 +190,11 @@ local function layout(s)
             s.SliderStepSize=-bounds.StepSize
         end
     end
-    if name=="r.LightMaxDrawDistanceScale" then
+    if name==lights then
         local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
         local n=s.SettingData.Value
         if n>=bounds.MinValue and n<=bounds.MaxValue and math.abs(k:GetConsoleVariableFloatValue(name)-n)>0.001 then
-            k:ExecuteConsoleCommand(s,name.." "..string.format("%.1f",n),nil,true)
+            force(k,s,name,n)
         end
     end
     label(s, s.SettingData.Value,name)
@@ -148,8 +218,50 @@ end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
-RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(applyCap))
+RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) end))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
+
+-- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
+-- pack without the sliders would get it on every quality level. So once, at the start, the sliders that still hold their
+-- default take the number of the player's own level. Numbers of game 1.512, lowest level first, measured in the game.
+-- Shrubs 0 and Nanite 2 of the Low level lie outside the tracks, the nearest end stands for them as in follow().
+local levels = {
+    ["grass.DensityScale"]={"FoliageQuality","0.40","0.40","0.80","1.00"},
+    ["foliage.DensityScale"]={"FoliageQuality","0.10","0.40","0.80","1.00"},
+    ["grass.CullDistanceScale"]={"ViewDistanceQuality","0.80","0.80","1.00","1.00"},
+    ["r.ViewDistanceScale"]={"ViewDistanceQuality","0.20","0.50","0.80","1.00"},
+    ["r.Nanite.MaxPixelsPerEdge"]={"EffectsQuality","1.50","1.50","1.50","1.00"},
+    ["r.Shadow.DistanceScale"]={"ShadowQuality","0.60","0.70","0.85","1.00"},
+    ["r.Shadow.Virtual.SMRT.RayCountDirectional"]={"ShadowQuality","4","4","4","16"},
+}
+-- The mark lies among the saved settings and goes to the disk with them. Until then the next start repeats the step.
+local mark = "KrinikOblivionGraphics.Levels"
+local adopted = false
+local function adoptLevels()
+    if adopted then return end
+    local s=FindFirstOf("AltarGameUserSetting")
+    if not s or not s:IsValid() then return end
+    local saved,default=s.SavedSettings,s.DefaultSavedSettings
+    local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
+    if read(saved,mark) then adopted=true return end
+    local changes={}
+    for name,row in pairs(levels) do
+        local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
+        -- Not known yet, as on the very first start of the game. A later call decides.
+        if not level or not now then return end
+        local wanted=row[(tonumber(level) or 9)+2]
+        if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
+    end
+    for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
+    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 1"})
+    if #changes>0 then s:ApplyAltarCVARSettings(false) end
+    adopted=true
+    print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
+end
+local function adopt()
+    local ok,err=pcall(adoptLevels)
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+end
 
 local installed={}
 local function bind()
@@ -170,11 +282,13 @@ local function queue()
         queued=false
         bind()
         -- The first construction can precede Blueprint hook registration.
-        for _,s in ipairs(FindAllOf(slider) or {}) do
-            local ok,err=pcall(layout,s)
+        for _,row in ipairs(rows()) do
+            local ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
     end)
 end
 NotifyOnNewObject(asset,queue)
-ExecuteInGameThread(bind)
+ExecuteInGameThread(function() adopt() bind() end)
+-- For a player who starts the game for the first time: the levels are known at the latest in the world.
+RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",adopt)

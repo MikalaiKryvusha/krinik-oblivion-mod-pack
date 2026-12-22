@@ -188,12 +188,14 @@ namespace Krinik.Feedback
             var lines = new System.Text.StringBuilder();
             string profile = report.Profile == "full" ? T("полная", "Full") : report.Profile == "fixed" ? T("исправленная ваниль", "Fixed Vanilla") : null;
             string language = report.Language == "ru" ? T("русский", "Russian") : report.Language == "en" ? T("английский", "English") : null;
-            string pack = report.PackVersion == null ? T("не установлена", "not installed")
+            string pack = report.PackVersion == null
+                        ? (report.HasReceipt ? T("версия неизвестна", "version unknown") : T("не установлена", "not installed"))
                         : report.PackVersion + (profile != null ? " · " + profile : "") + (language != null ? " · " + language : "");
             lines.Append("—\n");
             lines.Append(T("Сборка: Krinik Oblivion Mod Pack ", "Mod pack: Krinik Oblivion Mod Pack ")).Append(pack).Append('\n');
             if (!string.IsNullOrEmpty(gameVersion)) lines.Append(T("Игра: Oblivion Remastered ", "Game: Oblivion Remastered ")).Append(gameVersion).Append('\n');
-            lines.Append(launcherLog == null ? T("Программа отзыва: ", "Feedback tool: ") : T("Лаунчер: ", "Launcher: ")).Append(version).Append('\n');
+            string launcher = launcherLog == null ? null : Environment.GetEnvironmentVariable("KOMP_FEEDBACK_LAUNCHER");
+            lines.Append(string.IsNullOrEmpty(launcher) ? T("Программа отзыва: ", "Feedback tool: ") : T("Лаунчер: ", "Launcher: ")).Append(string.IsNullOrEmpty(launcher) ? version : launcher).Append('\n');
             lines.Append("Windows: ").Append(Environment.OSVersion.Version.ToString()).Append(Environment.Is64BitOperatingSystem ? " x64" : "").Append('\n');
             string name = Path.GetFileName(zip);
             lines.Append(attached
