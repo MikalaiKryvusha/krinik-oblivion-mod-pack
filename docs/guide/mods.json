@@ -70,14 +70,14 @@
     "author": "igroshev1990"
   },
   {
-    "id": "2417",
-    "name": "HideUI",
+    "id": "krinikoblivionhideui",
+    "name": "KrinikOblivionHideUI",
     "category": "Interface and camera",
-    "ru": "Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его.",
-    "en": "Press Delete to hide the interface for a screenshot and press it again to bring it back.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/2417",
+    "ru": "Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix.",
+    "en": "Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHideUI",
     "ruOnly": false,
-    "author": "Tewix"
+    "author": "Krinik"
   },
   {
     "id": "krinikobliviontweaks",

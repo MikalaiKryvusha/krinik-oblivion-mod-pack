@@ -14,8 +14,8 @@
 
 [![Pack version 0.4.2](https://img.shields.io/badge/Pack_version-0.4.2-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 10 + 114](https://img.shields.io/badge/Russian_text_and_voices-10_%2B_114-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 9 + 106](https://img.shields.io/badge/English_text_and_voices-9_%2B_106-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 11 + 113](https://img.shields.io/badge/Russian_text_and_voices-11_%2B_113-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 10 + 105](https://img.shields.io/badge/English_text_and_voices-10_%2B_105-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -130,6 +130,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | Name | What it does | Version | Built |
 |---|---|---|---|
 | KrinikOblivionManager | A Feedback button in the main menu lets you write to the pack's author straight from the game. | 1.0.0 (1) | 20 Dec, 17:43 |
+| KrinikOblivionHideUI | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. | 1.0.0 (1) | 22 Dec, 21:01 |
 | KrinikOblivionTweaks | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. | 1.0.0 (10) | 22 Dec, 18:36 |
 | KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (3) | 22 Dec, 15:52 |
@@ -155,7 +156,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 5 | [Better Infoboxes](https://www.nexusmods.com/oblivionremastered/mods/222) | Caites | The Outlined w Prompt Vanilla Font variant gives prompts a fully transparent background and outlines the text. |
 | 6 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | The camera sits higher, directly behind your character. |
 | 7 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | With your weapon sheathed, you can turn the camera freely around your character. |
-| 8 | [HideUI](https://www.nexusmods.com/oblivionremastered/mods/2417) | Tewix | Press Delete to hide the interface for a screenshot and press it again to bring it back. |
+| 8 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/) | Krinik | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. |
 | 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | The FPS counter in the corner updates twice a second. Your field of view stays the same while you sprint. When a magic effect ends, your character and gear look the way they did before. |
 | 10 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Shows your eight quick slots along the bottom of the screen. |
 | 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers, but the panel stays off with this version of the game. |
@@ -364,8 +365,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.4.2](https://img.shields.io/badge/Версия_сборки-0.4.2-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 10 + 114](https://img.shields.io/badge/Русский_текст_и_озвучка-10_%2B_114-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 9 + 106](https://img.shields.io/badge/Английский_текст_и_озвучка-9_%2B_106-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 11 + 113](https://img.shields.io/badge/Русский_текст_и_озвучка-11_%2B_113-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 10 + 105](https://img.shields.io/badge/Английский_текст_и_озвучка-10_%2B_105-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -470,7 +471,7 @@ Thank you, and enjoy the game!
 
 ## Состав сборки Krinik Oblivion Mod Pack
 
-В таблицах перечислены 124 модов полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 115 модов. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
+В таблицах перечислены 124 мода полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 115 модов. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
 
 <!-- krinik-builds-ru -->
 ### Моды и доработки Krinik в полной сборке
@@ -480,6 +481,7 @@ Thank you, and enjoy the game!
 | Название | Что делает | Версия | Дата сборки |
 |---|---|---|---|
 | KrinikOblivionManager | Кнопка «Отзыв» в главном меню помогает быстро написать автору сборки. | 1.0.0 (1) | 20 дек, 17:43 |
+| KrinikOblivionHideUI | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. | 1.0.0 (1) | 22 дек, 21:01 |
 | KrinikOblivionTweaks | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. | 1.0.0 (10) | 22 дек, 18:36 |
 | KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (3) | 22 дек, 15:52 |
@@ -505,7 +507,7 @@ Thank you, and enjoy the game!
 | 5 | [Better Infoboxes](https://www.nexusmods.com/oblivionremastered/mods/222) | Caites | Вариант Outlined w Prompt Vanilla Font делает фон подсказок полностью прозрачным. Текст выделен тонкой обводкой. |
 | 6 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | Камера поднята выше и стоит прямо за спиной героя. |
 | 7 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | С убранным оружием камеру можно свободно вращать вокруг героя. |
-| 8 | [HideUI](https://www.nexusmods.com/oblivionremastered/mods/2417) | Tewix | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. |
+| 8 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/) | Krinik | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. |
 | 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | Счётчик FPS в углу экрана обновляется дважды в секунду. Угол обзора не меняется, когда герой бежит. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. |
 | 10 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Мод выводит внизу экрана восемь ячеек быстрого доступа. |
 | 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Мод показывает здоровье, магию и запас сил числами, но на этой версии игры панель не включается. |
