@@ -37,11 +37,11 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 **SHUT THE GATES OF OBLIVION!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.2/KrinikOblivionLauncher_0.5.2.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-`KrinikOblivionLauncher_0.5.1.exe` · SHA-256 `a31d05129d64594be58eccf35d75e2848bf487171b687ecdd6cbdccc2fe1fee7`
+`KrinikOblivionLauncher_0.5.2.exe` · SHA-256 `171caa1342acb694654fe83b060bdf84b6d7a2ab5683d2ebf53f751b1b0deb7b`
 
-[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.1/docs/releases/KrinikOblivionLauncher_0.5.1_Defender.txt)
+[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.2/docs/releases/KrinikOblivionLauncher_0.5.2_Defender.txt)
 
 ## What’s new in 0.4.2
 
@@ -51,9 +51,9 @@ Full now loads saves made with Russian character names. Eleven new sliders in Gr
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.2.
 >
-> To go straight from 0.4.0 or 0.4.1 to 0.4.2, open Launcher 0.5.1 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first.
+> To go straight from 0.4.0 or 0.4.1 to 0.4.2, open Launcher 0.5.2 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first.
 
-[Release notes](docs/releases/0.4.2.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.2_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.1](docs/releases/launcher-0.5.1.md#english)
+[Release notes](docs/releases/0.4.2.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.2_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.2](docs/releases/launcher-0.5.2.md#english)
 
 ## Two editions
 
@@ -89,11 +89,11 @@ The full pack radically expands and enriches the original game, from the road at
 
 ## Install and play
 
-We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.1 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
+We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.2 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
 
 If a file is already present at a path used by the mod pack, the launcher backs it up in `.komp/originals` inside the game folder and installs the copy from the pack. Removing the pack restores the previous file.
 
-1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.1.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
+1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.2.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
 2. Click “Install mod pack”. Check the game folder. You can type or paste the path or click “Browse…”. Choose the edition, text language and voices.
 3. Check the download size and required disk space. Confirm the installation and wait for it to finish.
 4. Click “Play”.
@@ -388,11 +388,11 @@ Thank you, and enjoy the game!
 
 **ЗАХЛОПНИ ПАСТЬ ОБЛИВИОНА!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.2/KrinikOblivionLauncher_0.5.2.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-`KrinikOblivionLauncher_0.5.1.exe` · SHA-256 `a31d05129d64594be58eccf35d75e2848bf487171b687ecdd6cbdccc2fe1fee7`
+`KrinikOblivionLauncher_0.5.2.exe` · SHA-256 `171caa1342acb694654fe83b060bdf84b6d7a2ab5683d2ebf53f751b1b0deb7b`
 
-[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.1/docs/releases/KrinikOblivionLauncher_0.5.1_Defender.txt)
+[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.2/docs/releases/KrinikOblivionLauncher_0.5.2_Defender.txt)
 
 ## Что нового в 0.4.2
 
@@ -402,9 +402,9 @@ Thank you, and enjoy the game!
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.2 не проверена.
 >
-> Чтобы перейти с 0.4.0 или 0.4.1 сразу на 0.4.2, откройте лаунчер 0.5.1 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер».
+> Чтобы перейти с 0.4.0 или 0.4.1 сразу на 0.4.2, откройте лаунчер 0.5.2 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер».
 
-[Заметки к выпуску](docs/releases/0.4.2.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.2_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.1](docs/releases/launcher-0.5.1.md#русский)
+[Заметки к выпуску](docs/releases/0.4.2.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.2_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.2](docs/releases/launcher-0.5.2.md#русский)
 
 ## Два варианта сборки
 
@@ -440,11 +440,11 @@ Thank you, and enjoy the game!
 
 ## Как установить
 
-Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.1 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
+Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.2 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
 
 Если на месте файла сборки уже есть другой файл, лаунчер сохранит его в папке `.komp/originals` внутри папки игры и установит файл из сборки. При удалении сборки лаунчер вернёт прежний файл.
 
-1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.1.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
+1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.2.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
 2. Нажмите «Установить сборку». Проверьте папку игры. Можно ввести путь, вставить его из буфера обмена или нажать «Обзор…». Выберите редакцию, язык текста и озвучку.
 3. Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.
 4. Нажмите «Играть».

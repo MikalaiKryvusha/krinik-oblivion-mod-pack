@@ -126,6 +126,13 @@ a {color: #574119; text-decoration-color: #b7a079; text-underline-offset: 2px; o
 .langs {display: flex; gap: 5mm; margin: 0 0 5mm;}
 .langs a {flex: 1; display: block; text-align: center; text-decoration: none; padding: 3mm 0; font: 15pt Georgia,serif;
   color: #fff8e8; background: #6b4a22; border: 1pt solid #3e2a12; border-radius: 1.5mm;}
+/* What the pack can be proud of, numbers counted from its files (owner 2026-12-23 11:55 to 11:58). */
+.highlights {display: flex; margin: 0 0 5mm; border-top: 1pt solid #a68b60; border-bottom: 1pt solid #a68b60;}
+.highlights div {flex: 1; padding: 2.6mm 1.5mm 2.4mm; text-align: center;}
+.highlights div + div {border-left: .45pt solid #d9ccb2;}
+.highlights b {display: block; font: 21pt/1.1 Georgia,serif; color: #8a5a1c; white-space: nowrap;}
+.highlights span {display: block; font: 8.4pt/1.28 "Segoe UI",sans-serif; color: #463726; margin-top: .8mm;}
+.highlights i {display: block; font: 7.6pt/1.25 "Segoe UI",sans-serif; color: #7d6e5b; margin-top: .6mm;}
 .features {display: flex; gap: 8mm;}
 .features section {flex: 1;}
 .features .ftitle {font: italic 13pt/1.3 Georgia,serif; margin: 0 0 1mm; color: #654621;}
@@ -190,6 +197,8 @@ function coverHtml(doc) {
   const head = LANGS.map(l => cover[l].kicker).join(' · ')
   const version = LANGS.map(l => cover[l].versionWord + ' ' + doc.version).join(' · ')
   const links = LANGS.map(l => '<a href="#' + l + '" hreflang="' + l + '">' + escapeHtml(cover[l].link) + '</a>').join('')
+  const highlights = cover.highlights.map(h => '<div><b>' + escapeHtml(h.number) + '</b><span lang="ru">' + escapeHtml(h.ru) +
+    '</span><i lang="en">' + escapeHtml(h.en) + '</i></div>').join('')
   const columns = LANGS.map(l => {
     const c = cover[l]
     const features = c.features.map(f => '<div class="feature"><div class="fname">' + escapeHtml(f.title) + '</div><p>' + inline(f.text) + '</p></div>').join('')
@@ -203,6 +212,7 @@ function coverHtml(doc) {
         <div><h1>${escapeHtml(cover.title)}</h1><div class="kicker">${escapeHtml(head)}</div><div class="version">${escapeHtml(version)}</div></div>
       </div>
       <nav class="langs">${links}</nav>
+      <div class="highlights">${highlights}</div>
       <div class="features">${columns}</div>
     </div>`
 }
