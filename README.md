@@ -83,6 +83,8 @@ The full pack radically expands and enriches the original game, from the road at
 
 **Combat and gear.** Enemies show a health bar overhead. Select a poison in your inventory or on the quick-access bar to apply it immediately. You can take a fallen enemy’s weapon from the body. Robes can be worn with greaves, gloves and boots, enchanted weapons and staves hold twice the charge, and leveled quest rewards grow along with you. In conversations, the speaker's name has no dark plate behind it. An arrow to the head deals double damage. Sneak has no ceiling: every point hides you better and makes attacks from hiding stronger. A smooth slider sets the difficulty from −100 to 100.
 
+<p align="center"><img src="docs/releases/media/0.4.3/difficulty_scale_en.webp" width="640" alt="Every 50 points of the slider change the damage you deal and the damage you take twofold"></p>
+
 **Growth and gathering.** Skills and attributes climb past 100, and every point beyond that still makes your character stronger. Each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
 
 **Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot.
@@ -442,6 +444,8 @@ Thank you, and enjoy the game!
 **Карта и путь.** На карте отмечены дома героя, святилища и айлейдские колодцы, и у каждого места своё название. В городе и в доме карта открывается местным планом с героем в центре. Коня можно подозвать свистом, спутники по заданиям поспевают за героем бегом, а день длится дольше: за минуту игры в Сиродиле проходит десять минут.
 
 **Бой и снаряжение.** Над противником видна полоска здоровья. Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. Оружие поверженного врага можно забрать с тела. К мантии можно надеть поножи, перчатки и сапоги, заряда чар на оружии и посохах хватает вдвое дольше, а уровневые награды за задания растут вместе с героем. В разговоре имя собеседника написано без тёмной подложки. Стрела в голову наносит двойной урон. У навыка скрытности нет потолка: каждый пункт прячет героя лучше и усиливает атаки из укрытия. Сложность настраивается плавной шкалой от −100 до 100.
+
+<p align="center"><img src="docs/releases/media/0.4.3/difficulty_scale_ru.webp" width="640" alt="Каждые 50 делений шкалы меняют вдвое урон героя и урон по герою"></p>
 
 **Рост героя и добыча.** Навыки и характеристики растут выше 100, и каждое очко сверх сотни делает героя сильнее. Новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
 
