@@ -21,8 +21,8 @@ const CATEGORY_KEYS = ['Interface and camera', 'Maps and travel', 'Light and wea
   'Skills and gathering', 'Characters and armor', 'Russian language', 'Fixes and mod support']
 
 // Only bindings retained in the current Full profile receive an accent.
-const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
-const ACCENT_KEYS = new Set(['E', 'M', 'Delete'])
+const KEY_ROWS = ['QWERTYUIOP[]', 'ASDFGHJKL', 'ZXCVBNM']
+const ACCENT_KEYS = new Set(['E', 'M', 'Delete', '[', ']'])
 
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
