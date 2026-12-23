@@ -188,12 +188,13 @@ def take_known(files, consumers, shelves, tags):
 
 
 def choose_sources(wanted, shelves, tags):
-    """The fewest releases that hold all wanted pieces: the one with the most bytes first, of equals the older."""
+    """The fewest releases that hold all wanted pieces: the one with the most bytes first. Of equals the one that other lists hold already,
+    then the newer: the newest pack stays on GitHub anyway, for the launchers that cannot read this list."""
+    held = {source for t in tags for source in sources_of(shelves.list_of(t))}
     left, result = dict(wanted), {}
     while left:
-        # `tags` go from the oldest, max() keeps the first of equals.
-        saved, best = max(((sum(size for n, (size, digest) in left.items() if shelves.holds(t, n, size, digest)), t) for t in tags),
-                          key=lambda row: row[0], default=(0, ""))
+        saved, _, _, best = max(((sum(size for n, (size, digest) in left.items() if shelves.holds(t, n, size, digest)), t in held, number(t), t)
+                                 for t in tags), default=(0, False, (), ""))
         if not saved:
             raise ValueError("No release holds " + ", ".join(sorted(left)[:3]))
         result[best] = sorted(n for n, unit in left.items() if shelves.holds(best, n, *unit))
