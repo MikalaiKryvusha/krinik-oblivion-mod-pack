@@ -1,9 +1,0 @@
-LIBRARY UE4SS.dll
-EXPORTS
-    ??0Lua@LuaMadeSimple@RC@@QEAA@PEAUlua_State@@@Z
-    ??1Lua@LuaMadeSimple@RC@@QEAA@XZ
-    ?set_string@Lua@LuaMadeSimple@RC@@QEBAXPEBD_K@Z
-    ?is_number@Lua@LuaMadeSimple@RC@@QEBA_NH@Z
-    ?get_number@Lua@LuaMadeSimple@RC@@QEBANH@Z
-    ?is_string@Lua@LuaMadeSimple@RC@@QEBA_NH@Z
-    ?get_string@Lua@LuaMadeSimple@RC@@QEBA?AV?$basic_string_view@DU?$char_traits@D@std@@@std@@H@Z
