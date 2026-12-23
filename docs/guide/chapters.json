@@ -21,7 +21,7 @@
         },
         {
           "title": "Текст и озвучка",
-          "text": "Выберите русский или английский текст и озвучку. В полной сборке работает полный липсинк русской озвучки: губы персонажей двигаются под русскую речь."
+          "text": "Выберите русский или английский текст и озвучку. У русской озвучки полный липсинк: губы персонажей двигаются под русскую речь."
         },
         {
           "title": "Тонкая настройка графики",
@@ -54,7 +54,7 @@
         },
         {
           "title": "Text and voices",
-          "text": "Choose Russian or English text and voices. The Full edition has complete lip sync for the Russian dub, so lips follow the Russian speech."
+          "text": "Choose Russian or English text and voices. The Russian dub has complete lip sync, so lips follow the Russian speech."
         },
         {
           "title": "Fine graphics controls",
@@ -117,7 +117,7 @@
           },
           {
             "title": "Текст и озвучка",
-            "body": "Язык текста и озвучку можно выбрать отдельно в обеих редакциях. Например, слушайте героев на английском, а меню, субтитры и дневник заданий читайте по-русски.\nВ обеих редакциях жители Сиродила говорят по-русски голосами из озвучки 1С, знакомой по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть."
+            "body": "Язык текста и озвучку можно выбрать отдельно в обеих редакциях. Например, слушайте героев на английском, а меню, субтитры и дневник заданий читайте по-русски.\nС русской озвучкой жители Сиродила говорят голосами 1С, знакомыми по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть."
           },
           {
             "title": "Что выбрать в лаунчере",
@@ -148,7 +148,7 @@
         "sections": [
           {
             "title": "Что нужно для игры",
-            "body": "Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Закройте игру и проверьте подключение к интернету: лаунчер скачивает файлы сборки с GitHub. Русская озвучка полной сборки занимает около 11,5 ГБ. Сколько места нужно на диске, лаунчер покажет до начала установки."
+            "body": "Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Закройте игру и проверьте подключение к интернету: лаунчер скачивает файлы сборки с GitHub. Русская озвучка занимает около 11,5 ГБ. Сколько места нужно на диске, лаунчер покажет до начала установки."
           },
           {
             "title": "Как установить сборку",
@@ -372,7 +372,7 @@
           {
             "title": "Известные проблемы и планы на будущее",
             "items": [
-              "В русской озвучке полной сборки 358 реплик звучат на английском языке.",
+              "В русской озвучке 358 реплик звучат на английском языке.",
               "Мод Resource HUD MSPR должен показывать здоровье, магию и запас сил числами, но на этой версии игры его панель не включается.",
               "Мод Bow Undraw MSPR позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной для этого анимации в сборке нет."
             ]
@@ -566,7 +566,7 @@
           },
           {
             "title": "Text and voices",
-            "body": "In either edition, you can choose text and voices separately. For example, listen to the original English dialogue and read the menus, subtitles and quest journal in Russian.\nWith Russian voices, the people of Cyrodiil speak with the 1C dub of the original 2006 Oblivion in both editions. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster."
+            "body": "In either edition, you can choose text and voices separately. For example, listen to the original English dialogue and read the menus, subtitles and quest journal in Russian.\nWith Russian voices, the people of Cyrodiil speak with the 1C dub of the original 2006 Oblivion. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster."
           },
           {
             "title": "What to choose in the launcher",
@@ -597,7 +597,7 @@
         "sections": [
           {
             "title": "What you need",
-            "body": "You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. Close the game and check your internet connection: the launcher downloads the pack from GitHub. The Russian voices of the Full edition take about 11.5 GB. The launcher shows how much free space you need before the installation starts."
+            "body": "You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. Close the game and check your internet connection: the launcher downloads the pack from GitHub. The Russian voices take about 11.5 GB. The launcher shows how much free space you need before the installation starts."
           },
           {
             "title": "How to install the pack",
@@ -821,7 +821,7 @@
           {
             "title": "Known issues and future plans",
             "items": [
-              "With the Russian voices of the Full edition, 358 lines are still spoken in English.",
+              "With the Russian voices, 358 lines are still spoken in English.",
               "Resource HUD MSPR is meant to show health, magicka and fatigue as numbers, but its panel stays off with this version of the game.",
               "Bow Undraw MSPR lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack."
             ]

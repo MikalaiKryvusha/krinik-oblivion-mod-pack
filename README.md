@@ -45,7 +45,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.4.4
 
-The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271 lines that used to be in English there are spoken in Russian. The Full edition has had these voices since 0.4.3.
+The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271 lines that used to be in English there are spoken in Russian. The Full edition has had these voices since 0.4.3. Performance Fix 2.0.2 now works in Fixed Vanilla as well, with shorter pauses when you open the map and close menus.
 
 > **Before you install**
 >
@@ -71,7 +71,7 @@ The Full edition includes everything in Fixed Vanilla and takes the game much fu
 
 In either edition, you can choose text and voices separately. For example, listen to the original English dialogue and read the menus, subtitles and quest journal in Russian.
 
-With Russian voices, the people of Cyrodiil speak with the 1C dub of the original 2006 Oblivion in both editions. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster.
+With Russian voices, the people of Cyrodiil speak with the 1C dub of the original 2006 Oblivion. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster.
 
 ## What the full Krinik Oblivion Mod Pack brings
 
@@ -409,7 +409,7 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.4
 
-Новая русская озвучка с полным липсинком теперь звучит и в «Исправленной ванили». Раньше 43 271 реплика звучала там на английском языке, теперь персонажи произносят её по-русски. В полной сборке эта озвучка появилась в версии 0.4.3.
+Новая русская озвучка с полным липсинком теперь звучит и в «Исправленной ванили». Раньше 43 271 реплика звучала там на английском языке, теперь персонажи произносят её по-русски. В полной сборке эта озвучка появилась в версии 0.4.3. В «Исправленной ванили» теперь работает и Performance Fix 2.0.2: паузы при открытии карты и закрытии меню стали короче.
 
 > **Перед установкой**
 >
@@ -435,7 +435,7 @@ Thank you, and enjoy the game!
 
 Язык текста и озвучку можно выбрать отдельно в обеих редакциях. Например, слушайте героев на английском, а меню, субтитры и дневник заданий читайте по-русски.
 
-В обеих редакциях жители Сиродила говорят по-русски голосами из озвучки 1С, знакомой по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть.
+С русской озвучкой жители Сиродила говорят голосами 1С, знакомыми по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть.
 
 ## Что даёт полная сборка Krinik Oblivion Mod Pack
 
