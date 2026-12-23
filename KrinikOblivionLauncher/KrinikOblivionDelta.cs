@@ -218,7 +218,7 @@ static class Delta
         }
     }
     public static void MoveDir(string from, string to) => Retry(() => Directory.Move(from, to));
-    // The same patience for one file: a virus scan or a backup reads a fresh pack file for a moment.
+    // The same patience for one file: a virus scan or a backup reads the installed file for a moment. A reader of the pack file does not stand in the way.
     public static void MoveFile(string from, string to) => Retry(() => File.Move(from, to));
     // Directory.Delete отказывает на файле «только для чтения» (UnauthorizedAccessException): такие файлы — ссылки на прежнюю сборку с этим атрибутом
     // (RISK 4); перед повтором атрибут снимается со всех файлов папки. Удаляются только имена: байты прежней сборки остаются у её имён.
@@ -397,14 +397,13 @@ static class Delta
         }
     }
 
-    // The installed name of a large pack file. The read-only mark belongs to the file and not to the name: left on, it would stop
-    // the removal of the pack. [TESTED: 2026-12-23 · KUMM komp052_shared.py, L1 to L8]
+    // The installed name of a large pack file. A read-only mark of the pack file holds for this name too, DeleteDir and Erase expect it.
+    // [TESTED: 2026-12-23 · KUMM komp052_shared.py, L1 to L14]
     public static bool Share(string source, string name)
     {
-        if (!Link(name, source)) { MetalWindow.Log("no link for " + Path.GetFileName(source) + ", the file is copied"); return false; }
-        var at = File.GetAttributes(name);
-        if ((at & FileAttributes.ReadOnly) != 0) File.SetAttributes(name, at & ~FileAttributes.ReadOnly);
-        return true;
+        if (Link(name, source)) return true;
+        MetalWindow.Log("no link for " + Path.GetFileName(source) + ", the file is copied");
+        return false;
     }
 
     public static void Erase(string file)
