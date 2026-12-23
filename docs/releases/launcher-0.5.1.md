@@ -12,7 +12,7 @@
 
 **Если установка остановилась на файле озвучки `AllOriginalVoices.esp` или на файле перевода, нажмите «Обновить лаунчер».** После перезапуска повторите установку сборки. Удалять русификатор вручную не нужно.
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.5.1"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/tag/launcher-v0.5.2"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.5.1"></a></p>
 
 `KrinikOblivionLauncher_0.5.1.exe` · SHA-256 `a31d05129d64594be58eccf35d75e2848bf487171b687ecdd6cbdccc2fe1fee7`
 
@@ -32,7 +32,7 @@
 
 **If installation stopped at `AllOriginalVoices.esp` or a translation file, click “Update launcher”.** After the launcher restarts, install the pack again. You can leave your existing translation in place.
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.5.1"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/tag/launcher-v0.5.2"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.5.1"></a></p>
 
 `KrinikOblivionLauncher_0.5.1.exe` · SHA-256 `a31d05129d64594be58eccf35d75e2848bf487171b687ecdd6cbdccc2fe1fee7`
 

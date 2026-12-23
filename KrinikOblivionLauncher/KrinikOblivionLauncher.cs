@@ -499,6 +499,16 @@ sealed class Launcher
         var dirs = new List<string>();
         if (game != null)
         {
+            // The only place where a pack can bring its own guide: CheckArtifactPath refuses the root of the game, and nothing beside the
+            // catalogue is downloaded into the folder of the pack. The player gets a copy: a viewer may hold the file it shows, and an
+            // update or a removal could not move the file of the pack then. [TESTED: 2026-12-23 · komp052_guide.py, case G6]
+            string own = Path.Combine(game.Dir, "KrinikOblivionModPack", name);
+            if (IsPdf(own))
+            {
+                try { return Place(File.ReadAllBytes(own), Path.Combine(State.Dir(), name)); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                { MetalWindow.Log("Копия руководства не записана: " + ex.Message); return own; }
+            }
             dirs.Add(Path.Combine(game.Dir, Delta.Stem(release)));
             dirs.Add(game.Dir);
         }
@@ -540,9 +550,10 @@ sealed class Launcher
         }
     }
 
-    static string ExtractResource(string name, string file)
+    static string ExtractResource(string name, string file) => Place(Resource(name), file);
+
+    static string Place(byte[] data, string file)
     {
-        var data = Resource(name);
         if (Komp.Matches(Komp.TryHash(file), Komp.HashBytes(data))) return file;
         Directory.CreateDirectory(Path.GetDirectoryName(file));
         string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -1294,11 +1305,18 @@ sealed class Launcher
 
     // Пары «вариант, язык» карты раскладки: у установленной — её папка сборки в игре; перед первой установкой — папка этого выпуска, если она уже лежит
     // в игре (прошлая попытка); иначе все четыре пары — так собран выпуск 0.3.0 (catalog.json: fixed en, fixed ru, full en, full ru). [NOT-TESTED]
-    List<(string id, string lang)> Choices(string bundleDir)
+    // authors — whose voices that pack holds, null without its catalogue.
+    List<(string id, string lang)> Choices(string bundleDir, out Dictionary<string, string> authors)
     {
         var list = new List<(string id, string lang)>();
+        authors = null;
         if (bundleDir == null || !File.Exists(Path.Combine(bundleDir, "catalog.json"))) return list;
-        try { foreach (var p in KompPlanner.Load(bundleDir).Profiles) list.Add((p.Id, p.Language)); }
+        try
+        {
+            var pack = KompPlanner.Load(bundleDir);
+            authors = pack.VoiceAuthors;
+            foreach (var p in pack.Profiles) list.Add((p.Id, p.Language));
+        }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("карта раскладки " + bundleDir + " не прочитана, окно предлагает все варианты: " + ex.Message); list.Clear(); }
         return list;
@@ -1320,7 +1338,10 @@ sealed class Launcher
         setupOffer = r;
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
-        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
+        var choices = Choices(bundle, out var authors);
+        // Nothing of the release lies here yet: its list was read and checked before the button came up.
+        if (authors == null && r?.CheckedInventory != null) authors = Delta.Parse(Encoding.UTF8.GetString(r.CheckedInventory)).VoiceAuthors;
+        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, choices, v, r?.VoiceChoices == true, authors);
     }
 
     // Настройки поставленной сборки: вариант и язык — из журнала раскладки, пары — из карты папки сборки в игре.
@@ -1352,7 +1373,7 @@ sealed class Launcher
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
         var (t, l, v) = Remembered();
         setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l,
-                       Choices(BundleMap()), now == null ? v : now.Voice);
+                       Choices(BundleMap(), out var authors), now == null ? v : now.Voice, voiceAuthors: authors);
     }
 
     // «Обзор…»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова (как «Указать папку игры»). Стенд кадров окно не
@@ -2740,6 +2761,7 @@ sealed class MetalWindow : Form
         Controls.Add(lang.List);   // раскрытый список поднимается наверх сам (LangSwitch.Open → BringToFront)
         Controls.Add(gameNotes);
         Controls.Add(packNotes);
+        chooser.VisibleChanged += (s, e) => { if (!chooser.Visible) snow?.Wake(); };
         plate.SizeChanged += (s, e) => Relayout();
         plate.VisibleChanged += (s, e) => Relayout();
     }
@@ -2837,6 +2859,19 @@ sealed class MetalWindow : Form
             m.Result = IntPtr.Zero;
             return;
         }
+        if (m.Msg == WM_QUERYOPEN)
+        {
+            Cloak(true);
+            BeginInvoke((Action)Reveal);   // runs after the messages of the return, also when Windows gives the return up
+        }
+        if (m.Msg == WM_PAINT)
+        {
+            // Windows sends WM_ERASEBKGND into the middle of it, so only WM_PAINT itself may touch the mark.
+            ownPaint = true;
+            try { base.WndProc(ref m); }
+            finally { ownPaint = false; }
+            return;
+        }
         base.WndProc(ref m);
         // Картина — «заголовок» окна (за неё таскают), кроме ссылок автора: по ним щёлкают.
         if (m.Msg == WM_NCHITTEST && (int)m.Result == HTCLIENT)
@@ -2897,6 +2932,7 @@ sealed class MetalWindow : Form
         base.OnLoad(e);
         Relayout();
         if (!placed) Place();
+        if (falling != Falling.None) snow = new Snow(this);
         if (Snapshot.file != null)
         {
             if (Snapshot.report && aside != null) aside.Visible = true;
@@ -2938,7 +2974,80 @@ sealed class MetalWindow : Form
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
-        InvalidateCache();
+        // The picture depends on `canvas`. A trip to the taskbar does not change it, so the picture is kept and the way back is quick.
+        if (cache != null && cache.Size == canvas) Invalidate(true);
+        else InvalidateCache();
+        snow?.Pause(WindowState == FormWindowState.Minimized);
+    }
+
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (WindowState != FormWindowState.Minimized) snow?.Wake();
+    }
+
+    // Every button is a window of its own and paints itself after the wallpaper. Coming back from the taskbar they stood as holes for a frame,
+    // KUMM bug 278. So the window is cloaked before it returns, everything in it is painted, and only then it is shown.
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int what, ref int value, int size);
+    [DllImport("dwmapi.dll")] static extern int DwmFlush();
+    [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr window, IntPtr part, IntPtr region, uint how);
+    const int WM_QUERYOPEN = 0x13, DWMWA_CLOAK = 13;
+    const uint RDW_INVALIDATE = 1, RDW_ALLCHILDREN = 0x80, RDW_UPDATENOW = 0x100;
+
+    void Cloak(bool on)
+    {
+        int value = on ? 1 : 0;
+        DwmSetWindowAttribute(Handle, DWMWA_CLOAK, ref value, sizeof(int));
+    }
+
+    void Reveal()
+    {
+        try
+        {
+            if (WindowState == FormWindowState.Minimized) return;
+            RedrawWindow(Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+            DwmFlush();
+        }
+        finally { Cloak(false); }
+        snow?.Wake();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        snow?.Dispose();
+        snow = null;
+        base.OnFormClosed(e);
+    }
+
+    // --- Snow, petals or leaves by the date, KrinikOblivionSeasons.cs. On any other day `snow` is null and nothing below runs.
+
+    readonly Falling falling = SnapshotMode ? Falling.None : Snow.Today;   // a still taken by a stand stays without it
+    Snow snow;
+    bool ownPaint;   // this WM_PAINT is the window's own, not the one of a transparent part that asks for the picture under itself
+    const int WM_PAINT = 0x0F;
+    // The wallpaper before the logo, the number, the divider and the plate of the version were drawn on it, in the places where they stand.
+    readonly List<(Rectangle at, Bitmap bare)> covered = new List<(Rectangle, Bitmap)>();
+
+    // Nothing of the window lies over the whole wallpaper.
+    internal bool SnowOpen => chooser == null || !chooser.Visible;
+
+    // The picture without snow, the width of the light edge around it and the places where more than the wallpaper stands.
+    internal (Bitmap picture, int edge, List<(Rectangle at, Bitmap bare)> covered) SnowGround()
+    {
+        EnsureBackdrop();
+        return (cache, Math.Max(1, (int)Math.Round(Zoom, MidpointRounding.AwayFromZero)), covered);
+    }
+
+    void KeepBare(Bitmap wallpaper)
+    {
+        foreach (var c in covered) c.bare.Dispose();
+        covered.Clear();
+        var logo = Rectangle.Union(logoPackRect, dividerRect);
+        foreach (var place in new[] { Rectangle.Inflate(logo, Px(12f), Px(12f)), lverRect })
+        {
+            var r = Rectangle.Intersect(place, new Rectangle(Point.Empty, wallpaper.Size));
+            if (r.Width > 0 && r.Height > 0) covered.Add((r, wallpaper.Clone(r, PixelFormat.Format32bppPArgb)));
+        }
     }
 
     // Столбик макетов KUIPS (.col: top 118, bottom 28, ширина 270, зазор 9) и плашка версии лаунчера (.lver), переключатель языка (.lang).
@@ -3367,7 +3476,8 @@ sealed class MetalWindow : Form
         if (canvas.Width <= 0 || canvas.Height <= 0) return;
         if (cache == null || cache.Size != canvas) Render();
         var r = Rectangle.Intersect(e.ClipRectangle, new Rectangle(Point.Empty, cache.Size));
-        e.Graphics.DrawImage(cache, r, r, GraphicsUnit.Pixel);
+        // A transparent button paints this picture under itself: without flakes, they would stay in it.
+        e.Graphics.DrawImage((ownPaint ? snow?.Picture : null) ?? cache, r, r, GraphicsUnit.Pixel);
     }
 
     // Номер картины окна: растёт с каждой новой картиной (RenderNow). Часть окна, запёкшая в себя кусок картины (табличка «Отзыв», ReportPlaque),
@@ -3443,6 +3553,7 @@ sealed class MetalWindow : Form
             Quality(g);
             DrawWallpaper(g, w, h);
             DrawShade(g, w, h);
+            if (falling != Falling.None) { g.Flush(FlushIntention.Sync); KeepBare(layer); }
             DrawImage(g, logoGame, logoGameRect);
             if (Skin.On) LogoShadow(g, logoPack, logoPackRect);
             DrawImage(g, logoPack, logoPackRect);
@@ -3490,6 +3601,12 @@ sealed class MetalWindow : Form
     internal static void PerfMark(string what)
     {
         if (PERF_ON) Log("perf: " + PERF_CLOCK.Elapsed.TotalMilliseconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " " + what + " 0.0 ms");
+    }
+    // A number that was summed up elsewhere, in the same form.
+    internal static void PerfNote(string what, double ms)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (PERF_ON) Log("perf: " + PERF_CLOCK.Elapsed.TotalMilliseconds.ToString("0", inv) + " " + what + " " + ms.ToString("0.00", inv) + " ms");
     }
     static readonly bool PERF_ON = Environment.GetEnvironmentVariable("KRINIK_LAUNCHER_PERF") == "1";
     static readonly Stopwatch PERF_CLOCK = Stopwatch.StartNew();

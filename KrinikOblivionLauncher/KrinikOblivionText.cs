@@ -324,7 +324,7 @@ static class Ui
         S("setup.browse", "Обзор…", "Browse…");
         S("setup.text", "Язык текста", "Text language");
         S("setup.voice", "Озвучка", "Voices");
-        S("setup.voice.ru", "Русская (SynthVoiceRu)", "Russian (SynthVoiceRu)");
+        S("setup.voice.ru", "Русская ({0})", "Russian ({0})");
         S("setup.voice.en", "Английская (оригинал)", "English (original)");
         S("setup.language", "Язык сборки", "Mod pack language");
         S("setup.lang.ru", "Русский", "Russian");
