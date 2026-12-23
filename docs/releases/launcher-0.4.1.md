@@ -4,7 +4,7 @@
 
 **Сначала обновите лаунчер.** Если у вас версия 0.4.0, нажмите «Обновить лаунчер». После перезапуска можно продолжать играть в сборку 0.4.0. Когда выйдет сборка 0.4.1, откройте лаунчер и нажмите «Обновить сборку».
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.4.1"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/tag/launcher-v0.5.2"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.4.1"></a></p>
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 
@@ -28,7 +28,7 @@ Microsoft сообщает, что при проверке этого файла
 
 **Update the launcher first.** If you use version 0.4.0, click “Update launcher”. After it restarts, you can keep playing mod pack 0.4.0. Once mod pack 0.4.1 is available, open the launcher and click “Update mod pack”.
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.4.1/KrinikOblivionLauncher_0.4.1.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.4.1"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/tag/launcher-v0.5.2"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.4.1"></a></p>
 
 `KrinikOblivionLauncher_0.4.1.exe` · SHA-256 `9131a6643a72d42ade821f96e24c50ea01b86b828c8eee4567dc6a04aaf2b33d`
 

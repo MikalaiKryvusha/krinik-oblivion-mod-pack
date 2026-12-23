@@ -2,7 +2,7 @@
 
 **Если лаунчер нашёл папку игры в Steam, но не распознал версию, нажмите «Обновить лаунчер».** После перезапуска лаунчер предложит установить сборку. Если сборка 0.4.1 уже установлена, можно сразу нажать «Играть».
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.0/KrinikOblivionLauncher_0.5.0.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.5.0"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/tag/launcher-v0.5.2"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.5.0"></a></p>
 
 `KrinikOblivionLauncher_0.5.0.exe` · SHA-256 `e8a7801cdb6678c60011e0e167f99816baa52f0669f512ad28ef00e7494d04cb`
 
