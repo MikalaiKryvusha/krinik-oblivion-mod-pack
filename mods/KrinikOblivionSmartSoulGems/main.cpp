@@ -31,7 +31,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionSmartSoulGems"
-#define VERSION "0.3.0"
+#define VERSION "0.3.1"
 
 namespace {
 using U = std::uint32_t;
@@ -406,7 +406,8 @@ constexpr Call calls[]{
     {0x67b40f6, sizeOfItem, toZero}, {0x67b40fd, setting, same},  // the charge a recharge gives
     {0x67b41b1, sizeOfItem, toZero}, {0x67b41b8, setting, same},  // the number on the recharge page
     {0x675da2a, setting, toFull}, {0x67702ec, setting, toFull},  // the capacity in the two rows
-    {0x675da35, sizeOfItem, toWordOfItem}, {0x675da3c, word, toWord},  // the word at the altar
+    {0x675da35, sizeOfItem, toWordOfItem}, {0x675da3c, word, toWord},  // the word of a row the game of 2006 drew at the altar
+    {0x67a9287, sizeOfItem, toWordOfItem}, {0x67a928e, word, toWord},  // the word in the list of the altar the player sees
     {0x67702fe, sizeOfItem, toWordOfItem}, {0x6770305, word, toWord},  // the word in the inventory
     {0x67b418a, sizeOfItem, toWordOfItem}, {0x67b4191, word, toWord},  // the word on the recharge page
     {0x677a5d5, word, toWord},                                         // the word in the details of an item
