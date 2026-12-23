@@ -123,11 +123,11 @@ a {color: #574119; text-decoration-color: #b7a079; text-underline-offset: 2px; o
 .cover-head h1 {font-size: 28pt; margin: 0;}
 .cover-head .kicker {font: 13pt/1.3 Georgia,serif; color: #6b5131; margin-top: 1mm;}
 .cover-head .version {font: 9.5pt "Segoe UI",sans-serif; color: #6b5d4c; margin-top: 1mm;}
-.langs {display: flex; gap: 5mm; margin: 0 0 5mm;}
+.langs {display: flex; gap: 5mm; margin: 0 0 4mm;}
 .langs a {flex: 1; display: block; text-align: center; text-decoration: none; padding: 3mm 0; font: 15pt Georgia,serif;
   color: #fff8e8; background: #6b4a22; border: 1pt solid #3e2a12; border-radius: 1.5mm;}
 /* What the pack can be proud of, numbers counted from its files (owner 2026-12-23 11:55 to 11:58). */
-.highlights {display: flex; margin: 0 0 5mm; border-top: 1pt solid #a68b60; border-bottom: 1pt solid #a68b60;}
+.highlights {display: flex; margin: 0 0 4mm; border-top: 1pt solid #a68b60; border-bottom: 1pt solid #a68b60;}
 .highlights div {flex: 1; padding: 2.6mm 1.5mm 2.4mm; text-align: center;}
 .highlights div + div {border-left: .45pt solid #d9ccb2;}
 .highlights b {display: block; font: 21pt/1.1 Georgia,serif; color: #8a5a1c; white-space: nowrap;}
@@ -138,7 +138,7 @@ a {color: #574119; text-decoration-color: #b7a079; text-underline-offset: 2px; o
 .features .ftitle {font: italic 13pt/1.3 Georgia,serif; margin: 0 0 1mm; color: #654621;}
 /* The guard's greeting (cover.<lang>.featuresTitle) stands on the cover only; the language parts open with their title
    (owner 2026-12-11 21:48: the greeting must not repeat on page 2). */
-.feature {break-inside: avoid; margin: 0 0 2.3mm;}
+.feature {break-inside: avoid; margin: 0 0 1.8mm;}
 .feature .fname {font: 600 10pt/1.3 "Segoe UI",sans-serif; color: #472e20; margin: 0;}
 .feature p {font-size: 8.9pt; line-height: 1.34; margin: 0;}
 .subtitle-small {font: 8.6pt/1.35 "Segoe UI",sans-serif; color: #6b5d4c; margin: 0 0 2mm;}

@@ -25,7 +25,7 @@
         },
         {
           "title": "Тонкая настройка графики",
-          "text": "Одиннадцать новых шкал управляют травой, кустами, тенями, светом и детализацией мира. Ограничение частоты кадров можно снять совсем."
+          "text": "Одиннадцать новых шкал управляют травой, кустами, тенями, светом и детализацией мира. Лимит частоты кадров можно тонко настроить в широком диапазоне, от 30 до 240 FPS, или отключить."
         },
         {
           "title": "Установка и обновление",
@@ -58,7 +58,7 @@
         },
         {
           "title": "Fine graphics controls",
-          "text": "Eleven new sliders shape grass, shrubs, shadows, light and the detail of the world. You can also remove the frame rate limit altogether."
+          "text": "Eleven new sliders shape grass, shrubs, shadows, light and the detail of the world. You can fine-tune the frame rate limit across a wide range, from 30 to 240 FPS, or turn it off."
         },
         {
           "title": "Install and update",
@@ -201,11 +201,7 @@
           },
           {
             "title": "Как настроить графику",
-            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Начните с общего уровня качества, а затем подстройте картинку одиннадцатью новыми шкалами для травы, кустов, теней, света и детализации. Порядок важен: если позже изменить качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить»."
-          },
-          {
-            "title": "Как снять ограничение частоты кадров",
-            "body": "На шкале «Лимит частоты кадров» можно выбрать от 30 до 240 FPS с шагом в 5 кадров. Чтобы снять ограничение, передвиньте ползунок на одно деление правее 240. Рядом со шкалой появится знак ∞."
+            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Начните с общего уровня качества, а затем подстройте картинку одиннадцатью новыми шкалами для травы, кустов, теней, света и детализации. Порядок важен: если позже изменить качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить».\nЛимит частоты кадров можно тонко настроить от 30 до 240 FPS с шагом в 5 кадров или отключить. Чтобы отключить лимит, передвиньте ползунок на одно деление правее 240, рядом со шкалой появится знак ∞."
           },
           {
             "title": "Как нанести яд на оружие",
@@ -614,11 +610,7 @@
           },
           {
             "title": "Adjusting graphics",
-            "body": "Open Settings and select Graphics. Start with the overall quality level, then shape the picture with eleven new sliders for grass, shrubs, shadows, light and detail. The order matters: if you change foliage quality later, the game sets grass and shrub density again. Click “Apply” to keep your changes."
-          },
-          {
-            "title": "Removing the frame rate limit",
-            "body": "The Frame rate limit slider runs from 30 to 240 FPS in steps of 5. Move it one step past 240 to remove the cap. The ∞ symbol appears beside the slider."
+            "body": "Open Settings and select Graphics. Start with the overall quality level, then shape the picture with eleven new sliders for grass, shrubs, shadows, light and detail. The order matters: if you change foliage quality later, the game sets grass and shrub density again. Click “Apply” to keep your changes.\nYou can fine-tune the frame rate limit from 30 to 240 FPS in steps of 5, or turn it off: move the slider one step past 240, and the ∞ symbol appears beside it."
           },
           {
             "title": "Applying poison",
