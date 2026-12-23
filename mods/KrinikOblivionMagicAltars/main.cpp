@@ -19,6 +19,9 @@
 //   and the game takes such an enchantment off a staff at the next load. The altar and the sigil stone now note what the thing itself says.
 //   The range starts at the target, as on every staff of the game, and the button for it is shown. A staff takes what can be cast at
 //   somebody, from the list for spells too: 12 effects of the game's own staves are not in the list for weapons.
+// - Constant effects, 0.3.0, [NOT-TESTED in the game]. Armour and jewellery have a price of their own: points times the price of a point, a
+//   number of the effect. Seen on 23 December 2026, Fortify Attribute on a ring asked for 6100 gold at 100. The page of the effect and the
+//   sum of the altar now go through the same rule as every other work.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -31,7 +34,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionMagicAltars"
-#define VERSION "0.2.0"
+#define VERSION "0.3.0"
 
 namespace {
 using U = std::uint32_t;
@@ -118,6 +121,11 @@ float feeOf(float cost, U setting) {
     return mind < 0 || !(cost > 0) ? stock : feeAt(stock, mind);
 }
 
+// Constant effects of armour and jewellery. The effect names the gold for one point at +10C. The page of an effect shows this one,
+float feeOfPoints(Byte* effect, int points);
+// the altar has added up all of them at +70 of its menu, the sum the purchase takes away.
+void feeOfSum(Byte* menu);
+
 // ---- staves ------------------------------------------------------------------------------------------------------
 constexpr Byte weapon = 0x21, staffType = 4;                        // the kind of a form at +8, the type of a weapon at +118
 constexpr int ofStaff = 1, ofWeapon = 2, ofClothing = 3, target = 2;
@@ -130,6 +138,17 @@ int kindOf(const Byte* form) {
 }
 // The game's own function, it refuses a range the effect does not know.
 bool setRange(Byte* effect, int range) { return reinterpret_cast<bool (*)(Byte*, int)>(game + 0x68810a0)(effect, range); }
+
+float feeOfPoints(Byte* effect, int points) {
+    const float stock = static_cast<float>(points) * in<float>(effect, 0x10c);
+    const int mind = intelligence();
+    return mind < 0 || !(stock > 0) ? stock : feeAt(stock, mind);
+}
+void feeOfSum(Byte* menu) {
+    int& sum = in<int>(menu, 0x70);
+    const int mind = intelligence();
+    if (mind >= 0 && sum > 0) sum = static_cast<int>(feeAt(static_cast<float>(sum), mind));
+}
 
 // The altar: a thing has been chosen. item: its row in the hero's pockets, the form at +10.
 void noteKind(Byte* enchantment, Byte* item) { in<int>(enchantment, 0x90) = kindOf(in<Byte*>(item, 0x10)); }
@@ -187,8 +206,9 @@ constexpr Place places[]{
 constexpr std::size_t longest = 9, room = 160;  // bytes of an instruction, bytes of a body
 
 // Whole blocks for the staves. The registers a function may change carry nothing across them, so a plain call is enough. The call stands
-// at `call` of the new code, what is left of the block becomes nops.
-struct Block { U at; Byte size, call, length; Byte stock[25], code[11]; void* function; };
+// at `call` of the new code, what is left of the block becomes nops. leave: the block is a jump of the game to that place, then `code` and
+// the call go into the body and the body jumps on.
+struct Block { U at; Byte size, call, length; Byte stock[25], code[15]; void* function; U leave = 0; };
 const Block blocks[]{
     // mov rcx, [rbx+50h]; mov rdx, rdi; call. The altar notes the kind of the enchantment
     {0x67a6301, 25, 7, 7, {0x48, 0x8b, 0x47, 0x10, 0x80, 0x78, 0x08, 0x21, 0x48, 0x8b, 0x43, 0x50, 0x40, 0x0f, 0x95, 0xc6, 0x83, 0xc6, 0x02,
@@ -204,15 +224,20 @@ const Block blocks[]{
      {0x49, 0x8b, 0xcf, 0, 0, 0, 0, 0, 0x44, 0x3b, 0xe8}, reinterpret_cast<void*>(&rangesToHide)},
     // the call of the test for an effect, its three arguments stay
     {0x67a952f, 5, 0, 0, {0xe8, 0x9c, 0xdd, 0x18, 0x00}, {}, reinterpret_cast<void*>(&fits)},
+    // mov rcx, [rax+28h]; mov edx, r15d; call; movaps xmm6, xmm0. The page of an effect: points times the gold for a point
+    {0x67c170b, 20, 7, 15, {0x48, 0x8b, 0x48, 0x28, 0x66, 0x41, 0x0f, 0x6e, 0xf7, 0x0f, 0x5b, 0xf6, 0xf3, 0x0f, 0x59, 0xb1, 0x0c, 0x01, 0x00, 0x00},
+     {0x48, 0x8b, 0x48, 0x28, 0x41, 0x8b, 0xd7, 0, 0, 0, 0, 0, 0x0f, 0x28, 0xf0}, reinterpret_cast<void*>(&feeOfPoints)},
+    // mov rcx, r13; call; jmp. The altar has added up the last constant effect
+    {0x67a82c9, 5, 0, 3, {0xe9, 0x5b, 0x05, 0x00, 0x00}, {0x49, 0x8b, 0xcd}, reinterpret_cast<void*>(&feeOfSum), 0x67a8829},
 };
-constexpr std::size_t jumpSize = 14;
+constexpr std::size_t jumpSize = 24;
 static_assert(std::size(places) * room + std::size(blocks) * jumpSize <= 4096);
 
 void newBlock(const Block& block, U jump, Byte* out) {
     std::memset(out, 0x90, block.size);
-    std::memcpy(out, block.code, block.length);
+    if (!block.leave) std::memcpy(out, block.code, block.length);
     const U distance = jump - (block.at + block.call + 5);
-    out[block.call] = 0xe8;
+    out[block.call] = block.leave ? 0xe9 : 0xe8;
     std::memcpy(out + block.call + 1, &distance, sizeof distance);
     if (block.size == 16) { out[11] = 0x7e; out[12] = static_cast<Byte>(0x67bfbbc - (block.at + 13)); }  // jle
 }
@@ -286,8 +311,16 @@ U install(Byte* image, std::size_t size) {
     Byte* const jumps = board + std::size(places) * room;
     for (std::size_t i = 0; i < std::size(blocks); ++i) {
         Code jump{jumps + i * jumpSize};
-        jump.add({0xff, 0x25, 0, 0, 0, 0});                                 // jmp [rip]
+        if (!blocks[i].leave) {
+            jump.add({0xff, 0x25, 0, 0, 0, 0});                             // jmp [rip]
+            jump.value(blocks[i].function);
+            continue;
+        }
+        for (std::size_t b = 0; b < blocks[i].length; ++b) jump.value(blocks[i].code[b]);
+        jump.add({0x48, 0xb8});                                             // mov rax, function; call rax; jmp
         jump.value(blocks[i].function);
+        jump.add({0xff, 0xd0, 0xe9});
+        jump.value(static_cast<std::int32_t>(image + blocks[i].leave - (jump.next + 4)));
     }
     DWORD ignored{};
     if (!VirtualProtect(board, 4096, PAGE_EXECUTE_READ, &ignored)) { VirtualFree(board, 0, MEM_RELEASE); return 2; }
