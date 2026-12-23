@@ -37,11 +37,11 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 **SHUT THE GATES OF OBLIVION!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.4/KrinikOblivionLauncher_0.5.4.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-`KrinikOblivionLauncher_0.5.3.exe` · SHA-256 `6b399c7b9125c07f1b3621e9eaaa9c28a85fd562db6a83e99aa6954eb9ffb287`
+`KrinikOblivionLauncher_0.5.4.exe` · SHA-256 `9c17eef32d4a9800f294d45e0deafbade791063fe96bdfad99683c176e113116`
 
-[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.3/docs/releases/KrinikOblivionLauncher_0.5.3_Defender.txt)
+[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.4/docs/releases/KrinikOblivionLauncher_0.5.4_Defender.txt)
 
 ## What’s new in 0.4.4
 
@@ -51,9 +51,9 @@ The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.4.
 >
-> To go straight from 0.4.0 or any later version to 0.4.4, open Launcher 0.5.3 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
+> To go straight from 0.4.0 or any later version to 0.4.4, open Launcher 0.5.4 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.4.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.3](docs/releases/launcher-0.5.3.md#english)
+[Release notes](docs/releases/0.4.4.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.4](docs/releases/launcher-0.5.4.md#english)
 
 ## Two editions
 
@@ -95,11 +95,11 @@ The full pack radically expands and enriches the original game, from the road at
 
 ## Install and play
 
-We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.3 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
+We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.4 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
 
 If a file is already present at a path used by the mod pack, the launcher backs it up in `.komp/originals` inside the game folder and installs the copy from the pack. Removing the pack restores the previous file.
 
-1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.3.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
+1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.4.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
 2. Click “Install mod pack”. Check the game folder. You can type or paste the path or click “Browse…”. Choose the edition, text language and voices.
 3. Check the download size and required disk space. Confirm the installation and wait for it to finish.
 4. Click “Play”.
@@ -401,11 +401,11 @@ Thank you, and enjoy the game!
 
 **ЗАХЛОПНИ ПАСТЬ ОБЛИВИОНА!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.4/KrinikOblivionLauncher_0.5.4.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-`KrinikOblivionLauncher_0.5.3.exe` · SHA-256 `6b399c7b9125c07f1b3621e9eaaa9c28a85fd562db6a83e99aa6954eb9ffb287`
+`KrinikOblivionLauncher_0.5.4.exe` · SHA-256 `9c17eef32d4a9800f294d45e0deafbade791063fe96bdfad99683c176e113116`
 
-[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.3/docs/releases/KrinikOblivionLauncher_0.5.3_Defender.txt)
+[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.4/docs/releases/KrinikOblivionLauncher_0.5.4_Defender.txt)
 
 ## Что нового в 0.4.4
 
@@ -415,9 +415,9 @@ Thank you, and enjoy the game!
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.4 не проверена.
 >
-> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.4, откройте лаунчер 0.5.3 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Если новой русской озвучки у вас ещё нет, лаунчер скачает около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
+> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.4, откройте лаунчер 0.5.4 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Если новой русской озвучки у вас ещё нет, лаунчер скачает около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.4.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.3](docs/releases/launcher-0.5.3.md#русский)
+[Заметки к выпуску](docs/releases/0.4.4.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.4](docs/releases/launcher-0.5.4.md#русский)
 
 ## Два варианта сборки
 
@@ -459,11 +459,11 @@ Thank you, and enjoy the game!
 
 ## Как установить
 
-Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.3 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
+Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.4 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
 
 Если на месте файла сборки уже есть другой файл, лаунчер сохранит его в папке `.komp/originals` внутри папки игры и установит файл из сборки. При удалении сборки лаунчер вернёт прежний файл.
 
-1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.3.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
+1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.4.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
 2. Нажмите «Установить сборку». Проверьте папку игры. Можно ввести путь, вставить его из буфера обмена или нажать «Обзор…». Выберите редакцию, язык текста и озвучку.
 3. Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.
 4. Нажмите «Играть».

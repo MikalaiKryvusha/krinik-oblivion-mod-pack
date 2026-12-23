@@ -153,7 +153,7 @@
           {
             "title": "Как установить сборку",
             "steps": [
-              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.3.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
+              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.4.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.4/KrinikOblivionLauncher_0.5.4.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
               "Запустите файл, и лаунчер сам найдёт Oblivion Remastered на компьютере.",
               "Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.",
               "Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.",
@@ -602,7 +602,7 @@
           {
             "title": "How to install the pack",
             "steps": [
-              "Download the launcher, [KrinikOblivionLauncher_0.5.3.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe). It is best to put it in the game folder, but it runs from any other folder too.",
+              "Download the launcher, [KrinikOblivionLauncher_0.5.4.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.4/KrinikOblivionLauncher_0.5.4.exe). It is best to put it in the game folder, but it runs from any other folder too.",
               "Run the file, and the launcher finds Oblivion Remastered on your computer by itself.",
               "Click “Install mod pack”. Choose the edition, text language and voices.",
               "Check the download size and required disk space. Confirm the installation and wait for it to finish.",
