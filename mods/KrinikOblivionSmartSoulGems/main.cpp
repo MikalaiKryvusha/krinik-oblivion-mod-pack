@@ -1,4 +1,4 @@
-// KrinikOblivionSmartSoulGems. OBSE64, Steam 1.512.105.0 only. The wear of 0.3.0 is [NOT-TESTED in the game]
+// KrinikOblivionSmartSoulGems. OBSE64, Steam 1.512.105.0 only. The strength by the charge, 0.4.0, is [NOT-TESTED in the game]
 //
 // A trapped soul first tops up partly filled soul gems of its catcher, the rest goes into empty ones. The altar, the
 // enchanting page and the recharge window then see the charge that really lies in the gem.
@@ -7,8 +7,12 @@
 // loses as much of its capacity as it gave: 450 of 1600 minus 329 leaves 121 of 1271. A gem without capacity is gone.
 // Azura's Star never wears. The menus show both numbers, "121/1271", in place of the word for the size of the soul.
 //
+// The altar goes by the charge in one straight line, the five sizes of a soul decide nothing there. What the grand soul
+// gives, times the charge of the gem, by the charge of a grand soul: 1600 is twice as strong as 800. The line holds for
+// the largest cost an enchantment of a weapon may have and for the constant effects of armour and jewellery.
+//
 // Where the charge lives. The game keeps one byte per filled gem, the size of its soul from 1 to 5, in the gem's own
-// data list. That byte stays an ordinary size, because the enchanting page uses it as an index. The exact charge lies
+// data list. That byte stays an ordinary size, because without this plugin the altar uses it as an index. The exact charge lies
 // beside it in ExtraTimeLeft, the burning time of a torch, which the game copies, compares, saves and loads for any
 // item. It is counted in the game's own numbers for the five sizes, 150, 300, 800, 1200 and 1600: two petty souls are
 // one lesser soul, pouring neither makes nor loses charge. A gem without that field holds exactly the charge of its
@@ -19,19 +23,21 @@
 //
 // How it is connected. The function that returns the charge of an item is replaced, its old body holds the jumps to
 // this plugin. One call of the soul trap and the pairs of calls "size of the soul, then its charge" or "then its word"
-// get new targets. Two blocks that remove the used gem, of the recharge window and of the altar, call this plugin.
+// get new targets. Two blocks that remove the used gem, of the recharge window and of the altar, call this plugin, and
+// two that look up the largest cost, of the altar and of the page of an effect.
 // No tick, no polling, no allocation outside a capture.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <iterator>
 
 #define NAME "KrinikOblivionSmartSoulGems"
-#define VERSION "0.3.1"
+#define VERSION "0.4.0"
 
 namespace {
 using U = std::uint32_t;
@@ -144,6 +150,27 @@ int charge(Item* item) {
     }
     const auto gem = static_cast<Byte*>(cast(item->object, soulGemType));
     return gem && gem[baseSoul] ? settingOf(gem[baseSoul]) : -1;
+}
+
+// What the grand soul gives, times the charge, by the charge of a grand soul. In double, and divided last: a whole number
+// stays whole, and a full grand gem gives exactly what it gives in the game.
+float partOf(float whole, int held) {
+    const int grand = settingOf(5);
+    return grand > 0 ? static_cast<float>(static_cast<double>(whole) * std::clamp(held, 0, grand) / grand) : 0.0f;
+}
+// The largest cost of an enchantment this gem allows. The game takes one of five limits by the size of the soul, here the
+// limit of the grand soul counts for all. Never more than the charge, as in the game.
+int limitOf(Item* item) {
+    const int held = std::max(charge(item), 0);
+    const auto grand = *at<const float**>(0x9481ca8);  // fEnchantGrandLimit, the last of the game's five
+    return grand ? std::min(held, static_cast<int>(partOf(*grand, held))) : 0;
+}
+// Replaces exe+0x68A9C40, the strength of a constant effect: cost * factor * size of the soul + offset, rounded. `held` is
+// the charge, the callers of this plugin hand it over in place of the size. The weakest effect is 1, an effect of 0 would
+// use the gem up for nothing.
+float strengthOf(float cost, float factor, int held) {
+    const float grand = cost * factor * 5.0f + *at<const float*>(0x8fb6158);  // fMagicCEEnchantMagOffset
+    return std::max(std::floor(partOf(grand, held) + 0.5f), 1.0f);
 }
 
 // What the menus show. They ask for the charge of an item, then for the full charge of its size, then for the word.
@@ -395,10 +422,14 @@ void afterEnchanting(Byte* menu) { spend(*reinterpret_cast<Item**>(menu + 0x58),
 
 // The body of the replaced function becomes the board for the jumps.
 constexpr U board = 0x66401d0, boardEnd = 0x6640272, boardPrint = 0xcb8c3fd4;
-constexpr U toZero = board + 0x10, toCapture = board + 0x20, same = board + 0x30, toFull = board + 0x40, toWordOfItem = board + 0x50,
-    toWord = board + 0x60, toWeapon = board + 0x70, toRecharge = board + 0x80, toAltar = board + 0x90;
+constexpr U jumpSize = 14;
+constexpr U slot(U number) { return board + number * jumpSize; }
+constexpr U toCharge = slot(0), toZero = slot(1), toCapture = slot(2), toFull = slot(3), toWordOfItem = slot(4), toWord = slot(5),
+    toWeapon = slot(6), toRecharge = slot(7), toAltar = slot(8), toLimit = slot(9), toStrength = slot(10), same = slot(11);
+constexpr Byte echo[]{0x89, 0xc8, 0xc3};  // mov eax, ecx; ret
+static_assert(toCharge == board && same + sizeof echo <= boardEnd);
 struct Call { U place, before, after; };
-constexpr U sizeOfItem = 0x6640140, setting = 0x69303d0, word = 0x6930350;
+constexpr U sizeOfItem = 0x6640140, setting = 0x69303d0, word = 0x6930350, strength = 0x68a9c40;
 constexpr Call calls[]{
     {0x69ab633, 0x66486c0, toCapture},
     {0x675d9ee, sizeOfItem, toZero}, {0x675d9f5, setting, same},  // a gem's row at the altar
@@ -412,16 +443,24 @@ constexpr Call calls[]{
     {0x67b418a, sizeOfItem, toWordOfItem}, {0x67b4191, word, toWord},  // the word on the recharge page
     {0x677a5d5, word, toWord},                                         // the word in the details of an item
     {0x67b49ac, 0x663dd80, toWeapon},
+    // A constant effect of armour and jewellery: when a gem is put in, for the price, on the page of the effect
+    {0x67a7d88, sizeOfItem, toCharge}, {0x67a7d99, strength, toStrength},
+    {0x67a8269, sizeOfItem, toCharge}, {0x67a827a, strength, toStrength},
+    {0x67c11fc, sizeOfItem, toCharge}, {0x67c120d, strength, toStrength},
 };
-// Blocks that get other code: `first` calls `target` and goes on at `end`. The old bytes are held against the print.
-struct Block { U first, end, print; Byte code[8]; U size, target; };
+// Blocks that get other code: `code`, a call of `target`, `answer`, a jump to `end`. The old bytes are held against the print.
+struct Block { U first, end, print; Byte code[8]; U size, target; Byte answer[4]; U answerSize; };
 constexpr Block blocks[]{
     // mov rcx, r13; call; jmp
-    {0x67b4b5e, 0x67b4bd3, 0xe6efd5b7, {0x49, 0x8b, 0xcd}, 3, toRecharge},
+    {0x67b4b5e, 0x67b4bd3, 0xe6efd5b7, {0x49, 0x8b, 0xcd}, 3, toRecharge, {}, 0},
     // mov rcx, rdi; call; jmp
-    {0x67a6c71, 0x67a6cd8, 0xa0d4d538, {0x48, 0x8b, 0xcf}, 3, toAltar},
+    {0x67a6c71, 0x67a6cd8, 0xa0d4d538, {0x48, 0x8b, 0xcf}, 3, toAltar, {}, 0},
     // mov rcx, [rsp+48h]; call; mov ecx, eax; jmp. The details of a gem, `end` loads the label of the line
-    {0x677a5bc, 0x677a5ce, 0x7018def4, {0x48, 0x8b, 0x4c, 0x24, 0x48}, 5, toWordOfItem},
+    {0x677a5bc, 0x677a5ce, 0x7018def4, {0x48, 0x8b, 0x4c, 0x24, 0x48}, 5, toWordOfItem, {0x89, 0xc1}, 2},
+    // call; mov r12d, eax; jmp. The largest cost on the page of an effect. The game has put the gem into rcx
+    {0x67c1839, 0x67c1871, 0xde93e0fb, {}, 0, toLimit, {0x41, 0x89, 0xc4}, 3},
+    // call; mov r15d, eax; jmp. The same at the altar
+    {0x67a833b, 0x67a837e, 0xfd287e9d, {}, 0, toLimit, {0x41, 0x89, 0xc7}, 3},
 };
 
 U fingerprint(const Byte* first, const Byte* last) {
@@ -431,7 +470,7 @@ U fingerprint(const Byte* first, const Byte* last) {
 }
 
 template <class F> void jump(Byte* place, F target) {
-    const Byte code[6]{0xff, 0x25};
+    const Byte code[jumpSize - sizeof(std::uint64_t)]{0xff, 0x25};
     const auto address = reinterpret_cast<std::uint64_t>(target);
     std::memcpy(place, code, sizeof code);
     std::memcpy(place + sizeof code, &address, sizeof address);
@@ -460,7 +499,7 @@ U install(Byte* image) {
     Byte body[boardEnd - board], old[sizeof body];
     std::memcpy(old, image + board, sizeof old);
     std::memset(body, 0xcc, sizeof body);
-    jump(body, charge);
+    jump(body + (toCharge - board), charge);
     jump(body + (toZero - board), chargeOrNone);
     jump(body + (toCapture - board), capture);
     jump(body + (toFull - board), fullOf);
@@ -469,7 +508,8 @@ U install(Byte* image) {
     jump(body + (toWeapon - board), weaponCharge);
     jump(body + (toRecharge - board), afterRecharge);
     jump(body + (toAltar - board), afterEnchanting);
-    const Byte echo[]{0x89, 0xc8, 0xc3};  // mov eax, ecx; ret
+    jump(body + (toLimit - board), limitOf);
+    jump(body + (toStrength - board), strengthOf);
     std::memcpy(body + (same - board), echo, sizeof echo);
     // The board first: a call must never point at the old code.
     if (!put(image + board, body, sizeof body)) return board;
@@ -491,7 +531,7 @@ U install(Byte* image) {
             next += 5;
         };
         branch(0xe8, block.target);
-        if (block.target == toWordOfItem) *next++ = 0x89, *next++ = 0xc1;  // mov ecx, eax
+        next = std::copy_n(block.answer, block.answerSize, next);
         branch(0xe9, block.end);
         if (!put(image + block.first, code, length)) { failed = block.first; break; }
         ++built;
