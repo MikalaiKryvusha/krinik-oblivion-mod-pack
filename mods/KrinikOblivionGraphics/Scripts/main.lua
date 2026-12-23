@@ -5,6 +5,7 @@ local limit = "Altar.GraphicsOptions.FrameRateLimit"
 local minCap = 30
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
+local water = require("WaterRays")
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -137,18 +138,32 @@ local function follow(chosen)
         end
     end
 end
+-- The switch of the water among the rows with fixed choices, known by the command of its first choice.
+local function isWater(w)
+    local ok,command=pcall(function() return w:GetSettingRow().StepProperties.Steps[1].Command.ConsoleCommand:ToString() end)
+    return ok and command:sub(1,#water.key)==water.key
+end
 -- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
 local pending
 local function levelChanged(w,v)
     local class=w:GetClass():GetFName():ToString()
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
+    if class=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then
+        if not water.choose(v:get()>=0.5) then
+            -- No rays in this card: the row goes back to «off» through the game's own way, which saves it too.
+            ExecuteInGameThreadAfterFrames(2,function()
+                if w:IsValid() then w.StepsBox:SelectSteps(0,false) end
+            end)
+        end
+        return
+    end
     local other=math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5
     if pending~=nil then pending=pending or other return end
     pending=other
     ExecuteInGameThreadAfterFrames(2,function()
         local chosen=pending
         pending=nil
-        local ok,err=pcall(follow,chosen)
+        local ok,err=pcall(function() follow(chosen) water.follow() end)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end
@@ -258,8 +273,18 @@ local function adoptLevels()
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
 end
+-- The choice of the player from the last game. Once, as soon as the saved settings are known.
+local started = false
+local function startWater()
+    if started then return end
+    local s=FindFirstOf("AltarGameUserSetting")
+    if not s or not s:IsValid() or not s.SavedSettings:Contains(water.key) then return end
+    started=true
+    if s.SavedSettings:Find(water.key):get():ToString()~="1" then return end
+    if not water.choose(true) then s:AddOrUpdateSettingsToSave({ConsoleCommand=water.key.." 0"}) end
+end
 local function adopt()
-    local ok,err=pcall(adoptLevels)
+    local ok,err=pcall(function() adoptLevels() startWater() end)
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 
