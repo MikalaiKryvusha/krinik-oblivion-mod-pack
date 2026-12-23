@@ -1,5 +1,5 @@
 {
-  "version": "0.4.4",
+  "version": "0.4.5",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "127",
+        "number": "151",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -228,6 +228,22 @@
             "image": "docs/releases/media/0.4.3/difficulty_scale_ru.webp"
           },
           {
+            "title": "Как копить души в камне",
+            "body": "Наложите на противника «Захват душ» и победите его. Душа дольётся в камень, который уже заполнен наполовину, а остаток перейдёт в следующий. Например, душа крысы даёт заряд 150. Если затем поймать душу на 800, в великом камне станет 950 из 1600.\nПерезаряжая оружие, герой берёт из камня ровно столько заряда, сколько нужно оружию. Камень от этого изнашивается и вмещает меньше: если из камня 450/1600 взять 329, в нём останется 121/1271. Камень, который отдал всё, исчезнет. Звезда Азуры служит вечно."
+          },
+          {
+            "title": "Алтарь зачарования и алтарь заклинаний",
+            "body": "Сила чар зависит от заряда камня и от интеллекта героя. При интеллекте 100 полный великий камень позволяет вложить в вещь 800 единиц, а камень с половиной заряда 400. При интеллекте 150 полный камень даёт уже 1077.\nНа алтаре заклинаний предел силы растёт вместе с интеллектом: 100 при интеллекте 50 и 200 при интеллекте 100. Выше сотни он растёт медленнее, но никогда не останавливается.\nУмный герой меньше платит за работу. При интеллекте 100 и выше любое заклинание и любые чары стоят 10 золотых."
+          },
+          {
+            "title": "Как зачаровать посох",
+            "body": "Пустые посохи продаёт Риндир в Имперском городе. Их можно найти и в сундуках пещер, фортов, руин и планов Обливиона, иногда они остаются после погибших магов и шаманов. Положите посох и камень душ на алтарь зачарования и выберите эффект.\nКнопка на странице эффекта выбирает, как подействует посох: «Цель» бьёт издалека, «Касание» действует вплотную, а «Себя» накладывает чары на самого героя."
+          },
+          {
+            "title": "Все задания на карте",
+            "body": "Карта показывает метки всех заданий, которые взял герой. Наведите курсор на метку, чтобы прочитать название и цель, и щёлкните по ней, чтобы выбрать это задание. В пути задания переключают клавиши ] и [."
+          },
+          {
             "title": "Как действует «Хамелеон»",
             "body": "Чары охватывают героя вместе с доспехами, оружием и щитом. Взгляните на свои руки, пока «Хамелеон» действует, а затем переключитесь на вид от третьего лица. Когда чары рассеются, снаряжение примет обычный вид."
           },
@@ -287,6 +303,10 @@
               [
                 "Закрыть карту и вернуться в игру",
                 "Нажмите M ещё раз"
+              ],
+              [
+                "Выбрать следующее или предыдущее задание",
+                "Нажмите ] или ["
               ],
               [
                 "Спрятать интерфейс для снимка экрана и вернуть его",
@@ -439,7 +459,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 127 модов, а с английским текстом и оригинальными голосами их 118. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 151 модов, а с английским текстом и оригинальными голосами их 118. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -677,6 +697,22 @@
             "image": "docs/releases/media/0.4.3/difficulty_scale_en.webp"
           },
           {
+            "title": "Saving souls in a gem",
+            "body": "Cast Soul Trap on an enemy and defeat it. The soul tops up a gem that is already partly filled, and what is left goes into the next one. For example, the soul of a rat gives 150 charge. Catch a soul worth 800 after it, and your grand soul gem holds 950 of 1600.\nWhen you recharge a weapon, it takes only the charge it needs. The gem wears down and holds less from then on: take 329 out of a gem at 450/1600, and 121/1271 is left. A gem that has given everything away is gone. Azura’s Star never wears down."
+          },
+          {
+            "title": "The two altars",
+            "body": "The strength of an enchantment depends on the charge of the gem and on your Intelligence. At 100 Intelligence a full grand soul gem lets you put 800 points into an item, and a gem at half charge 400. At 150 Intelligence a full gem gives 1077.\nAt the altar of spell making the limit grows with your Intelligence: magnitude 100 at 50 Intelligence and 200 at 100. Above 100 it grows more slowly and never stops.\nA clever mage pays less. From 100 Intelligence on, any spell and any enchantment costs 10 gold."
+          },
+          {
+            "title": "Enchanting a staff",
+            "body": "Rindir sells blank staves in the Imperial City. You can also find them in chests in caves, forts, ruins and the planes of Oblivion, and sometimes on dead mages and shamans. Put a staff and a soul gem on the enchanting altar and choose an effect.\nA button on the page of the effect chooses how the staff works: on a target from afar, by touch up close, or on yourself."
+          },
+          {
+            "title": "Every quest on the map",
+            "body": "The map shows a marker for every quest you are on. Point at a marker to read the quest and its goal, and click it to track that quest. On the road, switch quests with the ] and [ keys."
+          },
+          {
             "title": "Chameleon",
             "body": "The spell covers your character along with armor, weapon and shield. Look at your hands while Chameleon is active, then switch to third person. When the spell wears off, your gear looks the way it did before."
           },
@@ -736,6 +772,10 @@
               [
                 "Close the map and return to the game",
                 "Press M again"
+              ],
+              [
+                "Track the next or the previous quest",
+                "Press ] or ["
               ],
               [
                 "Hide the interface for a screenshot and bring it back",
@@ -888,7 +928,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 127 mods with Russian text and voices, or 118 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 151 mods with Russian text and voices, or 142 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
