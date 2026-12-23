@@ -332,6 +332,8 @@ namespace
 	// The HUD asks for the active quest's targets to put them on the compass. It numbers the
 	// markers in the list's order, leaving out targets that aren't anywhere, so leave those out
 	// here, and note which quest each number stands for.
+	std::chrono::steady_clock::duration gameTook{};  // Krinik: the game's own search in the last update, it runs without this mod too
+
 	void* CollectHudTargets(RE::PlayerCharacter* a_player)
 	{
 		static REL::Relocation<GetTargets_t*> original{ kGetQuestTargets };
@@ -342,7 +344,9 @@ namespace
 		if (a_player && keys) {
 			CheckKeys(a_player);
 		}
+		const auto asked = std::chrono::steady_clock::now();
 		const auto own = original(a_player);
+		gameTook = std::chrono::steady_clock::now() - asked;
 		if (!a_player) {
 			return own;
 		}
@@ -382,23 +386,25 @@ namespace
 		return Settings::compassOtherQuests ? hudCombined : own;
 	}
 
-	// Krinik: what this costs the game, once a minute in the log.
+	// Krinik: what this costs the game, once a minute in the log. The game's own part is told apart: it is there without the mod.
 	void* HudTargets(RE::PlayerCharacter* a_player)
 	{
 		using Clock = std::chrono::steady_clock;
-		static Clock::duration sum{}, longest{};
+		static Clock::duration sum{}, longest{}, game{};
 		static int             calls = 0;
 		static auto            since = Clock::now();
 		const auto             start = Clock::now();
 		const auto             list = CollectHudTargets(a_player);
 		const auto             end = Clock::now();
-		sum += end - start;
-		longest = (std::max)(longest, end - start);
+		sum += end - start - gameTook;
+		game += gameTook;
+		longest = (std::max)(longest, end - start - gameTook);
 		++calls;
 		if (end - since >= std::chrono::minutes{ 1 }) {
 			using Ms = std::chrono::duration<double, std::milli>;
-			REX::INFO("cost: {} updates of the HUD in {:.0f} s, {:.3f} ms each, {:.3f} ms the longest", calls, Ms(end - since).count() / 1000, Ms(sum).count() / calls, Ms(longest).count());
-			sum = longest = {};
+			REX::INFO("cost: {} updates of the HUD in {:.0f} s, {:.3f} ms each, {:.3f} ms the longest, the game's own search {:.3f} ms each", calls, Ms(end - since).count() / 1000, Ms(sum).count() / calls,
+				Ms(longest).count(), Ms(game).count() / calls);
+			sum = longest = game = {};
 			calls = 0;
 			since = end;
 		}
