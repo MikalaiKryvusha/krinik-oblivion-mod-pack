@@ -244,6 +244,14 @@
             "image": "docs/releases/media/0.4.3/stealth_spell_ru.webp"
           },
           {
+            "title": "Как настроить сложность",
+            "body": "Откройте «Настройки», перейдите на вкладку «Игровой процесс» и передвиньте шкалу «Сложность». В середине урон обычный. Правее середины враги бьют сильнее, а удары героя слабеют, левее всё наоборот. На отметке 50 урон меняется вдвое, на отметке 100 вчетверо. Чтобы сохранить значение, нажмите «Применить изменения».\nПрежняя ступень сложности сама займёт своё место на шкале. Шкалу можно двигать в любой момент игры, даже посреди боя."
+          },
+          {
+            "caption": "Каждые 50 делений меняют урон вдвое.",
+            "image": "docs/releases/media/0.4.3/difficulty_scale_ru.webp"
+          },
+          {
             "title": "Как действует «Хамелеон»",
             "body": "Чары охватывают героя вместе с доспехами, оружием и щитом. Взгляните на свои руки, пока «Хамелеон» действует, а затем переключитесь на вид от третьего лица. Когда чары рассеются, снаряжение примет обычный вид."
           },
@@ -531,6 +539,10 @@
             "1.0.0 (1)",
             "23 дек, 15:07"
           ],
+          "KrinikOblivionDifficultySettings": [
+            "1.0.0 (4)",
+            "22 дек, 21:49"
+          ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
             "22 дек, 16:31"
@@ -699,6 +711,14 @@
           {
             "caption": "The multiplier of a spell from hiding.",
             "image": "docs/releases/media/0.4.3/stealth_spell_en.webp"
+          },
+          {
+            "title": "Setting the difficulty",
+            "body": "Open Settings, go to the Gameplay tab and move the Difficulty slider. In the middle damage is normal. To the right enemies hit harder and your own blows get weaker, to the left it is the other way round. At 50 damage changes twofold, at 100 fourfold. Apply the changes to keep the value.\nYour present difficulty step finds its place on the slider by itself. You can move the slider at any moment, even in the middle of a fight."
+          },
+          {
+            "caption": "Every 50 points change damage twofold.",
+            "image": "docs/releases/media/0.4.3/difficulty_scale_en.webp"
           },
           {
             "title": "Chameleon",
@@ -987,6 +1007,10 @@
           "KrinikOblivionStealth": [
             "1.0.0 (1)",
             "23 Dec, 15:07"
+          ],
+          "KrinikOblivionDifficultySettings": [
+            "1.0.0 (4)",
+            "22 Dec, 21:49"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",

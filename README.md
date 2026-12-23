@@ -14,8 +14,8 @@
 
 [![Pack version 0.4.3](https://img.shields.io/badge/Pack_version-0.4.3-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 14 + 113](https://img.shields.io/badge/Russian_text_and_voices-14_%2B_113-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 13 + 105](https://img.shields.io/badge/English_text_and_voices-13_%2B_105-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 15 + 112](https://img.shields.io/badge/Russian_text_and_voices-15_%2B_112-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 14 + 104](https://img.shields.io/badge/English_text_and_voices-14_%2B_104-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -81,7 +81,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 **Maps and travel.** Player homes, shrines and Ayleid wells appear on the map, each under its own name. In a town or indoors, the map opens on a local plan centered on your character. Your horse comes when you whistle, quest companions break into a run to keep up, and the days last longer: ten minutes pass in Cyrodiil for every minute you play.
 
-**Combat and gear.** Enemies show a health bar overhead. Select a poison in your inventory or on the quick-access bar to apply it immediately. You can take a fallen enemy’s weapon from the body. Robes can be worn with greaves, gloves and boots, enchanted weapons and staves hold twice the charge, and leveled quest rewards grow along with you. Soul gems build up the charge of the souls you trap, and a weapon takes only as much as it lacks. An arrow to the head deals double damage. Sneak has no ceiling: every point hides you better and makes attacks from hiding stronger.
+**Combat and gear.** Enemies show a health bar overhead. Select a poison in your inventory or on the quick-access bar to apply it immediately. You can take a fallen enemy’s weapon from the body. Robes can be worn with greaves, gloves and boots, enchanted weapons and staves hold twice the charge, and leveled quest rewards grow along with you. Soul gems build up the charge of the souls you trap, and a weapon takes only as much as it lacks. An arrow to the head deals double damage. Sneak has no ceiling: every point hides you better and makes attacks from hiding stronger. A smooth slider sets the difficulty from −100 to 100.
 
 **Growth and gathering.** Skills and attributes climb past 100, and every point beyond that still makes your character stronger. Each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
 
@@ -143,6 +143,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionSmartSoulGems | Soul gems build up charge: a new soul tops up the gem you have started, and the rest flows into the next one. A weapon takes only the charge it lacks. | 0.3.1 (1) | 23 Dec, 11:01 |
 | KrinikOblivionCombat | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. | 1.0.0 (4) | 23 Dec, 15:07 |
 | KrinikOblivionStealth | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. | 1.0.0 (1) | 23 Dec, 15:07 |
+| KrinikOblivionDifficultySettings | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. | 1.0.0 (4) | 22 Dec, 21:49 |
 | KrinikOblivionChameleon | Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person. | 1.0.0 (2) | 22 Dec, 16:31 |
 | KrinikOblivionRussianLocalisation (Russian text only) | Translates quests, dialogue, items and notices of ten mods into Russian. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikCast | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
@@ -246,13 +247,13 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 65 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/) | Krinik | Soul gems build up charge: a new soul tops up the gem you have started, and the rest flows into the next one. A weapon takes only the charge it lacks. |
 | 66 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. |
 | 67 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. |
-| 68 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
-| 69 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
-| 70 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
-| 71 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack. |
-| 72 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
-| 73 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
-| 74 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | The mod is meant to soften the ends of the difficulty slider. |
+| 68 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. |
+| 69 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
+| 70 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
+| 71 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
+| 72 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack. |
+| 73 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
+| 74 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
 | 75 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
 | 76 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
 | 77 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | Robes can be worn with greaves, gloves and boots. |
@@ -373,8 +374,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.4.3](https://img.shields.io/badge/Версия_сборки-0.4.3-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 14 + 113](https://img.shields.io/badge/Русский_текст_и_озвучка-14_%2B_113-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 13 + 105](https://img.shields.io/badge/Английский_текст_и_озвучка-13_%2B_105-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 15 + 112](https://img.shields.io/badge/Русский_текст_и_озвучка-15_%2B_112-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 14 + 104](https://img.shields.io/badge/Английский_текст_и_озвучка-14_%2B_104-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -440,7 +441,7 @@ Thank you, and enjoy the game!
 
 **Карта и путь.** На карте отмечены дома героя, святилища и айлейдские колодцы, и у каждого места своё название. В городе и в доме карта открывается местным планом с героем в центре. Коня можно подозвать свистом, спутники по заданиям поспевают за героем бегом, а день длится дольше: за минуту игры в Сиродиле проходит десять минут.
 
-**Бой и снаряжение.** Над противником видна полоска здоровья. Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. Оружие поверженного врага можно забрать с тела. К мантии можно надеть поножи, перчатки и сапоги, заряда чар на оружии и посохах хватает вдвое дольше, а уровневые награды за задания растут вместе с героем. Камни душ накапливают заряд пойманных душ, а оружие берёт из них ровно столько, сколько ему не хватает. Стрела в голову наносит двойной урон. У навыка скрытности нет потолка: каждый пункт прячет героя лучше и усиливает атаки из укрытия.
+**Бой и снаряжение.** Над противником видна полоска здоровья. Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. Оружие поверженного врага можно забрать с тела. К мантии можно надеть поножи, перчатки и сапоги, заряда чар на оружии и посохах хватает вдвое дольше, а уровневые награды за задания растут вместе с героем. Камни душ накапливают заряд пойманных душ, а оружие берёт из них ровно столько, сколько ему не хватает. Стрела в голову наносит двойной урон. У навыка скрытности нет потолка: каждый пункт прячет героя лучше и усиливает атаки из укрытия. Сложность настраивается плавной шкалой от −100 до 100.
 
 **Рост героя и добыча.** Навыки и характеристики растут выше 100, и каждое очко сверх сотни делает героя сильнее. Новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
 
@@ -502,6 +503,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionSmartSoulGems | Камни душ накапливают заряд: новая душа пополняет начатый камень, а остаток переходит в следующий. Оружие берёт из камня только недостающий заряд. | 0.3.1 (1) | 23 дек, 11:01 |
 | KrinikOblivionCombat | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. | 1.0.0 (4) | 23 дек, 15:07 |
 | KrinikOblivionStealth | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. | 1.0.0 (1) | 23 дек, 15:07 |
+| KrinikOblivionDifficultySettings | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. | 1.0.0 (4) | 22 дек, 21:49 |
 | KrinikOblivionChameleon | «Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица. | 1.0.0 (2) | 22 дек, 16:31 |
 | KrinikOblivionRussianLocalisation (только русский текст) | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikCast | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. | 1.0.0 (1) | 20 дек, 17:43 |
@@ -605,13 +607,13 @@ Thank you, and enjoy the game!
 | 65 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/) | Krinik | Камни душ накапливают заряд: новая душа пополняет начатый камень, а остаток переходит в следующий. Оружие берёт из камня только недостающий заряд. |
 | 66 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. |
 | 67 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. |
-| 68 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
-| 69 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
-| 70 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
-| 71 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
-| 72 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
-| 73 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
-| 74 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | Мод задуман, чтобы смягчить крайние отметки шкалы сложности. |
+| 68 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. |
+| 69 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
+| 70 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
+| 71 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
+| 72 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
+| 73 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
+| 74 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
 | 75 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
 | 76 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
 | 77 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |

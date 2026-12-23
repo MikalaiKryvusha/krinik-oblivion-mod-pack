@@ -670,6 +670,16 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikobliviondifficultysettings",
+    "name": "KrinikOblivionDifficultySettings",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDifficultySettings",
+    "ru": "Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое.",
+    "en": "The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it.",
+    "author": "Krinik"
+  },
+  {
     "id": "164",
     "name": "Better Reticle",
     "category": "Combat and equipment",
@@ -728,16 +738,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4010",
     "ruOnly": false,
     "author": "electionis"
-  },
-  {
-    "id": "difficulty-slider-fixed-x2-0-variant",
-    "name": "Difficulty Slider Fixed – x2.0 variant",
-    "category": "Combat and equipment",
-    "ru": "Мод задуман, чтобы смягчить крайние отметки шкалы сложности.",
-    "en": "The mod is meant to soften the ends of the difficulty slider.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/58",
-    "ruOnly": false,
-    "author": "IxionXVII"
   },
   {
     "id": "321",
