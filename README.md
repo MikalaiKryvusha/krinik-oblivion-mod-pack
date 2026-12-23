@@ -45,7 +45,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.4.4
 
-The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271 lines that used to be in English there are spoken in Russian. The Full edition has had these voices since 0.4.3. Performance Fix 2.0.2 now works in Fixed Vanilla as well, with shorter pauses when you open the map and close menus.
+The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271 lines of that edition used to be in English and are now spoken in Russian. The Full edition has had these voices since 0.4.3. Performance Fix 2.0.2 now works in Fixed Vanilla as well, with shorter pauses when you open the map and close menus. With Russian text, your character in Fixed Vanilla can now have a Russian name.
 
 > **Before you install**
 >
@@ -53,7 +53,7 @@ The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271
 >
 > To go straight from 0.4.0 or any later version to 0.4.4, open Launcher 0.5.4 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.4.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.4](docs/releases/launcher-0.5.4.md#english)
+[Release notes](docs/releases/0.4.4.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.4](docs/releases/launcher-0.5.4.md#english)
 
 ## Two editions
 
@@ -139,7 +139,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionHideUI | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. | 1.0.0 (1) | 22 Dec, 21:01 |
 | KrinikOblivionTweaks | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. | 1.0.0 (10) | 22 Dec, 18:36 |
 | KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (1) | 20 Dec, 17:43 |
-| KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (3) | 22 Dec, 15:52 |
+| KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (4) | 23 Dec, 19:12 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
 | KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. | 1.0.0 (11) | 22 Dec, 21:29 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
@@ -409,7 +409,7 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.4
 
-Новая русская озвучка с полным липсинком теперь звучит и в «Исправленной ванили». Раньше 43 271 реплика звучала там на английском языке, теперь персонажи произносят её по-русски. В полной сборке эта озвучка появилась в версии 0.4.3. В «Исправленной ванили» теперь работает и Performance Fix 2.0.2: паузы при открытии карты и закрытии меню стали короче.
+Новая русская озвучка с полным липсинком теперь звучит и в «Исправленной ванили». Раньше 43 271 реплика звучала там на английском языке, теперь персонажи произносят её по-русски. В полной сборке эта озвучка появилась в версии 0.4.3. В «Исправленной ванили» теперь работает и Performance Fix 2.0.2: паузы при открытии карты и закрытии меню стали короче. С русским текстом герою в «Исправленной ванили» теперь можно дать русское имя.
 
 > **Перед установкой**
 >
@@ -417,7 +417,7 @@ Thank you, and enjoy the game!
 >
 > Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.4, откройте лаунчер 0.5.4 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Если новой русской озвучки у вас ещё нет, лаунчер скачает около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.4.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.4](docs/releases/launcher-0.5.4.md#русский)
+[Заметки к выпуску](docs/releases/0.4.4.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.4](docs/releases/launcher-0.5.4.md#русский)
 
 ## Два варианта сборки
 
@@ -503,7 +503,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionHideUI | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. | 1.0.0 (1) | 22 дек, 21:01 |
 | KrinikOblivionTweaks | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. | 1.0.0 (10) | 22 дек, 18:36 |
 | KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (1) | 20 дек, 17:43 |
-| KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (3) | 22 дек, 15:52 |
+| KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (4) | 23 дек, 19:12 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
 | KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. | 1.0.0 (11) | 22 дек, 21:29 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
