@@ -499,6 +499,16 @@ sealed class Launcher
         var dirs = new List<string>();
         if (game != null)
         {
+            // The only place where a pack can bring its own guide: CheckArtifactPath refuses the root of the game, and nothing beside the
+            // catalogue is downloaded into the folder of the pack. The player gets a copy: a viewer may hold the file it shows, and an
+            // update or a removal could not move the file of the pack then. [TESTED: 2026-12-23 · komp052_guide.py, case G6]
+            string own = Path.Combine(game.Dir, "KrinikOblivionModPack", name);
+            if (IsPdf(own))
+            {
+                try { return Place(File.ReadAllBytes(own), Path.Combine(State.Dir(), name)); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                { MetalWindow.Log("Копия руководства не записана: " + ex.Message); return own; }
+            }
             dirs.Add(Path.Combine(game.Dir, Delta.Stem(release)));
             dirs.Add(game.Dir);
         }
@@ -540,9 +550,10 @@ sealed class Launcher
         }
     }
 
-    static string ExtractResource(string name, string file)
+    static string ExtractResource(string name, string file) => Place(Resource(name), file);
+
+    static string Place(byte[] data, string file)
     {
-        var data = Resource(name);
         if (Komp.Matches(Komp.TryHash(file), Komp.HashBytes(data))) return file;
         Directory.CreateDirectory(Path.GetDirectoryName(file));
         string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -1294,11 +1305,18 @@ sealed class Launcher
 
     // Пары «вариант, язык» карты раскладки: у установленной — её папка сборки в игре; перед первой установкой — папка этого выпуска, если она уже лежит
     // в игре (прошлая попытка); иначе все четыре пары — так собран выпуск 0.3.0 (catalog.json: fixed en, fixed ru, full en, full ru). [NOT-TESTED]
-    List<(string id, string lang)> Choices(string bundleDir)
+    // authors — whose voices that pack holds, null without its catalogue.
+    List<(string id, string lang)> Choices(string bundleDir, out Dictionary<string, string> authors)
     {
         var list = new List<(string id, string lang)>();
+        authors = null;
         if (bundleDir == null || !File.Exists(Path.Combine(bundleDir, "catalog.json"))) return list;
-        try { foreach (var p in KompPlanner.Load(bundleDir).Profiles) list.Add((p.Id, p.Language)); }
+        try
+        {
+            var pack = KompPlanner.Load(bundleDir);
+            authors = pack.VoiceAuthors;
+            foreach (var p in pack.Profiles) list.Add((p.Id, p.Language));
+        }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException)
         { MetalWindow.Log("карта раскладки " + bundleDir + " не прочитана, окно предлагает все варианты: " + ex.Message); list.Clear(); }
         return list;
@@ -1320,7 +1338,10 @@ sealed class Launcher
         setupOffer = r;
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
-        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
+        var choices = Choices(bundle, out var authors);
+        // Nothing of the release lies here yet: its list was read and checked before the button came up.
+        if (authors == null && r?.CheckedInventory != null) authors = Delta.Parse(Encoding.UTF8.GetString(r.CheckedInventory)).VoiceAuthors;
+        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, choices, v, r?.VoiceChoices == true, authors);
     }
 
     // Настройки поставленной сборки: вариант и язык — из журнала раскладки, пары — из карты папки сборки в игре.
@@ -1352,7 +1373,7 @@ sealed class Launcher
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
         var (t, l, v) = Remembered();
         setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l,
-                       Choices(BundleMap()), now == null ? v : now.Voice);
+                       Choices(BundleMap(), out var authors), now == null ? v : now.Voice, voiceAuthors: authors);
     }
 
     // «Обзор…»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова (как «Указать папку игры»). Стенд кадров окно не

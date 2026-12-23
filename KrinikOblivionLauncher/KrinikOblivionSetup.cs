@@ -49,7 +49,11 @@ sealed class SetupDialog : PaperDialog
     public string Voice { get; private set; }
     internal string VoiceCode => Voice == "SynthVoiceRu" ? "ru" : "en";
     PaperSelect ActiveField => ChoosingVoice ? voice : language;
-    internal string ItemLabel(string code) => Ui.T((ChoosingVoice ? "setup.voice." : "setup.lang.") + code);
+    internal string ItemLabel(string code) => ChoosingVoice ? VoiceLabel(code) : Ui.T("setup.lang." + code);
+    // The id SynthVoiceRu means «the Russian voices of the pack», their author stands in the data of the pack, by edition.
+    Dictionary<string, string> authors;
+    internal string VoiceLabel(string code) => code != "ru" ? Ui.T("setup.voice." + code) :
+        Ui.F("setup.voice.ru", authors != null && authors.TryGetValue(Target, out var name) ? name : Komp.FirstVoices);
     readonly PaperList list;
     readonly List<ProfileRow> rows = new List<ProfileRow>();
     readonly MetalButton remove = new MetalButton { Cursor = Metal.Hand }, primary = new MetalButton { Cursor = Metal.Hand, Gold = true, Spacing = 0 };
@@ -137,9 +141,11 @@ sealed class SetupDialog : PaperDialog
     }
 
     // install — «Установка сборки», иначе «Настройки сборки»; choices — пары «вариант, язык» карты раскладки (пусто — все четыре).
-    public void OpenForm(bool install, Bitmap picture, float scale, string gameFolder, string target, string lang, List<(string id, string lang)> choices, string selectedVoice = null, bool remoteVoice = false)
+    // voiceAuthors — Komp.VoiceAuthors of the pack this window installs or changes.
+    public void OpenForm(bool install, Bitmap picture, float scale, string gameFolder, string target, string lang, List<(string id, string lang)> choices, string selectedVoice = null, bool remoteVoice = false, Dictionary<string, string> voiceAuthors = null)
     {
         installing = install;
+        authors = voiceAuthors;
         Title = Ui.T(install ? "setup.title.install" : "setup.title.settings");
         available = choices != null && choices.Count > 0 ? choices : Targets.SelectMany(t => Languages.Select(l => (t, l))).ToList();
         folder.Text = gameFolder ?? "";
@@ -185,6 +191,7 @@ sealed class SetupDialog : PaperDialog
         if (target == Target || !Has(target)) return;
         Target = target;
         foreach (var r in rows) r.Invalidate();
+        voice.Invalidate();
         MetalWindow.Log($"окно «{Title}»: вариант {target}");
     }
 
@@ -198,7 +205,7 @@ sealed class SetupDialog : PaperDialog
         MetalWindow.Log($"окно «{Title}»: язык {lang}, вариант {Target}");
         // Набор строк вариантов на новом языке тот же — перерисовать поле и строки; другой — окно меняет высоту, раскладка заново.
         if (RowSet != before) Arrange();
-        else { language.Invalidate(); foreach (var r in rows) r.Invalidate(); }
+        else { language.Invalidate(); voice.Invalidate(); foreach (var r in rows) r.Invalidate(); }
     }
 
     // The popup has one owner at a time. Selecting a voice never changes the text language.
@@ -454,7 +461,7 @@ sealed class PaperSelect : PaperPart
         var g = e.Graphics;
         float u = U;
         PaperDialog.Field(g, new RectangleF(0, 0, Width, Height), u);
-        PaperDialog.Line(g, Ui.T(voice ? "setup.voice." + dialog.VoiceCode : "setup.lang." + dialog.Language), PaperDialog.Sans, FontStyle.Regular, 14f * u, 8f * u, 0, Height, PaperDialog.FieldInk);
+        PaperDialog.Line(g, voice ? dialog.VoiceLabel(dialog.VoiceCode) : Ui.T("setup.lang." + dialog.Language), PaperDialog.Sans, FontStyle.Regular, 14f * u, 8f * u, 0, Height, PaperDialog.FieldInk);
         DrawChevron(g, Width - 20f * u, Height / 2f - 1.6f * u, u);
     }
 

@@ -71,6 +71,7 @@ static class Delta
         public string BaseTag, BaseDigest;
         public HashSet<string> Inherited;
         public HashSet<string> Required;
+        public Dictionary<string, string> VoiceAuthors;
         public void CheckRecipe(KompPlanner catalog)
         {
             if (Required == null) return; // Standalone releases predating declarations.
@@ -106,7 +107,7 @@ static class Delta
         long format = Num(d, "format");
         if (d == null || (format != FORMAT && format != 2) || d.ContainsKey("base") != (format == 2))
             throw new InvalidDataException("manifest: an unknown format");
-        var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root") };
+        var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root"), VoiceAuthors = Komp.VoiceAuthors(d) };
         if (d.TryGetValue("requiredOperations", out var raw))
         {
             if (!(raw is object[] operations)) throw new UnsupportedOperations();
@@ -217,6 +218,8 @@ static class Delta
         }
     }
     public static void MoveDir(string from, string to) => Retry(() => Directory.Move(from, to));
+    // The same patience for one file: a virus scan or a backup reads the installed file for a moment. A reader of the pack file does not stand in the way.
+    public static void MoveFile(string from, string to) => Retry(() => File.Move(from, to));
     // Directory.Delete отказывает на файле «только для чтения» (UnauthorizedAccessException): такие файлы — ссылки на прежнюю сборку с этим атрибутом
     // (RISK 4); перед повтором атрибут снимается со всех файлов папки. Удаляются только имена: байты прежней сборки остаются у её имён.
     public static void DeleteDir(string dir) => Retry(() =>
@@ -369,7 +372,41 @@ static class Delta
     // (проба папки, ссылка из прежней сборки, ассет из .dl), и кейс D7 проходит весь путь копий (судья 2026-11-21, круг 4, находка 5).
     static bool Link(string link, string target) => Environment.GetEnvironmentVariable(NO_LINKS_VARIABLE) != "1" && CreateHardLink(link, target, IntPtr.Zero);
 
-    static void Erase(string file)
+    // Can a file of the pack folder get a second name in the game? A trial link answers for another drive, exFAT and mounted folders alike.
+    // The pack folder may not exist yet, then its nearest parent stands for it.
+    // [TESTED: 2026-12-23 · KUMM komp052_shared.py, L1 to L8]
+    public static bool CanShare(string bundle, string gameDir)
+    {
+        string probe = null;
+        try
+        {
+            string dir = Full(bundle);
+            while (!Directory.Exists(dir)) dir = Path.GetDirectoryName(dir) ?? throw new DirectoryNotFoundException(bundle);
+            probe = Path.Combine(dir, Guid.NewGuid().ToString("N") + TMP);
+            File.WriteAllBytes(probe, new byte[0]);
+            bool ok = CanLink(probe, Full(gameDir));
+            if (!ok) MetalWindow.Log("large pack files are copied, no links from " + dir + " into " + gameDir);
+            return ok;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
+        { MetalWindow.Log("trial link: " + ex.Message); return false; }
+        finally
+        {
+            try { if (probe != null) File.Delete(probe); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("trial file stays: " + ex.Message); }
+        }
+    }
+
+    // The installed name of a large pack file. A read-only mark of the pack file holds for this name too, DeleteDir and Erase expect it.
+    // [TESTED: 2026-12-23 · KUMM komp052_shared.py, L1 to L14]
+    public static bool Share(string source, string name)
+    {
+        if (Link(name, source)) return true;
+        MetalWindow.Log("no link for " + Path.GetFileName(source) + ", the file is copied");
+        return false;
+    }
+
+    public static void Erase(string file)
     {
         var at = File.GetAttributes(file);
         if ((at & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, at & ~FileAttributes.ReadOnly);
@@ -377,7 +414,8 @@ static class Delta
     }
 
     // Check staged content first. Search other bundles for matching hashes before falling
-    // back to verified installed files. A mutable game file may be copied, never linked.
+    // back to verified installed files. Only large files of the pack are linked back from
+    // the game, by the rule of KompArtifact.Shared. Every other game file is copied.
     // [TESTED: 2026-12-20 · komp040_transfer.py, interrupted Full EN update]
     public static Plan MakePlan(Manifest m, string gameDir, string staging, string first, Job job, Func<bool> cancelled, KompInstalled installed = null, HashSet<string> verify = null)
     {
@@ -478,7 +516,8 @@ static class Delta
         }
         finally { foreach (var s in scans) s.Cache.Save(); }   // остановка посреди сверки не теряет посчитанное (судья 2026-11-21)
         job.Set(limit, limit);
-        // Linking a game file would let a player's edit change the cache. Always copy it.
+        // Linking a small game file would let a player's edit change the cache, so it is copied.
+        // A large pack file has one body for both names anyway. An edit of it is found by its hash.
         if (installed != null)
         {
             var missing = new HashSet<string>(StringComparer.Ordinal);
@@ -491,7 +530,9 @@ static class Delta
                 Komp.CheckArtifactPath(item.Path);
                 var f = new FileInfo(Komp.At(gameDir, item.Path));
                 if (!f.Exists || !unfound.TryGetValue(f.Length, out var left) || !left.Contains(item.Sha256)) continue;
-                if (Feed.Sha256(f.FullName, null, cancelled) == item.Sha256) seeds[item.Sha256] = f.FullName;
+                if (Feed.Sha256(f.FullName, null, cancelled) != item.Sha256) continue;
+                seeds[item.Sha256] = f.FullName;
+                if (KompArtifact.MayShare(item.Path, item.Original, f.Length)) seedDir[f.FullName] = f.DirectoryName;
             }
         }
         var plan = new Plan { M = m };

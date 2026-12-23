@@ -1,5 +1,5 @@
 {
-  "version": "0.4.2",
+  "version": "0.4.3",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -21,15 +21,15 @@
         },
         {
           "title": "Текст и озвучка",
-          "text": "Выберите русский или английский текст и любую из двух озвучек."
+          "text": "Выберите русский или английский текст и озвучку. В полной сборке работает полный липсинк русской озвучки: губы персонажей двигаются под русскую речь."
         },
         {
-          "title": "Состав сборки",
-          "text": "В конце руководства вы найдёте описания модов и ссылки на работы авторов."
+          "title": "Тонкая настройка графики",
+          "text": "Одиннадцать новых шкал управляют травой, кустами, тенями, светом и детализацией мира. Лимит частоты кадров можно тонко настроить в широком диапазоне, от 30 до 240 FPS, или отключить."
         },
         {
           "title": "Установка и обновление",
-          "text": "Лаунчер сам находит игру, скачивает и устанавливает сборку и обновляет её до каждой новой версии."
+          "text": "Лаунчер сам найдёт игру, скачает и установит сборку, а когда выйдет новая версия, предложит обновление."
         },
         {
           "title": "Удаление сборки",
@@ -54,22 +54,49 @@
         },
         {
           "title": "Text and voices",
-          "text": "Choose Russian or English text and either voice track."
+          "text": "Choose Russian or English text and voices. The Full edition has complete lip sync for the Russian dub, so lips follow the Russian speech."
         },
         {
-          "title": "Inside the pack",
-          "text": "Browse the mod list to see what each mod changes and find links to the authors’ work."
+          "title": "Fine graphics controls",
+          "text": "Eleven new sliders shape grass, shrubs, shadows, light and the detail of the world. You can fine-tune the frame rate limit across a wide range, from 30 to 240 FPS, or turn it off."
         },
         {
           "title": "Install and update",
-          "text": "The launcher finds the game, downloads and installs the pack, and updates it whenever a new version comes out."
+          "text": "The launcher finds the game, downloads and installs the pack, and offers an update when a new version comes out."
         },
         {
           "title": "Removing the pack",
           "text": "The launcher removes the pack and returns your copy of the game to the state it was in before the installation."
         }
       ]
-    }
+    },
+    "highlights": [
+      {
+        "number": "127",
+        "ru": "модов в полной сборке",
+        "en": "mods in the Full edition"
+      },
+      {
+        "number": "43 271",
+        "ru": "реплика зазвучала по‑русски",
+        "en": "lines now spoken in Russian"
+      },
+      {
+        "number": "11",
+        "ru": "тонких настроек графики",
+        "en": "fine graphics controls"
+      },
+      {
+        "number": "100+",
+        "ru": "новых мест за стенами городов",
+        "en": "new places outside the cities"
+      },
+      {
+        "number": "5",
+        "ru": "гильдий и орденов с новыми заданиями",
+        "en": "guilds and orders with new quests"
+      }
+    ]
   },
   "ru": {
     "title": "Руководство игрока",
@@ -86,11 +113,11 @@
           },
           {
             "title": "Полная сборка Krinik Oblivion Mod Pack",
-            "body": "Полная сборка включает «Исправленную ваниль» и перерабатывает, дополняет и расширяет почти каждый аспект игры, превращая Oblivion в ту самую игру мечты, в мире которой хочется жить. Полная сборка подойдёт тем, кто хочет надолго погрузиться в исследование захватывающего мира Сиродила.\nВсе моды полной сборки, их авторы и то, что каждый мод меняет для игрока, собраны в [таблице состава](#ru-catalog) в конце руководства."
+            "body": "Полная сборка включает «Исправленную ваниль» и перерабатывает, дополняет и расширяет почти каждый аспект игры, превращая Oblivion в ту самую игру мечты, в мире которой хочется жить. Полная сборка подойдёт тем, кто хочет надолго погрузиться в исследование захватывающего мира Сиродила.\nВсе моды полной сборки собраны в [таблице состава](#ru-catalog) в конце руководства. Там названы авторы и рассказано, что каждый мод меняет в игре."
           },
           {
             "title": "Текст и озвучка",
-            "body": "В обеих редакциях язык текста и озвучку можно выбрать отдельно. Например, оставьте диалоги на английском, а для меню, субтитров и дневника заданий выберите русский текст. В озвучке SynthVoiceRu использованы голоса из перевода 1С для оригинальной игры 2006 года."
+            "body": "Язык текста и озвучку можно выбрать отдельно в обеих редакциях. Например, слушайте героев на английском, а меню, субтитры и дневник заданий читайте по-русски.\nВ полной сборке жители Сиродила говорят по-русски голосами из озвучки 1С, знакомой по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть. В «Исправленной ванили» звучит озвучка SynthVoiceRu, в ней тоже голоса 1С."
           },
           {
             "title": "Что выбрать в лаунчере",
@@ -109,7 +136,7 @@
               ],
               [
                 "Озвучка",
-                "Английская (оригинал) или русская (SynthVoiceRu)"
+                "Оригинальная английская или русская: GarikGrea в полной сборке, SynthVoiceRu в «Исправленной ванили»"
               ]
             ]
           }
@@ -117,16 +144,16 @@
       },
       {
         "title": "Установка",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.2 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.3 не проверена.",
         "sections": [
           {
             "title": "Что нужно для игры",
-            "body": "Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Чтобы установить и обновить сборку, нужен интернет: лаунчер скачивает её файлы с GitHub. Если игра запущена, закройте её."
+            "body": "Для сборки нужна игра Oblivion Remastered версии 1.512.105.0 (билд 237883) на 64-разрядной Windows. Закройте игру и проверьте подключение к интернету: лаунчер скачивает файлы сборки с GitHub. Русская озвучка полной сборки занимает около 11,5 ГБ. Сколько места нужно на диске, лаунчер покажет до начала установки."
           },
           {
             "title": "Как установить сборку",
             "steps": [
-              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.1.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
+              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.3.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
               "Запустите файл, и лаунчер сам найдёт Oblivion Remastered на компьютере.",
               "Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.",
               "Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.",
@@ -139,11 +166,11 @@
           },
           {
             "title": "Если скачивание прервалось",
-            "body": "Если связь прервалась, повторите действие с теми же настройками. Лаунчер проверит сохранённые файлы и продолжит загрузку. Если сервер не отдаёт остаток файла, лаунчер покажет новый объём перед повторной загрузкой."
+            "body": "Повторите действие с теми же настройками. Лаунчер проверит уже скачанные файлы и продолжит загрузку. Если сервер потребует скачать файл заново, лаунчер сначала покажет новый объём."
           },
           {
             "title": "Язык окна лаунчера",
-            "body": "В лаунчере можно выбрать русский или английский язык окна. Язык текста и озвучка в игре при этом сохраняются."
+            "body": "Окно лаунчера говорит на русском и английском языках. Когда вы меняете язык окна, текст и озвучка в игре остаются прежними."
           },
           {
             "title": "Иконки и обои",
@@ -161,7 +188,7 @@
           },
           {
             "title": "Имена героя и класса",
-            "body": "Если выбран русский текст, имя героя и название собственного класса можно ввести кириллицей. С английским текстом игра не принимает русские буквы при вводе имени. Сохранения героя, которого вы уже назвали по-русски, загружаются на обоих языках."
+            "body": "С русским текстом герою и собственному классу можно дать русское имя. С английским текстом игра не принимает кириллицу при вводе, но сохранения героя с русским именем загружаются на обоих языках."
           }
         ]
       },
@@ -170,55 +197,71 @@
         "sections": [
           {
             "title": "Как перенести внешность героя",
-            "body": "При создании героя откройте вкладку «Облики». Нажмите «Экспорт», подтвердите выбор, введите имя файла и нажмите «Сохранить». Чтобы примерить другой облик, выберите его карточку и нажмите «Импорт». Раса и пол героя изменятся вместе с обликом. Чтобы вернуться к исходному виду, импортируйте сохранённый файл."
+            "body": "При создании героя откройте вкладку «Облики». Чтобы сохранить внешность, нажмите «Экспорт», подтвердите выбор, введите имя файла и нажмите «Сохранить». Чтобы примерить другой облик, выберите его карточку и нажмите «Импорт»: вместе с лицом изменятся раса и пол. Прежний облик вернётся, когда вы импортируете его файл."
           },
           {
             "title": "Как настроить графику",
-            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Сначала выберите уровень качества, затем подстройте отдельные параметры. Например, если вы измените качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить»."
-          },
-          {
-            "title": "Как снять ограничение частоты кадров",
-            "body": "На шкале «Лимит частоты кадров» можно выбрать от 30 до 240 FPS с шагом в 5 кадров. Чтобы снять ограничение, передвиньте ползунок на одно деление правее 240. Рядом со шкалой появится знак ∞."
+            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Начните с общего уровня качества, а затем подстройте картинку одиннадцатью новыми шкалами для травы, кустов, теней, света и детализации. Порядок важен: если позже изменить качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить».\nЛимит частоты кадров можно тонко настроить от 30 до 240 FPS с шагом в 5 кадров или отключить. Чтобы отключить лимит, передвиньте ползунок на одно деление правее 240, рядом со шкалой появится знак ∞."
           },
           {
             "title": "Как нанести яд на оружие",
-            "body": "Возьмите оружие в руки и выберите яд в инвентаре или на панели быстрого доступа. Герой нанесёт яд сразу. Игра больше не спрашивает подтверждения."
+            "body": "Возьмите оружие в руки и выберите яд в инвентаре или на панели быстрого доступа. Герой нанесёт его сразу, без лишних вопросов."
+          },
+          {
+            "title": "Меткий выстрел",
+            "body": "Цельтесь в голову. Такое попадание наносит двойной урон, прицел на мгновение краснеет, а стрела остаётся в голове противника. Её можно забрать с тела. Если противник не видел героя, к двойному урону добавится множитель скрытной атаки."
+          },
+          {
+            "title": "Как прятаться и нападать из укрытия",
+            "body": "Навык скрытности прячет героя: с каждым пунктом герой подходит к противнику ближе незамеченным, а шаги героя становятся тише. Первые пункты самые ценные, каждый следующий даёт чуть меньше. Потолка у навыка нет, герой с навыком 200 прячется лучше героя с навыком 100.\nУдар, выстрел или заклинание из укрытия наносит больше урона. При скрытности 100 лук, кулаки и одноручное оружие бьют втрое сильнее, а кинжал в восемь раз сильнее. Заклинание усиливают два навыка, «Скрытность» и «Разрушение». Когда оба равны 100, урон утраивается. Множитель появляется на экране.\nНа виду противник замечает героя издалека, даже если герой крадётся. Подходите сзади и надевайте лёгкую обувь: тяжёлые сапоги выдают героя.\nСила навыка считается по формуле 100 × log₂(1 + навык / 100)."
+          },
+          {
+            "caption": "Как устроена скрытность: сила навыка, расстояния и урон из укрытия.",
+            "image": "docs/releases/media/0.4.3/stealth_sheet_ru.webp"
+          },
+          {
+            "title": "Как настроить сложность",
+            "body": "Откройте «Настройки», перейдите на вкладку «Игровой процесс» и передвиньте шкалу «Сложность». В середине урон обычный. Правее середины враги бьют сильнее, а удары героя слабеют, левее всё наоборот. На отметке 50 урон меняется вдвое, на отметке 100 вчетверо. Чтобы сохранить значение, нажмите «Применить изменения».\nОдна шкала задаёт и урон героя, и урон по герою, как в классическом Oblivion 2006 года. Если вы обновили сборку, шкала стоит на прежней ступени урона героя. Шкалу можно двигать в любой момент игры, даже посреди боя."
+          },
+          {
+            "caption": "Каждые 50 делений меняют урон вдвое.",
+            "image": "docs/releases/media/0.4.3/difficulty_scale_ru.webp"
           },
           {
             "title": "Как действует «Хамелеон»",
-            "body": "Посмотрите на руки и оружие, пока действуют чары. Переключитесь на вид от третьего лица, чтобы увидеть, как «Хамелеон» скрывает доспехи и щит. Когда чары рассеются, снаряжение снова будет выглядеть как прежде."
+            "body": "Чары охватывают героя вместе с доспехами, оружием и щитом. Взгляните на свои руки, пока «Хамелеон» действует, а затем переключитесь на вид от третьего лица. Когда чары рассеются, снаряжение примет обычный вид."
           },
           {
             "title": "Свет заклинаний и замедление времени",
-            "body": "Молния и огненный шар освещают стены по пути к цели. При лечении свет на мгновение озаряет героя. Когда вы убиваете противника или лишаете его сознания, время замедляется в десять раз на 0,7 секунды. Эффект срабатывает и при ударе оружием, и при попадании заклинания."
+            "body": "Молния и огненный шар озаряют стены на пути к цели, а лечебные чары на мгновение освещают самого героя. Когда противник погибает или теряет сознание, время замедляется в десять раз на 0,7 секунды. Так бывает и после удара оружием, и после заклинания."
           },
           {
             "title": "Панель быстрого доступа",
-            "body": "Восемь обычных ячеек быстрого доступа остаются. Из полной сборки удалён мод More Quick Keys. Из-за него игра могла зависнуть при загрузке сохранения. При первом применении настройки Quickbar лаунчер отключает скрытие панели при убранном оружии. Позже вы можете изменить эту настройку сами."
+            "body": "Восемь ячеек быстрого доступа видны внизу экрана, даже когда оружие убрано. Если панель должна прятаться вместе с оружием, измените это в настройках Quickbar."
           },
           {
             "title": "Счётчик FPS",
-            "body": "Переработаны внешний вид и логика работы игрового счётчика FPS. Чтобы он меньше отвлекал от игры, в углу экрана оставили только число. Оно обновляется дважды в секунду и показывает среднюю частоту кадров за последние полсекунды. Включить или выключить счётчик можно в настройках игры."
+            "body": "Включите счётчик в настройках игры, и в углу экрана появится одно число: средняя частота кадров за последние полсекунды. Число обновляется дважды в секунду и не отвлекает от игры."
           },
           {
             "title": "Как сменить кольцо",
-            "body": "Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх. Если вы уже выбрали пятое, прежние четыре останутся на герое. Откройте «Инвентарь», перейдите в «Снаряжение» и выберите кольцо, которое хотите снять."
+            "body": "Герой носит до четырёх колец сразу. Чтобы надеть пятое, сначала снимите одно из них: откройте «Инвентарь», перейдите в «Снаряжение» и выберите кольцо, с которым готовы расстаться. Пока вы этого не сделали, прежние четыре останутся на герое."
           },
           {
             "title": "Как растёт навык магии",
-            "body": "Опыт начисляется один раз за заклинание, даже если вы промахнулись. Если магии не хватило и герой не смог сотворить заклинание, опыта он не получит."
+            "body": "Каждое сотворённое заклинание приносит опыт один раз, даже если оно пролетело мимо цели. Если герою не хватило магии и заклинание не получилось, опыта не будет."
           },
           {
             "title": "Как вложить деньги в лавку",
-            "body": "Доведите навык торговли до 75. В разговоре с торговцем выберите «Вложить 500 золотых в магазин». После двух взносов в одной лавке у торговца будет на 1 000 золотых больше. Вложения сохранятся, даже если вы удалите мод."
+            "body": "Когда навык торговли дорастёт до 75, поговорите с торговцем и выберите «Вложить 500 золотых в магазин». Вкладывать в одну лавку можно несколько раз: после двух взносов у торговца будет на 1 000 золотых больше. Вложения сохранятся, даже если вы удалите мод."
           },
           {
             "title": "Где искать вход в подвал",
-            "body": "В домах Брумы, Бравила, Коррола, Лейавина и Чейдинхола ищите люк. В Портовом районе Имперского города спуститесь по лестнице со стороны набережной. Для входа нужен ключ от хижины. Спутники могут остаться снаружи."
+            "body": "Подвалы есть в шести домах героя. В Бруме, Бравиле, Корроле, Лейавине и Чейдинхоле ищите люк внутри дома. В Портовом районе Имперского города спуститесь по лестнице со стороны набережной, для входа нужен ключ от хижины. Спутники могут остаться снаружи."
           },
           {
             "title": "Как получить ключ от Шпиля Фросткрег",
-            "body": "В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага."
+            "body": "Пройдите цепочку заданий Гильдии магов до конца, и вместе с мантией архимага герой получит ключ от Шпиля Фросткрег."
           }
         ]
       },
@@ -248,6 +291,10 @@
               [
                 "Спрятать интерфейс для снимка экрана и вернуть его",
                 "Нажмите Delete"
+              ],
+              [
+                "Удалить заклинание",
+                "В меню магии зажмите левый Shift и щёлкните по заклинанию левой кнопкой мыши. На вопрос «Удалить это заклинание?» ответьте согласием"
               ]
             ],
             "keyboard": true,
@@ -257,15 +304,15 @@
       },
       {
         "title": "Обновление и смена варианта",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.2 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.3 не проверена.",
         "sections": [
           {
             "title": "Обновление",
-            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nМожно пропустить несколько выпусков. Лаунчер сверит файлы с выбранной версией. Если часть файлов входит в общий архив, он скачает этот архив целиком."
+            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nПромежуточные выпуски можно пропускать. Лаунчер сравнит ваши файлы с новой версией, скачает недостающие и до начала загрузки покажет её объём."
           },
           {
             "title": "Как сменить редакцию, текст или озвучку",
-            "body": "Закройте игру и откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит местные файлы и покажет, сколько нужно скачать и сколько места потребуется на диске."
+            "body": "Закройте игру и откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит файлы на вашем диске и покажет, сколько нужно скачать и сколько места потребуется."
           }
         ]
       },
@@ -298,7 +345,7 @@
               ],
               [
                 "Лаунчер не предлагает сборку для вашей копии игры",
-                "Проверьте версию игры: сборка рассчитана на Oblivion Remastered версии 1.512.105.0 (билд 237883)."
+                "Проверьте версию игры: сборка рассчитана на Oblivion Remastered версии 1.512.105.0 (билд 237883). На другой версии игры шкала «Сложность» не работает."
               ],
               [
                 "Игра запущена, и лаунчер не начинает установку",
@@ -306,7 +353,7 @@
               ],
               [
                 "Скачивание прервалось",
-                "Если связь прервалась, повторите действие с теми же настройками. Лаунчер проверит сохранённые файлы и продолжит загрузку. Если сервер не отдаёт остаток файла, лаунчер покажет новый объём перед повторной загрузкой."
+                "Повторите действие с теми же настройками. Лаунчер проверит уже скачанные файлы и продолжит загрузку. Если сервер потребует скачать файл заново, лаунчер сначала покажет новый объём."
               ],
               [
                 "Лаунчер сообщает, что путь или имя файла слишком длинные",
@@ -325,6 +372,7 @@
           {
             "title": "Известные проблемы и планы на будущее",
             "items": [
+              "В русской озвучке полной сборки 358 реплик звучат на английском языке.",
               "Мод Resource HUD MSPR должен показывать здоровье, магию и запас сил числами, но на этой версии игры его панель не включается.",
               "Мод Bow Undraw MSPR позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной для этого анимации в сборке нет."
             ]
@@ -337,9 +385,9 @@
         "sections": [
           {
             "title": "Где найти кнопку «Отзыв»",
-            "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Она есть в окне лаунчера, а в обеих редакциях такая же кнопка стоит под логотипом сборки в главном меню игры.",
+            "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Вы найдёте её в окне лаунчера и в главном меню игры, под логотипом сборки.",
             "caption": "Кнопка «Отзыв» в главном меню полной сборки.",
-            "image": "docs/guide/img/menu041.webp"
+            "image": "docs/guide/img/menu043.webp"
           },
           {
             "title": "Как сообщить об ошибке",
@@ -368,7 +416,7 @@
       },
       {
         "title": "Благодарности",
-        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык и команде SynthVoiceRu за русскую озвучку. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.2 не входят.",
+        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку полной сборки и команде SynthVoiceRu за русскую озвучку «Исправленной ванили». Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.3 не входят.",
         "sections": []
       },
       {
@@ -391,7 +439,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 124 мода, а с английским текстом и оригинальными голосами их 115. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 127 модов, а с английским текстом и оригинальными голосами их 118. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -443,6 +491,10 @@
             "1.0.0 (3)",
             "22 дек, 15:52"
           ],
+          "KrinikOblivionDialogueNames": [
+            "1.0.0 (1)",
+            "23 дек, 16:06"
+          ],
           "KrinikOblivionGraphics": [
             "1.0.0 (11)",
             "22 дек, 21:29"
@@ -458,6 +510,18 @@
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 дек, 18:33"
+          ],
+          "KrinikOblivionCombat": [
+            "1.0.0 (4)",
+            "23 дек, 15:07"
+          ],
+          "KrinikOblivionStealth": [
+            "1.0.0 (1)",
+            "23 дек, 15:07"
+          ],
+          "KrinikOblivionDifficultySettings": [
+            "1.0.0 (4)",
+            "22 дек, 21:49"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
@@ -498,11 +562,11 @@
           },
           {
             "title": "The Full Krinik Oblivion Mod Pack",
-            "body": "The Full edition includes Fixed Vanilla and reworks, adds to and expands almost every aspect of the game, turning Oblivion into that dream game whose world you want to live in. It suits anyone who wants to settle into Cyrodiil for a long stay and explore it at their own pace.\nEvery mod in the Full edition, its author and what it changes for you are listed in [Krinik Oblivion Mod Pack contents](#en-catalog) at the end of this guide."
+            "body": "The Full edition includes Fixed Vanilla and reworks, adds to and expands almost every aspect of the game, turning Oblivion into that dream game whose world you want to live in. It suits anyone who wants to settle into Cyrodiil for a long stay and explore it at their own pace.\nThe end of this guide has a [full list of the mods](#en-catalog) with their authors and what each one changes in the game."
           },
           {
             "title": "Text and voices",
-            "body": "In either edition, you can choose text and voices separately. For example, keep the original English dialogue and read the menus, subtitles and quest journal in Russian. SynthVoiceRu uses the 1C dub of the original 2006 game."
+            "body": "In either edition, you can choose text and voices separately. For example, listen to the original English dialogue and read the menus, subtitles and quest journal in Russian.\nWith Russian voices, the people of Cyrodiil in the Full edition speak with the 1C dub of the original 2006 Oblivion. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster. Fixed Vanilla uses SynthVoiceRu, which is also based on the 1C dub."
           },
           {
             "title": "What to choose in the launcher",
@@ -521,7 +585,7 @@
               ],
               [
                 "Voices",
-                "English (original) or Russian (SynthVoiceRu)"
+                "Original English or Russian: GarikGrea in the Full edition, SynthVoiceRu in Fixed Vanilla"
               ]
             ]
           }
@@ -529,16 +593,16 @@
       },
       {
         "title": "Installation",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.2.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.3.",
         "sections": [
           {
             "title": "What you need",
-            "body": "You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. To install and update the pack you need an internet connection, because the launcher downloads the pack's files from GitHub. If the game is running, close it first."
+            "body": "You need Oblivion Remastered version 1.512.105.0 (build 237883) on 64-bit Windows. Close the game and check your internet connection: the launcher downloads the pack from GitHub. The Russian voices of the Full edition take about 11.5 GB. The launcher shows how much free space you need before the installation starts."
           },
           {
             "title": "How to install the pack",
             "steps": [
-              "Download the launcher, [KrinikOblivionLauncher_0.5.1.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.1/KrinikOblivionLauncher_0.5.1.exe). It is best to put it in the game folder, but it runs from any other folder too.",
+              "Download the launcher, [KrinikOblivionLauncher_0.5.3.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe). It is best to put it in the game folder, but it runs from any other folder too.",
               "Run the file, and the launcher finds Oblivion Remastered on your computer by itself.",
               "Click “Install mod pack”. Choose the edition, text language and voices.",
               "Check the download size and required disk space. Confirm the installation and wait for it to finish.",
@@ -551,11 +615,11 @@
           },
           {
             "title": "If the download stops",
-            "body": "If the connection drops, repeat the action with the same settings. The launcher checks the files it kept and resumes the download. If the server requires a complete file instead, the launcher shows the revised download size before restarting it."
+            "body": "Repeat the action with the same settings. The launcher checks the files it already has and resumes the download. If the server requires a complete file instead, you will see the new download size first."
           },
           {
             "title": "The launcher's own language",
-            "body": "Choose Russian or English for the launcher window. Changing the launcher language leaves the game text and voices as you selected them."
+            "body": "The launcher window speaks Russian and English. Changing its language leaves the game text and voices as they are."
           },
           {
             "title": "Icons and wallpapers",
@@ -573,7 +637,7 @@
           },
           {
             "title": "Character and class names",
-            "body": "With Russian text selected, you can use Russian letters for your character and custom class. With English text, you can still load a character with a Russian name, but you cannot enter a new name in Russian."
+            "body": "With Russian text selected, you can give your character and custom class a Russian name. With English text, the game does not accept Cyrillic letters, but saves of a character with a Russian name still load."
           }
         ]
       },
@@ -582,51 +646,67 @@
         "sections": [
           {
             "title": "Reuse a character’s appearance",
-            "body": "During character creation, open Presets. Choose Export, confirm, enter a file name and select Save. To try another appearance, select its card and choose Import. Your character takes on the race and sex saved in that preset. Import your own file to restore the previous appearance."
+            "body": "During character creation, open Presets. To save your character’s look, choose Export, confirm, enter a file name and select Save. To try another one, select its card and choose Import: race and sex change along with the face. Import your own file to bring the previous look back."
           },
           {
             "title": "Adjusting graphics",
-            "body": "Open Settings and select Graphics. Choose a quality level first, then fine-tune individual settings. For example, changing foliage quality sets grass and shrub density again. Click “Apply” to keep your changes."
-          },
-          {
-            "title": "Removing the frame rate limit",
-            "body": "The Frame rate limit slider runs from 30 to 240 FPS in steps of 5. Move it one step past 240 to remove the cap. The ∞ symbol appears beside the slider."
+            "body": "Open Settings and select Graphics. Start with the overall quality level, then shape the picture with eleven new sliders for grass, shrubs, shadows, light and detail. The order matters: if you change foliage quality later, the game sets grass and shrub density again. Click “Apply” to keep your changes.\nYou can fine-tune the frame rate limit from 30 to 240 FPS in steps of 5, or turn it off: move the slider one step past 240, and the ∞ symbol appears beside it."
           },
           {
             "title": "Applying poison",
-            "body": "Equip a weapon and select a poison in your inventory or on the quick-access bar. Your character applies the poison immediately without a confirmation prompt."
+            "body": "Equip a weapon and select a poison in your inventory or on the quick-access bar. Your character applies it at once, no questions asked."
+          },
+          {
+            "title": "Head shots",
+            "body": "Aim for the head. Such a hit deals double damage, the crosshair turns red for a moment, and the arrow stays in your enemy's head. You can take it back from the body. If your enemy has not seen you, the sneak attack bonus applies on top."
+          },
+          {
+            "title": "Hiding and attacking from hiding",
+            "body": "The higher your Sneak, the closer you get unnoticed and the quieter your steps are. The first points are worth the most, and each one after them brings a little less, but there is no ceiling: at 200 you hide better than at 100.\nA blow, a shot or a spell from hiding deals more damage. At Sneak 100, bows, fists and one-handed weapons hit three times as hard, and a dagger hits eight times as hard. Two skills strengthen a spell, Sneak and Destruction. When both are at 100, the damage is tripled. The multiplier appears on the screen.\nIn plain view enemies notice you from far away, even when you sneak. Come from behind and wear light boots: heavy ones give you away.\nThe strength of the skill is 100 × log₂(1 + skill / 100)."
+          },
+          {
+            "caption": "How stealth works: the strength of the skill, the distances and the damage from hiding.",
+            "image": "docs/releases/media/0.4.3/stealth_sheet_en.webp"
+          },
+          {
+            "title": "Setting the difficulty",
+            "body": "Open Settings, go to the Gameplay tab and move the Difficulty slider. In the middle damage is normal. To the right enemies hit harder and your own blows get weaker, to the left it is the other way round. At 50 damage changes twofold, at 100 fourfold. Apply the changes to keep the value.\nOne slider sets both the damage you deal and the damage you take, as in the classic Oblivion of 2006. After an update it starts at your step for damage dealt. You can move the slider at any moment, even in the middle of a fight."
+          },
+          {
+            "caption": "Every 50 points change damage twofold.",
+            "image": "docs/releases/media/0.4.3/difficulty_scale_en.webp"
           },
           {
             "title": "Chameleon",
-            "body": "Look at your hands and weapon while the spell is active. Switch to third person to see the effect on your armor and shield. When the spell wears off, your equipment returns to its usual appearance."
+            "body": "The spell covers your character along with armor, weapon and shield. Look at your hands while Chameleon is active, then switch to third person. When the spell wears off, your gear looks the way it did before."
           },
           {
             "title": "Spell lighting and slow motion",
-            "body": "Lightning bolts and fireballs light up walls as they travel. Healing spells briefly illuminate your character. When you kill an enemy or knock them unconscious with a weapon or spell, time slows to 10% of normal speed for 0.7 seconds."
+            "body": "Lightning bolts and fireballs light up the walls on their way to the target, and healing spells briefly illuminate your character. When an enemy dies or falls unconscious, time slows to 10% of normal speed for 0.7 seconds, whether you used a weapon or a spell."
           },
           {
             "title": "Quickbar",
-            "body": "The eight standard quick slots remain. We removed the More Quick Keys mod from Full because it could cause the game to freeze when loading a save. On first setup, the launcher sets Quickbar to stay visible when you sheathe a weapon. You can change that setting afterwards."
+            "body": "Your eight quick slots stay at the bottom of the screen even when your weapon is sheathed. If you want the bar to hide along with the weapon, change that in the Quickbar settings."
           },
           {
             "title": "FPS counter",
-            "body": "We redesigned the in-game FPS counter to make it less distracting. A single number sits in the corner of the screen and updates twice a second, showing the average frame rate over the last half second. Turn the counter on or off in the game settings."
+            "body": "Turn the counter on in the game settings, and a single number appears in the corner of the screen: the average frame rate over the last half second. It updates twice a second and stays out of your way."
           },
           {
             "title": "Swap a ring",
-            "body": "You can wear four rings. Take one off before putting on a different one. Selecting a fifth leaves the current four in place. Open Inventory, go to Apparel and select the ring you want to take off."
+            "body": "Your character can wear four rings at once. To put on a fifth, take one off first: open Inventory, go to Apparel and select the ring you are ready to part with. Until you do, the current four stay on."
           },
           {
             "title": "Gain magic experience",
-            "body": "You earn experience once per cast, even on a miss. If you lack the magicka to cast the spell, you earn no experience."
+            "body": "Every spell you cast earns experience once, even if it misses. If you run short of magicka and the spell fails, you earn none."
           },
           {
             "title": "Invest in a shop",
-            "body": "Reach Mercantile 75 and talk to a merchant. Choose the option to invest 500 gold. Two investments add 1,000 gold to the same merchant’s funds. The investment stays in your save even after removal."
+            "body": "Once your Mercantile skill reaches 75, talk to a merchant and choose to invest 500 gold. You can invest in the same shop more than once: two investments add 1,000 gold to the merchant’s funds. The investment stays in your save even if you remove the mod."
           },
           {
             "title": "Find a basement",
-            "body": "Look for a hatch inside your home in Bruma, Bravil, Chorrol, Leyawiin or Cheydinhal. In the Imperial City Waterfront, use the ladder by the water. You need the shack key. Followers may stay outside."
+            "body": "Six of your homes have basements. In Bruma, Bravil, Chorrol, Leyawiin and Cheydinhal, look for a hatch inside the house. In the Imperial City Waterfront, use the ladder by the water, you need the shack key to enter. Followers may stay outside."
           },
           {
             "title": "Get the key to Frostcrag Spire",
@@ -660,6 +740,10 @@
               [
                 "Hide the interface for a screenshot and bring it back",
                 "Press Delete"
+              ],
+              [
+                "Delete a spell",
+                "In the Magic menu, hold Left Shift and left-click the spell. Then confirm the deletion"
               ]
             ],
             "keyboard": true,
@@ -669,11 +753,11 @@
       },
       {
         "title": "Updates and changing the edition",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.2.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.3.",
         "sections": [
           {
             "title": "Updates",
-            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares local files with the target version. If a missing file is part of a shared archive, the launcher downloads the whole archive."
+            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares your files with the new version, downloads what is missing and shows the size before the download starts."
           },
           {
             "title": "Changing edition, text or voices",
@@ -710,7 +794,7 @@
               ],
               [
                 "The launcher offers no pack for your copy of the game",
-                "Check your game version: the pack is made for Oblivion Remastered version 1.512.105.0 (build 237883)."
+                "Check your game version: the pack is made for Oblivion Remastered version 1.512.105.0 (build 237883). On another version of the game the Difficulty slider does not work."
               ],
               [
                 "The game is running and the launcher does not start the installation",
@@ -718,7 +802,7 @@
               ],
               [
                 "The download stopped",
-                "If the connection drops, repeat the action with the same settings. The launcher checks the files it kept and resumes the download. If the server requires a complete file instead, the launcher shows the revised download size before restarting it."
+                "Repeat the action with the same settings. The launcher checks the files it already has and resumes the download. If the server requires a complete file instead, you will see the new download size first."
               ],
               [
                 "The launcher reports that a path or file name is too long",
@@ -737,6 +821,7 @@
           {
             "title": "Known issues and future plans",
             "items": [
+              "With the Russian voices of the Full edition, 358 lines are still spoken in English.",
               "Resource HUD MSPR is meant to show health, magicka and fatigue as numbers, but its panel stays off with this version of the game.",
               "Bow Undraw MSPR lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack."
             ]
@@ -749,7 +834,7 @@
         "sections": [
           {
             "title": "Where to find the Feedback button",
-            "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window, and in both editions the same button sits below the pack logo in the game's main menu.",
+            "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window and in the game's main menu, below the pack logo.",
             "caption": "The Feedback button in the main menu of the Full edition.",
             "image": "art/storefront/feedback-menu-en.webp"
           },
@@ -780,7 +865,7 @@
       },
       {
         "title": "Thanks",
-        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game, and to the SynthVoiceRu team for the Russian voice-over. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.2.",
+        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices of the Full edition and to the SynthVoiceRu team for the Russian voices of Fixed Vanilla. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.3.",
         "sections": []
       },
       {
@@ -803,7 +888,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 124 mods with Russian text and voices, or 115 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 127 mods with Russian text and voices, or 118 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -855,6 +940,10 @@
             "1.0.0 (3)",
             "22 Dec, 15:52"
           ],
+          "KrinikOblivionDialogueNames": [
+            "1.0.0 (1)",
+            "23 Dec, 16:06"
+          ],
           "KrinikOblivionGraphics": [
             "1.0.0 (11)",
             "22 Dec, 21:29"
@@ -870,6 +959,18 @@
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 Dec, 18:33"
+          ],
+          "KrinikOblivionCombat": [
+            "1.0.0 (4)",
+            "23 Dec, 15:07"
+          ],
+          "KrinikOblivionStealth": [
+            "1.0.0 (1)",
+            "23 Dec, 15:07"
+          ],
+          "KrinikOblivionDifficultySettings": [
+            "1.0.0 (4)",
+            "22 Dec, 21:49"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
