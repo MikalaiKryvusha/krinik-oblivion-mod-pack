@@ -1,4 +1,24 @@
-# Cumulative packs for Launcher 0.5.0
+# Pack releases that carry only their news
+
+Two ways exist. **Format 3, pieces, is the current one** and needs launcher 0.5.5. Format 2 below reads for launchers 0.5.0 to 0.5.4 and describes the releases 0.4.2 to 0.4.4.
+
+## Format 3, pieces from any earlier release
+
+```text
+python -B -I -X utf8 pack/pieces.py stage <Krinik_Oblivion_Mod_Pack_0_4_5> <new folder> --version 0.4.5 --notes <text.md>
+python -B -I -X utf8 pack/pieces.py check <new folder>
+python -B -I -X utf8 pack/pieces.py needed
+```
+
+- The input is the complete pack folder, catalog.json and payload. `stage` reads the live releases, takes every file that lies there already and writes the rest, cumulative.json and `<new folder>.notes.md`. It uploads nothing.
+- cumulative.json is the complete list of the version. `sources` says which files lie in which earlier release, for example `{"v0.4.0": [names], "v0.4.4": [names]}`. A file without a source lies in the release itself. The catalog always does.
+- The text of the release begins with `<!-- krinik-series: 3 game:<version> sha256:<game> -->`. A launcher that does not know the number 3 skips the release and offers its own update.
+- Before it offers the pack, the launcher compares every file with the release that holds it, by name, size and SHA-256. A source that is gone, a draft or incomplete means no offer, and the window names it.
+- A source is an earlier public release of the same series, back to its X.Y.0. X.Y.0 itself is complete, holds all its files and has manifest.json, format 1, by `cumulative.py` without `--base`. So a new series needs nothing older, and every launcher can read its first release.
+- An archive of small files is taken again while half of it is in use by the same variants. A release is named only when it saves 16 MB or more.
+- **A release that others take files from must not be deleted, turned into a draft or changed.** `needed` lists who needs what. Run `check` right before a publication and after it.
+
+# Format 2, one base, launchers 0.5.0 to 0.5.4
 
 The launcher and pack have independent version sequences. For example, launcher-v0.5.0 can install the standalone pack v0.4.1. Only pack versions define base and patch relationships.
 

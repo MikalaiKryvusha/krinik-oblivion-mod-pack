@@ -218,9 +218,10 @@ def release_notes(body, manifest):
     header = re.compile(r"<!-- krinik-game: (\d+(?:\.\d+){1,3}) sha256:([a-f0-9]{64}) -->")
     if not header.match(body) or "krinik-series:" in body.lower() or body.lower().count("krinik-game:") != 1:
         raise ValueError("Missing or ambiguous source marker")
-    if manifest["format"] == 2:
-        body = header.sub(r"<!-- krinik-series: 2 game:\1 sha256:\2 base:" +
-                          manifest["base"]["sha256"] + " -->", body, count=1)
+    if manifest["format"] != 1:
+        # Format 3 needs no pin: every piece in its list carries its own digest (pieces.py).
+        pin = " base:" + manifest["base"]["sha256"] if manifest["format"] == 2 else ""
+        body = header.sub(rf"<!-- krinik-series: {manifest['format']} game:\1 sha256:\2{pin} -->", body, count=1)
         if re.search(r"krinik-game:", body, re.I):
             raise ValueError("Legacy launcher can discover this patch")
     return body
