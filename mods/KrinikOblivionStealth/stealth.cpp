@@ -11,8 +11,8 @@ MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
     "Boots, light and pace decide how well you hide. Blows, shots and spells from hiding grow with your skill, "
     "and the skill has no ceiling.",
     "", "ue4ss:SpellSneak;ue4ss:BetterSneak",
-    "Обувь, свет и шаг решают, насколько хорошо вы прячетесь. Удары, выстрелы и заклинания из укрытия тем сильнее, "
-    "чем выше навык, и потолка у навыка нет."
+    "Обувь, свет и шаг решают, насколько хорошо вы прячетесь. Навык усиливает удары, выстрелы и заклинания из укрытия, "
+    "и потолка у навыка нет."
 };
 
 namespace {

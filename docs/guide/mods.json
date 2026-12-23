@@ -655,8 +655,18 @@
     "category": "Combat and equipment",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCombat",
-    "ru": "Стрела в голову наносит двойной урон и остаётся в голове противника. Заклинание из укрытия бьёт сильнее. Мод развивает идеи Bow Headshot UE4SS автора zkan, SpellSneak автора AddieCat и Better Sneak автора Priler.",
-    "en": "An arrow to the head deals double damage and stays there. A spell cast from hiding hits harder. Builds on the ideas of Bow Headshot UE4SS by zkan, SpellSneak by AddieCat and Better Sneak by Priler.",
+    "ru": "Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan.",
+    "en": "An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionstealth",
+    "name": "KrinikOblivionStealth",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionStealth",
+    "ru": "Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat.",
+    "en": "Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat.",
     "author": "Krinik"
   },
   {

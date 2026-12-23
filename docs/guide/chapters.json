@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "126",
+        "number": "127",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -212,8 +212,36 @@
             "body": "Ловите души заклинанием или оружием, как обычно. Новая душа пополнит начатый камень, а когда он заполнится, остаток перейдёт в следующий. Души людей принимает только чёрный камень душ.\nКогда вы заряжаете оружие, герой берёт из камня столько заряда, сколько оружию не хватает. Остальной заряд хранится в камне, и окно зарядки показывает его числом, например «Заряд: 450/1600».\nВзятый заряд уменьшает вместимость камня. Камень, у которого вместимости не осталось, рассыпается. Звезда Азуры служит вечно."
           },
           {
-            "title": "Меткий выстрел и удар из укрытия",
-            "body": "Цельтесь в голову. Такое попадание наносит двойной урон, прицел на мгновение краснеет, а стрела остаётся в голове противника. Её можно забрать с тела. Если противник не видел героя, к двойному урону добавится множитель скрытной атаки.\nЗаклинание, выпущенное из укрытия, бьёт сильнее обычного. Урон растёт вместе с навыками «Разрушение» и «Скрытность» и может увеличиться втрое.\nНа виду противник замечает героя издалека, даже если герой крадётся. Подходите сзади и надевайте лёгкую обувь: тяжёлые сапоги выдают героя."
+            "title": "Меткий выстрел",
+            "body": "Цельтесь в голову. Такое попадание наносит двойной урон, прицел на мгновение краснеет, а стрела остаётся в голове противника. Её можно забрать с тела. Если противник не видел героя, к двойному урону добавится множитель скрытной атаки."
+          },
+          {
+            "title": "Как прятаться и нападать из укрытия",
+            "body": "Навык скрытности прячет героя: с каждым пунктом герой подходит к противнику ближе незамеченным, а шаги героя становятся тише. Первые пункты самые ценные, каждый следующий даёт чуть меньше. Потолка у навыка нет, герой с навыком 200 прячется лучше героя с навыком 100.\nУдар, выстрел или заклинание из укрытия наносит больше урона. При скрытности 100 лук, кулаки и одноручное оружие бьют втрое сильнее, а кинжал в восемь раз сильнее. Заклинание усиливают два навыка, «Скрытность» и «Разрушение». Когда оба равны 100, урон утраивается. Множитель появляется на экране.\nНа виду противник замечает героя издалека, даже если герой крадётся. Подходите сзади и надевайте лёгкую обувь: тяжёлые сапоги выдают героя.\nСила навыка считается по формуле 100 × log₂(1 + навык / 100)."
+          },
+          {
+            "caption": "Сила навыка в обычной игре и с модом.",
+            "image": "docs/releases/media/0.4.3/stealth_worth_ru.webp"
+          },
+          {
+            "caption": "Расстояние, с которого противник замечает крадущегося героя.",
+            "image": "docs/releases/media/0.4.3/stealth_distance_ru.webp"
+          },
+          {
+            "caption": "Противник смотрит на героя.",
+            "image": "docs/releases/media/0.4.3/stealth_facing_ru.webp"
+          },
+          {
+            "caption": "Противник стоит спиной к герою.",
+            "image": "docs/releases/media/0.4.3/stealth_behind_ru.webp"
+          },
+          {
+            "caption": "Множитель удара и выстрела из укрытия.",
+            "image": "docs/releases/media/0.4.3/stealth_blow_ru.webp"
+          },
+          {
+            "caption": "Множитель заклинания из укрытия.",
+            "image": "docs/releases/media/0.4.3/stealth_spell_ru.webp"
           },
           {
             "title": "Как действует «Хамелеон»",
@@ -423,7 +451,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 126 модов, а с английским текстом и оригинальными голосами их 117. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 127 модов, а с английским текстом и оригинальными голосами их 118. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -496,8 +524,12 @@
             "23 дек, 11:01"
           ],
           "KrinikOblivionCombat": [
-            "1.0.0 (3)",
-            "23 дек, 00:02"
+            "1.0.0 (4)",
+            "23 дек, 15:07"
+          ],
+          "KrinikOblivionStealth": [
+            "1.0.0 (1)",
+            "23 дек, 15:07"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
@@ -637,8 +669,36 @@
             "body": "Trap souls with a spell or a weapon as usual. A new soul tops up the gem you have started, and once that gem is full, the rest flows into the next one. Only a black soul gem accepts the souls of people.\nWhen you recharge a weapon, your character takes only as much charge as the weapon lacks. The rest stays in the gem, and the recharge window shows it as a number, for example “Charge: 450/1600”.\nEvery charge you take reduces the capacity of the gem. A gem with no capacity left crumbles. Azura's Star lasts forever."
           },
           {
-            "title": "Head shots and attacks from hiding",
-            "body": "Aim for the head. Such a hit deals double damage, the crosshair turns red for a moment, and the arrow stays in your enemy's head. You can take it back from the body. If your enemy has not seen you, the sneak attack bonus applies on top.\nA spell cast from hiding hits harder than usual. The damage grows with Destruction and Sneak, up to three times.\nIn plain view enemies notice you from far away, even when you sneak. Come from behind and wear light boots: heavy ones give you away."
+            "title": "Head shots",
+            "body": "Aim for the head. Such a hit deals double damage, the crosshair turns red for a moment, and the arrow stays in your enemy's head. You can take it back from the body. If your enemy has not seen you, the sneak attack bonus applies on top."
+          },
+          {
+            "title": "Hiding and attacking from hiding",
+            "body": "The higher your Sneak, the closer you get unnoticed and the quieter your steps are. The first points are worth the most, and each one after them brings a little less, but there is no ceiling: at 200 you hide better than at 100.\nA blow, a shot or a spell from hiding deals more damage. At Sneak 100, bows, fists and one-handed weapons hit three times as hard, and a dagger hits eight times as hard. Two skills strengthen a spell, Sneak and Destruction. When both are at 100, the damage is tripled. The multiplier appears on the screen.\nIn plain view enemies notice you from far away, even when you sneak. Come from behind and wear light boots: heavy ones give you away.\nThe strength of the skill is 100 × log₂(1 + skill / 100)."
+          },
+          {
+            "caption": "The strength of the skill in the original game and with the mod.",
+            "image": "docs/releases/media/0.4.3/stealth_worth_en.webp"
+          },
+          {
+            "caption": "The distance at which an enemy notices you while you sneak.",
+            "image": "docs/releases/media/0.4.3/stealth_distance_en.webp"
+          },
+          {
+            "caption": "The enemy faces you.",
+            "image": "docs/releases/media/0.4.3/stealth_facing_en.webp"
+          },
+          {
+            "caption": "The enemy has his back to you.",
+            "image": "docs/releases/media/0.4.3/stealth_behind_en.webp"
+          },
+          {
+            "caption": "The multiplier of a blow or a shot from hiding.",
+            "image": "docs/releases/media/0.4.3/stealth_blow_en.webp"
+          },
+          {
+            "caption": "The multiplier of a spell from hiding.",
+            "image": "docs/releases/media/0.4.3/stealth_spell_en.webp"
           },
           {
             "title": "Chameleon",
@@ -848,7 +908,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 126 mods with Russian text and voices, or 117 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 127 mods with Russian text and voices, or 118 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -921,8 +981,12 @@
             "23 Dec, 11:01"
           ],
           "KrinikOblivionCombat": [
-            "1.0.0 (3)",
-            "23 Dec, 00:02"
+            "1.0.0 (4)",
+            "23 Dec, 15:07"
+          ],
+          "KrinikOblivionStealth": [
+            "1.0.0 (1)",
+            "23 Dec, 15:07"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",

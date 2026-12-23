@@ -86,7 +86,7 @@ function sectionHtml(section) {
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
   } else if (section.image) {
-    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : ''
+    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : /\/stealth_/.test(section.image) ? ' class="chart"' : ''
     html += '<figure' + figureClass + '><img src="' + imageData(section.image) + '" alt="' + escapeHtml(section.caption || section.title || '') + '">'
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
@@ -161,6 +161,8 @@ thead {display: table-header-group;} tr, table:not(.mods) {break-inside: avoid;}
 figure {break-inside: avoid; margin: 3mm 0;}
 figure img {display: block; max-width: 100%; width: auto; height: auto; max-height: 92mm; margin: 0 auto; border: .6pt solid #a89780;}
 .feedback-window img {max-height: 105mm;}
+/* A chart brings its own card and frame, three of them fit on a page. */
+.chart img {max-height: 68mm; border: 0;}
 figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: center;}
 
 /* Key map for the documented controls. */
