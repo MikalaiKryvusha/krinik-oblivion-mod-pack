@@ -1,4 +1,5 @@
-// KrinikOblivionSmartSoulGems. OBSE64, Steam 1.512.105.0 only. The strength by the charge, 0.4.0, is [NOT-TESTED in the game]
+// KrinikOblivionSmartSoulGems. OBSE64, Steam 1.512.105.0 only. The strength by the charge, 0.4.0, and by the Intelligence, 0.5.0,
+// is [NOT-TESTED in the game]
 //
 // A trapped soul first tops up partly filled soul gems of its catcher, the rest goes into empty ones. The altar, the
 // enchanting page and the recharge window then see the charge that really lies in the gem.
@@ -9,7 +10,8 @@
 //
 // The altar goes by the charge in one straight line, the five sizes of a soul decide nothing there. What the grand soul
 // gives, times the charge of the gem, by the charge of a grand soul: 1600 is twice as strong as 800. The line holds for
-// the largest cost an enchantment of a weapon may have and for the constant effects of armour and jewellery.
+// the largest cost an enchantment of a weapon may have and for the constant effects of armour and jewellery. The largest
+// cost also grows with the Intelligence of the hero, the constant effects do not.
 //
 // Where the charge lives. The game keeps one byte per filled gem, the size of its soul from 1 to 5, in the gem's own
 // data list. That byte stays an ordinary size, because without this plugin the altar uses it as an index. The exact charge lies
@@ -37,7 +39,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionSmartSoulGems"
-#define VERSION "0.4.0"
+#define VERSION "0.5.0"
 
 namespace {
 using U = std::uint32_t;
@@ -158,12 +160,23 @@ float partOf(float whole, int held) {
     const int grand = settingOf(5);
     return grand > 0 ? static_cast<float>(static_cast<double>(whole) * std::clamp(held, 0, grand) / grand) : 0.0f;
 }
+// The Intelligence of the hero, with potions and rings: virtual int Actor::GetActorValue(int), attribute 1.
+int intelligence() {
+    const auto hero = player();
+    return hero ? std::max((*reinterpret_cast<int (***)(void*, int)>(hero))[0x578 / 8](hero, 1), 0) : 0;
+}
+// What a full grand gem allows. The setting of the pack stands for 50, at 100 it is twice as much, 800 with Better Enchanting.
+// Away from 100 the natural logarithm flattens the curve on both sides, there is no end above.
+float grandLimit(float setting, int mind) {
+    const double away = 50 * std::log(1 + std::abs(mind - 100) / 50.0);
+    return static_cast<float>(std::floor(setting * (mind < 100 ? 100 - away : 100 + away) / 50 + 0.5));
+}
 // The largest cost of an enchantment this gem allows. The game takes one of five limits by the size of the soul, here the
 // limit of the grand soul counts for all. Never more than the charge, as in the game.
 int limitOf(Item* item) {
     const int held = std::max(charge(item), 0);
     const auto grand = *at<const float**>(0x9481ca8);  // fEnchantGrandLimit, the last of the game's five
-    return grand ? std::min(held, static_cast<int>(partOf(*grand, held))) : 0;
+    return grand ? std::min(held, static_cast<int>(partOf(grandLimit(*grand, intelligence()), held))) : 0;
 }
 // Replaces exe+0x68A9C40, the strength of a constant effect: cost * factor * size of the soul + offset, rounded. `held` is
 // the charge, the callers of this plugin hand it over in place of the size. The weakest effect is 1, an effect of 0 would
@@ -554,7 +567,8 @@ U install(Byte* image) {
 
 #ifdef KOMP_FIXTURE
 // The fixture accepts a private copy of the game image only.
-extern "C" __declspec(dllexport) bool testCopy(Byte* image) { return !install(image); }
+// Its logarithm keeps to SSE2, the emulator of the stand knows no more.
+extern "C" __declspec(dllexport) bool testCopy(Byte* image) { _set_FMA3_enable(0); return !install(image); }
 // Writes the line of a capture into the given file without a game.
 extern "C" __declspec(dllexport) void testLog(HANDLE file, int count) {
     logFile = file;
