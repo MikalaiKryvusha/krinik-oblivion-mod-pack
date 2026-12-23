@@ -702,7 +702,7 @@ sealed class Launcher
                 (! (r?.CheckingInventory ?? false) &&
                  Delivery.Decide(feed, BuildInfo.LauncherVersion, r, installed) == Delivery.Action.Unavailable)))
             {
-                rows.Add(new StatePanel.Row(null, Ui.T(feed == null ? "v.feed.none" : r?.RefusalKey ?? "u.offer.unavailable"), warn:true));
+                rows.Add(new StatePanel.Row(null, feed == null ? Ui.T("v.feed.none") : r?.Refusal ?? Ui.T("u.offer.unavailable"), warn:true));
                 retry.Text = Ui.T("btn.retry");
                 mid.Add(retry);
             }
@@ -791,7 +791,7 @@ sealed class Launcher
             goldOn = !r.CheckingInventory;
             main.Text = Ui.T(goldOn ? "btn.retry" : "btn.install");
             mainAction = ReadFeedAsync;
-            rows.Add(new StatePanel.Row(null, Ui.T(goldOn ? r.RefusalKey : "v.feed.wait"), warn: goldOn));
+            rows.Add(new StatePanel.Row(null, goldOn ? r.Refusal : Ui.T("v.feed.wait"), warn: goldOn));
             return "checking-inventory";
         }
         var u = BuildUpdate.Prepare(r, game.Dir, here, out var why);
@@ -994,19 +994,14 @@ sealed class Launcher
         ThreadPool.QueueUserWorkItem(_ =>
         {
             byte[] data = null;
-            bool unsupported = false;
+            Exception why = null;
             try { data = Feed.CheckInventory(target, null); }
-            catch (Exception ex)
-            {
-                unsupported = ex is Delta.UnsupportedOperations;
-                MetalWindow.Log("Inventory unavailable: " + ex.Message);
-            }
+            catch (Exception ex) { why = ex; MetalWindow.Log("Inventory unavailable: " + ex.Message); }
             OnUi(() =>
             {
                 target.CheckingInventory = false;
                 target.CheckedInventory = data;
-                target.RejectedInventory = data == null;
-                target.Unsupported = unsupported;
+                if (why != null) target.Refuse(why);
                 if (target == BuildRelease() && job == null) Refresh();
             });
         });
@@ -1059,7 +1054,7 @@ sealed class Launcher
                 if (fresh?.Tag == previous.Tag && fresh.HasInventory)
                 {
                     try { fresh.CheckedInventory = Feed.CheckInventory(fresh, previous.CheckedInventory); }
-                    catch (Exception ex) { fresh.RejectedInventory = true; fresh.Unsupported = ex is Delta.UnsupportedOperations; MetalWindow.Log(ex.Message); }
+                    catch (Exception ex) { fresh.Refuse(ex); MetalWindow.Log(ex.Message); }
                 }
             }
             // Steam can replace Shipping while this window is open. Re-read the

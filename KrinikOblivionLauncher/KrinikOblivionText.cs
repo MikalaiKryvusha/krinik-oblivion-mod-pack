@@ -54,6 +54,7 @@ static class Ui
         S("v.bad.help", "Откройте «Отзыв» или выберите другую копию игры.", "Open Feedback or select another copy of the game.");
         S("i.bad.receipt", "Не удалось проверить журнал установки. Откройте «Отзыв» и приложите отчёт.", "Could not verify the installation record. Open Feedback and attach the report.");
         S("u.operations", "Для установки этой сборки нужна более новая версия лаунчера.", "This pack requires a newer launcher.");
+        S("u.source.gone", "В выпуске {1} не хватает файлов для сборки {0}. Попробуйте позже.", "Release {1} lacks files for mod pack {0}. Please try again later.");
         S("u.offer.unavailable", "Не удалось проверить файлы обновления. Попробуйте ещё раз.", "Could not verify the update files. Please try again.");
         S("btn.retry", "Проверить ещё раз", "Check again");
         S("btn.stop", "Остановить", "Stop");

@@ -28,7 +28,8 @@ static class Delta
     {
         internal UnsupportedOperations() : base(Ui.T("u.operations")) { }
     }
-    const int FORMAT = 1;
+    // 1: everything lies in the release itself. 2: one base, the X.Y.0 of the series. 3: every piece names its earlier release.
+    const int FORMAT = 1, ONE_BASE = 2, PIECES = 3;
     const int COPY_BUFFER = 1 << 20;
     // Переименование и удаление папки Windows отказывает, пока в ней открыт файл (антивирус проверяет свежий exe, открыт проводник): 20 попыток за 10 с —
     // как удаление прежней сборки в OfferOldBundle (судья 2026-11-21).
@@ -69,7 +70,9 @@ static class Delta
     {
         public string Version, Tag, Root;
         public string BaseTag, BaseDigest;
-        public HashSet<string> Inherited;
+        // Piece → tag of the earlier release where it lies. A piece without a row lies in the release itself. Null in a full list (format 1).
+        public Dictionary<string, string> From;
+        public bool Pieces => From != null && BaseTag == null;
         public HashSet<string> Required;
         public Dictionary<string, string> VoiceAuthors;
         public void CheckRecipe(KompPlanner catalog)
@@ -105,7 +108,7 @@ static class Delta
     {
         var d = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(json) as Dictionary<string, object>;
         long format = Num(d, "format");
-        if (d == null || (format != FORMAT && format != 2) || d.ContainsKey("base") != (format == 2))
+        if (d == null || format < FORMAT || format > PIECES || d.ContainsKey("base") != (format == ONE_BASE) || d.ContainsKey("sources") != (format == PIECES))
             throw new InvalidDataException("manifest: an unknown format");
         var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root"), VoiceAuthors = Komp.VoiceAuthors(d) };
         if (d.TryGetValue("requiredOperations", out var raw))
@@ -115,9 +118,9 @@ static class Delta
             foreach (var op in operations)
                 if (!(op is string code) || (code != "voiceVariants" && code != "mspr.quickbar.setBooleanOnce") || !m.Required.Add(code))
                     throw new UnsupportedOperations();
-            if (format == 2 && !m.Required.Contains("voiceVariants")) throw new UnsupportedOperations();
+            if (format != FORMAT && !m.Required.Contains("voiceVariants")) throw new UnsupportedOperations();
         }
-        else if (format == 2) throw new UnsupportedOperations();
+        else if (format != FORMAT) throw new UnsupportedOperations();
         if (m.Root == null || !ROOT.IsMatch(m.Root)) throw new InvalidDataException("manifest: a bad root «" + m.Root + "»");
         if (d.TryGetValue("groups", out var gs) && gs is object[] groups)
             foreach (var g in groups) { var u = ReadUnit(g); m.Groups.Add(u.Asset, u); }
@@ -140,20 +143,37 @@ static class Delta
             m.Total += e.Size;
             m.Files.Add(e);
         }
-        if (format == 2)
+        if (format == FORMAT) return m;
+        var version = ReleaseNumber.Parse(m.Version);
+        if (version == null || version.Rc != 0 || m.Version != version.ToString() || m.Tag != "v" + m.Version || m.Root != Stem(version))
+            throw new InvalidDataException("Invalid release in the list");
+        m.From = new Dictionary<string, string>(StringComparer.Ordinal);
+        void Take(string tag, object names)
+        {
+            if (!(names is object[] units)) throw new InvalidDataException("Invalid pieces of " + tag);
+            foreach (var value in units)
+            {
+                if (!(value is string name) || !SafeUnitName(name) || m.From.ContainsKey(name)) throw new InvalidDataException("Invalid inherited asset");
+                m.From.Add(name, tag);
+            }
+        }
+        if (format == ONE_BASE)
         {
             var origin = d["base"] as Dictionary<string, object>;
-            var version = ReleaseNumber.Parse(m.Version);
             m.BaseTag = Str(origin, "tag");
             m.BaseDigest = Str(origin, "sha256");
-            if (version == null || version.Rc != 0 || version.Patch == 0 || m.Version != version.ToString() ||
-                m.Tag != "v" + m.Version || m.Root != Stem(version) || m.BaseTag != $"v{version.Major}.{version.Minor}.0" ||
-                !Komp.IsDigest(m.BaseDigest) || !origin.TryGetValue("assets", out var names) || !(names is object[] units))
-                throw new InvalidDataException("Invalid cumulative base");
-            m.Inherited = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var value in units)
-                if (!(value is string name) || !SafeUnitName(name) || !m.Inherited.Add(name))
-                    throw new InvalidDataException("Invalid inherited asset");
+            if (version.Patch == 0 || m.BaseTag != $"v{version.Major}.{version.Minor}.0" || !Komp.IsDigest(m.BaseDigest) ||
+                !origin.TryGetValue("assets", out var names)) throw new InvalidDataException("Invalid cumulative base");
+            Take(m.BaseTag, names);
+            return m;
+        }
+        if (!(d["sources"] is Dictionary<string, object> sources)) throw new InvalidDataException("Invalid sources");
+        foreach (var source in sources)
+        {
+            // Only an earlier pack may hold a piece: a list that points at itself or ahead was put together wrong.
+            var number = source.Key.StartsWith("v", StringComparison.Ordinal) ? ReleaseNumber.Parse(source.Key.Substring(1)) : null;
+            if (number == null || source.Key != "v" + number || number.CompareTo(version) >= 0) throw new InvalidDataException("Invalid source " + source.Key);
+            Take(source.Key, source.Value);
         }
         return m;
     }
@@ -163,7 +183,7 @@ static class Delta
     public static Manifest Select(Manifest source, IEnumerable<KompArtifact> payload)
     {
         var selected = new Manifest { Root = source.Root, Tag = source.Tag, Version = source.Version,
-                                      BaseTag = source.BaseTag, BaseDigest = source.BaseDigest, Inherited = source.Inherited, Required = source.Required };
+                                      BaseTag = source.BaseTag, BaseDigest = source.BaseDigest, From = source.From, Required = source.Required };
         var byPath = new Dictionary<string, Entry>(StringComparer.Ordinal);
         foreach (var e in source.Files) byPath.Add(e.Path, e);
         var paths = new HashSet<string>(StringComparer.Ordinal);
