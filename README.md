@@ -39,7 +39,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.2/KrinikOblivionLauncher_0.5.2.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-`KrinikOblivionLauncher_0.5.2.exe` · SHA-256 `f9a3cee8ffd512fd4447475c07a2a0e32006e7663793d6d3072cf1dfc980b436`
+`KrinikOblivionLauncher_0.5.2.exe` · SHA-256 `73b199aca35d9df6674f5f7ad3f6a53547fe7d8c5ffa246fc58e11640d594751`
 
 [Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.2/docs/releases/KrinikOblivionLauncher_0.5.2_Defender.txt)
 
@@ -390,7 +390,7 @@ Thank you, and enjoy the game!
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.2/KrinikOblivionLauncher_0.5.2.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-`KrinikOblivionLauncher_0.5.2.exe` · SHA-256 `f9a3cee8ffd512fd4447475c07a2a0e32006e7663793d6d3072cf1dfc980b436`
+`KrinikOblivionLauncher_0.5.2.exe` · SHA-256 `73b199aca35d9df6674f5f7ad3f6a53547fe7d8c5ffa246fc58e11640d594751`
 
 [Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.2/docs/releases/KrinikOblivionLauncher_0.5.2_Defender.txt)
 
