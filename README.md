@@ -286,7 +286,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 93 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | You can wear four rings. Take one off before putting on a different one. |
 | 94 | [Stop combat guard fix](https://www.nexusmods.com/oblivionremastered/mods/4433) | hexaae | A guard who has agreed to stop fighting goes back to his duties, as long as your bounty is under 500 gold. |
 | 95 | [Shield Spell Durability Bug Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5759) | ArcaneUniversityDropout | Your armor wears at its normal rate while a Shield effect is active. |
-| 96 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | The noise of a fight used to call enemies from 57 meters away. Now it carries 14 meters. |
+| 96 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | The noise of a fight used to call enemies from 57 meters away. Now it carries 14 meters, and so does the noise of a crime. |
 
 ### Skills and gathering
 
@@ -681,7 +681,7 @@ Thank you, and enjoy the game!
 | 93 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх. |
 | 94 | [Stop combat guard fix](https://www.nexusmods.com/oblivionremastered/mods/4433) | hexaae | Стражник, который согласился прекратить бой, возвращается к своим делам, если штраф героя меньше 500 золотых. |
 | 95 | [Shield Spell Durability Bug Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5759) | ArcaneUniversityDropout | Доспехи изнашиваются с обычной скоростью, когда на герое действует эффект «Щит». |
-| 96 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | Раньше шум боя созывал врагов с 57 метров, теперь его слышно в 14 метрах от героя. |
+| 96 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | Раньше шум боя созывал врагов с 57 метров, теперь его слышно в 14 метрах от героя. С того же расстояния слышат и о преступлении. |
 
 ### Навыки и добыча
 

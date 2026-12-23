@@ -953,8 +953,8 @@
     "id": "2195",
     "name": "Dungeon Detection Fix · Krinik Modified",
     "category": "Combat and equipment",
-    "ru": "Раньше шум боя созывал врагов с 57 метров, теперь его слышно в 14 метрах от героя.",
-    "en": "The noise of a fight used to call enemies from 57 meters away. Now it carries 14 meters.",
+    "ru": "Раньше шум боя созывал врагов с 57 метров, теперь его слышно в 14 метрах от героя. С того же расстояния слышат и о преступлении.",
+    "en": "The noise of a fight used to call enemies from 57 meters away. Now it carries 14 meters, and so does the noise of a crime.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2195",
     "ruOnly": false,
     "author": "PolishNoble"
