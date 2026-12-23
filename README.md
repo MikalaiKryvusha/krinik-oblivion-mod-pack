@@ -244,7 +244,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 68 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack. |
 | 69 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
 | 70 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
-| 71 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | The difficulty slider changes damage smoothly: even at its ends, your blows and your enemies' grow stronger or weaker by at most a factor of two. |
+| 71 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | The mod is meant to soften the ends of the difficulty slider. |
 | 72 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
 | 73 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
 | 74 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | Robes can be worn with greaves, gloves and boots. |
@@ -595,7 +595,7 @@ Thank you, and enjoy the game!
 | 68 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
 | 69 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
 | 70 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
-| 71 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | Шкала сложности меняет урон плавно: даже на крайних отметках удары героя и противников становятся сильнее или слабее не больше чем вдвое. |
+| 71 | [Difficulty Slider Fixed – x2.0 variant](https://www.nexusmods.com/oblivionremastered/mods/58) | IxionXVII | Мод задуман, чтобы смягчить крайние отметки шкалы сложности. |
 | 72 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
 | 73 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
 | 74 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |
