@@ -291,6 +291,10 @@
               [
                 "Спрятать интерфейс для снимка экрана и вернуть его",
                 "Нажмите Delete"
+              ],
+              [
+                "Удалить заклинание",
+                "В меню магии зажмите левый Shift и щёлкните по заклинанию левой кнопкой мыши. На вопрос «Удалить это заклинание?» ответьте согласием"
               ]
             ],
             "keyboard": true,
@@ -736,6 +740,10 @@
               [
                 "Hide the interface for a screenshot and bring it back",
                 "Press Delete"
+              ],
+              [
+                "Delete a spell",
+                "In the Magic menu, hold Left Shift and left-click the spell. Then confirm the deletion"
               ]
             ],
             "keyboard": true,
