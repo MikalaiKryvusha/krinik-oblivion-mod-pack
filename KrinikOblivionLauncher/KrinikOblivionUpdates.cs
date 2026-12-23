@@ -89,11 +89,22 @@ static class Feed
     // не подходит. [NOT-TESTED]
     public sealed class Release
     {
-        public bool VoiceChoices, Cumulative;
+        // Pieces: the list names for every piece the earlier release where it lies (format 3). Published are the releases to look in.
+        public bool VoiceChoices, Cumulative, Pieces;
         public Release Basis;
+        public IReadOnlyList<Release> Published;
         public byte[] CheckedInventory;
         public bool CheckingInventory, RejectedInventory, Unsupported;
-        public string RefusalKey => Unsupported ? "u.operations" : "u.offer.unavailable";
+        // The number of the earlier release that lacks a piece now.
+        public string MissingSource;
+        public string Refusal => Unsupported ? Ui.T("u.operations")
+                               : MissingSource != null ? Ui.F("u.source.gone", Number, MissingSource) : Ui.T("u.offer.unavailable");
+        public void Refuse(Exception why)
+        {
+            RejectedInventory = true;
+            Unsupported = why is Delta.UnsupportedOperations;
+            MissingSource = (why as Delivery.SourceGone)?.Lacking;
+        }
         public string Tag, Page, GameVersion, GameFingerprint, BaseDigest;
         public ReleaseNumber Number;
         public readonly List<Asset> Assets = new List<Asset>();
@@ -132,7 +143,9 @@ static class Feed
     static readonly Regex GAME_MARK = new Regex(@"krinik-game:\s*(?<v>\d+(?:\.\d+){1,3})\s+sha256:(?<fp>[0-9a-fA-F]{64})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     const string BUILD_PREFIX = "v", LAUNCHER_PREFIX = "launcher-v";
-    static readonly Regex SERIES = new Regex(@"<!-- krinik-series: 2 game:(?<v>\d+(?:\.\d+){1,3}) sha256:(?<fp>[0-9a-f]{64}) base:(?<pin>[0-9a-f]{64}) -->", RegexOptions.CultureInvariant);
+    // 2: one base, the X.Y.0 of the series, pinned by the digest of its list. 3: any earlier releases, each piece has its own digest in the list.
+    // A launcher skips a number it does not know, so an old one never sees a pack it cannot read and asks for its own update.
+    static readonly Regex SERIES = new Regex(@"<!-- krinik-series: (?<n>2|3) game:(?<v>\d+(?:\.\d+){1,3}) sha256:(?<fp>[0-9a-f]{64})(?: base:(?<pin>[0-9a-f]{64}))? -->", RegexOptions.CultureInvariant);
     // Лента — подсказка, а не условие запуска: окно открывается сразу, ответ ждём не дольше этого.
     const int FEED_TIMEOUT_MS = 5000;
     // Скачивание частей сборки: на медленной сети одна операция чтения может идти долго, но не минуту без единого байта.
@@ -260,10 +273,12 @@ static class Feed
             {
                 var markers = SERIES.Matches(body);
                 // A future or malformed pack must not hide an independent launcher fix.
-                if (mark.Success || markers.Count != 1 || version.Patch == 0 || version.Rc != 0 || tag != "v" + version ||
+                if (mark.Success || markers.Count != 1 || version.Rc != 0 || tag != "v" + version ||
                     Regex.Matches(body, "krinik-series:", RegexOptions.IgnoreCase).Count != 1) continue;
                 mark = markers[0];
-                release.BaseDigest = mark.Groups["pin"].Value;
+                release.Pieces = mark.Groups["n"].Value == "3";
+                if (mark.Groups["pin"].Success == release.Pieces || (!release.Pieces && version.Patch == 0)) continue;
+                release.BaseDigest = release.Pieces ? null : mark.Groups["pin"].Value;
                 release.Cumulative = release.VoiceChoices = true;
             }
             if (mark.Success)
@@ -294,6 +309,7 @@ static class Feed
         }
         foreach (var target in answer.Builds.Where(x => x.Cumulative))
         {
+            if (target.Pieces) { target.Published = answer.Builds; continue; }
             string required = $"v{target.Number.Major}.{target.Number.Minor}.0";
             var bases = answer.Builds.Where(x => x.Tag == required && !x.Cumulative &&
                 x.GameFingerprint == target.GameFingerprint && x.Assets.Count(a => a.Name == Delta.MANIFEST) == 1).ToList();
@@ -1302,7 +1318,9 @@ sealed class BuildUpdate
         if (bad != null) return Unusable(staging, dl, file, bad);
         // Resolve once, after authenticating the target manifest. The same origins
         // must serve the catalog, the estimate and every subsequent transfer.
-        var sources = Delivery.Resolve(Release, m);
+        Feed.Release sources;
+        try { sources = Delivery.Resolve(Release, m); }
+        catch (Delivery.SourceGone ex) { return ex.Message; }
         // Папка этой версии без метки «распаковано целиком» (попытка по архиву) — тоже прежняя сборка: её годные файлы сверка возьмёт ссылками, а сама
         // папка уходит только после сборки .staging, не до вопроса игроку (судья, R6). [NOT-TESTED]
         KompInstalled saved = null;

@@ -7,6 +7,14 @@ using System.Linq;
 static class Delivery
 {
     internal enum Action { None, Launcher, Pack, Unavailable }
+
+    // An earlier release that should hold a piece is gone, or its file is another one.
+    internal sealed class SourceGone : Exception
+    {
+        internal readonly string Lacking;
+        internal SourceGone(ReleaseNumber pack, string tag) : base(Ui.F("u.source.gone", pack, tag.Substring(1))) { Lacking = tag.Substring(1); }
+    }
+
     internal static Action Decide(Feed.Answer feed, string current, Feed.Release target, string installed)
     {
         if (feed == null || Feed.ParseVersion(current) == null) return Action.Unavailable;
@@ -43,8 +51,9 @@ static class Delivery
             return target.Assets.Any(a => a.Name == Delta.Stem(target.Number) + ".zip.001" && Valid(a));
         if (files.Length != 1 || !Valid(files[0])) return false;
         if (!target.Cumulative) return true;
-        return target.Basis != null && target.Basis.Assets.Any(a => a.Name == Delta.MANIFEST &&
-            a.Sha256 == target.BaseDigest && Valid(a)) && !target.Assets.Any(a => a.Name == Delta.MANIFEST);
+        if (target.Assets.Any(a => a.Name == Delta.MANIFEST)) return false;
+        return target.Pieces || (target.Basis != null && target.Basis.Assets.Any(a => a.Name == Delta.MANIFEST &&
+            a.Sha256 == target.BaseDigest && Valid(a)));
     }
 
     // Create a private, validated asset view. Never merge mutable feed objects or infer
@@ -52,33 +61,50 @@ static class Delivery
     public static Feed.Release Resolve(Feed.Release target, Delta.Manifest m)
     {
         if (!target.VoiceChoices && m.Required != null) throw new Delta.UnsupportedOperations();
-        if (!target.VoiceChoices && !target.Cumulative && m.Inherited == null) return target;
-        if (target.Cumulative != (m.Inherited != null) || target.Tag != m.Tag ||
+        if (!target.VoiceChoices && !target.Cumulative && m.From == null) return target;
+        if (target.Cumulative != (m.From != null) || target.Pieces != m.Pieces || target.Tag != m.Tag ||
             !m.Files.Any(f => f.Path == "catalog.json")) throw new InvalidDataException(Ui.T("u.base.invalid"));
         var patch = Index(target);
-        Dictionary<string,Feed.Asset> old = null;
-        if (target.Cumulative)
+        if (target.Cumulative && (!patch.ContainsKey(Delta.PATCH) || patch.ContainsKey(Delta.MANIFEST)))
+            throw new InvalidDataException(Ui.T("u.base.invalid"));
+        // Where the pieces lie: the files of every earlier release the list names.
+        var shelves = new Dictionary<string,Dictionary<string,Feed.Asset>>(StringComparer.Ordinal);
+        if (target.Pieces)
+        {
+            foreach (var tag in m.From.Values.Distinct())
+            {
+                var found = (target.Published ?? new Feed.Release[0]).Where(r => r.Tag == tag).ToArray();
+                if (found.Length != 1) throw new SourceGone(target.Number, tag);
+                shelves.Add(tag, Index(found[0]));
+            }
+        }
+        else if (target.Cumulative)
         {
             var basis = target.Basis;
             if (basis == null || basis.Cumulative || basis.Tag != m.BaseTag || target.BaseDigest != m.BaseDigest ||
-                basis.GameFingerprint != target.GameFingerprint || !patch.ContainsKey(Delta.PATCH) || patch.ContainsKey(Delta.MANIFEST))
+                basis.GameFingerprint != target.GameFingerprint)
                 throw new InvalidDataException(Ui.T("u.base.invalid"));
-            old = Index(basis);
+            var old = Index(basis);
             if (!old.TryGetValue(Delta.MANIFEST, out var pin) || pin.Sha256 != m.BaseDigest)
                 throw new InvalidDataException(Ui.T("u.base.invalid"));
+            shelves.Add(m.BaseTag, old);
         }
         var combined = new Feed.Release { Tag = target.Tag, Number = target.Number, VoiceChoices = true };
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         int inherited = 0;
         void Require(string name, string hash, long size, bool catalog)
         {
-            bool reuse = m.Inherited?.Contains(name) == true;
-            if (!Delta.SafeUnitName(name) || name == Delta.MANIFEST || name == Delta.PATCH ||
-                (reuse && (catalog || patch.ContainsKey(name))) ||
-                !(reuse ? old : patch).TryGetValue(name, out var asset) || asset.Size != size ||
+            string origin = null;
+            bool reuse = m.From?.TryGetValue(name, out origin) == true;
+            if (!Delta.SafeUnitName(name) || name == Delta.MANIFEST || name == Delta.PATCH || (reuse && (catalog || patch.ContainsKey(name))))
+                throw new InvalidDataException(Ui.F("u.delta.missing", m.Version, name));
+            if (!(reuse ? shelves[origin] : patch).TryGetValue(name, out var asset) || asset.Size != size ||
                 asset.Sha256 != hash || !Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) ||
                 !(uri.Scheme == "https" || (uri.Scheme == "http" && uri.IsLoopback)))
-                throw new InvalidDataException(Ui.F("u.delta.missing", m.Version, name));
+            {
+                MetalWindow.Log("piece " + name + " is not in " + (origin ?? target.Tag));
+                throw reuse && target.Pieces ? new SourceGone(target.Number, origin) : new InvalidDataException(Ui.F("u.delta.missing", m.Version, name));
+            }
             if (used.Add(name))
             {
                 if (reuse) inherited++;
@@ -105,7 +131,7 @@ static class Delivery
                 if (sum != entry.Size) throw new InvalidDataException(Ui.T("u.base.invalid"));
             }
         }
-        if (inherited != (m.Inherited?.Count ?? 0)) throw new InvalidDataException(Ui.T("u.base.invalid"));
+        if (inherited != (m.From?.Count ?? 0)) throw new InvalidDataException(Ui.T("u.base.invalid"));
         return combined;
     }
 
