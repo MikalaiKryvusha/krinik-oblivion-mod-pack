@@ -640,6 +640,26 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikoblivionsmartsoulgems",
+    "name": "KrinikOblivionSmartSoulGems",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionSmartSoulGems",
+    "ru": "Камни душ накапливают заряд: новая душа пополняет начатый камень, а остаток переходит в следующий. Оружие берёт из камня только недостающий заряд.",
+    "en": "Soul gems build up charge: a new soul tops up the gem you have started, and the rest flows into the next one. A weapon takes only the charge it lacks.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivioncombat",
+    "name": "KrinikOblivionCombat",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCombat",
+    "ru": "Стрела в голову наносит двойной урон и остаётся в голове противника. Заклинание из укрытия бьёт сильнее. Мод развивает идеи Bow Headshot UE4SS автора zkan, SpellSneak автора AddieCat и Better Sneak автора Priler.",
+    "en": "An arrow to the head deals double damage and stays there. A spell cast from hiding hits harder. Builds on the ideas of Bow Headshot UE4SS by zkan, SpellSneak by AddieCat and Better Sneak by Priler.",
+    "author": "Krinik"
+  },
+  {
     "id": "164",
     "name": "Better Reticle",
     "category": "Combat and equipment",

@@ -72,8 +72,8 @@
     },
     "highlights": [
       {
-        "number": "124",
-        "ru": "мода в полной сборке",
+        "number": "126",
+        "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
       {
@@ -206,6 +206,14 @@
           {
             "title": "Как нанести яд на оружие",
             "body": "Возьмите оружие в руки и выберите яд в инвентаре или на панели быстрого доступа. Герой нанесёт его сразу, без лишних вопросов."
+          },
+          {
+            "title": "Как копить заряд в камнях душ",
+            "body": "Ловите души заклинанием или оружием, как обычно. Новая душа пополнит начатый камень, а когда он заполнится, остаток перейдёт в следующий. Души людей принимает только чёрный камень душ.\nКогда вы заряжаете оружие, герой берёт из камня столько заряда, сколько оружию не хватает. Остальной заряд хранится в камне, и окно зарядки показывает его числом, например «Заряд: 450/1600».\nВзятый заряд уменьшает вместимость камня. Камень, у которого вместимости не осталось, рассыпается. Звезда Азуры служит вечно."
+          },
+          {
+            "title": "Меткий выстрел и удар из укрытия",
+            "body": "Цельтесь в голову. Такое попадание наносит двойной урон, прицел на мгновение краснеет, а стрела остаётся в голове противника. Её можно забрать с тела. Если противник не видел героя, к двойному урону добавится множитель скрытной атаки.\nЗаклинание, выпущенное из укрытия, бьёт сильнее обычного. Урон растёт вместе с навыками «Разрушение» и «Скрытность» и может увеличиться втрое.\nНа виду противник замечает героя издалека, даже если герой крадётся. Подходите сзади и надевайте лёгкую обувь: тяжёлые сапоги выдают героя."
           },
           {
             "title": "Как действует «Хамелеон»",
@@ -415,7 +423,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 124 мода, а с английским текстом и оригинальными голосами их 115. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 126 модов, а с английским текстом и оригинальными голосами их 117. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -482,6 +490,14 @@
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 дек, 18:33"
+          ],
+          "KrinikOblivionSmartSoulGems": [
+            "0.3.1 (1)",
+            "23 дек, 11:01"
+          ],
+          "KrinikOblivionCombat": [
+            "1.0.0 (3)",
+            "23 дек, 00:02"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
@@ -615,6 +631,14 @@
           {
             "title": "Applying poison",
             "body": "Equip a weapon and select a poison in your inventory or on the quick-access bar. Your character applies it at once, no questions asked."
+          },
+          {
+            "title": "Building up charge in soul gems",
+            "body": "Trap souls with a spell or a weapon as usual. A new soul tops up the gem you have started, and once that gem is full, the rest flows into the next one. Only a black soul gem accepts the souls of people.\nWhen you recharge a weapon, your character takes only as much charge as the weapon lacks. The rest stays in the gem, and the recharge window shows it as a number, for example “Charge: 450/1600”.\nEvery charge you take reduces the capacity of the gem. A gem with no capacity left crumbles. Azura's Star lasts forever."
+          },
+          {
+            "title": "Head shots and attacks from hiding",
+            "body": "Aim for the head. Such a hit deals double damage, the crosshair turns red for a moment, and the arrow stays in your enemy's head. You can take it back from the body. If your enemy has not seen you, the sneak attack bonus applies on top.\nA spell cast from hiding hits harder than usual. The damage grows with Destruction and Sneak, up to three times.\nIn plain view enemies notice you from far away, even when you sneak. Come from behind and wear light boots: heavy ones give you away."
           },
           {
             "title": "Chameleon",
@@ -824,7 +848,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 124 mods with Russian text and voices, or 115 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 126 mods with Russian text and voices, or 117 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -891,6 +915,14 @@
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 Dec, 18:33"
+          ],
+          "KrinikOblivionSmartSoulGems": [
+            "0.3.1 (1)",
+            "23 Dec, 11:01"
+          ],
+          "KrinikOblivionCombat": [
+            "1.0.0 (3)",
+            "23 Dec, 00:02"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
