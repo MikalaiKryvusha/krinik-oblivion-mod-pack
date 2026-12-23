@@ -160,4 +160,5 @@ LoopAsync(PERIOD_MS, function()
 end)
 
 require("KrinikStatus")
+require("KrinikAmulet")
 log("loaded")
