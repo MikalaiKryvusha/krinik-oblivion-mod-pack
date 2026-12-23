@@ -216,32 +216,12 @@
             "body": "Навык скрытности прячет героя: с каждым пунктом герой подходит к противнику ближе незамеченным, а шаги героя становятся тише. Первые пункты самые ценные, каждый следующий даёт чуть меньше. Потолка у навыка нет, герой с навыком 200 прячется лучше героя с навыком 100.\nУдар, выстрел или заклинание из укрытия наносит больше урона. При скрытности 100 лук, кулаки и одноручное оружие бьют втрое сильнее, а кинжал в восемь раз сильнее. Заклинание усиливают два навыка, «Скрытность» и «Разрушение». Когда оба равны 100, урон утраивается. Множитель появляется на экране.\nНа виду противник замечает героя издалека, даже если герой крадётся. Подходите сзади и надевайте лёгкую обувь: тяжёлые сапоги выдают героя.\nСила навыка считается по формуле 100 × log₂(1 + навык / 100)."
           },
           {
-            "caption": "Сила навыка в обычной игре и с модом.",
-            "image": "docs/releases/media/0.4.3/stealth_worth_ru.webp"
-          },
-          {
-            "caption": "Расстояние, с которого противник замечает крадущегося героя.",
-            "image": "docs/releases/media/0.4.3/stealth_distance_ru.webp"
-          },
-          {
-            "caption": "Противник смотрит на героя.",
-            "image": "docs/releases/media/0.4.3/stealth_facing_ru.webp"
-          },
-          {
-            "caption": "Противник стоит спиной к герою.",
-            "image": "docs/releases/media/0.4.3/stealth_behind_ru.webp"
-          },
-          {
-            "caption": "Множитель удара и выстрела из укрытия.",
-            "image": "docs/releases/media/0.4.3/stealth_blow_ru.webp"
-          },
-          {
-            "caption": "Множитель заклинания из укрытия.",
-            "image": "docs/releases/media/0.4.3/stealth_spell_ru.webp"
+            "caption": "Как устроена скрытность: сила навыка, расстояния и урон из укрытия.",
+            "image": "docs/releases/media/0.4.3/stealth_sheet_ru.webp"
           },
           {
             "title": "Как настроить сложность",
-            "body": "Откройте «Настройки», перейдите на вкладку «Игровой процесс» и передвиньте шкалу «Сложность». В середине урон обычный. Правее середины враги бьют сильнее, а удары героя слабеют, левее всё наоборот. На отметке 50 урон меняется вдвое, на отметке 100 вчетверо. Чтобы сохранить значение, нажмите «Применить изменения».\nОдна шкала задаёт и урон героя, и урон по герою. Если вы обновили сборку, шкала стоит на прежней ступени урона героя. Шкалу можно двигать в любой момент игры, даже посреди боя."
+            "body": "Откройте «Настройки», перейдите на вкладку «Игровой процесс» и передвиньте шкалу «Сложность». В середине урон обычный. Правее середины враги бьют сильнее, а удары героя слабеют, левее всё наоборот. На отметке 50 урон меняется вдвое, на отметке 100 вчетверо. Чтобы сохранить значение, нажмите «Применить изменения».\nОдна шкала задаёт и урон героя, и урон по герою, как в классическом Oblivion 2006 года. Если вы обновили сборку, шкала стоит на прежней ступени урона героя. Шкалу можно двигать в любой момент игры, даже посреди боя."
           },
           {
             "caption": "Каждые 50 делений меняют урон вдвое.",
@@ -681,32 +661,12 @@
             "body": "The higher your Sneak, the closer you get unnoticed and the quieter your steps are. The first points are worth the most, and each one after them brings a little less, but there is no ceiling: at 200 you hide better than at 100.\nA blow, a shot or a spell from hiding deals more damage. At Sneak 100, bows, fists and one-handed weapons hit three times as hard, and a dagger hits eight times as hard. Two skills strengthen a spell, Sneak and Destruction. When both are at 100, the damage is tripled. The multiplier appears on the screen.\nIn plain view enemies notice you from far away, even when you sneak. Come from behind and wear light boots: heavy ones give you away.\nThe strength of the skill is 100 × log₂(1 + skill / 100)."
           },
           {
-            "caption": "The strength of the skill in the original game and with the mod.",
-            "image": "docs/releases/media/0.4.3/stealth_worth_en.webp"
-          },
-          {
-            "caption": "The distance at which an enemy notices you while you sneak.",
-            "image": "docs/releases/media/0.4.3/stealth_distance_en.webp"
-          },
-          {
-            "caption": "The enemy faces you.",
-            "image": "docs/releases/media/0.4.3/stealth_facing_en.webp"
-          },
-          {
-            "caption": "The enemy has his back to you.",
-            "image": "docs/releases/media/0.4.3/stealth_behind_en.webp"
-          },
-          {
-            "caption": "The multiplier of a blow or a shot from hiding.",
-            "image": "docs/releases/media/0.4.3/stealth_blow_en.webp"
-          },
-          {
-            "caption": "The multiplier of a spell from hiding.",
-            "image": "docs/releases/media/0.4.3/stealth_spell_en.webp"
+            "caption": "How stealth works: the strength of the skill, the distances and the damage from hiding.",
+            "image": "docs/releases/media/0.4.3/stealth_sheet_en.webp"
           },
           {
             "title": "Setting the difficulty",
-            "body": "Open Settings, go to the Gameplay tab and move the Difficulty slider. In the middle damage is normal. To the right enemies hit harder and your own blows get weaker, to the left it is the other way round. At 50 damage changes twofold, at 100 fourfold. Apply the changes to keep the value.\nOne slider sets both the damage you deal and the damage you take. After an update it starts at your step for damage dealt. You can move the slider at any moment, even in the middle of a fight."
+            "body": "Open Settings, go to the Gameplay tab and move the Difficulty slider. In the middle damage is normal. To the right enemies hit harder and your own blows get weaker, to the left it is the other way round. At 50 damage changes twofold, at 100 fourfold. Apply the changes to keep the value.\nOne slider sets both the damage you deal and the damage you take, as in the classic Oblivion of 2006. After an update it starts at your step for damage dealt. You can move the slider at any moment, even in the middle of a fight."
           },
           {
             "caption": "Every 50 points change damage twofold.",
