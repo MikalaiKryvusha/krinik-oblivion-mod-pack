@@ -3,6 +3,9 @@
 // What to do next in each quest, for the labels: a short objective written for the newest journal
 // entry or, for quests we don't know, the end of the entry itself. The game side stores the
 // entry, the interface side reads it.
+//
+// Krinik, 23 December 2026: the short objectives are English. In a Russian game the end of the
+// entry stands there for every quest, and its last sentence is never cut. [NOT-TESTED in the game]
 
 #include "UE/F/FText.h"
 
@@ -12,6 +15,7 @@ namespace Objective
 {
 	constexpr REL::ID     kTranslate{ 308066 };  // std::string (key or text) -> FText, as every menu does it
 	constexpr std::size_t kMaxLength = 140;
+	constexpr std::size_t kMaxSentence = 240;  // Krinik: the longest last sentence of a Russian entry has 232 letters
 	constexpr std::size_t kLineLength = 64;  // nearly every objective fits on one line
 
 	inline std::mutex                           lock;
@@ -87,6 +91,15 @@ namespace Objective
 				return text.substr(i + 2);
 			}
 		}
+		// Krinik: the last sentence whole, also when it is longer than the limit above.
+		auto last = text.size() - 1;
+		while (last > 1 && !(text[last - 1] == L' ' && (text[last - 2] == L'.' || text[last - 2] == L'!' || text[last - 2] == L'?'))) {
+			--last;
+		}
+		last = last > 1 ? last : 0;
+		if (text.size() - last <= kMaxSentence) {
+			return text.substr(last);
+		}
 		auto start = text.size() - kMaxLength;  // one very long sentence
 		start = text.find(L' ', start);
 		return L"\x2026" + text.substr(start == std::wstring::npos ? text.size() - kMaxLength : start + 1);
@@ -112,6 +125,12 @@ namespace Objective
 			i = end + 1;
 		}
 		return result;
+	}
+
+	// Krinik: does the game speak Russian? The journal itself tells it.
+	inline bool IsRussian(const std::wstring& a_text)
+	{
+		return std::ranges::any_of(a_text, [](wchar_t a_letter) { return a_letter >= 0x0400 && a_letter <= 0x04FF; });
 	}
 
 	inline const Short* Find(std::string_view a_key)
@@ -178,9 +197,12 @@ namespace Objective
 		};
 
 		auto         known = Find(Trim(entry));
-		std::wstring text;
+		std::wstring text = Translate(entry);
+		if (IsRussian(text)) {
+			log("is Russian, its end is shown");
+			return known && known->objective.empty() ? std::wstring{} : Shorten(text);  // empty: the title is enough
+		}
 		if (!known) {
-			text = Translate(entry);
 			known = FindByText(text);
 			log(known ? "found by its text" : "has no short objective");
 		} else {

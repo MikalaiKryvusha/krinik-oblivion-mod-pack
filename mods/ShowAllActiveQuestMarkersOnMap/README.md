@@ -4,6 +4,14 @@ A mod for Oblivion Remastered (Steam, 1.512.105). It shows map markers for every
 
 To just play with the mod, download it from [Nexus Mods](https://www.nexusmods.com/oblivionremastered/mods/5886). This page is the source code.
 
+## Changed for Krinik Oblivion Mod Pack
+This folder holds version 0.9.4 by SmcBoyardee, commit 1326e35 of the [original repository](https://github.com/SmcBoyardee/ShowAllActiveQuestMarkersOnMap), with three changes of 23 December 2026 by Krinik:
+- In a Russian game the objective is the end of the Russian journal entry, whole sentences of it. The short objectives of the original are English. In an English game they stay.
+- `OtherQuests` is 0 by default, the compass shows the tracked quest only.
+- Once a minute the log says how long the work for the compass takes.
+
+The library `lib/commonlibob64` is not copied here: commit 3e5ee4f of [CommonLibOB64](https://github.com/libxse/commonlibob64).
+
 ## Features
 **On the world map and local map**
 - Markers for all your current quests.
@@ -32,7 +40,7 @@ Every feature can be turned on or off in `ShowAllActiveQuestMarkersOnMap.ini`, n
 | `ClickAgainToStop` | 1 | Click the tracked quest's marker to stop tracking it |
 | `OverlappingMarkers` | 1 | List overlapping quests and click through them |
 | `QuestNames` | 1 | Quest names on the compass |
-| `OtherQuests` | 1 | Your other quests on the compass, faintly |
+| `OtherQuests` | 0 | Your other quests on the compass, faintly |
 | `OtherQuestsOpacity` | 45 | How visible those are, 10 to 100 |
 | `NextQuest`, `PreviousQuest` | `]`, `[` | Keys to switch quests. Leave empty for none |
 | `ShowMessage` | 1 | Show the quest's name when you switch with a key |

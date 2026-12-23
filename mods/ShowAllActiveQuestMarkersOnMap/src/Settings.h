@@ -17,7 +17,7 @@ namespace Settings
 	inline bool clickAgainToStop{ true };
 	inline bool overlappingMarkers{ true };
 	inline bool compassNames{ true };
-	inline bool compassOtherQuests{ true };
+	inline bool compassOtherQuests{ false };  // Krinik: off, the compass shows the tracked quest only
 	inline int  compassOtherOpacity{ 45 };
 	inline int  nextQuestKey{ 0xDD };      // ]
 	inline int  previousQuestKey{ 0xDB };  // [
@@ -54,7 +54,7 @@ namespace Settings
 		"; Show the quest's name next to the distance\r\n"
 		"QuestNames=1\r\n"
 		"; Also show your other quests, as faint markers\r\n"
-		"OtherQuests=1\r\n"
+		"OtherQuests=0\r\n"
 		"; How visible those are, from 10 to 100\r\n"
 		"OtherQuestsOpacity=45\r\n"
 		"\r\n"

@@ -332,7 +332,7 @@ namespace
 	// The HUD asks for the active quest's targets to put them on the compass. It numbers the
 	// markers in the list's order, leaving out targets that aren't anywhere, so leave those out
 	// here, and note which quest each number stands for.
-	void* HudTargets(RE::PlayerCharacter* a_player)
+	void* CollectHudTargets(RE::PlayerCharacter* a_player)
 	{
 		static REL::Relocation<GetTargets_t*> original{ kGetQuestTargets };
 		const bool                            keys = Settings::nextQuestKey || Settings::previousQuestKey;
@@ -380,6 +380,29 @@ namespace
 		}
 		Compass::Show(std::move(shown));
 		return Settings::compassOtherQuests ? hudCombined : own;
+	}
+
+	// Krinik: what this costs the game, once a minute in the log.
+	void* HudTargets(RE::PlayerCharacter* a_player)
+	{
+		using Clock = std::chrono::steady_clock;
+		static Clock::duration sum{}, longest{};
+		static int             calls = 0;
+		static auto            since = Clock::now();
+		const auto             start = Clock::now();
+		const auto             list = CollectHudTargets(a_player);
+		const auto             end = Clock::now();
+		sum += end - start;
+		longest = (std::max)(longest, end - start);
+		++calls;
+		if (end - since >= std::chrono::minutes{ 1 }) {
+			using Ms = std::chrono::duration<double, std::milli>;
+			REX::INFO("cost: {} updates of the HUD in {:.0f} s, {:.3f} ms each, {:.3f} ms the longest", calls, Ms(end - since).count() / 1000, Ms(sum).count() / calls, Ms(longest).count());
+			sum = longest = {};
+			calls = 0;
+			since = end;
+		}
+		return list;
 	}
 
 	// The local map looks up only targets in the same place as the player. For the others it goes
