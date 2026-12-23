@@ -1,7 +1,7 @@
 -- Reflections in the water by hardware rays, a row of the Graphics page, off by default. KUMM plan 143.
 -- The game takes the reflection from the finished picture. What the bow covers or what lies beyond the edge of the screen
 -- is missing in the water. With the option on, rays look for it in the world itself and the picture is not used.
--- Numbers and the way to them: researches/132_instances.md, «water by hardware rays». [TESTED: 2026-12-23 · KUMM testcases/reports/2026-12-23_komp_water_switch.md]
+-- Numbers and the way to them: researches/132_instances.md, «water by hardware rays». [TESTED: 2026-12-23 · build 12, KUMM testcases/reports/2026-12-23_komp_water_switch.md. The far land of build 13 is NOT-TESTED in the module]
 local M = {}
 -- The game keeps the choice under this name among its saved settings. The engine does not know it.
 M.key = "KrinikOblivionGraphics.WaterRays"
@@ -15,7 +15,10 @@ local reflections = {
     {R.."ScreenTraces",0}, {R.."DistantScreenTraces",0}, {R.."SampleSceneColorAtHit",0},
     {rays..".LightingMode",2},            -- material and light where the ray hits, otherwise far forests are black
     {R.."DownsampleFactor",2}, {R.."MaxRoughnessToTrace",0.1}, {R.."MaxRoughnessToTraceForFoliage",0},
-    {"r.RayTracing.Culling.Radius",130000}, -- as far as the true land is loaded, behind it the water turns brown
+    -- 1.3 km hold the true land, 3 km the far shore of a river and the mountains. Four times the length, or a ray ends before them.
+    {"r.RayTracing.Culling.Radius",300000}, {"r.Lumen.TraceDistanceScale",4},
+    -- A tree is smaller than the 2 degrees of the game from 700 m on and would be left out.
+    {G.."InstancedStaticMeshes.CullClusterRadius",150000}, {G.."InstancedStaticMeshes.CullAngle",1},
     {"r.RayTracing.AsyncBuild",1}, {R.."AsyncCompute",1}, {G.."Landscape.FractionalLODUpdateThreshold",0.5},
 }
 -- Five other parts of the light follow the common switch by themselves. The water does not need them, they stay as they are.
@@ -37,7 +40,7 @@ local levels = {
 local pause = 30
 
 local goal, on, busy, ready, able = false, false, false, false, nil
-local late = false -- a level was chosen while the switch was at work
+local late = false -- a level was chosen or a new world came while the switch was at work
 local before, light = {}, 0
 
 local function log(text) print("[KrinikOblivionGraphics] water by rays: "..text.."\n") end
@@ -73,8 +76,31 @@ local function capable()
     return able
 end
 
+-- Beyond the loaded land the game draws one coarse copy for 508 m, and rays keep it for hits farther than a near ray reaches. Under
+-- a far forest the water showed the sky instead of the shore, and snow mountains were missing. As near ones the drawn copies are seen,
+-- and those the game hides under the true land leave the ray world, they had made far water brown.
+-- One pass over about 225 pieces, at a click and when a new world came. Called without rays only. Returns how many were changed.
+local function land(near, count)
+    local class,changed=StaticFindObject("/Script/Engine.StaticMeshComponent"),0
+    for _,copy in ipairs(FindAllOf("WorldPartitionHLOD") or {}) do
+        local mesh=copy:IsValid() and copy:GetComponentByClass(class)
+        if mesh and mesh:IsValid() and mesh.bRayTracingFarField==near then
+            changed=changed+1
+            if not count then
+                mesh.bRayTracingFarField=not near
+                -- Twice within one frame: the picture stays, the model enters the world of the rays anew.
+                local shown=mesh.bVisible
+                mesh:SetVisibility(not shown,false)
+                mesh:SetVisibility(shown,false)
+            end
+        end
+    end
+    return changed
+end
+
 local function restore()
     for name,value in pairs(before) do set(name,value) end
+    land(false)
     -- The level may have changed since then.
     for _,row in ipairs(levels[math.floor(get(level)+0.5)] or {}) do set(row[1],row[2]) end
 end
@@ -92,6 +118,7 @@ local function step()
                 ready=true
             end
             write(reflections)
+            land(true)
             if light==0 then write(others) end
         else
             restore()
@@ -100,7 +127,7 @@ local function step()
             if want or light~=0 then set(rays,1) end
             on,busy=want,false
             log(("%s, reflection level %d, light by rays %d, %.2f s of work and waiting"):format(want and "on" or "off",get(level),light,os.clock()-began))
-            if late then late=false M.follow() end
+            if late then late=false M.follow() M.world() end
             step()
         end)
     end)
@@ -112,6 +139,18 @@ function M.choose(value)
     goal=value
     step()
     return true
+end
+
+-- After a door, a journey or a load. A new world brings new copies of the land, then the way is gone once more, as for «on».
+function M.world()
+    if busy then late=true return end
+    if not on then return end
+    local began=os.clock()
+    local new=land(true,true)
+    if new==0 then return end
+    log(("%d far pieces of land are new, %.1f ms to find them"):format(new,(os.clock()-began)*1000))
+    on=false
+    step()
 end
 
 -- After a quality level or the light of the game was changed on the page.

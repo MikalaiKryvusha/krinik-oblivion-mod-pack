@@ -329,4 +329,9 @@ end
 NotifyOnNewObject(asset,queue)
 ExecuteInGameThread(function() adopt() bind() end)
 -- For a player who starts the game for the first time: the levels are known at the latest in the world.
-RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",adopt)
+-- The rays need the far land of every new world, WaterRays.lua.
+RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",function()
+    adopt()
+    local ok,err=pcall(water.world)
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+end)
