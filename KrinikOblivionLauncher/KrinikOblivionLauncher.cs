@@ -500,8 +500,15 @@ sealed class Launcher
         if (game != null)
         {
             // The only place where a pack can bring its own guide: CheckArtifactPath refuses the root of the game, and nothing beside the
-            // catalogue is downloaded into the folder of the pack. [TESTED: 2026-12-23 · komp052_guide.py, case G6]
-            dirs.Add(Path.Combine(game.Dir, "KrinikOblivionModPack"));
+            // catalogue is downloaded into the folder of the pack. The player gets a copy: a viewer may hold the file it shows, and an
+            // update or a removal could not move the file of the pack then. [TESTED: 2026-12-23 · komp052_guide.py, case G6]
+            string own = Path.Combine(game.Dir, "KrinikOblivionModPack", name);
+            if (IsPdf(own))
+            {
+                try { return Place(File.ReadAllBytes(own), Path.Combine(State.Dir(), name)); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                { MetalWindow.Log("Копия руководства не записана: " + ex.Message); return own; }
+            }
             dirs.Add(Path.Combine(game.Dir, Delta.Stem(release)));
             dirs.Add(game.Dir);
         }
@@ -543,9 +550,10 @@ sealed class Launcher
         }
     }
 
-    static string ExtractResource(string name, string file)
+    static string ExtractResource(string name, string file) => Place(Resource(name), file);
+
+    static string Place(byte[] data, string file)
     {
-        var data = Resource(name);
         if (Komp.Matches(Komp.TryHash(file), Komp.HashBytes(data))) return file;
         Directory.CreateDirectory(Path.GetDirectoryName(file));
         string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
