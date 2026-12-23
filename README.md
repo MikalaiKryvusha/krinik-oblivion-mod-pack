@@ -12,7 +12,7 @@
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
 
-[![Pack version 0.4.3](https://img.shields.io/badge/Pack_version-0.4.3-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
+[![Pack version 0.4.4](https://img.shields.io/badge/Pack_version-0.4.4-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
 [![Russian text and voices 15 + 112](https://img.shields.io/badge/Russian_text_and_voices-15_%2B_112-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 [![English text and voices 14 + 104](https://img.shields.io/badge/English_text_and_voices-14_%2B_104-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
@@ -43,17 +43,17 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 [Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.4/docs/releases/KrinikOblivionLauncher_0.5.4_Defender.txt)
 
-## What’s new in 0.4.3
+## What’s new in 0.4.4
 
-The Russian voices of the Full edition have been completely reworked and now have full lip sync. 43,271 lines that used to be in English are spoken in Russian. The descriptions of four skills and the names of Ayleid ruins, ore veins and cloaks are back in Russian too.
+The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271 lines of that edition used to be in English and are now spoken in Russian. The Full edition has had these voices since 0.4.3. Performance Fix 2.0.2 now works in Fixed Vanilla as well, with shorter pauses when you open the map and close menus. With Russian text, your character in Fixed Vanilla can now have a Russian name.
 
 > **Before you install**
 >
-> Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.3.
+> Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.4.
 >
-> To go straight from 0.4.0, 0.4.1 or 0.4.2 to 0.4.3, open Launcher 0.5.4 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. With the Russian voices, the update downloads about 11.5 GB and needs about 15 GB of free space.
+> To go straight from 0.4.0 or any later version to 0.4.4, open Launcher 0.5.4 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.3.en.md) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.3_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.4](docs/releases/launcher-0.5.4.md#english)
+[Release notes](docs/releases/0.4.4.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.4](docs/releases/launcher-0.5.4.md#english)
 
 ## Two editions
 
@@ -71,7 +71,7 @@ The Full edition includes everything in Fixed Vanilla and takes the game much fu
 
 In either edition, you can choose text and voices separately. For example, listen to the original English dialogue and read the menus, subtitles and quest journal in Russian.
 
-With Russian voices, the people of Cyrodiil in the Full edition speak with the 1C dub of the original 2006 Oblivion. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster. Fixed Vanilla uses SynthVoiceRu, which is also based on the 1C dub.
+With Russian voices, the people of Cyrodiil speak with the 1C dub of the original 2006 Oblivion. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster.
 
 ## What the full Krinik Oblivion Mod Pack brings
 
@@ -139,7 +139,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionHideUI | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. | 1.0.0 (1) | 22 Dec, 21:01 |
 | KrinikOblivionTweaks | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. | 1.0.0 (10) | 22 Dec, 18:36 |
 | KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (1) | 20 Dec, 17:43 |
-| KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (3) | 22 Dec, 15:52 |
+| KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (4) | 23 Dec, 19:12 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
 | KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. | 1.0.0 (11) | 22 Dec, 21:29 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
@@ -344,9 +344,9 @@ Krinik Oblivion Mod Pack is made by Krinik.
 
 ## Thanks
 
-The four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.3.
+The four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.4.
 
-Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices of the Full edition and to the SynthVoiceRu team for the Russian voices of Fixed Vanilla. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#krinik-oblivion-mod-pack-contents).
+Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#krinik-oblivion-mod-pack-contents).
 
 ## Rights holders and disclaimer
 
@@ -376,7 +376,7 @@ Thank you, and enjoy the game!
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
 
-[![Версия сборки 0.4.3](https://img.shields.io/badge/Версия_сборки-0.4.3-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
+[![Версия сборки 0.4.4](https://img.shields.io/badge/Версия_сборки-0.4.4-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
 [![Русский текст и озвучка 15 + 112](https://img.shields.io/badge/Русский_текст_и_озвучка-15_%2B_112-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 [![Английский текст и озвучка 14 + 104](https://img.shields.io/badge/Английский_текст_и_озвучка-14_%2B_104-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
@@ -407,17 +407,17 @@ Thank you, and enjoy the game!
 
 [Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.4/docs/releases/KrinikOblivionLauncher_0.5.4_Defender.txt)
 
-## Что нового в 0.4.3
+## Что нового в 0.4.4
 
-Русская озвучка полной сборки радикально доработана и получила полный липсинк. 43 271 реплика раньше звучала на английском языке, теперь персонажи произносят её по-русски. На русский язык вернулись описания четырёх навыков, названия айлейдских руин, рудных жил и плащей.
+Новая русская озвучка с полным липсинком теперь звучит и в «Исправленной ванили». Раньше 43 271 реплика звучала там на английском языке, теперь персонажи произносят её по-русски. В полной сборке эта озвучка появилась в версии 0.4.3. В «Исправленной ванили» теперь работает и Performance Fix 2.0.2: паузы при открытии карты и закрытии меню стали короче. С русским текстом герою в «Исправленной ванили» теперь можно дать русское имя.
 
 > **Перед установкой**
 >
-> Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.3 не проверена.
+> Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.4 не проверена.
 >
-> Чтобы перейти с 0.4.0, 0.4.1 или 0.4.2 сразу на 0.4.3, откройте лаунчер 0.5.4 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». С русской озвучкой лаунчер скачает около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
+> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.4, откройте лаунчер 0.5.4 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Если новой русской озвучки у вас ещё нет, лаунчер скачает около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.3.ru.md) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.3_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.4](docs/releases/launcher-0.5.4.md#русский)
+[Заметки к выпуску](docs/releases/0.4.4.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.4](docs/releases/launcher-0.5.4.md#русский)
 
 ## Два варианта сборки
 
@@ -435,7 +435,7 @@ Thank you, and enjoy the game!
 
 Язык текста и озвучку можно выбрать отдельно в обеих редакциях. Например, слушайте героев на английском, а меню, субтитры и дневник заданий читайте по-русски.
 
-В полной сборке жители Сиродила говорят по-русски голосами из озвучки 1С, знакомой по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть. В «Исправленной ванили» звучит озвучка SynthVoiceRu, в ней тоже голоса 1С.
+С русской озвучкой жители Сиродила говорят голосами 1С, знакомыми по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть.
 
 ## Что даёт полная сборка Krinik Oblivion Mod Pack
 
@@ -503,7 +503,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionHideUI | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. | 1.0.0 (1) | 22 дек, 21:01 |
 | KrinikOblivionTweaks | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. | 1.0.0 (10) | 22 дек, 18:36 |
 | KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (1) | 20 дек, 17:43 |
-| KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (3) | 22 дек, 15:52 |
+| KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (4) | 23 дек, 19:12 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
 | KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. | 1.0.0 (11) | 22 дек, 21:29 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
@@ -708,9 +708,9 @@ Thank you, and enjoy the game!
 
 ## Благодарности
 
-Для работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.3 не входят.
+Для работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.4 не входят.
 
-Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку полной сборки и команде SynthVoiceRu за русскую озвучку «Исправленной ванили». Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#состав-сборки-krinik-oblivion-mod-pack).
+Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#состав-сборки-krinik-oblivion-mod-pack).
 
 ## Правообладатели и отказ от ответственности
 
