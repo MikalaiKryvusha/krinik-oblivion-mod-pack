@@ -3,9 +3,9 @@ Local Microsoft Defender Antivirus scan / Локальная проверка З
 
 File / Файл              KrinikOblivionLauncher_0.5.2.exe
 Bytes / Байт             19889152
-SHA-256                  73b199aca35d9df6674f5f7ad3f6a53547fe7d8c5ffa246fc58e11640d594751
-Start / Начало (UTC)     2026-12-23 08:23:18Z
-End / Конец (UTC)        2026-12-23 08:23:19Z
+SHA-256                  218794081deb91b0fb29e679b4e7c693f3f2e61013e6d30db421c77eac1c71b1
+Start / Начало (UTC)     2026-12-23 08:31:27Z
+End / Конец (UTC)        2026-12-23 08:31:28Z
 Platform / Платформа     4.18.26110.10
 Engine / Движок          1.1.26110.10
 Signatures / Базы        1.467.120.0
