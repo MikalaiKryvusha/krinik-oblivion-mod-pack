@@ -14,6 +14,14 @@ namespace komp {
 using FormID = std::uint32_t;
 using UID = std::uint64_t;
 
+// One rule for every generated thing: its level comes from its parent and one
+// throw of 0 to 99, rounded up, at least 1, and stays. The hero is the parent
+// of a creature, the creature is the parent of its items (Unliminium 3.6, 6.1).
+constexpr unsigned childLevel(unsigned parent, unsigned face) {
+    const unsigned level = (parent * face + 79u) / 80u;
+    return level ? level : 1;
+}
+
 enum class Origin { direct, list };
 enum class Event { request, consume, repopulate };
 enum class Status { ready, invalid, busy, stale, pending, reconcile, capacity, overflow };
@@ -139,8 +147,7 @@ class EncounterManager {
                 return {e.status};
             }
             member.face = *face;
-            const auto roll = (d.parent * member.face + 79u) / 80u;
-            member.level = roll ? roll : 1;
+            member.level = childLevel(d.parent,member.face);
             if (member.level > 32767) {
                 e.status = Status::overflow;
                 return {e.status};

@@ -22,6 +22,7 @@ struct Item {
     std::vector<Effect> effects; // never apply carried item effects to the actor
     FormID enchantment;
     unsigned charge, durability, weaponKind, armorRating, ammoScore;
+    unsigned level{}; // its own, thrown at birth. 0: given directly, without steps
 };
 struct Package { FormID id; unsigned location, target, radius; };
 struct Faction { FormID id; int rank; };
@@ -173,7 +174,7 @@ class Population {
                 if (saved.bound != bound || saved.value >= bound) throw Refusal{Status::invalid};
                 return saved.value;
             };
-            auto resolve = [&](auto&& self,Slot slot,auto&& receive) -> void {
+            auto resolve = [&](auto&& self,Slot slot,unsigned level,bool nested,auto&& receive) -> void {
                 const auto it = data_.lists.find(slot.id);
                 if (it == data_.lists.end()) {
                     receive(slot);
@@ -183,7 +184,11 @@ class Population {
                 // The compiler verifies ascending order and the full
                 // all-below tier span. Never discard equal weighted rows.
                 const auto begin = list.choices.begin();
-                const unsigned tier = list.useMagicSkill ? mob.magic : mob.life.level;
+                unsigned tier = list.useMagicSkill ? mob.magic : level;
+                // An open row gives something. Tables of the game send the
+                // first step to a list that starts at level 3; an owner of
+                // level 15 never got there, a weak item of his does.
+                if (nested && begin!=list.choices.end()) tier=std::max(tier,begin->minimum);
                 const auto end = std::upper_bound(begin,list.choices.end(),tier,
                     [](unsigned level,const Choice& c){ return level<c.minimum; });
                 const auto first = list.allBelow || end==begin ? begin :
@@ -192,27 +197,34 @@ class Population {
                 for (unsigned i=0;i<slot.count;++i) {
                     if (list.none && draw(100)<list.none) continue;
                     if (end!=first)
-                        self(self,first[draw(static_cast<unsigned>(end-first))].value,receive);
+                        self(self,first[draw(static_cast<unsigned>(end-first))].value,level,true,receive);
                 }
             };
             auto collect = [&](const std::vector<Slot>& slots, std::vector<Item>& out) {
-                for (auto slot : slots) resolve(resolve,slot,[&](Slot leaf) {
-                    auto item = data_.items.at(leaf.id);
-                    if (item.ammoScore) {
-                        for (auto& old:out) {
-                            if (old.id!=leaf.id) continue;
-                            if (leaf.count>UINT32_MAX-old.count) throw Refusal{Status::overflow};
-                            old.count+=leaf.count;
-                            return;
+                for (auto slot : slots) {
+                    // One slot is one find, a bundle of arrows too. Its level
+                    // holds through every nested list.
+                    const unsigned level = data_.lists.contains(slot.id) ?
+                        childLevel(mob.life.level,draw(100)) : 0;
+                    resolve(resolve,slot,level,false,[&](Slot leaf) {
+                        auto item = data_.items.at(leaf.id);
+                        if (item.ammoScore) {
+                            for (auto& old:out) {
+                                if (old.id!=leaf.id) continue;
+                                if (leaf.count>UINT32_MAX-old.count) throw Refusal{Status::overflow};
+                                old.count+=leaf.count;
+                                return;
+                            }
                         }
-                    }
-                    item.count = leaf.count;
-                    out.push_back(std::move(item));
-                });
+                        item.count = leaf.count;
+                        item.level = level;
+                        out.push_back(std::move(item));
+                    });
+                }
             };
             collect(profile.items,mob.inventory);
             outfit(mob);
-            for (auto slot : profile.spells) resolve(resolve,slot,[&](Slot leaf) {
+            for (auto slot : profile.spells) resolve(resolve,slot,mob.life.level,false,[&](Slot leaf) {
                 auto& spell = data_.spells.at(leaf.id);
                 mob.spells.push_back(spell);
                 if (spell.kind == 4) {
