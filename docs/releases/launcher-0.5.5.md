@@ -14,7 +14,7 @@
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.5/KrinikOblivionLauncher_0.5.5.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.5.5"></a></p>
 
-`KrinikOblivionLauncher_0.5.5.exe` · SHA-256 `SHA256_OF_THE_RELEASED_FILE`
+`KrinikOblivionLauncher_0.5.5.exe` · SHA-256 `f40bdc15e0cba9df2af09ef2041bc8c1deef029749401280f0c8ec12047b1667`
 
 [Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.5/docs/releases/KrinikOblivionLauncher_0.5.5_Defender.txt)
 
@@ -33,7 +33,7 @@
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.5/KrinikOblivionLauncher_0.5.5.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.5.5"></a></p>
 
-`KrinikOblivionLauncher_0.5.5.exe` · SHA-256 `SHA256_OF_THE_RELEASED_FILE`
+`KrinikOblivionLauncher_0.5.5.exe` · SHA-256 `f40bdc15e0cba9df2af09ef2041bc8c1deef029749401280f0c8ec12047b1667`
 
 [Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.5/docs/releases/KrinikOblivionLauncher_0.5.5_Defender.txt)
 

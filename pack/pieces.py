@@ -223,6 +223,8 @@ def stage(export, out, version, notes, shelves):
     export, out, notes = Path(export).resolve(), Path(out).resolve(), Path(notes).resolve()
     tag, target = "v" + version, number("v" + version)
     notes_out = out.with_name(out.name + ".notes.md")
+    if target is not None and target[2] == 0:
+        raise ValueError(f"{version} is a full release, cumulative.py makes it, without a base")
     if target is None or export.name != "Krinik_Oblivion_Mod_Pack_" + version.replace(".", "_"):
         raise ValueError(f"The folder {export.name} is not the pack {version}")
     if out.exists() or notes_out.exists() or out.is_relative_to(export):
@@ -238,7 +240,8 @@ def stage(export, out, version, notes, shelves):
     loose = [e["path"] for e in files if e["path"] != "catalog.json" and e["path"] not in consumers]
     if loose:
         raise ValueError(f"Not in the catalogue: {loose[:3]}")
-    earlier = [t for t in sorted(shelves.releases, key=number) if number(t) < target]
+    # Only from the own series, back to its full X.Y.0: the releases before that one may be deleted.
+    earlier = [t for t in sorted(shelves.releases, key=number) if number(t)[:2] == target[:2] and number(t) < target]
     files, groups, big, small, sources = reuse(files, consumers, shelves, earlier)
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:

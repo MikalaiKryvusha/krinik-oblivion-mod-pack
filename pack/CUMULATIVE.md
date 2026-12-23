@@ -14,7 +14,7 @@ python -B -I -X utf8 pack/pieces.py needed
 - cumulative.json is the complete list of the version. `sources` says which files lie in which earlier release, for example `{"v0.4.0": [names], "v0.4.4": [names]}`. A file without a source lies in the release itself. The catalog always does.
 - The text of the release begins with `<!-- krinik-series: 3 game:<version> sha256:<game> -->`. A launcher that does not know the number 3 skips the release and offers its own update.
 - Before it offers the pack, the launcher compares every file with the release that holds it, by name, size and SHA-256. A source that is gone, a draft or incomplete means no offer, and the window names it.
-- Any version may be made this way, X.Y.0 too. A source is an earlier public pack release.
+- A source is an earlier public release of the same series, back to its X.Y.0. X.Y.0 itself is complete, holds all its files and has manifest.json, format 1, by `cumulative.py` without `--base`. So a new series needs nothing older, and every launcher can read its first release.
 - An archive of small files is taken again while half of it is in use by the same variants. A release is named only when it saves 16 MB or more.
 - **A release that others take files from must not be deleted, turned into a draft or changed.** `needed` lists who needs what. Run `check` right before a publication and after it.
 
