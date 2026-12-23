@@ -1,5 +1,5 @@
 // KrinikOblivionSmartSoulGems. OBSE64, Steam 1.512.105.0 only. The strength by the charge, 0.4.0, and by the Intelligence, 0.5.0,
-// is [NOT-TESTED in the game]
+// is [TESTED: 2026-12-23 · run t2, E10 to E12 · KUMM testcases/reports/2026-12-23_komp045_t2.md]
 //
 // A trapped soul first tops up partly filled soul gems of its catcher, the rest goes into empty ones. The altar, the
 // enchanting page and the recharge window then see the charge that really lies in the gem.
@@ -166,7 +166,8 @@ int intelligence() {
     return hero ? std::max((*reinterpret_cast<int (***)(void*, int)>(hero))[0x578 / 8](hero, 1), 0) : 0;
 }
 // What a full grand gem allows. The setting of the pack stands for 50, at 100 it is twice as much, 800 with Better Enchanting.
-// Away from 100 the natural logarithm flattens the curve on both sides, there is no end above.
+// Away from 100 the natural logarithm flattens the curve on both sides. This curve has no end, the charge of
+// the gem is the end: limitOf() below never gives more than 1600 for a grand one, reached at an Intelligence of about 420.
 float grandLimit(float setting, int mind) {
     const double away = 50 * std::log(1 + std::abs(mind - 100) / 50.0);
     return static_cast<float>(std::floor(setting * (mind < 100 ? 100 - away : 100 + away) / 50 + 0.5));

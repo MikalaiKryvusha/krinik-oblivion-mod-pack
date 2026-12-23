@@ -221,7 +221,23 @@ namespace
 		return title ? title : "";
 	}
 
+	// Every quest of the journal that isn't over, in the journal's order. One walk through the list, no search for places.
+	std::vector<RE::TESQuest*> CurrentQuests(RE::PlayerCharacter* a_player)
+	{
+		std::vector<RE::TESQuest*> quests;
+		std::size_t                entries = 0;
+		for (auto node = reinterpret_cast<const Node*>(&a_player->listQuestLog); node && entries < kMaxLog; node = node->next, ++entries) {
+			const auto quest = node->item ? ReadAt<RE::TESQuest*>(node->item, kStageItemQuest) : nullptr;
+			if (quest && quest->GetFormType() == RE::FormType::Quest && !(ReadAt<std::uint8_t>(quest, kQuestFlags) & kQuestCompleted) &&
+				std::ranges::find(quests, quest) == quests.end()) {
+				quests.push_back(quest);
+			}
+		}
+		return quests;
+	}
+
 	// Finding a quest's targets takes a while, so look at one quest at a time, ten times a second.
+	// Krinik: only for the faint markers of the other quests. The keys look when they are pressed.
 	void RefreshHudQuests(RE::PlayerCharacter* a_player)
 	{
 		static REL::Relocation<BuildTargets_t*> build{ kBuildQuestTargets };
@@ -234,13 +250,7 @@ namespace
 		last = now;
 
 		std::vector<HudQuest> current;
-		std::size_t           entries = 0;
-		for (auto node = reinterpret_cast<const Node*>(&a_player->listQuestLog); node && entries < kMaxLog; node = node->next, ++entries) {
-			const auto quest = node->item ? ReadAt<RE::TESQuest*>(node->item, kStageItemQuest) : nullptr;
-			if (!quest || quest->GetFormType() != RE::FormType::Quest || (ReadAt<std::uint8_t>(quest, kQuestFlags) & kQuestCompleted) ||
-				std::ranges::find(current, quest, &HudQuest::quest) != current.end()) {
-				continue;
-			}
+		for (const auto quest : CurrentQuests(a_player)) {
 			const auto known = std::ranges::find(hudQuests, quest, &HudQuest::quest);
 			current.push_back(known != hudQuests.end() ? *known : HudQuest{ quest, {} });
 		}
@@ -275,21 +285,29 @@ namespace
 	std::string LatestLogText(RE::TESQuest* a_quest);
 
 	// Track the next or previous quest that has a marker.
+	// Krinik: found now, at the press of the key, from the tracked quest on until one has a place. The original kept a list ready
+	// for this moment and asked the game for the places of one quest ten times a second, up to 17 ms at once.
 	void SwitchQuest(RE::PlayerCharacter* a_player, int a_step)
 	{
-		std::vector<RE::TESQuest*> choices;
-		for (const auto& item : hudQuests) {
-			if (!item.targets.empty()) {
-				choices.push_back(item.quest);
-			}
+		static REL::Relocation<BuildTargets_t*> build{ kBuildQuestTargets };
+		const auto                              start = std::chrono::steady_clock::now();
+		const auto                              quests = CurrentQuests(a_player);
+		const auto                              size = static_cast<int>(quests.size());
+		const auto                              it = std::ranges::find(quests, a_player->activeQuest);
+		const auto                              from = it != quests.end() ? static_cast<int>(it - quests.begin()) : (a_step > 0 ? -1 : size);
+		RE::TESQuest*                           quest = nullptr;
+		int                                     asked = 0;
+		while (!quest && asked < size) {
+			++asked;
+			const auto candidate = quests[((from + asked * a_step) % size + size) % size];
+			build(candidate, &hudScratch);
+			quest = hudScratch.item ? candidate : nullptr;
 		}
-		if (choices.empty()) {
+		const auto took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+		if (!quest) {
+			REX::INFO("key pressed; none of {} quests has a marker, {:.1f} ms", size, took);
 			return;
 		}
-		const auto size = static_cast<int>(choices.size());
-		const auto it = std::ranges::find(choices, a_player->activeQuest);
-		const auto at = it != choices.end() ? static_cast<int>(it - choices.begin()) + a_step : (a_step > 0 ? 0 : size - 1);
-		const auto quest = choices[(at + size) % size];
 
 		static REL::Relocation<void(RE::PlayerCharacter*, const void*)>            setActive{ kSetActiveQuest };
 		static REL::Relocation<bool(const char*, float, const void*, const void*)> showMessage{ kShowMessage };
@@ -303,7 +321,7 @@ namespace
 			showMessage(title, 2.0f, nullptr, nullptr);
 		}
 		const auto id = ReadAt<const char*>(quest, offsetof(RE::TESQuest, formEditorID));
-		REX::INFO("key pressed; active quest is now {}", id ? id : "?");
+		REX::INFO("key pressed; active quest is now {}, {} of {} quests asked in {:.1f} ms", id ? id : "?", asked, size, took);
 	}
 
 	void CheckKeys(RE::PlayerCharacter* a_player)
@@ -337,17 +355,17 @@ namespace
 	void* CollectHudTargets(RE::PlayerCharacter* a_player)
 	{
 		static REL::Relocation<GetTargets_t*> original{ kGetQuestTargets };
-		const bool                            keys = Settings::nextQuestKey || Settings::previousQuestKey;
-		if (a_player && (keys || Settings::compassOtherQuests)) {
+		if (a_player && Settings::compassOtherQuests) {
 			RefreshHudQuests(a_player);
 		}
-		if (a_player && keys) {
+		if (a_player && (Settings::nextQuestKey || Settings::previousQuestKey)) {
 			CheckKeys(a_player);
 		}
 		const auto asked = std::chrono::steady_clock::now();
 		const auto own = original(a_player);
 		gameTook = std::chrono::steady_clock::now() - asked;
-		if (!a_player) {
+		// Krinik: with both settings off nobody reads the names and the list stays the game's own, so nothing is gathered.
+		if (!a_player || (!Settings::compassNames && !Settings::compassOtherQuests)) {
 			return own;
 		}
 

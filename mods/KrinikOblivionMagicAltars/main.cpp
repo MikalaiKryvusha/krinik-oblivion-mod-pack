@@ -1,10 +1,11 @@
-// KrinikOblivionMagicAltars. OBSE64, Steam 1.512.105.0 only. [NOT-TESTED in the game]
+// KrinikOblivionMagicAltars. OBSE64, Steam 1.512.105.0 only. [TESTED: 2026-12-24 · runs t1 to t3 · KUMM testcases/reports/2026-12-23_komp045_t2.md]
 //
 // The Intelligence of the hero decides what the two altars can do and what they cost.
 // - Spells: strength, area and duration of an effect go as far as the settings of the game say for a hero of 50. Up to 100
 //   the limits follow the Intelligence in a straight line, 60 at 30, 100 at 50, 200 at 100. Above 100 they grow slower and
 //   slower and never stop.
-// - The fee of both altars falls from 50 to 100 and stays at 10 gold from there on. Below 50 it is the fee of the game.
+// - The fee of both altars falls from 50 to 100 and stays at 10 gold from there on. Below 50 it is the fee of the game, but
+//   never less than 10.
 // The limit of an enchantment belongs to KrinikOblivionSmartSoulGems, which owns the two places that read it. The shop that
 // sells finished spells reads the same setting as the altar of spells, its prices stay as they are.
 //
@@ -14,12 +15,12 @@
 // Nothing runs outside the two menus: no tick, no hook of a function, no setting of the game is written, the save knows
 // nothing of it. When one of the places is not the known code, nothing is changed at all.
 //
-// - Staves, 0.2.0, [NOT-TESTED in the game]. The game knows how to enchant one: the page of an effect offers every range for a thing of its
+// - Staves, 0.2.0, [TESTED: 2026-12-24 · run t3 · KUMM testcases/reports/2026-12-24_komp045_t3.md]. The game knows how to enchant one: the page of an effect offers every range for a thing of its
 //   kind, the words follow, a cast works as with the staves of the game. One line spoils it. The altar notes every weapon as «struck with»,
 //   and the game takes such an enchantment off a staff at the next load. The altar and the sigil stone now note what the thing itself says.
 //   The range starts at the target, as on every staff of the game, and the button for it is shown. A staff takes what can be cast at
 //   somebody, from the list for spells too: 12 effects of the game's own staves are not in the list for weapons.
-// - Constant effects, 0.3.0, [NOT-TESTED in the game]. Armour and jewellery have a price of their own: points times the price of a point, a
+// - Constant effects, 0.3.0, [TESTED: 2026-12-23 · run t2, E11]. Armour and jewellery have a price of their own: points times the price of a point, a
 //   number of the effect. Seen on 23 December 2026, Fortify Attribute on a ring asked for 6100 gold at 100. The page of the effect and the
 //   sum of the altar now go through the same rule as every other work.
 #define WIN32_LEAN_AND_MEAN
