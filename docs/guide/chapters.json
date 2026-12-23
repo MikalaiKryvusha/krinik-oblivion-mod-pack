@@ -153,7 +153,7 @@
           {
             "title": "Как установить сборку",
             "steps": [
-              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.2.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.2/KrinikOblivionLauncher_0.5.2.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
+              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.3.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
               "Запустите файл, и лаунчер сам найдёт Oblivion Remastered на компьютере.",
               "Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.",
               "Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.",
@@ -208,10 +208,6 @@
             "body": "Возьмите оружие в руки и выберите яд в инвентаре или на панели быстрого доступа. Герой нанесёт его сразу, без лишних вопросов."
           },
           {
-            "title": "Как копить заряд в камнях душ",
-            "body": "Ловите души заклинанием или оружием, как обычно. Новая душа пополнит начатый камень, а когда он заполнится, остаток перейдёт в следующий. Души людей принимает только чёрный камень душ.\nКогда вы заряжаете оружие, герой берёт из камня столько заряда, сколько оружию не хватает. Остальной заряд хранится в камне, и окно зарядки показывает его числом, например «Заряд: 450/1600».\nВзятый заряд уменьшает вместимость камня. Камень, у которого вместимости не осталось, рассыпается. Звезда Азуры служит вечно."
-          },
-          {
             "title": "Меткий выстрел",
             "body": "Цельтесь в голову. Такое попадание наносит двойной урон, прицел на мгновение краснеет, а стрела остаётся в голове противника. Её можно забрать с тела. Если противник не видел героя, к двойному урону добавится множитель скрытной атаки."
           },
@@ -245,7 +241,7 @@
           },
           {
             "title": "Как настроить сложность",
-            "body": "Откройте «Настройки», перейдите на вкладку «Игровой процесс» и передвиньте шкалу «Сложность». В середине урон обычный. Правее середины враги бьют сильнее, а удары героя слабеют, левее всё наоборот. На отметке 50 урон меняется вдвое, на отметке 100 вчетверо. Чтобы сохранить значение, нажмите «Применить изменения».\nПрежняя ступень сложности сама займёт своё место на шкале. Шкалу можно двигать в любой момент игры, даже посреди боя."
+            "body": "Откройте «Настройки», перейдите на вкладку «Игровой процесс» и передвиньте шкалу «Сложность». В середине урон обычный. Правее середины враги бьют сильнее, а удары героя слабеют, левее всё наоборот. На отметке 50 урон меняется вдвое, на отметке 100 вчетверо. Чтобы сохранить значение, нажмите «Применить изменения».\nОдна шкала задаёт и урон героя, и урон по герою. Если вы обновили сборку, шкала стоит на прежней ступени урона героя. Шкалу можно двигать в любой момент игры, даже посреди боя."
           },
           {
             "caption": "Каждые 50 делений меняют урон вдвое.",
@@ -365,7 +361,7 @@
               ],
               [
                 "Лаунчер не предлагает сборку для вашей копии игры",
-                "Проверьте версию игры: сборка рассчитана на Oblivion Remastered версии 1.512.105.0 (билд 237883)."
+                "Проверьте версию игры: сборка рассчитана на Oblivion Remastered версии 1.512.105.0 (билд 237883). На другой версии игры шкала «Сложность» не работает."
               ],
               [
                 "Игра запущена, и лаунчер не начинает установку",
@@ -511,6 +507,10 @@
             "1.0.0 (3)",
             "22 дек, 15:52"
           ],
+          "KrinikOblivionDialogueNames": [
+            "1.0.0 (1)",
+            "23 дек, 16:06"
+          ],
           "KrinikOblivionGraphics": [
             "1.0.0 (11)",
             "22 дек, 21:29"
@@ -526,10 +526,6 @@
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 дек, 18:33"
-          ],
-          "KrinikOblivionSmartSoulGems": [
-            "0.3.1 (1)",
-            "23 дек, 11:01"
           ],
           "KrinikOblivionCombat": [
             "1.0.0 (4)",
@@ -622,7 +618,7 @@
           {
             "title": "How to install the pack",
             "steps": [
-              "Download the launcher, [KrinikOblivionLauncher_0.5.2.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.2/KrinikOblivionLauncher_0.5.2.exe). It is best to put it in the game folder, but it runs from any other folder too.",
+              "Download the launcher, [KrinikOblivionLauncher_0.5.3.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.3/KrinikOblivionLauncher_0.5.3.exe). It is best to put it in the game folder, but it runs from any other folder too.",
               "Run the file, and the launcher finds Oblivion Remastered on your computer by itself.",
               "Click “Install mod pack”. Choose the edition, text language and voices.",
               "Check the download size and required disk space. Confirm the installation and wait for it to finish.",
@@ -677,10 +673,6 @@
             "body": "Equip a weapon and select a poison in your inventory or on the quick-access bar. Your character applies it at once, no questions asked."
           },
           {
-            "title": "Building up charge in soul gems",
-            "body": "Trap souls with a spell or a weapon as usual. A new soul tops up the gem you have started, and once that gem is full, the rest flows into the next one. Only a black soul gem accepts the souls of people.\nWhen you recharge a weapon, your character takes only as much charge as the weapon lacks. The rest stays in the gem, and the recharge window shows it as a number, for example “Charge: 450/1600”.\nEvery charge you take reduces the capacity of the gem. A gem with no capacity left crumbles. Azura's Star lasts forever."
-          },
-          {
             "title": "Head shots",
             "body": "Aim for the head. Such a hit deals double damage, the crosshair turns red for a moment, and the arrow stays in your enemy's head. You can take it back from the body. If your enemy has not seen you, the sneak attack bonus applies on top."
           },
@@ -714,7 +706,7 @@
           },
           {
             "title": "Setting the difficulty",
-            "body": "Open Settings, go to the Gameplay tab and move the Difficulty slider. In the middle damage is normal. To the right enemies hit harder and your own blows get weaker, to the left it is the other way round. At 50 damage changes twofold, at 100 fourfold. Apply the changes to keep the value.\nYour present difficulty step finds its place on the slider by itself. You can move the slider at any moment, even in the middle of a fight."
+            "body": "Open Settings, go to the Gameplay tab and move the Difficulty slider. In the middle damage is normal. To the right enemies hit harder and your own blows get weaker, to the left it is the other way round. At 50 damage changes twofold, at 100 fourfold. Apply the changes to keep the value.\nOne slider sets both the damage you deal and the damage you take. After an update it starts at your step for damage dealt. You can move the slider at any moment, even in the middle of a fight."
           },
           {
             "caption": "Every 50 points change damage twofold.",
@@ -834,7 +826,7 @@
               ],
               [
                 "The launcher offers no pack for your copy of the game",
-                "Check your game version: the pack is made for Oblivion Remastered version 1.512.105.0 (build 237883)."
+                "Check your game version: the pack is made for Oblivion Remastered version 1.512.105.0 (build 237883). On another version of the game the Difficulty slider does not work."
               ],
               [
                 "The game is running and the launcher does not start the installation",
@@ -980,6 +972,10 @@
             "1.0.0 (3)",
             "22 Dec, 15:52"
           ],
+          "KrinikOblivionDialogueNames": [
+            "1.0.0 (1)",
+            "23 Dec, 16:06"
+          ],
           "KrinikOblivionGraphics": [
             "1.0.0 (11)",
             "22 Dec, 21:29"
@@ -995,10 +991,6 @@
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 Dec, 18:33"
-          ],
-          "KrinikOblivionSmartSoulGems": [
-            "0.3.1 (1)",
-            "23 Dec, 11:01"
           ],
           "KrinikOblivionCombat": [
             "1.0.0 (4)",

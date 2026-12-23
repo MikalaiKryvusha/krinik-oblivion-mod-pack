@@ -180,6 +180,16 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikobliviondialoguenames",
+    "name": "KrinikOblivionDialogueNames",
+    "category": "Interface and camera",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDialogueNames",
+    "ru": "В разговоре имя собеседника написано прямо на картинке, без тёмной подложки.",
+    "en": "In conversations, the speaker's name is written right on the picture, with no dark plate behind it.",
+    "author": "Krinik"
+  },
+  {
     "id": "479",
     "name": "Additional Map Markers",
     "category": "Maps and travel",
@@ -637,16 +647,6 @@
     "en": "Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionAutoConfirmPoison",
     "ruOnly": false,
-    "author": "Krinik"
-  },
-  {
-    "id": "krinikoblivionsmartsoulgems",
-    "name": "KrinikOblivionSmartSoulGems",
-    "category": "Combat and equipment",
-    "ruOnly": false,
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionSmartSoulGems",
-    "ru": "Камни душ накапливают заряд: новая душа пополняет начатый камень, а остаток переходит в следующий. Оружие берёт из камня только недостающий заряд.",
-    "en": "Soul gems build up charge: a new soul tops up the gem you have started, and the rest flows into the next one. A weapon takes only the charge it lacks.",
     "author": "Krinik"
   },
   {
