@@ -12,6 +12,13 @@
 // The game already contains the matching FString constructor for UTF-8, with
 // the same arguments. This library points that one call at it. No hook, no
 // tick, no allocation. ASCII names give the same string through both.
+//
+// The second repair, KUMM bug 280. [NOT-TESTED in the game, TESTED on its code: 2026-12-23 · KUMM testcases/tools/komp_names205.py and komp_font280.py]
+// The Oblivion core still lays out the text of its menus with the fonts of 2006, a table of 256 glyphs of 0x38 bytes. At 21 places it
+// reads the character with its sign (movsx), so every Russian letter, 0x80 and up in UTF-8, takes its glyph from up to 7 KB in front of the
+// table. Mostly that is a wrong width. When nothing lies there the game is gone: exe+0x68e3bd1, twice on our machine, once live before Nikolai.
+// One byte makes each of them movzx. Nexus 5884 (DerHeimataerde) found the class and repairs 20 places, by a search for the
+// command that follows at once. The 21st, 0x68e1d6d, has another command in between.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <cstdint>
@@ -56,20 +63,53 @@ bool install(Byte* image) {
     VirtualProtect(image + convertCall, 5, before, &ignored);
     return true;
 }
+
+constexpr U glyphs[] = {
+    0x68dd7cd, 0x68deb3d, 0x68df54a, 0x68dff88, 0x68e0068, 0x68e0355, 0x68e1659,
+    0x68e1710, 0x68e17c9, 0x68e1885, 0x68e1aa9, 0x68e1b60, 0x68e1c19, 0x68e1cd5,
+    0x68e1d6d, 0x68e2573, 0x68e3bc5, 0x68e3d00, 0x68e3e98, 0x68e44bb, 0x68e4704};
+constexpr U around = 24;                             // bytes checked at each place, the use of the character lies in them
+constexpr Byte withSign = 0xbe, withoutSign = 0xb6;  // the third byte of movsx and of movzx
+
+// All 21 places or none. A place that is repaired already is accepted: a second call finds its own work, and 5884 may have been here first.
+// One byte is written at a time, the thread that reads the command sees the old one or the new one.
+bool letters(Byte* image) {
+    U value = 2166136261u;
+    for (U place : glyphs) {
+        Byte code[around];
+        std::memcpy(code, image + place, sizeof code);
+        if (code[2] == withoutSign) code[2] = withSign;
+        for (Byte byte : code) value = (value ^ byte) * 16777619u;
+    }
+    if (value != 0xd5c2d1ba) return false;
+    for (U place : glyphs) {
+        Byte* byte = image + place + 2;
+        if (*byte == withoutSign) continue;
+        DWORD before{}, ignored{};
+        if (!VirtualProtect(byte, 1, PAGE_EXECUTE_READWRITE, &before)) return false;
+        *byte = withoutSign;
+        VirtualProtect(byte, 1, before, &ignored);
+        FlushInstructionCache(GetCurrentProcess(), byte, 1);
+    }
+    return true;
+}
+
+// Our game and no other: Steam 1.512.105.0.
+Byte* game() {
+    auto image = reinterpret_cast<Byte*>(GetModuleHandleW(nullptr));
+    const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(image +
+        reinterpret_cast<const IMAGE_DOS_HEADER*>(image)->e_lfanew);
+    return nt->FileHeader.TimeDateStamp == 0xf19077a4 && nt->OptionalHeader.SizeOfImage == 0x9e1e000 ? image : nullptr;
+}
 }
 
 #ifdef KOMP_FIXTURE
 // The fixture accepts a private copy of the game image only.
 extern "C" __declspec(dllexport) bool testCopy(Byte* image) { return install(image); }
+extern "C" __declspec(dllexport) bool testLetters(Byte* image) { return letters(image); }
 #endif
 
-// A lua_CFunction. The number it returns says how many values on top of the stack are its results, and the top value is the
+// Two lua_CFunctions. The number one returns says how many values on top of the stack are its results, and the top value is the
 // caller's own argument. So success gives the argument back and failure gives nothing, without a single call into Lua.
-extern "C" __declspec(dllexport) int repair(void*) {
-    auto image = reinterpret_cast<Byte*>(GetModuleHandleW(nullptr));
-    const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(image +
-        reinterpret_cast<const IMAGE_DOS_HEADER*>(image)->e_lfanew);
-    if (nt->FileHeader.TimeDateStamp != 0xf19077a4 ||
-        nt->OptionalHeader.SizeOfImage != 0x9e1e000) return 0;
-    return install(image) ? 1 : 0;
-}
+extern "C" __declspec(dllexport) int repair(void*) { auto image = game(); return image && install(image); }
+extern "C" __declspec(dllexport) int glyph(void*) { auto image = game(); return image && letters(image); }
