@@ -1,7 +1,7 @@
 -- Reflections in the water by hardware rays, a row of the Graphics page, off by default. KUMM plan 143.
 -- The game takes the reflection from the finished picture. What the bow covers or what lies beyond the edge of the screen
 -- is missing in the water. With the option on, rays look for it in the world itself and the picture is not used.
--- Numbers and the way to them: researches/132_instances.md, «water by hardware rays». [NOT-TESTED in the game]
+-- Numbers and the way to them: researches/132_instances.md, «water by hardware rays». [TESTED: 2026-12-23 · KUMM testcases/reports/2026-12-23_komp_water_switch.md]
 local M = {}
 -- The game keeps the choice under this name among its saved settings. The engine does not know it.
 M.key = "KrinikOblivionGraphics.WaterRays"

@@ -139,8 +139,14 @@ local function follow(chosen)
     end
 end
 -- The switch of the water among the rows with fixed choices, known by the command of its first choice.
+local unread=false -- one line in the log is enough
 local function isWater(w)
-    local ok,command=pcall(function() return w:GetSettingRow().StepProperties.Steps[1].Command.ConsoleCommand:ToString() end)
+    -- The elements of an array inside a returned struct come wrapped, without get() every field is nil.
+    local ok,command=pcall(function() return w:GetSettingRow().StepProperties.Steps[1]:get().Command.ConsoleCommand:ToString() end)
+    if not ok and not unread then
+        unread=true
+        print("[KrinikOblivionGraphics] a row of the page cannot be read: "..tostring(command).."\n")
+    end
     return ok and command:sub(1,#water.key)==water.key
 end
 -- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
