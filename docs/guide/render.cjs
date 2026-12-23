@@ -86,7 +86,7 @@ function sectionHtml(section) {
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
   } else if (section.image) {
-    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : /\/stealth_sheet_/.test(section.image) ? ' class="chart sheet"' : /\/(stealth|difficulty)_/.test(section.image) ? ' class="chart"' : ''
+    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : /\/stealth_sheet_/.test(section.image) ? ' class="chart sheet"' : /\/(magic_sheet|staves)_/.test(section.image) ? ' class="chart half"' : /\/(stealth|difficulty)_/.test(section.image) ? ' class="chart"' : ''
     html += '<figure' + figureClass + '><img src="' + imageData(section.image) + '" alt="' + escapeHtml(section.caption || section.title || '') + '">'
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
@@ -163,6 +163,8 @@ figure img {display: block; max-width: 100%; width: auto; height: auto; max-heig
 .feedback-window img {max-height: 105mm;}
 /* A chart brings its own card and frame, three of them fit on a page. */
 .chart img {max-height: 68mm; border: 0;}
+/* Two of them share a page. */
+.chart.half img {max-height: 112mm;}
 .sheet img {max-height: 184mm;}
 figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: center;}
 

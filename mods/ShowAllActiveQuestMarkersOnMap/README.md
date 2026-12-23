@@ -5,10 +5,12 @@ A mod for Oblivion Remastered (Steam, 1.512.105). It shows map markers for every
 To just play with the mod, download it from [Nexus Mods](https://www.nexusmods.com/oblivionremastered/mods/5886). This page is the source code.
 
 ## Changed for Krinik Oblivion Mod Pack
-This folder holds version 0.9.4 by SmcBoyardee, commit 1326e35 of the [original repository](https://github.com/SmcBoyardee/ShowAllActiveQuestMarkersOnMap), with three changes of 23 December 2026 by Krinik:
+This folder holds version 0.9.4 by SmcBoyardee, commit 1326e35 of the [original repository](https://github.com/SmcBoyardee/ShowAllActiveQuestMarkersOnMap), with three changes of 23 and 24 December 2026 by Krinik:
 - In a Russian game the objective is the end of the Russian journal entry, whole sentences of it. The short objectives of the original are English. In an English game they stay.
 - `OtherQuests` is 0 by default, the compass shows the tracked quest only.
-- Once a minute the log says how long the work for the compass takes.
+- Once a minute the log says how long the work for the compass takes, apart from the search of the game itself.
+
+The pack also ships its own `ShowAllActiveQuestMarkersOnMap.ini`. One value there differs from the table below: `QuestNames` is 0, because the name beside the compass costs 0.2 ms in every frame. The markers and names on the map stay on.
 
 The library `lib/commonlibob64` is not copied here: commit 3e5ee4f of [CommonLibOB64](https://github.com/libxse/commonlibob64).
 

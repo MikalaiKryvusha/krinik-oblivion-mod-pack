@@ -85,8 +85,8 @@
     "category": "Interface and camera",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
-    "ru": "Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает и смазывается, ошибку нашёл viktor2097.",
-    "en": "The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind shimmer and smear less, a fault found by viktor2097.",
+    "ru": "Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097.",
+    "en": "The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders.",
     "author": "Krinik"
   },
   {
@@ -271,7 +271,7 @@
   },
   {
     "id": "1119",
-    "name": "Auto Local Map",
+    "name": "Auto Local Map · Krinik Modified",
     "category": "Maps and travel",
     "ru": "В городе и в доме карта открывается местным планом с героем в центре.",
     "en": "In a town or indoors, the map opens on a local plan centered on your character.",
@@ -281,7 +281,7 @@
   },
   {
     "id": "1212",
-    "name": "M To Close Map",
+    "name": "M To Close Map · Krinik Modified",
     "category": "Maps and travel",
     "ru": "Повторное нажатие M закрывает карту и возвращает в игру.",
     "en": "Press M again to close the map and get back to the game.",
@@ -351,13 +351,13 @@
   },
   {
     "id": "5886",
-    "name": "Show All Active Quest Markers on Map",
+    "name": "Show All Active Quest Markers on Map · Krinik Modified",
     "category": "Maps and travel",
-    "ru": "На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название и цель, и щёлкните по ней, чтобы выбрать задание. Клавиши ] и [ переключают задания во время игры.",
-    "en": "The map marks every quest you are on. Point at a marker to see the quest and its goal, and click it to track that quest. The ] and [ keys switch quests while you play.",
+    "ru": "На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название.",
+    "en": "The map marks every quest you are on. Point at a marker to see the quest.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5886",
     "ruOnly": false,
-    "author": "SmcBoyardee, Russian goals by Krinik"
+    "author": "SmcBoyardee"
   },
   {
     "id": "krinikobliviongraphics",
@@ -573,8 +573,8 @@
     "id": "5229",
     "name": "Nirnroot Glow Fix",
     "category": "World visuals",
-    "ru": "Корень Нирна светится и пульсирует в такт своему гудению.",
-    "en": "Nirnroot glows and pulses in time with its hum.",
+    "ru": "Корень Нирна светится в темноте, и большой у воды, и маленький в горшке.",
+    "en": "Nirnroot glows in the dark, both the large one by the water and the small one in a pot.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5229",
     "ruOnly": false,
     "author": "electionis"
@@ -933,31 +933,31 @@
     "id": "4433",
     "name": "Stop combat guard fix",
     "category": "Combat and equipment",
-    "ru": "Стражник, который согласился прекратить бой, возвращается к своим делам.",
-    "en": "A guard who has agreed to stop fighting goes back to his duties.",
+    "ru": "Стражник, который согласился прекратить бой, возвращается к своим делам, если штраф героя меньше 500 золотых.",
+    "en": "A guard who has agreed to stop fighting goes back to his duties, as long as your bounty is under 500 gold.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4433",
     "ruOnly": false,
     "author": "hexaae"
   },
   {
     "id": "5759",
-    "name": "Shield Spell Durability Bug Fix",
+    "name": "Shield Spell Durability Bug Fix · Krinik Modified",
     "category": "Combat and equipment",
-    "ru": "Доспехи изнашиваются с прежней скоростью, когда на герое действует эффект «Щит».",
+    "ru": "Доспехи изнашиваются с обычной скоростью, когда на герое действует эффект «Щит».",
     "en": "Your armor wears at its normal rate while a Shield effect is active.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5759",
     "ruOnly": false,
-    "author": "ArcaneUniversityDropout, adapted by Krinik"
+    "author": "ArcaneUniversityDropout"
   },
   {
     "id": "2195",
-    "name": "Dungeon Detection Fix",
+    "name": "Dungeon Detection Fix · Krinik Modified",
     "category": "Combat and equipment",
-    "ru": "Шум боя привлекает только тех врагов, которые рядом. Остальное подземелье о герое не знает.",
-    "en": "The noise of a fight draws only the enemies nearby. The rest of the dungeon stays unaware of you.",
+    "ru": "Раньше шум боя созывал врагов с 57 метров, теперь его слышно в 14 метрах от героя.",
+    "en": "The noise of a fight used to call enemies from 57 meters away. Now it carries 14 meters.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2195",
     "ruOnly": false,
-    "author": "PolishNoble, adapted by Krinik"
+    "author": "PolishNoble"
   },
   {
     "id": "2445",
@@ -1113,8 +1113,8 @@
     "id": "krinikoblivionsmartsoulgems",
     "name": "KrinikOblivionSmartSoulGems",
     "category": "Skills and gathering",
-    "ru": "Пойманная душа доливается в неполный камень, пока он не заполнится. Меню показывает точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает.",
-    "en": "A trapped soul tops up a partly filled gem until it is full. The menu shows the exact charge, for example 450/1600. A gem holds less after it has given charge away.",
+    "ru": "Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает.",
+    "en": "A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionSmartSoulGems",
     "ruOnly": false,
     "author": "Krinik"
@@ -1131,13 +1131,13 @@
   },
   {
     "id": "5842",
-    "name": "ReAjusted-Unenchanted Staves",
+    "name": "ReAjusted-Unenchanted Staves · Krinik Modified",
     "category": "Skills and gathering",
-    "ru": "Тринадцать пустых посохов ждут ваших чар. Их продаёт Риндир в Имперском городе, а самые удачливые находят их в сундуках подземелий и у погибших магов.",
-    "en": "Thirteen blank staves await your enchantments. Rindir sells them in the Imperial City, and lucky heroes find them in dungeon chests and on dead mages.",
+    "ru": "Тринадцать пустых посохов ждут ваших чар. Ищите их в сундуках подземелий и у погибших магов.",
+    "en": "Thirteen blank staves await your enchantments. Look for them in dungeon chests and on dead mages.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5842",
     "ruOnly": false,
-    "author": "RobertX13forNexus, names and loot by Krinik"
+    "author": "RobertX13forNexus"
   },
   {
     "id": "krinikoblivionchameleon",
@@ -1436,8 +1436,8 @@
     "id": "5720",
     "name": "IC Arboretum Echo Fix",
     "category": "Fixes and mod support",
-    "ru": "В Дендрарии Имперского города голоса звучат так, как им положено на открытом воздухе.",
-    "en": "Voices in the Arboretum of the Imperial City sound the way they should in the open air.",
+    "ru": "Исправляет эхо голосов в Дендрарии Имперского города.",
+    "en": "Fixes the echo of voices in the Arboretum of the Imperial City.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5720",
     "ruOnly": false,
     "author": "electionis"
@@ -1446,8 +1446,8 @@
     "id": "5728",
     "name": "Nenalata Ruin Muffle Fix",
     "category": "Fixes and mod support",
-    "ru": "В финале задания «Тайны айлейдов» голос Умбакано слышен отчётливо.",
-    "en": "Umbacano's voice is clear in the finale of “Secrets of the Ayleids”.",
+    "ru": "Исправляет приглушённый голос Умбакано в финале задания «Тайны айлейдов».",
+    "en": "Fixes Umbacano's muffled voice in the finale of “Secrets of the Ayleids”.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5728",
     "ruOnly": false,
     "author": "electionis"
@@ -1456,8 +1456,8 @@
     "id": "5689",
     "name": "Anvil Lighthouse Fire SFX Fix",
     "category": "Fixes and mod support",
-    "ru": "Огонь маяка в Анвиле слышен рядом с пламенем, у подножия башни тихо.",
-    "en": "You hear the fire of the Anvil lighthouse up by the flame, and it is quiet at the foot of the tower.",
+    "ru": "Убавляет гул огня на маяке Анвила на 20 дБ.",
+    "en": "Turns the roar of the fire on the Anvil lighthouse down by 20 dB.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5689",
     "ruOnly": false,
     "author": "electionis"
@@ -1466,8 +1466,8 @@
     "id": "5891",
     "name": "Gas Trap Bug Fix",
     "category": "Fixes and mod support",
-    "ru": "Газ ранит героя только рядом с ловушкой, из которой он идёт.",
-    "en": "Gas hurts you only near the trap it comes from.",
+    "ru": "В айлейдских руинах газ ранит героя, только пока герой ближе девяти метров к ловушке.",
+    "en": "In Ayleid ruins, gas hurts you only while you are within nine meters of the trap.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5891",
     "ruOnly": false,
     "author": "Belthan"
@@ -1486,8 +1486,8 @@
     "id": "4957",
     "name": "Unique Container Sound",
     "category": "Fixes and mod support",
-    "ru": "Сундук, бочка и мешок открываются и закрываются каждый со своим звуком.",
-    "en": "Chests, barrels and sacks each open and close with a sound of their own.",
+    "ru": "Добавляет сундукам, бочкам и мешкам собственные звуки, когда герой их открывает и закрывает.",
+    "en": "Gives chests, barrels and sacks sounds of their own when you open and close them.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4957",
     "ruOnly": false,
     "author": "electionis"
@@ -1496,8 +1496,8 @@
     "id": "5884",
     "name": "Remastered Stability Fixes",
     "category": "Fixes and mod support",
-    "ru": "Игра реже вылетает и реже зависает после загрузки сохранения.",
-    "en": "Fewer crashes, and fewer freezes after loading a save.",
+    "ru": "Защищает игру от нескольких известных вылетов и от зависания после загрузки сохранения.",
+    "en": "Guards the game against several known crashes and against a freeze after loading a save.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5884",
     "ruOnly": false,
     "author": "DerHeimataerde"
@@ -1506,8 +1506,8 @@
     "id": "5874",
     "name": "Welkynd and Varla Stone Use Sound",
     "category": "Fixes and mod support",
-    "ru": "Велкиндские камни и камни Варла звучат, когда герой использует их силу.",
-    "en": "Welkynd and Varla Stones sound again when you use their power.",
+    "ru": "Возвращает звук камням Велкинд и Варла, когда герой использует их силу.",
+    "en": "Gives Welkynd and Varla stones their sound back when you use their power.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5874",
     "ruOnly": false,
     "author": "ArcaneUniversityDropout"
