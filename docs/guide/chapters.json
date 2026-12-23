@@ -1,5 +1,5 @@
 {
-  "version": "0.4.3",
+  "version": "0.4.4",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -117,7 +117,7 @@
           },
           {
             "title": "Текст и озвучка",
-            "body": "Язык текста и озвучку можно выбрать отдельно в обеих редакциях. Например, слушайте героев на английском, а меню, субтитры и дневник заданий читайте по-русски.\nВ полной сборке жители Сиродила говорят по-русски голосами из озвучки 1С, знакомой по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть. В «Исправленной ванили» звучит озвучка SynthVoiceRu, в ней тоже голоса 1С."
+            "body": "Язык текста и озвучку можно выбрать отдельно в обеих редакциях. Например, слушайте героев на английском, а меню, субтитры и дневник заданий читайте по-русски.\nВ обеих редакциях жители Сиродила говорят по-русски голосами из озвучки 1С, знакомой по оригинальному Oblivion 2006 года. Озвучку с полным липсинком подготовил GarikGrea: губы персонажей двигаются под русскую речь. Реплики, которые появились только в ремастере, озвучила нейросеть."
           },
           {
             "title": "Что выбрать в лаунчере",
@@ -136,7 +136,7 @@
               ],
               [
                 "Озвучка",
-                "Оригинальная английская или русская: GarikGrea в полной сборке, SynthVoiceRu в «Исправленной ванили»"
+                "Оригинальная английская или русская (GarikGrea)"
               ]
             ]
           }
@@ -144,7 +144,7 @@
       },
       {
         "title": "Установка",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.3 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.4 не проверена.",
         "sections": [
           {
             "title": "Что нужно для игры",
@@ -304,7 +304,7 @@
       },
       {
         "title": "Обновление и смена варианта",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.3 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.4 не проверена.",
         "sections": [
           {
             "title": "Обновление",
@@ -416,7 +416,7 @@
       },
       {
         "title": "Благодарности",
-        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку полной сборки и команде SynthVoiceRu за русскую озвучку «Исправленной ванили». Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.3 не входят.",
+        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.4 не входят.",
         "sections": []
       },
       {
@@ -566,7 +566,7 @@
           },
           {
             "title": "Text and voices",
-            "body": "In either edition, you can choose text and voices separately. For example, listen to the original English dialogue and read the menus, subtitles and quest journal in Russian.\nWith Russian voices, the people of Cyrodiil in the Full edition speak with the 1C dub of the original 2006 Oblivion. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster. Fixed Vanilla uses SynthVoiceRu, which is also based on the 1C dub."
+            "body": "In either edition, you can choose text and voices separately. For example, listen to the original English dialogue and read the menus, subtitles and quest journal in Russian.\nWith Russian voices, the people of Cyrodiil speak with the 1C dub of the original 2006 Oblivion in both editions. GarikGrea prepared this dub with complete lip sync, so lips follow the Russian speech. A neural network voices the lines that first appeared in the remaster."
           },
           {
             "title": "What to choose in the launcher",
@@ -585,7 +585,7 @@
               ],
               [
                 "Voices",
-                "Original English or Russian: GarikGrea in the Full edition, SynthVoiceRu in Fixed Vanilla"
+                "Original English or Russian (GarikGrea)"
               ]
             ]
           }
@@ -593,7 +593,7 @@
       },
       {
         "title": "Installation",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.3.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.4.",
         "sections": [
           {
             "title": "What you need",
@@ -753,7 +753,7 @@
       },
       {
         "title": "Updates and changing the edition",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.3.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.4.",
         "sections": [
           {
             "title": "Updates",
@@ -865,7 +865,7 @@
       },
       {
         "title": "Thanks",
-        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices of the Full edition and to the SynthVoiceRu team for the Russian voices of Fixed Vanilla. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.3.",
+        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.4.",
         "sections": []
       },
       {
