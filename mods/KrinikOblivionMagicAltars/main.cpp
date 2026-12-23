@@ -12,7 +12,13 @@
 // one instruction, cost times setting. These 16 instructions become calls. A small body saves every register the called
 // function may change and gives the answer in the register the game expects, so page, check and purchase see one number.
 // Nothing runs outside the two menus: no tick, no hook of a function, no setting of the game is written, the save knows
-// nothing of it. When one of the 16 places is not the known code, nothing is changed at all.
+// nothing of it. When one of the places is not the known code, nothing is changed at all.
+//
+// - Staves, 0.2.0, [NOT-TESTED in the game]. The game knows how to enchant one: the page of an effect offers every range for a thing of its
+//   kind, the words follow, a cast works as with the staves of the game. One line spoils it. The altar notes every weapon as «struck with»,
+//   and the game takes such an enchantment off a staff at the next load. The altar and the sigil stone now note what the thing itself says.
+//   The range starts at the target, as on every staff of the game, and the button for it is shown. A staff takes what can be cast at
+//   somebody, from the list for spells too: 12 effects of the game's own staves are not in the list for weapons.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -25,7 +31,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionMagicAltars"
-#define VERSION "0.1.0"
+#define VERSION "0.2.0"
 
 namespace {
 using U = std::uint32_t;
@@ -112,6 +118,55 @@ float feeOf(float cost, U setting) {
     return mind < 0 || !(cost > 0) ? stock : feeAt(stock, mind);
 }
 
+// ---- staves ------------------------------------------------------------------------------------------------------
+constexpr Byte weapon = 0x21, staffType = 4;                        // the kind of a form at +8, the type of a weapon at +118
+constexpr int ofStaff = 1, ofWeapon = 2, ofClothing = 3, target = 2;
+constexpr U touches = 0x20, targets = 0x40, forSpells = 0x800, forThings = 0x1000;  // flags of a magic effect at +B0
+template <class T> T& in(Byte* object, U offset) { return *reinterpret_cast<T*>(object + offset); }
+
+int kindOf(const Byte* form) {
+    if (form[8] != weapon) return ofClothing;
+    return form[0x118] == staffType ? ofStaff : ofWeapon;
+}
+// The game's own function, it refuses a range the effect does not know.
+bool setRange(Byte* effect, int range) { return reinterpret_cast<bool (*)(Byte*, int)>(game + 0x68810a0)(effect, range); }
+
+// The altar: a thing has been chosen. item: its row in the hero's pockets, the form at +10.
+void noteKind(Byte* enchantment, Byte* item) { in<int>(enchantment, 0x90) = kindOf(in<Byte*>(item, 0x10)); }
+// The sigil stone: the enchantment is ready, thing is the new form. The effects of the stone for weapons work by touch.
+void noteKindOfStone(Byte* enchantment, Byte* thing) {
+    const int kind = in<int>(enchantment, 0x90) = kindOf(thing);
+    if (kind != ofStaff) return;
+    struct Node { Byte* effect; Node* next; };
+    for (auto node = &in<Node>(enchantment, 0x50); node; node = node->next)
+        if (node->effect) setRange(node->effect, target);
+}
+
+// The page of an effect. It belongs to the altar of enchanting when the menu at +F0 is there, the chosen thing is that menu's +60.
+bool forStaff(Byte* page) {
+    const auto altar = in<Byte*>(page, 0xf0);
+    const auto item = altar ? in<Byte*>(altar, 0x60) : nullptr;
+    return item && kindOf(in<Byte*>(item, 0x10)) == ofStaff;
+}
+// Stands in for the lines that note the range the page opened with.
+void openRange(Byte* page, bool fresh) {
+    const auto effect = in<Byte*>(page, 0x110);
+    if (fresh && forStaff(page)) setRange(effect, target);
+    in<int>(page, 0x104) = in<int>(effect, 0x18);
+}
+// The button of the range is hidden when the effect knows no more ranges than this. The altar of spells: one, as in the game.
+int rangesToHide(Byte* page) { return in<Byte*>(page, 0xe8) || forStaff(page) ? 1 : 3; }
+
+// Which effects the altar offers for the chosen thing.
+bool fits(Byte* item, Byte* effect, bool asked) {
+    if (item && effect && kindOf(in<Byte*>(item, 0x10)) == ofStaff) {
+        const U flags = in<U>(effect, 0xb0), name = in<U>(effect, 0x110);
+        const bool lock = name == 0x4b434f4c || name == 0x4e45504f;  // LOCK, OPEN: left out for weapons by the game
+        return flags & (forSpells | forThings) && flags & (touches | targets) && !lock;
+    }
+    return reinterpret_cast<bool (*)(Byte*, Byte*, bool)>(game + 0x69372d0)(item, effect, asked);
+}
+
 // ---- the places --------------------------------------------------------------------------------------------------
 // answer: the number of the xmm register. A fee multiplies it by the setting, a limit loads the setting into it.
 struct Place { U at; Byte answer; U setting; };
@@ -130,7 +185,37 @@ constexpr Place places[]{
     {0x67a9682, 0, enchantmentFee}, {0x67a9701, 0, enchantmentFee},
 };
 constexpr std::size_t longest = 9, room = 160;  // bytes of an instruction, bytes of a body
-static_assert(std::size(places) * room <= 4096);
+
+// Whole blocks for the staves. The registers a function may change carry nothing across them, so a plain call is enough. The call stands
+// at `call` of the new code, what is left of the block becomes nops.
+struct Block { U at; Byte size, call, length; Byte stock[25], code[11]; void* function; };
+const Block blocks[]{
+    // mov rcx, [rbx+50h]; mov rdx, rdi; call. The altar notes the kind of the enchantment
+    {0x67a6301, 25, 7, 7, {0x48, 0x8b, 0x47, 0x10, 0x80, 0x78, 0x08, 0x21, 0x48, 0x8b, 0x43, 0x50, 0x40, 0x0f, 0x95, 0xc6, 0x83, 0xc6, 0x02,
+                           0x89, 0xb0, 0x90, 0x00, 0x00, 0x00}, {0x48, 0x8b, 0x4b, 0x50, 0x48, 0x8b, 0xd7}, reinterpret_cast<void*>(&noteKind)},
+    // mov rcx, r15; mov rdx, rsi; call. The sigil stone does the same
+    {0x678ce50, 14, 6, 6, {0x41, 0x0f, 0xb6, 0xc4, 0x83, 0xc0, 0x02, 0x41, 0x89, 0x87, 0x90, 0x00, 0x00, 0x00},
+     {0x49, 0x8b, 0xcf, 0x48, 0x8b, 0xd6}, reinterpret_cast<void*>(&noteKindOfStone)},
+    // mov rcx, r15; movzx edx, byte ptr [rsp+30h]; call. The page opens
+    {0x67bfb55, 13, 8, 8, {0x48, 0x8b, 0x06, 0x8b, 0x48, 0x18, 0x41, 0x89, 0x8f, 0x04, 0x01, 0x00, 0x00},
+     {0x49, 0x8b, 0xcf, 0x0f, 0xb6, 0x54, 0x24, 0x30}, reinterpret_cast<void*>(&openRange)},
+    // mov rcx, r15; call; cmp r13d, eax; jle to the branch that hides the button
+    {0x67bfb69, 16, 3, 11, {0x49, 0x83, 0xbf, 0xe8, 0x00, 0x00, 0x00, 0x00, 0x74, 0x49, 0x41, 0x83, 0xfd, 0x01, 0x7e, 0x43},
+     {0x49, 0x8b, 0xcf, 0, 0, 0, 0, 0, 0x44, 0x3b, 0xe8}, reinterpret_cast<void*>(&rangesToHide)},
+    // the call of the test for an effect, its three arguments stay
+    {0x67a952f, 5, 0, 0, {0xe8, 0x9c, 0xdd, 0x18, 0x00}, {}, reinterpret_cast<void*>(&fits)},
+};
+constexpr std::size_t jumpSize = 14;
+static_assert(std::size(places) * room + std::size(blocks) * jumpSize <= 4096);
+
+void newBlock(const Block& block, U jump, Byte* out) {
+    std::memset(out, 0x90, block.size);
+    std::memcpy(out, block.code, block.length);
+    const U distance = jump - (block.at + block.call + 5);
+    out[block.call] = 0xe8;
+    std::memcpy(out + block.call + 1, &distance, sizeof distance);
+    if (block.size == 16) { out[11] = 0x7e; out[12] = static_cast<Byte>(0x67bfbbc - (block.at + 13)); }  // jle
+}
 
 // The instruction the game has at a place. Returns its length.
 std::size_t known(const Place& place, Byte* out) {
@@ -189,6 +274,7 @@ U install(Byte* image, std::size_t size) {
         length[i] = known(places[i], stock[i]);
         if (std::memcmp(image + places[i].at, stock[i], length[i])) return places[i].at;
     }
+    for (const auto& block : blocks) if (std::memcmp(image + block.at, block.stock, block.size)) return block.at;
     // A page for the bodies, near enough for a call of the game.
     Byte* board = nullptr;
     for (std::size_t step = 1; step < 4096 && !board; ++step)
@@ -197,18 +283,34 @@ U install(Byte* image, std::size_t size) {
     if (!board) return 1;
     std::memset(board, 0xcc, 4096);
     for (std::size_t i = 0; i < std::size(places); ++i) body(board + i * room, places[i]);
+    Byte* const jumps = board + std::size(places) * room;
+    for (std::size_t i = 0; i < std::size(blocks); ++i) {
+        Code jump{jumps + i * jumpSize};
+        jump.add({0xff, 0x25, 0, 0, 0, 0});                                 // jmp [rip]
+        jump.value(blocks[i].function);
+    }
     DWORD ignored{};
     if (!VirtualProtect(board, 4096, PAGE_EXECUTE_READ, &ignored)) { VirtualFree(board, 0, MEM_RELEASE); return 2; }
     FlushInstructionCache(GetCurrentProcess(), board, 4096);
     game = image;
+    std::size_t built = 0;
+    U failed{};
+    for (; built < std::size(blocks); ++built) {
+        Byte code[std::size(blocks[0].stock)];
+        newBlock(blocks[built], static_cast<U>(jumps + built * jumpSize - image), code);
+        if (!put(image + blocks[built].at, code, blocks[built].size)) { failed = blocks[built].at; break; }
+    }
+    const auto undo = [&] { while (built--) put(image + blocks[built].at, blocks[built].stock, blocks[built].size); };
+    if (failed) { undo(); VirtualFree(board, 0, MEM_RELEASE); return failed; }
     for (std::size_t i = 0; i < std::size(places); ++i) {
         Byte code[longest]{0xe8, 0, 0, 0, 0, 0x0f, 0x1f, 0x00};             // call; nop of three bytes
         if (length[i] == longest) { code[7] = 0x40; code[8] = 0x00; }       // nop of four bytes
         const auto distance = static_cast<std::int32_t>(board + i * room - (image + places[i].at + 5));
         std::memcpy(code + 1, &distance, sizeof distance);
         if (put(image + places[i].at, code, length[i])) continue;
-        const U failed = places[i].at;
+        failed = places[i].at;
         while (i--) put(image + places[i].at, stock[i], length[i]);
+        undo();
         VirtualFree(board, 0, MEM_RELEASE);
         return failed;
     }
