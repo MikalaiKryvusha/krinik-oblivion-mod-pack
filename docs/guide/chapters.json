@@ -500,20 +500,24 @@
             "22 дек, 21:01"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (10)",
-            "22 дек, 18:36"
+            "1.0.0 (12)",
+            "23 дек, 23:20"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (1)",
             "20 дек, 17:43"
           ],
           "KrinikOblivionRussianNames": [
-            "1.0.0 (4)",
-            "23 дек, 19:12"
+            "1.0.0 (5)",
+            "23 дек, 22:54"
           ],
           "KrinikOblivionDialogueNames": [
             "1.0.0 (1)",
             "23 дек, 16:06"
+          ],
+          "KrinikOblivionHUD": [
+            "1.0.0 (1)",
+            "23 дек, 21:21"
           ],
           "KrinikOblivionGraphics": [
             "1.0.0 (11)",
@@ -542,6 +546,14 @@
           "KrinikOblivionDifficultySettings": [
             "1.0.0 (4)",
             "22 дек, 21:49"
+          ],
+          "KrinikOblivionSmartSoulGems": [
+            "0.5.0",
+            "23 дек, 19:45"
+          ],
+          "KrinikOblivionMagicAltars": [
+            "0.3.0",
+            "23 дек, 23:11"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
@@ -969,20 +981,24 @@
             "22 Dec, 21:01"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (10)",
-            "22 Dec, 18:36"
+            "1.0.0 (12)",
+            "23 Dec, 23:20"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (1)",
             "20 Dec, 17:43"
           ],
           "KrinikOblivionRussianNames": [
-            "1.0.0 (4)",
-            "23 Dec, 19:12"
+            "1.0.0 (5)",
+            "23 Dec, 22:54"
           ],
           "KrinikOblivionDialogueNames": [
             "1.0.0 (1)",
             "23 Dec, 16:06"
+          ],
+          "KrinikOblivionHUD": [
+            "1.0.0 (1)",
+            "23 Dec, 21:21"
           ],
           "KrinikOblivionGraphics": [
             "1.0.0 (11)",
@@ -1011,6 +1027,14 @@
           "KrinikOblivionDifficultySettings": [
             "1.0.0 (4)",
             "22 Dec, 21:49"
+          ],
+          "KrinikOblivionSmartSoulGems": [
+            "0.5.0",
+            "23 Dec, 19:45"
+          ],
+          "KrinikOblivionMagicAltars": [
+            "0.3.0",
+            "23 Dec, 23:11"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (2)",
