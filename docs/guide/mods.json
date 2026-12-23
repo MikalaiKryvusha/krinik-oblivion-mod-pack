@@ -703,8 +703,8 @@
     "id": "difficulty-slider-fixed-x2-0-variant",
     "name": "Difficulty Slider Fixed – x2.0 variant",
     "category": "Combat and equipment",
-    "ru": "Шкала сложности меняет урон плавно: даже на крайних отметках удары героя и противников становятся сильнее или слабее не больше чем вдвое.",
-    "en": "The difficulty slider changes damage smoothly: even at its ends, your blows and your enemies' grow stronger or weaker by at most a factor of two.",
+    "ru": "Мод задуман, чтобы смягчить крайние отметки шкалы сложности.",
+    "en": "The mod is meant to soften the ends of the difficulty slider.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/58",
     "ruOnly": false,
     "author": "IxionXVII"
