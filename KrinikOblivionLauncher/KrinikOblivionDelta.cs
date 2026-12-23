@@ -71,6 +71,7 @@ static class Delta
         public string BaseTag, BaseDigest;
         public HashSet<string> Inherited;
         public HashSet<string> Required;
+        public Dictionary<string, string> VoiceAuthors;
         public void CheckRecipe(KompPlanner catalog)
         {
             if (Required == null) return; // Standalone releases predating declarations.
@@ -106,7 +107,7 @@ static class Delta
         long format = Num(d, "format");
         if (d == null || (format != FORMAT && format != 2) || d.ContainsKey("base") != (format == 2))
             throw new InvalidDataException("manifest: an unknown format");
-        var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root") };
+        var m = new Manifest { Version = Str(d, "version"), Tag = Str(d, "tag"), Root = Str(d, "root"), VoiceAuthors = Komp.VoiceAuthors(d) };
         if (d.TryGetValue("requiredOperations", out var raw))
         {
             if (!(raw is object[] operations)) throw new UnsupportedOperations();
@@ -217,6 +218,8 @@ static class Delta
         }
     }
     public static void MoveDir(string from, string to) => Retry(() => Directory.Move(from, to));
+    // The same patience for one file: a virus scan or a backup reads a fresh pack file for a moment.
+    public static void MoveFile(string from, string to) => Retry(() => File.Move(from, to));
     // Directory.Delete отказывает на файле «только для чтения» (UnauthorizedAccessException): такие файлы — ссылки на прежнюю сборку с этим атрибутом
     // (RISK 4); перед повтором атрибут снимается со всех файлов папки. Удаляются только имена: байты прежней сборки остаются у её имён.
     public static void DeleteDir(string dir) => Retry(() =>
@@ -404,7 +407,7 @@ static class Delta
         return true;
     }
 
-    static void Erase(string file)
+    public static void Erase(string file)
     {
         var at = File.GetAttributes(file);
         if ((at & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, at & ~FileAttributes.ReadOnly);
@@ -530,7 +533,7 @@ static class Delta
                 if (!f.Exists || !unfound.TryGetValue(f.Length, out var left) || !left.Contains(item.Sha256)) continue;
                 if (Feed.Sha256(f.FullName, null, cancelled) != item.Sha256) continue;
                 seeds[item.Sha256] = f.FullName;
-                if (item.Original == null && f.Length >= KompArtifact.LARGE) seedDir[f.FullName] = f.DirectoryName;
+                if (KompArtifact.MayShare(item.Path, item.Original, f.Length)) seedDir[f.FullName] = f.DirectoryName;
             }
         }
         var plan = new Plan { M = m };

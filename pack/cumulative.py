@@ -202,6 +202,17 @@ def required_operations(catalog):
     return sorted(required)
 
 
+def voice_authors(catalog):
+    """Whose Russian voices each edition holds. The launcher shows the name before it has loaded the catalogue, so the list carries it too."""
+    names = catalog.get("voiceAuthors")
+    if names is None:
+        return {}
+    if (not isinstance(names, dict) or set(names) != {"fixed", "full"} or
+            any(not isinstance(n, str) or not re.fullmatch(r"[^\x00-\x1f\x7f-\x9f]{1,40}", n) for n in names.values())):
+        raise ValueError("Invalid names of the voices")
+    return {"voiceAuthors": names}
+
+
 def release_notes(body, manifest):
     """Convert the single legacy discovery marker, retaining language and voice metadata."""
     header = re.compile(r"<!-- krinik-game: (\d+(?:\.\d+){1,3}) sha256:([a-f0-9]{64}) -->")
@@ -225,7 +236,10 @@ def stage(full, base, out, notes=None):
     required = required_operations(catalog)
     if "requiredOperations" in final and final["requiredOperations"] != required:
         raise ValueError("The manifest and catalog operations differ")
-    final = dict(final, requiredOperations=required)
+    names = voice_authors(catalog)
+    if final.get("voiceAuthors", names.get("voiceAuthors")) != names.get("voiceAuthors"):
+        raise ValueError("The manifest and the catalog name other voices")
+    final = dict(final, requiredOperations=required, **names)
     notes_out = out.with_name(out.name + ".notes.md")
     if notes:
         if notes_out.exists():

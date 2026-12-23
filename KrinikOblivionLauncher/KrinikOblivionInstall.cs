@@ -31,13 +31,17 @@ sealed class KompArtifact
     public string Path, Source, Sha256, Original;
     public long Size;
     // Large files of the pack lie on the disk once: the installed name is a hard link to the file in the pack folder.
-    // A file that replaces one of the game stays a copy, Steam may rewrite it in place and would change the pack folder.
-    public const long LARGE = 64L << 20;
-    public bool Shared => Original == null && Size >= LARGE;
+    // Files that others rewrite in place stay copies, their change would reach the pack folder: one that replaces a file of the
+    // game belongs to Steam too, and MagicLoader, a tool inside the pack, writes its own containers anew.
+    const long LARGE = 64L << 20;
+    public static bool MayShare(string path, string original, long size) =>
+        original == null && size >= LARGE && path.IndexOf("_MagicLoader/", StringComparison.Ordinal) < 0;
+    public bool Shared => MayShare(Path, Original, Size);
 }
 sealed class KompProfile { public string Id, Language, Voice = "original", Launch; public string[] Artifacts = new string[0], Plugins = new string[0]; }
 sealed class KompCatalog
 {
+    public Dictionary<string, string> VoiceAuthors;
     public string Release, ExecutableSha256, GameVersion, GameBuild;
     public string[] StockPlugins = new string[0], RequiredFiles = new string[0];
     public readonly Dictionary<string, KompArtifact> Artifacts = new Dictionary<string, KompArtifact>(StringComparer.Ordinal);
@@ -232,12 +236,23 @@ static class Komp
 
     // --- JSON моделей
 
+    // Whose Russian voices an edition holds, {"fixed": name, "full": name}. The pack says it in its catalogue and in the list of its release,
+    // so new voices need no new launcher. Packs before 0.4.3 say nothing, they all hold SynthVoiceRu. [TESTED: 2026-12-23 · KUMM komp052_voice_name.py]
+    public const string FirstVoices = "SynthVoiceRu";
+    public static Dictionary<string, string> VoiceAuthors(Dictionary<string, object> pack)
+    {
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in KompJson.Obj(pack, "voiceAuthors") ?? new Dictionary<string, object>())
+            if (pair.Value is string name && name.Length > 0 && name.Length <= 40 && !name.Any(char.IsControl)) names[pair.Key] = name;
+        return names;
+    }
+
     public static KompCatalog ReadCatalog(string text)
     {
         var d = KompJson.Object(text);
         var c = new KompCatalog
         {
-            Edits = SettingsEdit.Read(d),
+            Edits = SettingsEdit.Read(d), VoiceAuthors = VoiceAuthors(d),
             Release = KompJson.Str(d, "release"), ExecutableSha256 = KompJson.Str(d, "executableSha256"),
             GameVersion = KompJson.Str(d, "gameVersion"), GameBuild = KompJson.Str(d, "gameBuild"),
             StockPlugins = KompJson.Strings(d, "stockPlugins"), RequiredFiles = KompJson.Strings(d, "requiredFiles")
@@ -388,6 +403,7 @@ sealed class KompPlanner
     public string Release => catalog?.Release;
     public string GameVersion => catalog?.GameVersion;
     public KompProfile[] Profiles => catalog?.Profiles ?? new KompProfile[0];
+    public Dictionary<string, string> VoiceAuthors => catalog?.VoiceAuthors;
     // Legacy receipts have no voice. The first matching primary profile is the
     // historical pair. A requested voice must never silently fall back.
     public KompProfile Profile(string id, string language, string voice = null) =>
@@ -854,14 +870,16 @@ sealed class KompInstall
                     }
                     else if (change.Before != null)
                     {
-                        if (change.After == null) File.Move(destination, displaced);
-                        else File.Replace(staged, destination, displaced);
+                        // Two renames, never File.Replace: that one opens the new file, and a linked file may be open elsewhere,
+                        // belong to somebody else or be the very file it replaces. Undo knows the moment between the two.
+                        Delta.MoveFile(destination, displaced);
+                        if (change.After != null) Delta.MoveFile(staged, destination);
                         if (!Komp.Matches(Komp.Hash(displaced), change.Before))
                         {
                             // Файл изменила другая программа между проверкой и переносом: её байты возвращаются на место.
                             RequireHash(destination, change.After);
-                            if (change.After == null) File.Move(displaced, destination);
-                            else File.Replace(displaced, destination, staged);
+                            if (change.After != null) Delta.MoveFile(destination, staged);
+                            Delta.MoveFile(displaced, destination);
                             throw new InvalidDataException(Ui.F("i.moved.under", change.Path));
                         }
                     }
@@ -1013,8 +1031,10 @@ sealed class KompInstall
             }
             if (!Directory.Exists(destination) && Komp.Matches(Komp.TryHash(destination), change.Before)) continue;
             if (change.Before != null) RequireHash(previous, change.Before);
-            RequireHash(destination, change.After);
-            restore.Add((destination, change.Before == null ? null : previous, change.Before, change.After));
+            // Stopped between the two renames: the old file waits under its number and the place is empty.
+            string placed = change.Before != null && !File.Exists(destination) ? null : change.After;
+            RequireHash(destination, placed);
+            restore.Add((destination, change.Before == null ? null : previous, change.Before, placed));
         }
         for (int index = restore.Count - 1; index >= 0; index--)
         {
@@ -1023,9 +1043,8 @@ sealed class KompInstall
             // destinations by their before hash, even if the backup was consumed.
             if (change.Before != null) RequireHash(change.Previous, change.Before);
             RequireHash(change.Destination, change.After);
-            if (change.Before == null) File.Delete(change.Destination);
-            else if (change.After == null) File.Move(change.Previous, change.Destination);
-            else File.Replace(change.Previous, change.Destination, null);
+            if (change.After != null) Delta.Erase(change.Destination);
+            if (change.Before != null) Delta.MoveFile(change.Previous, change.Destination);
             RequireHash(change.Destination, change.Before);
         }
         File.Move(pending, Path.Combine(work, "done.json"));
@@ -1098,7 +1117,8 @@ sealed class KompInstall
         }
     }
 
-    static void RemoveWork(string work) { if (Directory.Exists(work)) Directory.Delete(work, true); }
+    // A pack file marked read-only after its installation leaves a read-only link here.
+    static void RemoveWork(string work) => Delta.DeleteDir(work);
 
     static void TryRemoveWork(string work)
     {

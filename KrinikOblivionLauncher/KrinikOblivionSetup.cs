@@ -50,13 +50,10 @@ sealed class SetupDialog : PaperDialog
     internal string VoiceCode => Voice == "SynthVoiceRu" ? "ru" : "en";
     PaperSelect ActiveField => ChoosingVoice ? voice : language;
     internal string ItemLabel(string code) => ChoosingVoice ? VoiceLabel(code) : Ui.T("setup.lang." + code);
-    // Whose Russian voices the chosen edition holds: Full speaks with those of GarikGrea from pack 0.4.3 on, Fixed Vanilla and older packs with
-    // SynthVoiceRu. The catalogue keeps one id for both, launchers up to 0.5.1 accept no other.
-    // [TESTED: 2026-12-23 · KUMM komp052_voice_name.py]
-    ReleaseNumber pack;
-    static readonly ReleaseNumber NEW_VOICES = ReleaseNumber.Parse("0.4.3-RC1");
+    // The id SynthVoiceRu means «the Russian voices of the pack», their author stands in the data of the pack, by edition.
+    Dictionary<string, string> authors;
     internal string VoiceLabel(string code) => code != "ru" ? Ui.T("setup.voice." + code) :
-        Ui.F("setup.voice.ru", Target == "full" && pack != null && pack.CompareTo(NEW_VOICES) >= 0 ? "GarikGrea" : "SynthVoiceRu");
+        Ui.F("setup.voice.ru", authors != null && authors.TryGetValue(Target, out var name) ? name : Komp.FirstVoices);
     readonly PaperList list;
     readonly List<ProfileRow> rows = new List<ProfileRow>();
     readonly MetalButton remove = new MetalButton { Cursor = Metal.Hand }, primary = new MetalButton { Cursor = Metal.Hand, Gold = true, Spacing = 0 };
@@ -144,11 +141,11 @@ sealed class SetupDialog : PaperDialog
     }
 
     // install — «Установка сборки», иначе «Настройки сборки»; choices — пары «вариант, язык» карты раскладки (пусто — все четыре).
-    // release — the pack this window installs or changes, it decides the name of the voices.
-    public void OpenForm(bool install, Bitmap picture, float scale, string gameFolder, string target, string lang, List<(string id, string lang)> choices, string selectedVoice = null, bool remoteVoice = false, ReleaseNumber release = null)
+    // voiceAuthors — Komp.VoiceAuthors of the pack this window installs or changes.
+    public void OpenForm(bool install, Bitmap picture, float scale, string gameFolder, string target, string lang, List<(string id, string lang)> choices, string selectedVoice = null, bool remoteVoice = false, Dictionary<string, string> voiceAuthors = null)
     {
         installing = install;
-        pack = release;
+        authors = voiceAuthors;
         Title = Ui.T(install ? "setup.title.install" : "setup.title.settings");
         available = choices != null && choices.Count > 0 ? choices : Targets.SelectMany(t => Languages.Select(l => (t, l))).ToList();
         folder.Text = gameFolder ?? "";
