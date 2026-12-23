@@ -151,12 +151,11 @@ ExecuteInGameThread(function()
     end
 end)
 
-LoopAsync(PERIOD_MS, function()
-    ExecuteInGameThread(function()
-        local ok, err = pcall(tick)
-        if not ok then log("tick failed: " .. tostring(err)) end
-    end)
-    return false
+-- In the game thread as everything else of this mod. LoopAsync, here until build 10, calls Lua on a thread of UE4SS while the hooks below run in
+-- the game thread. Both share one Lua state without a lock, and the game can fall inside UE4SS, its issue 1180, KUMM bug 281.
+LoopInGameThreadWithDelay(PERIOD_MS, function()
+    local ok, err = pcall(tick)
+    if not ok then log("tick failed: " .. tostring(err)) end
 end)
 
 require("KrinikStatus")
