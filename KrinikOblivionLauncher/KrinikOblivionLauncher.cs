@@ -499,6 +499,9 @@ sealed class Launcher
         var dirs = new List<string>();
         if (game != null)
         {
+            // The only place where a pack can bring its own guide: CheckArtifactPath refuses the root of the game, and nothing beside the
+            // catalogue is downloaded into the folder of the pack. [TESTED: 2026-12-23 · komp052_guide.py, case G6]
+            dirs.Add(Path.Combine(game.Dir, "KrinikOblivionModPack"));
             dirs.Add(Path.Combine(game.Dir, Delta.Stem(release)));
             dirs.Add(game.Dir);
         }
