@@ -235,6 +235,13 @@ end
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
 RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) end))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
+-- A choice works at once and is kept by «Apply Changes». The page takes it back through these three when the player leaves without it or resets.
+local function takenBack(w)
+    if w:GetClass():GetFName():ToString()=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then water.choose(w:GetCurrentWidgetValue()>=0.5) end
+end
+for _,name in ipairs({"RevertSettingToDefault","RevertSettingToLastChange","RevertSettingToSavedState"}) do
+    RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(takenBack))
+end
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
 -- pack without the sliders would get it on every quality level. So once, at the start, the sliders that still hold their
