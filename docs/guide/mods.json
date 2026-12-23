@@ -43,8 +43,8 @@
     "id": "222",
     "name": "Better Infoboxes",
     "category": "Interface and camera",
-    "ru": "Вариант Outlined w Prompt Vanilla Font делает фон подсказок полностью прозрачным. Текст выделен тонкой обводкой.",
-    "en": "The Outlined w Prompt Vanilla Font variant gives prompts a fully transparent background and outlines the text.",
+    "ru": "Фон подсказок полностью прозрачный, а текст обведён тонким контуром. В сборке стоит вариант Outlined w Prompt Vanilla Font.",
+    "en": "Prompts have a fully transparent background and thinly outlined text. The pack uses the Outlined w Prompt Vanilla Font variant.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/222",
     "ruOnly": false,
     "author": "Caites"
@@ -93,7 +93,7 @@
     "id": "5803",
     "name": "Quickbar MSPR",
     "category": "Interface and camera",
-    "ru": "Мод выводит внизу экрана восемь ячеек быстрого доступа.",
+    "ru": "Внизу экрана видны восемь ячеек быстрого доступа.",
     "en": "Shows your eight quick slots along the bottom of the screen.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5803",
     "ruOnly": false,
@@ -133,7 +133,7 @@
     "id": "oblivion-ui",
     "name": "OblivionUI",
     "category": "Interface and camera",
-    "ru": "Прочие улучшения UI интерфейсов игры.",
+    "ru": "Прочие улучшения интерфейса игры.",
     "en": "Other improvements to the game's user interface.",
     "url": "",
     "ruOnly": false,
@@ -177,6 +177,16 @@
     "en": "In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianNames",
     "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikobliviondialoguenames",
+    "name": "KrinikOblivionDialogueNames",
+    "category": "Interface and camera",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDialogueNames",
+    "ru": "В разговоре имя собеседника написано прямо на картинке, без тёмной подложки.",
+    "en": "In conversations, the speaker's name is written right on the picture, with no dark plate behind it.",
     "author": "Krinik"
   },
   {
@@ -333,8 +343,8 @@
     "id": "791",
     "name": "Climates Revised",
     "category": "Light and weather",
-    "ru": "Одни виды погоды в Сиродиле выпадают чаще, другие реже.",
-    "en": "Some kinds of weather come to Cyrodiil more often, others less often.",
+    "ru": "Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже.",
+    "en": "The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/791",
     "ruOnly": false,
     "author": "Spifferino"
@@ -523,8 +533,8 @@
     "id": "3734",
     "name": "Mages Guild - Infinitum",
     "category": "Adventures",
-    "ru": "Маги исследуют зверей, делают посохи и доставляют эликсиры.",
-    "en": "Mages study beasts, craft staves and deliver elixirs.",
+    "ru": "Гильдия магов даёт новые поручения: изучать зверей, делать посохи и доставлять эликсиры.",
+    "en": "The Mages Guild has new work: study beasts, craft staves and deliver elixirs.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/3734",
     "ruOnly": false,
     "author": "ColdTyrant"
@@ -640,6 +650,36 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikoblivioncombat",
+    "name": "KrinikOblivionCombat",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCombat",
+    "ru": "Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan.",
+    "en": "An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionstealth",
+    "name": "KrinikOblivionStealth",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionStealth",
+    "ru": "Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat.",
+    "en": "Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikobliviondifficultysettings",
+    "name": "KrinikOblivionDifficultySettings",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDifficultySettings",
+    "ru": "Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое.",
+    "en": "The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it.",
+    "author": "Krinik"
+  },
+  {
     "id": "164",
     "name": "Better Reticle",
     "category": "Combat and equipment",
@@ -698,16 +738,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4010",
     "ruOnly": false,
     "author": "electionis"
-  },
-  {
-    "id": "difficulty-slider-fixed-x2-0-variant",
-    "name": "Difficulty Slider Fixed – x2.0 variant",
-    "category": "Combat and equipment",
-    "ru": "Мод задуман, чтобы смягчить крайние отметки шкалы сложности.",
-    "en": "The mod is meant to soften the ends of the difficulty slider.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/58",
-    "ruOnly": false,
-    "author": "IxionXVII"
   },
   {
     "id": "321",
@@ -1120,22 +1150,22 @@
     "author": "Анна Сегнет (Segnetofaza)"
   },
   {
-    "id": "synth_voice_ru",
-    "name": "SynthVoiceRu – 1C voice port",
+    "id": "garikgrea_voices",
+    "name": "GarikGrea – 1C voices with LipSync 0.6",
     "category": "Russian language",
-    "ru": "Герои говорят русскими голосами из озвучки 1С оригинального Oblivion 2006 года.",
-    "en": "Characters speak with Russian voices from the 1C dub of the original 2006 Oblivion.",
-    "url": "https://boosty.to/synthvoiceru/posts/5c3776d6-319e-468d-984e-f07d2819a951",
+    "ru": "Полный липсинк русской озвучки: губы персонажей двигаются под русскую речь. Звучат голоса 1С из оригинального Oblivion 2006 года, новые реплики ремастера озвучила нейросеть.",
+    "en": "Complete lip sync for the Russian dub: lips follow the Russian speech. The voices come from the 1C dub of the original 2006 Oblivion, and a neural network voices the new lines of the remaster.",
+    "url": "https://www.playground.ru/elder_scrolls_4_oblivion_remastered/file/the_elder_scrolls_4_oblivion_remastered_rusifikator_zvuka_na_baze_1s_lipsync_0_6-1879204",
     "ruOnly": false,
-    "author": "SynthVoiceRu",
+    "author": "GarikGrea",
     "voiceOnly": true
   },
   {
     "id": "1237",
     "name": "All Original Voices Deluxe",
     "category": "Russian language",
-    "ru": "Героям возвращаются голоса из оригинального Oblivion, и на них опирается русская озвучка.",
-    "en": "Characters get back their voices from the original Oblivion, which the Russian voice port builds on.",
+    "ru": "Возвращает персонажам голоса оригинального Oblivion. На основе этого мода работает русская озвучка.",
+    "en": "Gives characters back their voices from the original Oblivion. The Russian dub is built on this mod.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1237",
     "ruOnly": false,
     "author": "Anduric",
@@ -1155,8 +1185,8 @@
     "id": "krinikoblivionrussianlocalisation",
     "name": "KrinikOblivionRussianLocalisation",
     "category": "Fixes and mod support",
-    "ru": "Добавляет русский перевод заданий, диалогов, предметов и объявлений для десяти модов. Для каждого мода используется своя таблица.",
-    "en": "Provides Russian quest, dialogue, item and notice text for ten mods, with a separate table for each one.",
+    "ru": "Переводит на русский язык задания, диалоги, предметы и объявления десяти модов.",
+    "en": "Translates quests, dialogue, items and notices of ten mods into Russian.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianLocalisation",
     "ruOnly": true,
     "author": "Krinik"
