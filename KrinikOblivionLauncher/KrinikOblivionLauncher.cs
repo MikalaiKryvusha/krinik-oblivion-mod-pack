@@ -1320,7 +1320,8 @@ sealed class Launcher
         setupOffer = r;
         installingLocal = r == null && BuildUpdate.LocalBundle(here) != null;
         string bundle = installingLocal ? here : r != null ? Path.Combine(game.Dir, Delta.Stem(r.Number)) : null;
-        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true);
+        setup.OpenForm(true, Form.Picture(setup), Form.Zoom, game.Dir, t, l, Choices(bundle), v, r?.VoiceChoices == true,
+                       r?.Number ?? (installingLocal ? ReleaseNumber.Parse(Bundle.PackVersionIn(here)) : null));
     }
 
     // Настройки поставленной сборки: вариант и язык — из журнала раскладки, пары — из карты папки сборки в игре.
@@ -1352,7 +1353,7 @@ sealed class Launcher
         { MetalWindow.Log("журнал раскладки не прочитан: " + ex.Message); }
         var (t, l, v) = Remembered();
         setup.OpenForm(false, Form.Picture(setup), Form.Zoom, game.Dir, now?.Profile ?? t, now?.Language ?? l,
-                       Choices(BundleMap()), now == null ? v : now.Voice);
+                       Choices(BundleMap()), now == null ? v : now.Voice, release: ReleaseNumber.Parse(now?.Version));
     }
 
     // «Обзор…»: окно выбора папки Windows; папка без OblivionRemastered.exe — сообщение и выбор снова (как «Указать папку игры»). Стенд кадров окно не

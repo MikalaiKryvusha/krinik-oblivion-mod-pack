@@ -26,7 +26,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Web.Script.Serialization;
 
-sealed class KompArtifact { public string Path, Source, Sha256, Original; public long Size; }
+sealed class KompArtifact
+{
+    public string Path, Source, Sha256, Original;
+    public long Size;
+    // Large files of the pack lie on the disk once: the installed name is a hard link to the file in the pack folder.
+    // A file that replaces one of the game stays a copy, Steam may rewrite it in place and would change the pack folder.
+    public const long LARGE = 64L << 20;
+    public bool Shared => Original == null && Size >= LARGE;
+}
 sealed class KompProfile { public string Id, Language, Voice = "original", Launch; public string[] Artifacts = new string[0], Plugins = new string[0]; }
 sealed class KompCatalog
 {
@@ -73,7 +81,7 @@ sealed class RepairAudit
 }
 
 sealed class KompGame { public string Status, Root, Version, Build, Fingerprint; public KompInstalled Installed; }
-sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason, Preinstalled; public long Bytes; }
+sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason, Preinstalled; public long Bytes; public bool Shared; }
 sealed class KompPlan
 {
     public string Release, Target, Language, Voice;
@@ -391,10 +399,12 @@ sealed class KompPlanner
     }
     public long ProfileBytes(string id, string language, string voice = null) =>
         Payload(id, language, voice).Sum(a => a.Size);
+    // Room for the files an installation writes. Shared files need none when the pack folder can link into the game.
     // Switching speech requires room for original BSA backups in addition to the selected files.
     // [TESTED: 2026-12-20 · komp040_transfer.py --cycle, voice change and restore]
-    public static long StagingBytes(string root, IEnumerable<KompArtifact> payload, KompInstalled saved, HashSet<string> verify)
+    public static long StagingBytes(string root, string bundle, IEnumerable<KompArtifact> payload, KompInstalled saved, HashSet<string> verify)
     {
+        bool? links = null;
         var prior = (saved?.Files ?? Array.Empty<KompInstalledFile>()).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         long bytes = 0;
         long Existing(string path)
@@ -411,6 +421,7 @@ sealed class KompPlanner
             }
             else bytes += Existing(a.Path); // Every pre-existing destination needs a backup.
             verify.Add(a.Sha256);
+            if (a.Shared && (links ?? (links = Delta.CanShare(bundle, root))).Value) continue;
             bytes += a.Size;
         }
         foreach (var item in prior.Values)
@@ -555,6 +566,7 @@ sealed class KompPlanner
             saved.Launch != null && !Komp.Matches(saved.Launch.Entry, LaunchEntry(profile, saved.Files)))
             throw new InvalidDataException(Ui.T("i.bad.receipt"));
         var result = new RepairAudit { Edits = PendingEdits(saved) };
+        bool? links = null;
         var byPath = saved.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         foreach (var item in Payload(saved.Profile, saved.Language, saved.Voice))
         {
@@ -575,7 +587,8 @@ sealed class KompPlanner
                 throw new InvalidDataException(Ui.T("i.bad.receipt"));
             if (Komp.Matches(actual, item.Sha256)) continue;
             result.Files.Add(item.Path, actual);
-            result.StageBytes = checked(result.StageBytes + item.Size);
+            if (!item.Shared || !(links ?? (links = Delta.CanShare(BundleDir, root))).Value)
+                result.StageBytes = checked(result.StageBytes + item.Size);
             if (actual == null) continue;
             if (File.Exists(result.BackupPath(root, item.Path))) result.Reuse.Add(item.Path);
             else result.BackupBytes = checked(result.BackupBytes + new FileInfo(path).Length);
@@ -690,7 +703,7 @@ sealed class KompPlanner
             {
                 if (!Komp.Matches(current, observed)) throw new InvalidOperationException(Ui.T("i.changed"));
                 return new KompOperation { Kind = current == null ? "write" : "repair", Path = path,
-                    Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
+                    Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256, Shared = needed.Shared };
             }
             if (!Komp.Matches(current, prior.Sha256)) throw new InvalidOperationException(Ui.T("i.changed"));
         }
@@ -700,7 +713,7 @@ sealed class KompPlanner
         {
             // Restore only absent pack-owned files. An edited file or missing stock replacement stays a conflict.
             if (prior != null && current == null && prior.Original == null)
-                return new KompOperation { Kind = "write", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
+                return new KompOperation { Kind = "write", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256, Shared = needed.Shared };
             if (prior != null && !Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.changed") };
             // Bind the plan to the exact bytes we will back up, including an identical unmanaged copy.
             if (prior == null && !Komp.Matches(current, needed.Original))
@@ -708,9 +721,9 @@ sealed class KompPlanner
                 if (current == null)
                     return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.foreign") };
                 return new KompOperation { Kind = "replace", Path = path, Source = needed.Source,
-                    Bytes = needed.Size, Sha256 = needed.Sha256, Preinstalled = current };
+                    Bytes = needed.Size, Sha256 = needed.Sha256, Preinstalled = current, Shared = needed.Shared };
             }
-            return new KompOperation { Kind = current == null ? "write" : "replace", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256 };
+            return new KompOperation { Kind = current == null ? "write" : "replace", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256, Shared = needed.Shared };
         }
         if (current == null && prior.RestoreHash == null) return new KompOperation { Kind = "absent", Path = path };
         if (!Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.missing") };
@@ -791,10 +804,10 @@ sealed class KompInstall
                                 Directory.CreateDirectory(Path.GetDirectoryName(copy));
                                 File.Move(temporary, copy);
                             }
-                            Stage(changes, work, root, op.Path, audit.Files[op.Path], planner.SourceOf(op), op.Sha256);
+                            Stage(changes, work, root, op.Path, audit.Files[op.Path], planner.SourceOf(op), op.Sha256, op.Shared);
                             break;
                         case "write":
-                        case "replace": Stage(changes, work, root, op.Path, op.Kind == "write" ? null : oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256); break;
+                        case "replace": Stage(changes, work, root, op.Path, op.Kind == "write" ? null : oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256, op.Shared); break;
                         case "remove":
                         case "restore":
                             Stage(changes, work, root, op.Path, oldFile.Sha256, op.Kind == "restore" ? backup : null, op.Sha256);
@@ -916,12 +929,14 @@ sealed class KompInstall
         next.AppliedEdits = next.AppliedEdits.Concat(pending.Select(e => e.Id)).ToArray();
     }
 
-    void Stage(List<Change> changes, string work, string root, string relative, string before, string source, string after)
+    // shared — the source is a large file of the pack folder. Where the drive gives no link it is copied like the others.
+    void Stage(List<Change> changes, string work, string root, string relative, string before, string source, string after, bool shared = false)
     {
         var destination = Komp.At(root, relative);
         RequireHash(destination, before);
         var staged = Path.Combine(work, changes.Count + ".new");
-        if (after != null) CopyVerified(source, staged, after);
+        // A linked file is not read here: every staged file is checked once more right before it takes its place.
+        if (after != null && !(shared && Delta.Share(source, staged))) CopyVerified(source, staged, after);
         changes.Add(new Change { Path = relative, Before = before, After = after });
     }
 

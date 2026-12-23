@@ -821,7 +821,7 @@ sealed class BuildUpdate
     public string GameDir, Stem, PartsDir, BundleDir, Local;
     public bool Beside;
     public readonly List<Feed.Asset> Parts = new List<Feed.Asset>();
-    public long Total, Have, Free, LocalSize;
+    public long Total, Have, Free;
     public string Version => Release != null ? Release.Number.ToString() : Bundle.PackVersionIn(Local) ?? "";
     // Тот же признак, что у Games.Describe: деинсталлятор И журнал раскатки (KUMM bugs/115). Один деинсталлятор — остаток законченного удаления, и
     // обновление по нему считало сборку стоящей: путь по списку без старой сборки, место без модов (судья 2026-11-21, круг 4, находка 1). [NOT-TESTED]
@@ -855,8 +855,8 @@ sealed class BuildUpdate
     // Сколько места ещё нужно: недокачанное + распаковка + копия модов в игру, когда прежней сборки нет (её снятие иначе освобождает примерно столько же)
     // + запас. Папка, оставшаяся от остановленной распаковки, перепишется целиком (судья B7, круг 2, R4). По списку файлов размер известен только после
     // сверки с прежними сборками: здесь запас, настоящая проверка места — в RunByManifest. [NOT-TESTED]
-    public long Need => Local != null ? (Installed ? 0 : LocalSize) + RESERVE
-                      : ByManifest && !Ready ? RESERVE
+    // The same holds for a pack folder on the disk: Run counts its files one by one and leaves out those it can link.
+    public long Need => Local != null || ByManifest && !Ready ? RESERVE
                                       : (Ready ? 0 : (Beside ? 0 : Total - Have) + Total) + (Installed ? 0 : Total) + RESERVE;
     public bool FreeKnown => Free != FREE_UNKNOWN;
     // Карта раскладки сборки KOMP лежит в корне папки сборки (план 84, «Как устроено», п. 4).
@@ -899,8 +899,6 @@ sealed class BuildUpdate
     {
         var local = planner.BundleDir;
         var u = new BuildUpdate { GameDir = gameDir, Local = local, BundleDir = local, Target = target, Language = language, Voice = voice };
-        // Initial size estimate only. Run computes the changes and backup space before confirmation.
-        u.LocalSize = planner.ProfileBytes(target, language, voice);
         // Earlier catalogues pair speech with text. Keep that resolved choice through installation.
         // [TESTED: 2026-12-20 · komp110_extension.py, legacy Fixed EN to RU and back]
         u.Voice = planner.Profile(target, language, voice).Voice;
@@ -1086,7 +1084,7 @@ sealed class BuildUpdate
                     foreach (var entry in payload) verify.Add(entry.Sha256);
                     RequiredSpace = checked(Audit.StageBytes + Audit.BackupBytes + RESERVE);
                 }
-                else RequiredSpace = KompPlanner.StagingBytes(GameDir, payload, installed, verify) + RESERVE;
+                else RequiredSpace = KompPlanner.StagingBytes(GameDir, Local, payload, installed, verify) + RESERVE;
                 ReadFree();
                 if (FreeKnown && Free < RequiredSpace)
                     return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(RequiredSpace), Ui.Size(Free));
@@ -1345,7 +1343,7 @@ sealed class BuildUpdate
             var payload = catalogue.Payload(Target, Language, Voice).ToArray();
             if (Audit != null) payload = payload.Where(a => Audit.Files.ContainsKey(a.Path)).ToArray();
             m = Delta.Select(m, payload);
-            installBytes = Audit == null ? KompPlanner.StagingBytes(GameDir, payload, saved, verify) :
+            installBytes = Audit == null ? KompPlanner.StagingBytes(GameDir, staging, payload, saved, verify) :
                 checked(Audit.StageBytes + Audit.BackupBytes);
         }
         if (reuse != null) reuse.Bind(m);

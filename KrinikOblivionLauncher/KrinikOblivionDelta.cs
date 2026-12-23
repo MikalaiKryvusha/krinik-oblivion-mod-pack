@@ -369,6 +369,41 @@ static class Delta
     // (проба папки, ссылка из прежней сборки, ассет из .dl), и кейс D7 проходит весь путь копий (судья 2026-11-21, круг 4, находка 5).
     static bool Link(string link, string target) => Environment.GetEnvironmentVariable(NO_LINKS_VARIABLE) != "1" && CreateHardLink(link, target, IntPtr.Zero);
 
+    // Can a file of the pack folder get a second name in the game? A trial link answers for another drive, exFAT and mounted folders alike.
+    // The pack folder may not exist yet, then its nearest parent stands for it.
+    // [TESTED: 2026-12-23 · KUMM komp052_shared.py, L1 to L8]
+    public static bool CanShare(string bundle, string gameDir)
+    {
+        string probe = null;
+        try
+        {
+            string dir = Full(bundle);
+            while (!Directory.Exists(dir)) dir = Path.GetDirectoryName(dir) ?? throw new DirectoryNotFoundException(bundle);
+            probe = Path.Combine(dir, Guid.NewGuid().ToString("N") + TMP);
+            File.WriteAllBytes(probe, new byte[0]);
+            bool ok = CanLink(probe, Full(gameDir));
+            if (!ok) MetalWindow.Log("large pack files are copied, no links from " + dir + " into " + gameDir);
+            return ok;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
+        { MetalWindow.Log("trial link: " + ex.Message); return false; }
+        finally
+        {
+            try { if (probe != null) File.Delete(probe); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("trial file stays: " + ex.Message); }
+        }
+    }
+
+    // The installed name of a large pack file. The read-only mark belongs to the file and not to the name: left on, it would stop
+    // the removal of the pack. [TESTED: 2026-12-23 · KUMM komp052_shared.py, L1 to L8]
+    public static bool Share(string source, string name)
+    {
+        if (!Link(name, source)) { MetalWindow.Log("no link for " + Path.GetFileName(source) + ", the file is copied"); return false; }
+        var at = File.GetAttributes(name);
+        if ((at & FileAttributes.ReadOnly) != 0) File.SetAttributes(name, at & ~FileAttributes.ReadOnly);
+        return true;
+    }
+
     static void Erase(string file)
     {
         var at = File.GetAttributes(file);
@@ -377,7 +412,8 @@ static class Delta
     }
 
     // Check staged content first. Search other bundles for matching hashes before falling
-    // back to verified installed files. A mutable game file may be copied, never linked.
+    // back to verified installed files. Only large files of the pack are linked back from
+    // the game, by the rule of KompArtifact.Shared. Every other game file is copied.
     // [TESTED: 2026-12-20 · komp040_transfer.py, interrupted Full EN update]
     public static Plan MakePlan(Manifest m, string gameDir, string staging, string first, Job job, Func<bool> cancelled, KompInstalled installed = null, HashSet<string> verify = null)
     {
@@ -478,7 +514,8 @@ static class Delta
         }
         finally { foreach (var s in scans) s.Cache.Save(); }   // остановка посреди сверки не теряет посчитанное (судья 2026-11-21)
         job.Set(limit, limit);
-        // Linking a game file would let a player's edit change the cache. Always copy it.
+        // Linking a small game file would let a player's edit change the cache, so it is copied.
+        // A large pack file has one body for both names anyway. An edit of it is found by its hash.
         if (installed != null)
         {
             var missing = new HashSet<string>(StringComparer.Ordinal);
@@ -491,7 +528,9 @@ static class Delta
                 Komp.CheckArtifactPath(item.Path);
                 var f = new FileInfo(Komp.At(gameDir, item.Path));
                 if (!f.Exists || !unfound.TryGetValue(f.Length, out var left) || !left.Contains(item.Sha256)) continue;
-                if (Feed.Sha256(f.FullName, null, cancelled) == item.Sha256) seeds[item.Sha256] = f.FullName;
+                if (Feed.Sha256(f.FullName, null, cancelled) != item.Sha256) continue;
+                seeds[item.Sha256] = f.FullName;
+                if (item.Original == null && f.Length >= KompArtifact.LARGE) seedDir[f.FullName] = f.DirectoryName;
             }
         }
         var plan = new Plan { M = m };
