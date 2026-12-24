@@ -2,8 +2,9 @@
 -- The page of graphics stays the page of the game. From the press of the button to the return its own list stands at the left edge, narrower and lighter:
 -- the number, the mouse, the arrows, the typed number and what «Применить изменения» keeps are the work of the game and stay its work.
 -- Everything this file changes on a widget it writes down first, and the return puts it back in the opposite order.
--- Events start and stop everything. A fade runs only while something fades. While the menu is open ten looks a second ask whether the hero is safe and
--- the world is free. With the menu closed nothing of this file works.
+-- Events start and stop everything. A fade runs only while something fades. While the menu is open ten looks a second ask whether the world is free.
+-- With the menu closed nothing of this file works.
+-- The menu opens at any moment, in a fight too, and an attack does not close it: the player chooses a safe place, [OWNER] 24 December 2026 12:19 Minsk.
 local Menu = {
     fade = 0.6,       -- seconds the menu needs to give way to the row in use, and to come back
     turn = 0.3,       -- seconds the page needs to go before the menu comes, and the other way round
@@ -330,18 +331,6 @@ local function stand(s)
     if s.top then band(s) end
 end
 
--- The hero stands there and nobody steers him. So the menu leads back to the still page as soon as somebody takes him for his target, or when he loses
--- health by anything else: poison, fire, no air. Both are properties of Unreal. GetIntModifiedActorValue asks the old core and waits for it, 12.7 ms on
--- average and 47 at worst, run r9b.
-local function danger(s)
-    if not valid(s.hands) then return false end
-    if #s.hands.HostileAIs > 0 then return true end
-    if not valid(s.hud) then return false end
-    local before = s.health
-    s.health = s.hud.HealthBarValue -- the bar of the HUD, the share that is left
-    return before ~= nil and s.health < before - 0.001
-end
-
 -- The page is laid out as a menu as soon as it has gone and the world lives behind it.
 local function arrive(s)
     if not s.gone or not s.layers then return end
@@ -357,7 +346,6 @@ local function watch(s)
         local ok, err = pcall(function()
             if s.leaving then return end
             if not valid(s.menu) then return Menu.drop() end
-            if danger(s) then return Menu.close() end
             live(s)
             arrive(s)
         end)
@@ -368,7 +356,7 @@ local function watch(s)
     end)
 end
 
--- The button. In the title menu there is no window of the player and no world, in a fight the page stays the still one.
+-- The button. In the title menu there is no window of the player and no world.
 function Menu.open(row)
     if session then return end
     local menu
@@ -376,9 +364,9 @@ function Menu.open(row)
     local page = menu and window(menu)
     if not page then return end
     local panel = menu.PageSwitcher:GetSwitcher():GetActiveWidget()
-    local s = {menu = menu, page = page, list = panel:GetScrollBox(), hands = FindFirstOf("VAltarPlayerController"), hud = FindFirstOf("VHUDMainViewModel"),
+    local s = {menu = menu, page = page, list = panel:GetScrollBox(), hands = FindFirstOf("VAltarPlayerController"),
         freeze = FindFirstOf("VFreezeInMenuSubsystem"), undo = {}, k = 1, goal = 1, at = 0, button = row, actions = {}}
-    if not valid(s.freeze) or not valid(s.list) or danger(s) then return end
+    if not valid(s.freeze) or not valid(s.list) then return end
     for name, path in pairs(Menu.inputs) do s.actions[name] = StaticFindObject(path) end
     session = s
     -- The lock of the page: Escape and the keys of the tabs do nothing of their own now, the module hears them.
@@ -405,10 +393,13 @@ function Menu.close()
             s.list:ScrollWidgetIntoView(s.button, false, 1, 0)
         end
         turn(s, 1, function()
-            if s.loop then CancelDelayedAction(s.loop) end
-            session = nil
-            -- The same press of Escape may reach the page once more in this frame.
-            ExecuteInGameThreadAfterFrames(3, function() unlock(s) end)
+            -- The same press of Escape may reach the page once more in this frame. Until the page has its lock back the menu counts as open: a press of
+            -- the button in between would take our lock for the one of the page and leave it on for good.
+            ExecuteInGameThreadAfterFrames(3, function()
+                if session ~= s then return end
+                session = nil
+                unlock(s)
+            end)
         end)
     end)
 end

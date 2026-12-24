@@ -127,14 +127,18 @@ local function rested()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 -- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
--- A row of an earlier visit has no parent and may hand on the zero of its lost record, the lower end of the track. It is never kept back: kept back,
--- «Сбросить всё» ended at 0.20 once, run r9b.
+-- A row of an earlier visit has no parent and may hand on the zero of its lost record, the lower end of the track. It is never kept back and gets the
+-- number of the engine: without that R left 0.20 in the open menu, run m166a, and «Сбросить всё» once, run r9b.
 local function keep(w,v)
     if not menu.active() or w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
     local bounds,name=spec(w.Slider)
-    if not bounds or not sown[name] then return end
+    if not bounds then return end
     local parent=w:GetParent()
-    if not parent or not parent:IsValid() then return end
+    if not parent or not parent:IsValid() then
+        if name~=limit then v:set(StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):GetConsoleVariableFloatValue(name)) end
+        return
+    end
+    if not sown[name] then return end
     local now,n=w:GetCurrentWidgetValue(),v:get()
     if waiting and not wanted(w.Slider) then sow() end
     if waiting and math.abs(waiting.value-n)<0.001 then v:set(now) return end
@@ -355,6 +359,8 @@ end
 local page = "/Game/UI/Modern/MenuLayer/Settings/WBP_Modern_SettingsMenu.WBP_Modern_SettingsMenu_C"
 local kinds = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/"
 local captured = ":BndEvt__WBP_Modern_%s_Slider_K2Node_ComponentBoundEvent_%s__DelegateSignature"
+-- T held resets every setting of the page, those the menu does not show too, the resolution among them. The page asks its own flag when the key is let go.
+local function keepOthers(m) if menu.active() then m.bNeedReset=false end end
 local events = {
     [asset..":SyncEditableText"]=syncLabel,
     [asset..":SetSliderProperties"]=layout,
@@ -363,6 +369,7 @@ local events = {
     [page..":ProcessBackAction"]=function() sow() menu.escape() end,
     [page..":TryResetCurrent"]=reset,
     [page..":TryResetAll"]=reset,
+    [page..":InpActEvt_IA_UI_Specific_SettingMenu_ResetAll_K2Node_EnhancedInputActionEvent_3"]=keepOthers,
     [page..":NavigateToPage"]=function() sow() menu.drop() end,
     [page..":BP_OnDeactivated"]=function() waiting=nil menu.drop() end,
 }
