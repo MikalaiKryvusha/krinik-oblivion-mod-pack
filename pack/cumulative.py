@@ -126,6 +126,7 @@ def validate_catalog(folder, manifest):
     if (actual != expected or len(profiles) != len(expected) or len(catalog["profiles"]) != 4 or
             any((p["language"] == "ru") != (p["voice"] == "SynthVoiceRu") for p in catalog["profiles"])):
         raise ValueError("Invalid catalog profile matrix")
+    ops = required_operations(catalog)
     for profile in profiles:
         destinations = set()
         if not profile.get("artifacts"):
@@ -140,7 +141,7 @@ def validate_catalog(folder, manifest):
             if dest in destinations:
                 raise ValueError(f"Duplicate catalog destination: {dest}")
             destinations.add(dest)
-        if (profile["id"] == "full" and catalog.get("configEdits") and
+        if (profile["id"] == "full" and "mspr.quickbar.setBooleanOnce" in ops and
                 "oblivionremastered/binaries/win64/mspr/mods/msprquickbar.dll" not in destinations):
             raise ValueError("Missing catalog dependency for Quickbar")
         launch = (profile.get("launch") or "OblivionRemastered.exe").casefold()
@@ -185,20 +186,43 @@ def verify_members(manifest, full, base):
 def required_operations(catalog):
     """Derive transport prerequisites directly from the validated recipe."""
     required = {"voiceVariants"} if catalog.get("voiceVariants") else set()
-    ids = set()
-    if not isinstance(catalog.get("configEdits", []), list):
+    for profile in catalog.get("profiles", []) + catalog.get("voiceVariants", []):
+        switches = profile.get("launchArguments", [])
+        if (not isinstance(switches, list) or len(switches) > 8 or
+                any(not isinstance(s, str) or not re.fullmatch(r"-[a-zA-Z][a-zA-Z0-9_-]{0,62}", s) for s in switches) or
+                len(set(s.lower() for s in switches)) != len(switches)):
+            raise ValueError("Invalid launch switches")
+    ids, targets = set(), set()
+    edits = catalog.get("configEdits", [])
+    if not isinstance(edits, list) or len(edits) > 256:
         raise ValueError("Invalid catalog operations")
-    for edit in catalog.get("configEdits", []):
+    immutable = {a["path"].casefold() for a in catalog.get("artifacts", {}).values()}
+    for edit in edits:
         if not isinstance(edit, dict):
             raise ValueError("Invalid catalog operation")
-        key = edit.get("id", "")
-        if (len(edit) != 6 or not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,95}", key) or key in ids or
-                edit.get("operation") != "setBooleanOnce" or edit.get("edition") != "full" or
-                edit.get("config") != "mspr.quickbar" or edit.get("key") not in ("bHideSheathed", "bNumbers") or
-                type(edit.get("value")) is not int or edit["value"] not in (0, 1)):
-            raise ValueError(f"Unsupported catalog operation: {key}")
-        ids.add(key)
-        required.add("mspr.quickbar.setBooleanOnce")
+        identifier, op = edit.get("id"), edit.get("operation")
+        config, section, key = (edit.get(k) for k in ("config", "section", "key"))
+        if not isinstance(identifier, str) or not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,95}", identifier) or identifier in ids:
+            raise ValueError("Invalid or repeated configuration edit ID")
+        ids.add(identifier)
+        if op == "setBooleanOnce":
+            if (len(edit) != 6 or edit.get("edition") != "full" or config != "mspr.quickbar" or
+                    key not in ("bHideSheathed", "bNumbers") or type(edit.get("value")) is not int or edit["value"] not in (0, 1)):
+                raise ValueError(f"Unsupported catalog operation: {identifier}")
+            required.add("mspr.quickbar.setBooleanOnce")
+        else:
+            if (len(edit) != 7 or op not in ("defaultIni", "setIniOnce") or edit.get("edition") not in ("fixed", "full") or
+                    not isinstance(config, str) or not re.fullmatch(r"OblivionRemastered/Binaries/Win64/(?:MSPR/config/|OBSE/Plugins/|ue4ss/Mods/[A-Za-z0-9_-]+/)[A-Za-z0-9_][A-Za-z0-9_.-]{0,95}\.ini", config) or
+                    config.casefold() in immutable or config.lower() == "oblivionremastered/binaries/win64/mspr/config/mspr.quickbar.ini" or
+                    any(not isinstance(n, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_ .:-]{0,95}", n) or n.endswith(" ") for n in (section, key)) or
+                    not isinstance(edit.get("value"), str) or not re.fullmatch(r"[A-Za-z0-9_+.,-]{1,128}", edit["value"])):
+                raise ValueError(f"Unsupported INI operation: {identifier}")
+            check_destination(config)
+            required.add("ini.v1")
+        target = (edit["edition"], config.lower(), (section or "").lower(), key.lower())
+        if target in targets:
+            raise ValueError(f"Multiple writers for {config} {key}")
+        targets.add(target)
     return sorted(required)
 
 

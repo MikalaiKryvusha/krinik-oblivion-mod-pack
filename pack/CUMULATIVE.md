@@ -2,6 +2,35 @@
 
 Two ways exist. **Format 3, pieces, is the current one** and needs launcher 0.5.5. Format 2 below reads for launchers 0.5.0 to 0.5.4 and describes the releases 0.4.2 to 0.4.4.
 
+## Pack instructions in launcher 0.6.0
+
+A release carries a text catalogue. The installer stores the selected launch instructions in the receipt. Play still works after removing the download. An old installer may omit optional switches. Use Verify and confirm repair after upgrading the launcher to recover the switches from the same catalogue.
+
+Each profile and voice variant may include an ordered list like `"launchArguments": ["-notimeout"]`. Omit the list or use an empty array to clear earlier switches. Supply at most eight distinct switches, each a hyphen, an ASCII letter and up to 62 additional letters, digits, underscores or hyphens. No command lines or scripts. Use the existing launch field for the executable.
+
+Complete INI and TOML files use ordinary artifacts. For mutable mod preferences supply configEdits at the catalogue root. Example for the Full edition:
+
+```json
+{
+  "configEdits": [
+    {
+      "id": "example.quality.1",
+      "edition": "full",
+      "operation": "defaultIni",
+      "config": "OblivionRemastered/Binaries/Win64/OBSE/Plugins/Example.ini",
+      "section": "Options",
+      "key": "Quality",
+      "value": "2.5"
+    }
+  ]
+}
+```
+
+- defaultIni adds a missing value. setIniOnce also replaces an existing scalar. Each ID runs once per installation history. Use a new ID only for a new migration. Uninstall leaves the preferences. Edition is full or fixed.
+- Use up to 256 operations. Each ID is unique across editions and uses lowercase ASCII letters, digits, dots and hyphens, beginning with a letter or digit, up to 96 characters. Only one writer per edition, file, section and key. Never target a file also delivered as an artifact.
+- Paths under OblivionRemastered/Binaries/Win64/ may name an INI directly in MSPR/config/, OBSE/Plugins/ or ue4ss/Mods/<mod>/. Use UTF-8 files up to 1 MiB. Section and key names start with an ASCII letter, digit or underscore and allow spaces, dots, colons and hyphens, up to 96 characters. Use a quoted JSON string for the scalar, with 1 to 128 ASCII letters, digits or characters from `_+.,-`. Ambiguous input aborts the transaction.
+- These operations require `ini.v1` in requiredOperations. The staging tool derives it. An older reader must refuse that update. The original Quickbar keys keep their separate setBooleanOnce operation and plugin dependency.
+
 ## Format 3, pieces from any earlier release
 
 ```text

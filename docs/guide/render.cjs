@@ -17,8 +17,7 @@ const assetCache = new Map()
 const LANGS = ['ru', 'en']
 
 // Keep the README number on each mod even when the guide groups it by author first.
-const CATEGORY_KEYS = ['Interface and camera', 'Maps and travel', 'Light and weather', 'World visuals', 'Adventures', 'Combat and equipment',
-  'Skills and gathering', 'Characters and armor', 'Russian language', 'Fixes and mod support']
+const CATEGORY_KEYS = require('./category_keys.json')
 
 // Only bindings retained in the current Full profile receive an accent.
 const KEY_ROWS = ['QWERTYUIOP[]', 'ASDFGHJKL', 'ZXCVBNM']
