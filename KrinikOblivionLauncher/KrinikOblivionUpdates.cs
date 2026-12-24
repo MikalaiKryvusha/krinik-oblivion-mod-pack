@@ -846,7 +846,7 @@ sealed class BuildUpdate
     // обновление по нему считало сборку стоящей: путь по списку без старой сборки, место без модов (судья 2026-11-21, круг 4, находка 1). [NOT-TESTED]
     // Сборка стоит, пока в игре журнал раскладки KOMP (.komp\installation.json). Вариант и язык, которые выбрал игрок (окно установки); при обновлении
     // null — берутся из журнала поставленной сборки. [NOT-TESTED]
-    public bool Installed => File.Exists(Games.JournalOf(GameDir));
+    public bool Installed => Games.HasInstallation(GameDir);
     public string Target, Language, Voice;
     // Чем кончилась остановка: «net» — оборвалась связь (окно предлагает «Продолжить скачивание»), «user» — игрок нажал «Отменить».
     public string Stop;

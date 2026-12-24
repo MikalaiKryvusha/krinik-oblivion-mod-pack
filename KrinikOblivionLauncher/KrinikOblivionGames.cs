@@ -239,9 +239,9 @@ static class Games
                 c.Kind = CopyKind.Interrupted;
                 return c;
             }
-            if (File.Exists(JournalOf(dir)))
+            var journal = InstalledJournal(dir);
+            if (journal != null || File.Exists(JournalOf(dir)))
             {
-                var journal = InstalledJournal(dir);
                 c.Kind = UsableJournal(journal) ? CopyKind.Krinik : CopyKind.InvalidJournal;
                 c.BuildVersion = journal?.Version;
                 c.BuildGame = journal?.TargetGame ?? VersionOf(journal?.Launch?.Fingerprint);
@@ -285,6 +285,12 @@ static class Games
             Komp.CheckArtifactPath(entry);
         }
         string exe = Komp.At(root, entry);
+        if (!File.Exists(JournalOf(root)) && !Komp.Matches(entry, Komp.Bootstrap))
+        {
+            // A surviving mod does not prove that the loader is still ours.
+            var loader = Array.Find(receipt.Files, f => Komp.Matches(f.Path, entry));
+            if (loader == null || !Komp.Matches(Komp.TryHash(exe), loader.Sha256)) return null;
+        }
         return File.Exists(exe) ? new ProcessStartInfo(exe)
         {
             WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true,
@@ -299,6 +305,9 @@ static class Games
     }
 
     // Журнал раскладки сборки KOMP: пока он есть, сборка стоит (или её удаление не закончено).
+    internal static bool HasInstallation(string dir) =>
+        File.Exists(JournalOf(dir)) || InstalledJournal(dir) != null;
+
     public static string JournalOf(string dir) => Path.Combine(dir, ".komp", "installation.json");
 
     // Игра, в которую распакован лаунчер (или сборка с ним): игра — она, искать дальше не нужно. Для такой папки хватает OblivionRemastered.exe.

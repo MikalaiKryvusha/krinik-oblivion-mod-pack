@@ -530,15 +530,30 @@ sealed class KompPlanner
         return null;
     }
 
-    // The receipt has a copy beside it, written after every installation and gone before a removal ends. So a copy without a receipt, or beside one that
-    // cannot be read, means that the receipt was damaged. What the copy says is compared with the files like every receipt.
+    // A pre-0.6.0 uninstall leaves the backup receipt behind. Only recover a missing
+    // primary if the installation left evidence beyond the receipt itself. Stock
+    // destinations survive removal, so check their saved originals instead.
     public static KompInstalled ReadJournal(string root)
     {
         string journal = Komp.At(root, Komp.Journal), copy = Komp.At(root, Komp.JournalCopy);
-        try { if (File.Exists(journal)) return Komp.ReadInstalled(File.ReadAllText(journal, Encoding.UTF8)); }
+        bool hasPrimary = File.Exists(journal);
+        try { if (hasPrimary) return Komp.ReadInstalled(File.ReadAllText(journal, Encoding.UTF8)); }
         catch (Exception ex) when (File.Exists(copy) && (ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException))
         { MetalWindow.Log("The receipt of the installation is damaged, its copy is read: " + ex.Message); }
-        return File.Exists(copy) ? Komp.ReadInstalled(File.ReadAllText(copy, Encoding.UTF8)) : null;
+        if (!File.Exists(copy)) return null;
+        var saved = Komp.ReadInstalled(File.ReadAllText(copy, Encoding.UTF8));
+        if (hasPrimary) return saved;
+        // A path alone can belong to another mod after a legacy removal. Try the
+        // small files first and stop at the first piece of byte evidence.
+        foreach (var file in saved.Files.OrderBy(f => f.Bytes ?? long.MaxValue))
+        {
+            Komp.CheckArtifactPath(file.Path);
+            string marker = file.RestoreHash == null ? file.Path : Komp.Originals + file.Path;
+            var info = new FileInfo(Komp.At(root, marker));
+            if (!info.Exists || (file.RestoreHash == null && file.Bytes.HasValue && info.Length != file.Bytes.Value)) continue;
+            if (Komp.Matches(Komp.Hash(info.FullName), file.RestoreHash ?? file.Sha256)) return saved;
+        }
+        return null;
     }
 
     internal static void CopyJournal(string root, string work, string text)
@@ -936,7 +951,16 @@ sealed class KompInstall
                 else if (Komp.WriteInstalled(KompPlanner.ReadJournal(root)) != Komp.WriteInstalled(prior)) throw new InvalidOperationException(Ui.T("i.changed"));
                 var nextJournal = Path.Combine(work, "next.json");
                 if (next != null) Save(nextJournal, Komp.WriteInstalled(next));
-                Stage(changes, work, root, Komp.Journal, Komp.TryHash(journal), next == null ? null : nextJournal, Komp.TryHash(nextJournal));
+                // A missing primary is not a deletion. When only the copy survives it
+                // must still be restored by Undo, even at the last progress callback.
+                var journalHash = Komp.TryHash(journal);
+                if (journalHash != null || next != null)
+                    Stage(changes, work, root, Komp.Journal, journalHash, next == null ? null : nextJournal, Komp.TryHash(nextJournal));
+                if (next == null)
+                {
+                    var copyHash = Komp.TryHash(Komp.At(root, Komp.JournalCopy));
+                    if (copyHash != null) Stage(changes, work, root, Komp.JournalCopy, copyHash, null, null);
+                }
                 if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("i.close.game"));
                 var beforeCommit = planner.Inspect(root);
                 if (beforeCommit.Status != game.Status || !Komp.Matches(beforeCommit.Fingerprint, game.Fingerprint)) throw new InvalidOperationException(Ui.T("i.changed"));
@@ -974,7 +998,6 @@ sealed class KompInstall
                     RequireHash(destination, change.After);
                     progress?.Invoke(Math.Min(total, plan.Operations.Length + (index + 1) * plan.Operations.Length / Math.Max(1, changes.Count)), total);
                 }
-                if (next == null) File.Delete(Komp.At(root, Komp.JournalCopy)); // a copy without a receipt would say that the pack still stands
                 var verified = planner.Examine(root, true, false, kept);
                 if (verified.Status != (next == null ? "ready" : "installed") || !Komp.Matches(verified.Fingerprint, game.Fingerprint))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
@@ -1114,7 +1137,7 @@ sealed class KompInstall
         for (int index = 0; index < changes.Length; index++)
         {
             var change = changes[index];
-            if (change.Path != Komp.Journal)
+            if (change.Path != Komp.Journal && change.Path != Komp.JournalCopy)
                 Komp.CheckArtifactPath(change.Path.StartsWith(Komp.Originals, StringComparison.Ordinal) ? change.Path.Substring(Komp.Originals.Length) : change.Path);
             var destination = Komp.At(root, change.Path);
             if (!seen.Add(change.Path)) throw new InvalidDataException(Ui.T("i.undo.bad"));
