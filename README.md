@@ -51,7 +51,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.5.
 >
-> To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. The Full edition of 0.4.4 downloads about 387 MB, Fixed Vanilla 0.4.4 about 8 MB. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
+> To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. Updating from 0.4.4 downloads about 387 MB for the Full edition and about 8 MB for Fixed Vanilla. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
 [Release notes](docs/releases/0.4.6.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
 
@@ -198,7 +198,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | Player homes, shrines, standing stones and Ayleid wells appear on the map. |
 | 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | Every new map marker has its own name, so similar places are easy to tell apart. |
 | 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian text only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
-| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | A gold world map labeled in Russian. In this version, the map from Anna Segnet's translation opens instead, also labeled in Russian. |
 | 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | The map page of your journal gets a new layout. |
 | 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | In a town or indoors, the map opens on a local plan centered on your character. |
 | 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Press M again to close the map and get back to the game. |
@@ -448,7 +448,7 @@ Thank you, and enjoy the game!
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.5 не проверена.
 >
-> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Полной сборке 0.4.4 лаунчер скачает около 387 МБ, «Исправленной ванили» 0.4.4 около 8 МБ. Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
+> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». При обновлении с версии 0.4.4 лаунчер скачает около 387 МБ для полной сборки и около 8 МБ для «Исправленной ванили». Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
 [Заметки к выпуску](docs/releases/0.4.6.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
 
@@ -595,7 +595,7 @@ Thank you, and enjoy the game!
 | 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | На карте отмечены дома героя, святилища, особые камни и айлейдские колодцы. |
 | 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | У каждой новой отметки на карте своё название, и похожие места легко различить. |
 | 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским текстом | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
-| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира с русскими подписями. В этой версии вместо неё открывается карта из перевода Анны Сегнет, тоже с русскими подписями. |
 | 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | Страница карты в журнале героя получает новое оформление. |
 | 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
 | 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
