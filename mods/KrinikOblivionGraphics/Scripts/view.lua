@@ -224,7 +224,7 @@ local function live(s)
     local names = {}
     s.freeze.FreezeStack:ForEach(function(_, layer) names[#names + 1] = layer:get().Name:ToString() end)
     for _, name in ipairs(names) do
-        s.freeze:UnFreeze(FName(name), true)
+        s.freeze:UnFreeze(FName(name), false)
         s.layers[#s.layers + 1] = name
     end
 end
@@ -239,7 +239,7 @@ local function still(s)
         ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) end end)
         return
     end
-    for _, name in ipairs(s.layers) do s.freeze:Freeze(FName(name), true) end
+    for _, name in ipairs(s.layers) do s.freeze:Freeze(FName(name), false) end
     if valid(s.box) then s.box:EnableInventoryCamera(true) end
 end
 
