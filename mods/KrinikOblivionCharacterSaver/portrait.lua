@@ -55,12 +55,12 @@ local function exists(path)
     f:close()
     return true
 end
+-- The timer of the game thread. ExecuteWithDelay calls Lua on a thread of UE4SS while the hooks run in the same state, KUMM bug 281.
+-- [NOT-TESTED in the game]
 local function after(ms,fn,fail)
-    ExecuteWithDelay(ms,function()
-        ExecuteInGameThread(function()
-            local ok,err=pcall(fn)
-            if not ok then fail(err) end
-        end)
+    ExecuteInGameThreadWithDelay(ms,function()
+        local ok,err=pcall(fn)
+        if not ok then fail(err) end
     end)
 end
 
