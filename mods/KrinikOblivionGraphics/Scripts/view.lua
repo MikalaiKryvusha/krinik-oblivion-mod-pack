@@ -5,6 +5,7 @@ local View = {
     fade = 0.3,      -- seconds of one fade
     hold = 3000,     -- milliseconds the menu stays away after the last step
     plate = 0.72,    -- how dense the dark plate behind a row is over the living world, 1 = as in the game
+    shade = 0.3,     -- how much the menu darkens the world behind it, for the text that has no plate. It goes with the menu
     log = function(s) print("[KrinikOblivionGraphics] " .. s .. "\n") end,
 }
 local GRAPHICS = 3   -- the number of the page in the window of the player: saves, game, sound, graphics
@@ -20,6 +21,12 @@ local function window()
 end
 local function stopHolding() if holding then CancelDelayedAction(holding) end end
 
+-- The common layer below all windows: `Blur` with the dark band of the top in it, `WBP_BackgroundWidget`, an empty picture over the whole screen.
+local function under()
+    local ui = FindFirstOf("VAltarUISubsystem")
+    local layout = valid(ui) and ui:GetPrimaryGameLayout()
+    return valid(layout) and layout
+end
 local function scroll(settings)
     local panel = settings.PageSwitcher:GetSwitcher():GetActiveWidget()
     local list = valid(panel) and panel:GetScrollBox()
@@ -36,6 +43,8 @@ local function collect(settings)
     end
     local player = window()
     if player then add(player.modern_header) add(player.modern_footer) end
+    local layer = under()
+    if layer then add(layer.Blur) add(layer.WBP_BackgroundWidget) end
     for _, name in ipairs({"Header", "PageIcon", "PageTitle", "SSDWarning", "DetailsSwitcher", "Footer", "Version"}) do add(settings[name]) end
     local list = scroll(settings)
     if list then
@@ -166,9 +175,13 @@ local function box()
     return valid(b) and b
 end
 local function blur(strength)
-    local ui = FindFirstOf("VAltarUISubsystem")
-    local layout = valid(ui) and ui:GetPrimaryGameLayout()
-    if valid(layout) and valid(layout.Blur) then layout.Blur:SetBlurStrength(strength) end
+    local layer = under()
+    if layer and valid(layer.Blur) then layer.Blur:SetBlurStrength(strength) end
+end
+local function shade(density)
+    local layer = under()
+    local picture = layer and valid(layer.WBP_BackgroundWidget) and layer.WBP_BackgroundWidget.WidgetTree.RootWidget
+    if valid(picture) then picture:SetColorAndOpacity({R = 0, G = 0, B = 0, A = density}) end
 end
 -- The plate is the first picture in every kind of row. A heading of a group has none.
 local function plates(s, density)
@@ -188,6 +201,7 @@ local function live(s)
     for i = #s.layers, 1, -1 do freeze:UnFreeze(FName(s.layers[i]), true) end
     camera:EnableInventoryCamera(false)
     blur(0)
+    shade(View.shade)
     plates(s, View.plate)
 end
 -- Another page of the same window: the world stands behind it as the game had it. When the window itself closes, the game wants the world to run
@@ -195,6 +209,7 @@ end
 local function still(s)
     if not s.layers then return end
     plates(s, 1)
+    shade(0)
     local w, camera = window(), box()
     if not w or not w:IsActivated() or w.IsPlayerMenuClosing then
         ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) end end)
