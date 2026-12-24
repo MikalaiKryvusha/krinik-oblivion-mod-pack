@@ -105,6 +105,7 @@ local REST=200          -- milliseconds
 local waiting           -- the number the world does not have yet: row, slider, value, name
 local resting           -- the one delayed call that hands it on
 local passing=false     -- our own call is under way, the game takes its number as it is
+local resetting=false   -- the game puts a row back to its default
 local function wanted(s) return waiting and waiting.slider:GetAddress()==s:GetAddress() and waiting.value or nil end
 -- The game's own call, so that the number, the engine and the saved setting stay equal.
 local function hand(row,s,x,name)
@@ -127,18 +128,10 @@ local function rested()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 -- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
--- A row of an earlier visit has no parent and may hand on the zero of its lost record, the lower end of the track. It is never kept back and gets the
--- number of the engine: without that R left 0.20 in the open menu, run m166a, and «Сбросить всё» once, run r9b.
 local function keep(w,v)
-    if not menu.active() or w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    if resetting or not menu.active() or w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
     local bounds,name=spec(w.Slider)
-    if not bounds then return end
-    local parent=w:GetParent()
-    if not parent or not parent:IsValid() then
-        if name~=limit then v:set(StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):GetConsoleVariableFloatValue(name)) end
-        return
-    end
-    if not sown[name] then return end
+    if not bounds or not sown[name] then return end
     local now,n=w:GetCurrentWidgetValue(),v:get()
     if waiting and not wanted(w.Slider) then sow() end
     if waiting and math.abs(waiting.value-n)<0.001 then v:set(now) return end
@@ -184,6 +177,31 @@ local function rows()
     end
     return list
 end
+-- A number typed into the field of a slider. The game was made for whole numbers there: it writes the number into the record and moves the handle only when the
+-- whole part changes, so 1.4 stood in the row of the grass and the world kept 0.8, KUMM bug 295. The field speaks once, at Enter or when it loses the focus.
+-- The row gets the number by the game's own call, as from an arrow. The frame limit has whole numbers and stays with the game.
+-- The Russian game writes 0,8 into the field and takes only 0.8 out of it, a number with a comma is thrown away. So what the player types is looked at in the field
+-- itself, letter by letter. 🔴 Never read the text the event of the blueprint brings: that ended the game inside UE4SS, 24 December 2026 12:51.
+local withComma
+local function typing(field)
+    withComma=nil
+    if not spec(field:GetOuter():GetOuter()) then return end
+    local whole,part=field:GetEditableText():GetText():ToString():match("^%s*(%d*),(%d+)%s*$")
+    withComma=whole and tonumber((whole=="" and "0" or whole).."."..part)
+end
+local function typed(s,n)
+    local bounds,name=spec(s)
+    if not bounds or name==limit then return end
+    local x=withComma or n:get()
+    withComma=nil
+    snap(s,{get=function() return x end,set=function(_,to) x=to end})
+    local row=s:GetOuter():GetOuter()   -- the tree of the row, the row
+    if row:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    if math.abs((wanted(s) or row:GetCurrentWidgetValue())-x)>0.001 then row:ApplyNewValue(x,false,false) end
+    s:SetValue(x)
+    label(s,x,name)
+    s.EditableText:StopEditText()   -- else the arrows and R go on writing into the field
+end
 -- A quality level sets several variables of its group in the engine and tells only its own row. The sliders of those
 -- variables take the new value through the game's own call, so the number, the engine and the saved setting stay equal.
 -- The last choice of the player wins. A level outside a track (shrubs 0, Nanite 2) moves the slider to the nearest end.
@@ -221,16 +239,6 @@ local function levelChanged(w,v)
     local class=w:GetClass():GetFName():ToString()
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
     followSoon(math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5)
-end
--- The game resets the row and the engine by itself. A number that still waits for the hand is dropped, and the row shows its own again.
-local function reset()
-    local w=waiting
-    waiting=nil
-    if w and w.row:IsValid() then
-        local x=w.row:GetCurrentWidgetValue()
-        w.slider:SetValue(x)
-        label(w.slider,x,w.name)
-    end
 end
 local function syncLabel(s)
     local bounds,name=spec(s)
@@ -312,6 +320,9 @@ RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function
     menu.step(w)
 end),guarded(show))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
+-- A reset empties the record of the row, its slider hands on the lower end of the track for that, then the default comes, all of it through the door above.
+-- Read line by line in run g1. So nothing is kept back meanwhile: kept back, the row of the grass ended at 0.20. A number that still waits for the hand is dropped.
+RegisterHook("/Script/Altar.VModernSettingWidget:RevertSettingToDefault",guarded(function() resetting,waiting=true,nil end),guarded(function() resetting=false end))
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
 -- pack without the sliders would get it on every quality level. So once, at the start, the sliders that still hold their
@@ -364,11 +375,11 @@ local function keepOthers(m) if menu.active() then m.bNeedReset=false end end
 local events = {
     [asset..":SyncEditableText"]=syncLabel,
     [asset..":SetSliderProperties"]=layout,
+    [asset..":BndEvt__WBP_Modern_CharacterCreation_Slider_EditableText_K2Node_ComponentBoundEvent_1_OnNumberChanged__DelegateSignature"]=typed,
+    ["/Script/VCommonUIEnhancedInputNavigation.VNavigableEditableText:HandleOnValueChanged"]=typing,
     [asset..captured:format("Settings_Slider","3_OnMouseCaptureBeginEvent")]=menu.grab,
     [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=function() sow() menu.release() end,
     [page..":ProcessBackAction"]=function() sow() menu.escape() end,
-    [page..":TryResetCurrent"]=reset,
-    [page..":TryResetAll"]=reset,
     [page..":InpActEvt_IA_UI_Specific_SettingMenu_ResetAll_K2Node_EnhancedInputActionEvent_3"]=keepOthers,
     [page..":NavigateToPage"]=function() sow() menu.drop() end,
     [page..":BP_OnDeactivated"]=function() waiting=nil menu.drop() end,
