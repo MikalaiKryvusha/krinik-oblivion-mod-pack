@@ -128,6 +128,7 @@ static class Ui
         S("p.verify", "Проверка файлов сборки {0}", "Checking the files of mod pack {0}");
         S("p.unpack", "Распаковка сборки {0}", "Unpacking mod pack {0}");
         S("p.remove", "Удаление сборки", "Removing the mod pack");
+        S("p.clean", "Удаление установочных файлов", "Deleting setup files");
         S("p.install", "Установка сборки {0}", "Installing mod pack {0}");
         S("p.update", "Обновление сборки до {0}", "Updating the mod pack to {0}");
         S("p.launcher", "Обновление лаунчера до {0}", "Updating the launcher to {0}");
@@ -192,12 +193,14 @@ static class Ui
         S("box.update.free", " На диске {0} свободно {1}.", " Drive {0} has {1} free.");
         S("box.update.placed", "Сборка {0} поставлена. Лаунчер новой сборки лежит в {1}.", "Mod pack {0} is installed. The launcher of the new mod pack is in {1}.");
         S("box.installed", "Сборка {0} поставлена.", "Mod pack {0} is installed.");
-        S("box.oldbundle.title", "Прежняя сборка", "Previous mod pack");
-        // Вопрос последним (круг 4): сначала что освободится, потом «Удалить папку?»; «на диске» один раз.
-        S("box.oldbundle", "Новая сборка установлена. Папка прежней сборки больше не нужна:\n{0}\n\nЕсли удалить эту папку, на диске освободится {1}.{2}\n\nУдалить папку?",
-                           "The new mod pack is installed. The folder of the previous one is no longer needed:\n{0}\n\nDeleting this folder frees {1} on the disk.{2}\n\nDelete the folder?");
-        S("box.oldbundle.shared", " Файлы, которые не изменились, останутся: ими пользуется новая сборка.",
-                                  " The unchanged files stay: the new mod pack uses them.");
+        // The folders of versions the game does not need any more (KrinikOblivionOldPacks.cs). What comes free first, the question last.
+        S("old.title", "Установочные файлы", "Setup files");
+        S("old.ask.updated", "Сборка установлена. В папке игры остались установочные файлы прежних версий:\n{0}\n\nИгре они больше не нужны. На диске освободится {1}.\nУдалить эти файлы?",
+                             "The mod pack is installed. The game folder still holds the setup files of earlier versions:\n{0}\n\nThe game no longer needs them. Deleting them frees {1} on the drive.\nDelete these files?");
+        S("old.ask.removed", "Сборка удалена. В папке игры остались её установочные файлы:\n{0}\n\nНа диске освободится {1}. Если вы снова установите сборку, лаунчер скачает эти файлы ещё раз.\nУдалить эти файлы?",
+                             "The mod pack has been removed. Its setup files are still in the game folder:\n{0}\n\nDeleting them frees {1} on the drive. If you install the mod pack again, the launcher downloads them once more.\nDelete these files?");
+        S("old.left", "В этих папках остались файлы, которые лаунчер не удалил:\n{0}", "These folders still hold files the launcher did not delete:\n{0}");
+        S("old.failed", "Лаунчер не удалил установочные файлы: {0}", "The launcher did not delete the setup files: {0}");
         S("box.crash.title", "Игра закрылась с ошибкой", "The game closed with an error");
         S("box.crash", "В прошлый раз игра закрылась с ошибкой. Расскажите об этом Кринику: окно отзыва соберёт журналы игры и откроет письмо.",
                        "Last time the game closed with an error. Tell Krinik about it: the feedback window collects the game logs and opens an email.");
@@ -233,23 +236,35 @@ static class Ui
         S("u.stopped", "Обновление остановлено. Скачанное сохранено: следующее нажатие продолжит с того же места.",
                        "The update is paused. What was downloaded is kept: the next press continues from the same place.");
         S("u.failed", "Сборка не обновилась: {0}", "The mod pack was not updated: {0}");
+        S("u.failed.remove", "Лаунчер не удалил сборку: {0}", "The launcher did not remove the mod pack: {0}");
         // Раскладка по карте KOMP (KrinikOblivionInstall.cs, план 84 шаг 2). [NOT-TESTED]
         S("u.unsupported", "Не удалось проверить файлы игры. Проверьте папку игры и наличие дополнений.",
                            "Could not verify the game files. Check the game folder and required add-ons.");
-        S("u.incomplete", "Сборка в этой копии игры повреждена: часть её файлов изменена или удалена. Нажмите «Удалить сборку», а затем установите её заново.",
-                          "The mod pack in this copy of the game is damaged: some of its files were changed or removed. Press «Remove mod pack» and install it again.");
-        S("u.conflict", "Файл {0} нельзя заменить: {1} Сборка не установлена, игра осталась прежней.",
-                        "The file {0} cannot be replaced: {1} The mod pack was not installed; the game is unchanged.");
+        S("u.incomplete", "Сборка в этой копии игры повреждена: часть её файлов изменена или удалена. Откройте «Настройки сборки» и нажмите «Проверить».",
+                          "The mod pack in this copy of the game is damaged: some of its files were changed or removed. Open «Mod pack settings» and press «Verify».");
+        // {1} is one of the reasons i.c.* below. Each of them ends with the way out.
+        S("u.conflict", "Файл {0} нельзя заменить: {1}\n\nИгра осталась прежней.", "The file {0} cannot be replaced: {1}\n\nThe game is unchanged.");
+        S("u.conflict.remove", "Лаунчер не удалил сборку. Файл {0}: {1}\n\nИгра осталась прежней.",
+                               "The launcher did not remove the mod pack. The file {0}: {1}\n\nThe game is unchanged.");
+        S("settings.replaced", "После установки изменились файлы настроек: {0}. Лаунчер сохранит ваши файлы в папке\n{1}\nи поставит файлы сборки.",
+                               "These settings files have changed since the installation: {0}. The launcher will keep your files in\n{1}\nand install the ones of the mod pack.");
+        S("settings.saved", "Сборка удалена. После установки изменились файлы настроек: {0}. Лаунчер сохранил ваши файлы в папке\n{1}",
+                            "The mod pack has been removed. These settings files had changed since the installation: {0}. The launcher saved your files in\n{1}");
         S("i.pick.supported", "Сначала выберите поддерживаемую копию игры.", "Choose a supported copy of the game first.");
         S("i.changed", "Файлы игры изменились, пока работал лаунчер. Нажмите кнопку ещё раз.", "The game files changed while the launcher was working. Press the button again.");
         S("i.no.remove", "Для этой установки такое удаление недоступно.", "This kind of removal is not available for this installation.");
         S("i.no.profile", "В этой сборке нет выбранного варианта.", "This mod pack has no such variant.");
-        S("i.c.folder", "на его месте лежит папка.", "a folder is in its place.");
-        S("i.c.backup", "сохранённая копия исходного файла игры пропала или повреждена.", "the saved copy of the original game file is missing or damaged.");
-        S("i.c.originals", "варианты сборки требуют разных исходных файлов игры.", "the variants need different original game files.");
-        S("i.c.changed", "установленный файл сборки изменила другая программа.", "another program changed the installed file.");
-        S("i.c.foreign", "файл принадлежит другой программе или был изменён.", "the file belongs to another program or was changed.");
-        S("i.c.missing", "установленный файл сборки пропал или изменён.", "the installed file is missing or changed.");
+        S("i.c.folder", "на его месте лежит папка. Уберите её и нажмите кнопку ещё раз.", "a folder is in its place. Move it away and press the button again.");
+        S("i.c.backup", "сохранённая копия исходного файла игры пропала или повреждена. Откройте «Отзыв» и приложите отчёт.",
+                        "the saved copy of the original game file is missing or damaged. Open Feedback and attach the report.");
+        S("i.c.originals", "варианты сборки требуют разных исходных файлов игры. Откройте «Отзыв» и приложите отчёт.",
+                           "the variants need different original game files. Open Feedback and attach the report.");
+        S("i.c.changed", "установленный файл сборки изменила другая программа. Откройте «Настройки сборки» и нажмите «Проверить»: лаунчер сохранит копию изменённого файла и вернёт файл сборки.",
+                         "another program changed the installed file. Open «Mod pack settings» and press «Verify»: the launcher keeps a copy of the changed file and restores the one of the mod pack.");
+        S("i.c.foreign", "исходного файла игры нет на месте. Проверьте файлы игры в Steam и нажмите кнопку ещё раз.",
+                         "the original game file is missing. Verify the game files in Steam and press the button again.");
+        S("i.c.missing", "установленный файл сборки пропал или изменён. Откройте «Настройки сборки» и нажмите «Проверить»: лаунчер вернёт файл сборки.",
+                         "the installed file is missing or changed. Open «Mod pack settings» and press «Verify»: the launcher restores the file of the mod pack.");
         S("i.close.game", "Закройте Oblivion Remastered и нажмите кнопку ещё раз.", "Close Oblivion Remastered and press the button again.");
         S("i.recover.first", "Прошлая установка прервалась. Лаунчер сначала вернёт игру в прежнее состояние.", "The previous installation was interrupted. The launcher first returns the game to its previous state.");
         S("i.moved.under", "Файл {0} изменился во время установки. Игра возвращена в прежнее состояние.", "The file {0} changed during the installation. The game is back in its previous state.");

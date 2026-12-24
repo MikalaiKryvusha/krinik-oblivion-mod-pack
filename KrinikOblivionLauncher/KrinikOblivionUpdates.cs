@@ -26,7 +26,8 @@ using System.Windows.Forms;
 sealed class Job
 {
     // Copy — лаунчер копирует файлы прежней сборки в новую там, где жёсткая ссылка невозможна (FAT32, exFAT, другой том; KrinikOblivionDelta.cs).
-    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover }
+    // Clean: the setup files of earlier versions go (KrinikOblivionOldPacks.cs).
+    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover, Clean }
     public volatile Stage Now;
     public volatile bool Update;            // обновление поставленной сборки (полоса «Обновление сборки до …»), а не первая установка
     public string Version = "";             // версия сборки или лаунчера, о которой идёт речь
@@ -863,6 +864,8 @@ sealed class BuildUpdate
     public bool Settings { get; private set; }
     public bool VerifyInstalled;
     public RepairAudit Audit { get; private set; }
+    // The settings files of the player that this installation puts aside, for the question of the window. Their copies go into RepairAudit.BackupDir.
+    public string[] PutAside { get; private set; } = new string[0];
     public bool Choice => Local != null && expectedRecipe != null;
     public long RequiredSpace { get; private set; }
     public string Here; // Additional source beside the running launcher, possibly outside the game.
@@ -1100,7 +1103,12 @@ sealed class BuildUpdate
                     foreach (var entry in payload) verify.Add(entry.Sha256);
                     RequiredSpace = checked(Audit.StageBytes + Audit.BackupBytes + RESERVE);
                 }
-                else RequiredSpace = KompPlanner.StagingBytes(GameDir, Local, payload, installed, verify) + RESERVE;
+                else
+                {
+                    string refusal = Refusal(local, installed, job, cancelled);
+                    if (refusal != null) return refusal;
+                    RequiredSpace = KompPlanner.StagingBytes(GameDir, Local, payload, installed, verify) + RESERVE;
+                }
                 ReadFree();
                 if (FreeKnown && Free < RequiredSpace)
                     return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(RequiredSpace), Ui.Size(Free));
@@ -1206,7 +1214,7 @@ sealed class BuildUpdate
                 previous != null && Komp.WriteInstalled(previous) != Komp.WriteInstalled(state.Installed))
                 return Ui.T("i.changed");
             if (state.Status == "unsupported") return Ui.T("u.unsupported");
-            if (state.Status == "incomplete" && state.Installed == null) return Ui.T("u.incomplete");
+            if (state.Status == "incomplete" && state.Installed == null) return Ui.T("i.bad.receipt");
             string target = Target ?? state.Installed?.Profile ?? "full", lang = Language ?? state.Installed?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
             var requestedVoice = Voice ?? (Language == null ? state.Installed?.Voice : null);
             job.Enter(Job.Stage.Install);
@@ -1269,6 +1277,30 @@ sealed class BuildUpdate
             if (!part.Exists || part.Length != u.Size || Feed.Sha256(part.FullName, null, cancelled) != u.Sha256) return null;
         }
         return folder;
+    }
+
+    // Said before the question and before the first byte: a file the installer would refuse, by its name and with the way out. It also learns which
+    // settings of the player will be put aside. null: nothing stands in the way as far as sizes and times tell.
+    // [NOT-TESTED]
+    string Refusal(KompPlanner planner, KompInstalled saved, Job job, Func<bool> cancelled)
+    {
+        int read = 0;
+        var clock = Stopwatch.StartNew();
+        string Read(string file)
+        {
+            read++;
+            long size = new FileInfo(file).Length;
+            job.Enter(Job.Stage.Verify, 0, size);
+            return Feed.Sha256(file, done => job.Set(done, size), cancelled);
+        }
+        var plan = planner.Foresee(GameDir, saved, Target, Language, Voice, Read);
+        PutAside = plan.Where(o => o.Seen != null && o.Kind != "own").Select(o => o.Path).ToArray();
+        MetalWindow.Log($"look before the download: {plan.Length} files in {clock.ElapsedMilliseconds} ms, read {read}, put aside {PutAside.Length}, " +
+                        $"kept {plan.Count(o => o.Kind == "own")}");
+        var conflict = plan.FirstOrDefault(o => o.Kind == "conflict");
+        if (conflict == null) return null;
+        MetalWindow.Log("раскладка невозможна, скачивание не начато: " + conflict.Path + " — " + conflict.Reason);
+        return Ui.F("u.conflict", conflict.Path, conflict.Reason);
     }
 
     bool MatchesInstallation(KompPlanner planner)
@@ -1353,11 +1385,13 @@ sealed class BuildUpdate
             var current = catalogue.Inspect(GameDir, startup: true);
             if (current.Status == "interrupted") current = new KompInstall(catalogue).Recover(current);
             if (current.Status == "unsupported" || current.Status == "invalid") return Ui.T("u.unsupported");
-            if (current.Status == "incomplete" && current.Installed == null) return Ui.T("u.incomplete");
+            if (current.Status == "incomplete" && current.Installed == null) return Ui.T("i.bad.receipt");
             saved = current.Installed;
             Target = Target ?? saved?.Profile ?? "full";
             if (Language == null) Voice = Voice ?? saved?.Voice;
             Language = Language ?? saved?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
+            string refusal = Local == null ? Refusal(catalogue, saved, job, cancelled) : null;   // Run has asked already for a pack folder on the disk.
+            if (refusal != null) return refusal;
             var payload = catalogue.Payload(Target, Language, Voice).ToArray();
             if (Audit != null) payload = payload.Where(a => Audit.Files.ContainsKey(a.Path)).ToArray();
             m = Delta.Select(m, payload);
@@ -1463,7 +1497,7 @@ sealed class BuildUpdate
 
     // Части — один zip, разрезанный по байтам (make_volumes.sh): читаем их одним потоком, без склеенной копии на диске. Метка «распаковано целиком» —
     // pack\.krinik_unpacked: удаляется первой и пишется последней (судья B7, круг 2, R2). [NOT-TESTED]
-    static FileStream LockTransfer(string gameDir)
+    internal static FileStream LockTransfer(string gameDir)
     {
         string path = Komp.At(gameDir, ".komp/downloads/operation.lock");
         Directory.CreateDirectory(Path.GetDirectoryName(path));

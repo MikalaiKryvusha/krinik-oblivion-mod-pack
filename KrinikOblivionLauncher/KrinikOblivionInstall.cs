@@ -37,6 +37,11 @@ sealed class KompArtifact
     public static bool MayShare(string path, string original, long size) =>
         original == null && size >= LARGE && path.IndexOf("_MagicLoader/", StringComparison.Ordinal) < 0;
     public bool Shared => MayShare(Path, Original, Size);
+    // A settings file of a mod belongs to the player as soon as it is installed, some of them invite him to change them. A file that stands in the
+    // place of a file of the game is never one. Everything else that differs from the pack is damage and is refused.
+    // [NOT-TESTED]
+    public static bool IsSettings(string path, string original) => original == null &&
+        (path.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".toml", StringComparison.OrdinalIgnoreCase));
 }
 sealed class KompProfile { public string Id, Language, Voice = "original", Launch; public string[] Artifacts = new string[0], Plugins = new string[0]; }
 sealed class KompCatalog
@@ -76,16 +81,18 @@ sealed class RepairAudit
     internal int Changed => Files.Values.Count(hash => hash != null);
     internal bool Clean => Files.Count == 0 && Edits == 0;
     internal const string BackupDir = ".komp/repair-backups";
-    internal readonly HashSet<string> Reuse = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     // Keep the historical 32-character directory width. The directory is a lookup hint.
     // Always check the full digest under the writer lock before reusing a previous copy.
-    internal string BackupPath(string root, string path) =>
-        Komp.At(root, BackupDir + "/" + Files[path].Substring(0, 32) + "/" + path);
+    internal static string BackupPath(string root, string path, string hash) =>
+        Komp.At(root, BackupDir + "/" + hash.Substring(0, 32) + "/" + path);
+    internal string BackupPath(string root, string path) => BackupPath(root, path, Files[path]);
 }
 
 sealed class KompGame { public string Status, Root, Version, Build, Fingerprint; public KompInstalled Installed; }
-sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason, Preinstalled; public long Bytes; public bool Shared; }
+// Seen: the digest of a file that is neither the installed one nor the new one. «own» leaves it where it is, every other operation puts a copy
+// into repair-backups before the file goes.
+sealed class KompOperation { public string Kind, Path, Source, Sha256, Reason, Preinstalled, Seen; public long Bytes; public bool Shared; }
 sealed class KompPlan
 {
     public string Release, Target, Language, Voice;
@@ -95,7 +102,7 @@ sealed class KompPlan
     public KompOperation[] Operations = new KompOperation[0];
     // Отпечаток плана: тот же план, пересчитанный перед раскладкой, обязан дать ту же строку (файлы не изменились между расчётом и записью).
     public string Key() => string.Join("\n", new[] { Release, Target, Language, Voice, Applicable.ToString() }
-        .Concat(Operations.Select(o => o.Kind + "|" + o.Path + "|" + o.Sha256 + "|" + o.Bytes + "|" + o.Preinstalled)));
+        .Concat(Operations.Select(o => o.Kind + "|" + o.Path + "|" + o.Sha256 + "|" + o.Bytes + "|" + o.Preinstalled + "|" + o.Seen)));
 }
 
 // JSON на .NET Framework: JavaScriptSerializer даёт словари и массивы, поля читаются по именам без учёта регистра первой буквы (camelCase каталога).
@@ -446,6 +453,8 @@ sealed class KompPlanner
     }
 
     public string SourceOf(KompOperation op) => Komp.At(BundleDir, op.Source);
+    // Every file the pack folder holds by its catalogue, for all variants.
+    internal IEnumerable<string> Sources => catalog.Artifacts.Values.Select(a => a.Source).Distinct(StringComparer.OrdinalIgnoreCase);
 
     public KompInstalled Installation(KompPlan plan, string root, string fingerprint)
     {
@@ -509,7 +518,10 @@ sealed class KompPlanner
     }
 
     // startup — при показе окна: хеш исполняемого файла игры и файлов журнала не читается, если размер и время записи совпадают с записанными.
-    public KompGame Inspect(string root, bool verifyPendingResult = false, bool startup = false)
+    public KompGame Inspect(string root, bool verifyPendingResult = false, bool startup = false) => Examine(root, verifyPendingResult, startup, null);
+
+    // kept: settings files of the player that stay in the game, with the digest the plan has seen. They are compared with it and not passed over.
+    internal KompGame Examine(string root, bool verifyPendingResult, bool startup, IDictionary<string, string> kept)
     {
         if (root == null) return new KompGame { Status = "unselected" };
         root = Path.GetFullPath(root).TrimEnd('\\');
@@ -546,7 +558,7 @@ sealed class KompPlanner
         var profile = Profile(saved.Profile, saved.Language, saved.Voice);
         try
         {
-            if (profile == null || !ValidJournal(root, saved, profile, verifyFiles: !fast) ||
+            if (profile == null || !ValidJournal(root, saved, profile, verifyFiles: !fast, kept: kept) ||
                 saved.Launch != null && (!Komp.Matches(saved.Launch.Entry, LaunchEntry(profile, saved.Files)) || !File.Exists(Komp.At(root, saved.Launch.Entry))))
             { game.Status = "incomplete"; return game; }
         }
@@ -606,13 +618,14 @@ sealed class KompPlanner
             if (!item.Shared || !(links ?? (links = Delta.CanShare(BundleDir, root))).Value)
                 result.StageBytes = checked(result.StageBytes + item.Size);
             if (actual == null) continue;
-            if (File.Exists(result.BackupPath(root, item.Path))) result.Reuse.Add(item.Path);
-            else result.BackupBytes = checked(result.BackupBytes + new FileInfo(path).Length);
+            if (!File.Exists(result.BackupPath(root, item.Path)))
+                result.BackupBytes = checked(result.BackupBytes + new FileInfo(path).Length);
         }
         return result;
     }
 
-    bool ValidJournal(string root, KompInstalled installed, KompProfile profile, bool verifyFiles, bool metadataOnly = false)
+    bool ValidJournal(string root, KompInstalled installed, KompProfile profile, bool verifyFiles, bool metadataOnly = false,
+                      IDictionary<string, string> kept = null)
     {
         var expected = profile.Artifacts.Select(id => catalog.Artifacts[id]).ToArray();
         if (installed.Files == null || installed.Files.Length != expected.Length || installed.Files.Any(f => f == null || string.IsNullOrEmpty(f.Path))) return false;
@@ -623,6 +636,7 @@ sealed class KompPlanner
         bool Intact(KompInstalledFile f)
         {
             var info = new FileInfo(Komp.At(root, f.Path));
+            if (kept != null && kept.TryGetValue(f.Path, out var seen)) return Komp.Matches(Komp.TryHash(info.FullName), seen);
             if (!info.Exists || f.Bytes.HasValue && info.Length != f.Bytes.Value) return false;
             if (!verifyFiles && f.Bytes == info.Length && f.WriteTime == info.LastWriteTimeUtc.Ticks) return true;
             return Komp.Matches(Komp.Hash(info.FullName), f.Sha256);
@@ -680,16 +694,11 @@ sealed class KompPlanner
         else if (target == "clean") throw new InvalidOperationException(Ui.T("i.no.remove"));
 
         var profile = target == "clean" ? null : Profile(target, language, voice) ?? throw new InvalidOperationException(Ui.T("i.no.profile"));
-        var wanted = (profile?.Artifacts ?? new string[0]).Select(id => catalog.Artifacts[id]).ToDictionary(a => a.Path, StringComparer.OrdinalIgnoreCase);
-        var installed = (current.Installed?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
-        var work = new List<KompOperation>();
-        foreach (var path in wanted.Keys.Concat(installed.Keys).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
-        {
-            Komp.CheckArtifactPath(path);
-            wanted.TryGetValue(path, out var item);
-            installed.TryGetValue(path, out var prior);
-            work.Add(Compare(game.Root, path, item, prior, current.Status == "installed", audit));
-        }
+        // A full Inspect just verified every installed entry. Never use a startup-only result here.
+        bool inspected = current.Status == "installed";
+        var work = Operations(game.Root, profile, current.Installed, audit,
+            (file, item, prior) => inspected && prior != null ? prior.Sha256 : Komp.TryHash(file),
+            (file, prior) => Komp.Matches(Komp.TryHash(file), prior.RestoreHash));
         var shipped = new HashSet<string>(catalog.Profiles.SelectMany(p => p.Plugins).Concat(catalog.StockPlugins), StringComparer.OrdinalIgnoreCase);
         var foreign = Directory.EnumerateFiles(Komp.At(game.Root, Komp.Data))
             .Where(f => f.EndsWith(".esp", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".esm", StringComparison.OrdinalIgnoreCase))
@@ -698,19 +707,52 @@ sealed class KompPlanner
         {
             Release = catalog.Release, Target = target, Language = target == "clean" ? "original" : language, Voice = profile?.Voice ?? "original",
             Applicable = work.All(o => o.Kind != "conflict"), Bytes = work.Sum(o => o.Bytes),
-            Plugins = profile?.Plugins ?? catalog.StockPlugins, ForeignPlugins = foreign, Operations = work.ToArray()
+            Plugins = profile?.Plugins ?? catalog.StockPlugins, ForeignPlugins = foreign, Operations = work
         };
     }
 
-    KompOperation Compare(string root, string path, KompArtifact needed, KompInstalledFile prior, bool inspected, RepairAudit audit)
+    // The look before a download: what would the installer refuse, and which settings of the player would it put aside. A full pack holds 14 GB, so a
+    // file with the size and time of the receipt counts as unchanged and only the others are read, by `read`. A receipt without sizes tells nothing,
+    // then the settings alone are read. The installer reads every byte again under its lock and has the last word.
+    // [NOT-TESTED]
+    internal KompOperation[] Foresee(string root, KompInstalled receipt, string target, string language, string voice, Func<string, string> read)
     {
-        var target = Komp.At(root, path);
-        if (Directory.Exists(target)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.folder") };
-        // A full Inspect just verified every installed entry. Never use a startup-only result here.
-        var current = inspected && prior != null ? prior.Sha256 : Komp.TryHash(target);
+        var profile = Profile(target, language, voice) ?? throw new InvalidOperationException(Ui.T("i.no.profile"));
+        return Operations(root, profile, receipt, null, (path, item, prior) =>
+        {
+            var file = new FileInfo(path);
+            if (!file.Exists) return null;
+            if (prior == null) return item.Original ?? item.Sha256;   // Whatever it holds is backed up. Being there is enough.
+            bool same = prior.Bytes.HasValue ? file.Length == prior.Bytes && file.LastWriteTimeUtc.Ticks == prior.WriteTime
+                                             : !KompArtifact.IsSettings(prior.Path, prior.Original);
+            return same ? prior.Sha256 : read(path);
+        }, (backup, prior) => File.Exists(backup));
+    }
+
+    // current: the digest of the file in the game, null when there is none. saved: is the original behind it still whole.
+    KompOperation[] Operations(string root, KompProfile profile, KompInstalled receipt, RepairAudit audit,
+                               Func<string, KompArtifact, KompInstalledFile, string> current, Func<string, KompInstalledFile, bool> saved)
+    {
+        var wanted = (profile?.Artifacts ?? new string[0]).Select(id => catalog.Artifacts[id]).ToDictionary(a => a.Path, StringComparer.OrdinalIgnoreCase);
+        var installed = (receipt?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+        var work = new List<KompOperation>();
+        foreach (var path in wanted.Keys.Concat(installed.Keys).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+        {
+            Komp.CheckArtifactPath(path);
+            wanted.TryGetValue(path, out var item);
+            installed.TryGetValue(path, out var prior);
+            var target = Komp.At(root, path);
+            work.Add(Directory.Exists(target) ? new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.folder") }
+                : Compare(path, item, prior, current(target, item, prior),
+                          prior?.RestoreHash == null || saved(Komp.At(root, Komp.Originals + path), prior), audit));
+        }
+        return work.ToArray();
+    }
+
+    static KompOperation Compare(string path, KompArtifact needed, KompInstalledFile prior, string current, bool saved, RepairAudit audit)
+    {
         var backup = Komp.Originals + path;
-        if (prior?.RestoreHash != null && !Komp.Matches(Komp.TryHash(Komp.At(root, backup)), prior.RestoreHash))
-            return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.backup") };
+        if (!saved) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.backup") };
         if (needed != null && prior != null && !Komp.Matches(prior.Original, needed.Original))
             return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.originals") };
         if (audit != null && prior != null && needed != null)
@@ -718,19 +760,26 @@ sealed class KompPlanner
             if (audit.Files.TryGetValue(path, out var observed))
             {
                 if (!Komp.Matches(current, observed)) throw new InvalidOperationException(Ui.T("i.changed"));
-                return new KompOperation { Kind = current == null ? "write" : "repair", Path = path,
+                return new KompOperation { Kind = current == null ? "write" : "repair", Path = path, Seen = current,
                     Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256, Shared = needed.Shared };
             }
             if (!Komp.Matches(current, prior.Sha256)) throw new InvalidOperationException(Ui.T("i.changed"));
         }
         if (needed != null && prior != null && Komp.Matches(current, prior.Sha256) && Komp.Matches(current, needed.Sha256))
             return new KompOperation { Kind = "keep", Path = path, Sha256 = needed.Sha256 };
+        // The settings of the player. They stay when the pack has nothing new for them. Otherwise a copy is kept and the file of the pack is placed.
+        string own = prior != null && current != null && !Komp.Matches(current, prior.Sha256) && KompArtifact.IsSettings(path, prior.Original) ? current : null;
+        if (own != null && needed != null)
+            return Komp.Matches(own, needed.Sha256) ? new KompOperation { Kind = "keep", Path = path, Sha256 = needed.Sha256 }
+                : Komp.Matches(prior.Sha256, needed.Sha256) ? new KompOperation { Kind = "own", Path = path, Sha256 = needed.Sha256, Seen = own }
+                : new KompOperation { Kind = "repair", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256, Shared = needed.Shared, Seen = own };
         if (needed != null)
         {
             // Restore only absent pack-owned files. An edited file or missing stock replacement stays a conflict.
             if (prior != null && current == null && prior.Original == null)
                 return new KompOperation { Kind = "write", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256, Shared = needed.Shared };
-            if (prior != null && !Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.changed") };
+            if (prior != null && !Komp.Matches(current, prior.Sha256))
+                return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T(current == null ? "i.c.missing" : "i.c.changed") };
             // Bind the plan to the exact bytes we will back up, including an identical unmanaged copy.
             if (prior == null && !Komp.Matches(current, needed.Original))
             {
@@ -742,9 +791,9 @@ sealed class KompPlanner
             return new KompOperation { Kind = current == null ? "write" : "replace", Path = path, Source = needed.Source, Bytes = needed.Size, Sha256 = needed.Sha256, Shared = needed.Shared };
         }
         if (current == null && prior.RestoreHash == null) return new KompOperation { Kind = "absent", Path = path };
-        if (!Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.missing") };
-        if (prior.RestoreHash == null) return new KompOperation { Kind = "remove", Path = path };
-        return new KompOperation { Kind = "restore", Path = path, Source = backup, Sha256 = prior.RestoreHash };
+        if (own == null && !Komp.Matches(current, prior.Sha256)) return new KompOperation { Kind = "conflict", Path = path, Reason = Ui.T("i.c.missing") };
+        if (prior.RestoreHash == null) return new KompOperation { Kind = "remove", Path = path, Seen = own };
+        return new KompOperation { Kind = "restore", Path = path, Source = backup, Sha256 = prior.RestoreHash, Seen = own };
     }
 }
 
@@ -786,6 +835,7 @@ sealed class KompInstall
             var next = plan.Target == "clean" ? null : planner.Installation(plan, root, game.Fingerprint);
             var oldFiles = (prior?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
             var newFiles = (next?.Files ?? new KompInstalledFile[0]).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+            var kept = plan.Operations.Where(o => o.Kind == "own").ToDictionary(o => o.Path, o => o.Seen, StringComparer.OrdinalIgnoreCase);
             var changes = new List<Change>();
             var work = Komp.At(root, Komp.Work);
             RemoveWork(work);
@@ -808,25 +858,18 @@ sealed class KompInstall
                     switch (op.Kind)
                     {
                         case "absent": RequireHash(target, null); break;
-                        case "keep": break; // Verified by the locked plan and checked again before commit.
+                        case "keep":
+                        case "own": break; // Verified by the locked plan and checked again before commit.
                         case "repair":
-                            var copy = audit.BackupPath(root, op.Path);
-                            if (audit.Reuse.Contains(op.Path)) RequireHash(copy, audit.Files[op.Path]);
-                            else
-                            {
-                                // A failed copy stays in the transaction workspace. Never overwrite a backup.
-                                var temporary = Path.Combine(work, "repair.tmp");
-                                CopyVerified(target, temporary, audit.Files[op.Path]);
-                                Directory.CreateDirectory(Path.GetDirectoryName(copy));
-                                File.Move(temporary, copy);
-                            }
-                            Stage(changes, work, root, op.Path, audit.Files[op.Path], planner.SourceOf(op), op.Sha256, op.Shared);
+                            KeepCopy(root, work, op);
+                            Stage(changes, work, root, op.Path, op.Seen, planner.SourceOf(op), op.Sha256, op.Shared);
                             break;
                         case "write":
                         case "replace": Stage(changes, work, root, op.Path, op.Kind == "write" ? null : oldFile?.Sha256 ?? original, planner.SourceOf(op), op.Sha256, op.Shared); break;
                         case "remove":
                         case "restore":
-                            Stage(changes, work, root, op.Path, oldFile.Sha256, op.Kind == "restore" ? backup : null, op.Sha256);
+                            if (op.Seen != null) KeepCopy(root, work, op);
+                            Stage(changes, work, root, op.Path, op.Seen ?? oldFile.Sha256, op.Kind == "restore" ? backup : null, op.Sha256);
                             if (original != null) Stage(changes, work, root, backupPath, original, null, null);
                             break;
                     }
@@ -838,6 +881,9 @@ sealed class KompInstall
                     for (int i = 0; i < changes.Count; i++) if (changes[i].After != null) staged[changes[i].Path] = Path.Combine(work, i + ".new");
                     next.Files = next.Files.Select(f =>
                     {
+                        // The receipt names the file of the pack. With the size of the player's own file it would contradict the catalogue, so size and
+                        // time are left out.
+                        if (kept.ContainsKey(f.Path)) return f;
                         var info = new FileInfo(staged.TryGetValue(f.Path, out var tmp) ? tmp : Komp.At(root, f.Path));
                         var c = f.Copy(); c.Bytes = info.Length; c.WriteTime = info.LastWriteTimeUtc.Ticks; return c;
                     }).ToArray();
@@ -886,7 +932,7 @@ sealed class KompInstall
                     RequireHash(destination, change.After);
                     progress?.Invoke(Math.Min(total, plan.Operations.Length + (index + 1) * plan.Operations.Length / Math.Max(1, changes.Count)), total);
                 }
-                var verified = planner.Inspect(root, verifyPendingResult: true);
+                var verified = planner.Examine(root, true, false, kept);
                 if (verified.Status != (next == null ? "ready" : "installed") || !Komp.Matches(verified.Fingerprint, game.Fingerprint))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
                 File.Move(Komp.At(root, Komp.Pending), Path.Combine(work, "done.json"));
@@ -904,6 +950,18 @@ sealed class KompInstall
                 if (!File.Exists(Komp.At(root, Komp.Pending))) TryRemoveWork(work);
             }
         }
+    }
+
+    // The player's version of a file, once by its digest. A retry finds the copy of the first attempt. Never overwrite a backup.
+    static void KeepCopy(string root, string work, KompOperation op)
+    {
+        var copy = RepairAudit.BackupPath(root, op.Path, op.Seen);
+        if (File.Exists(copy)) { RequireHash(copy, op.Seen); return; }
+        // A failed copy stays in the transaction workspace.
+        var temporary = Path.Combine(work, "repair.tmp");
+        CopyVerified(Komp.At(root, op.Path), temporary, op.Seen);
+        Directory.CreateDirectory(Path.GetDirectoryName(copy));
+        File.Move(temporary, copy);
     }
 
     // The edit and the updated receipt are part of the same undo record. A user's
