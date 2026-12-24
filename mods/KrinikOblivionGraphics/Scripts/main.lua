@@ -181,7 +181,7 @@ end
 -- whole part changes, so 1.4 stood in the row of the grass and the world kept 0.8, KUMM bug 295. The field speaks once, at Enter or when it loses the focus.
 -- The row gets the number by the game's own call, as from an arrow. The frame limit has whole numbers and stays with the game.
 -- The Russian game writes 0,8 into the field and takes only 0.8 out of it, a number with a comma is thrown away. So what the player types is looked at in the field
--- itself, letter by letter. 🔴 Never read the text the event of the blueprint brings: that ended the game inside UE4SS, 24 December 2026 12:51.
+-- itself, letter by letter.
 local withComma
 local function typing(field)
     withComma=nil

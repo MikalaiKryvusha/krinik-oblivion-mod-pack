@@ -1,4 +1,5 @@
--- The transparent menu «Графика» over the running game, called by the button on the page of graphics. [NOT-TESTED in the game]
+-- The menu «Графика» over the running game, called by the row «Настроить в игре» of the page of graphics.
+-- [TESTED: 24 December 2026 · KUMM testcases/reports/2026-12-24_komp046_menu_hand.md]
 -- The page of graphics stays the page of the game. From the press of the button to the return its own list stands at the left edge, narrower and lighter:
 -- the number, the mouse, the arrows, the typed number and what «Применить изменения» keeps are the work of the game and stay its work.
 -- Everything this file changes on a widget it writes down first, and the return puts it back in the opposite order.
@@ -289,6 +290,7 @@ end
 -- The way INTO the box takes time: its flag says yes at once, the camera goes in when the picture is made, the water is switched off a frame later. So the
 -- camera is asked and not the flag, and it is fetched when it was in the box at three looks in a row, then the way in is over.
 -- 🔴 The layers go off and back with `false`. With `true` the old core gets a 4 into its stack of menus, and no menu opens any more, KUMM bug 289.
+-- The camera is read as a property: while a window is open the first function called in a tick waits for the old core, 8 to 11 ms, a property costs 0.03.
 local LOOKS = 3
 local function box(w)
     local b = w and valid(w.player_render) and w.player_render.BoxBP
@@ -308,7 +310,7 @@ end
 local function live(s)
     s.box = valid(s.box) and s.box or box(s.page)
     if not s.box or not valid(s.hands) then return end
-    local target = s.hands:GetViewTarget()
+    local target = s.hands.PlayerCameraManager.ViewTarget.Target
     s.inside = valid(target) and target:GetAddress() == s.box:GetAddress() and (s.inside or 0) + 1 or 0
     if s.inside >= LOOKS then
         s.inside, s.layers = 0, s.layers or {}
