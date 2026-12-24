@@ -3,8 +3,16 @@ local slider = "WBP_Modern_Settings_Slider_C"
 local asset = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/SliderWidget/WBP_Modern_Settings_Slider." .. slider
 local limit = "Altar.GraphicsOptions.FrameRateLimit"
 local minCap = 30
+local menu = require("menu")
+local actions = "/Game/Dev/Input/UserInterface/InputActions/"
+menu.inputs = {
+    Generic_Back=actions.."Generic/IA_UI_Generic_Back.IA_UI_Generic_Back",
+    SettingMenu_Reset=actions.."Specific/SettingMenu/IA_UI_Specific_SettingMenu_Reset.IA_UI_Specific_SettingMenu_Reset",
+}
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
+-- The distance of the fog is no number of the engine. The game keeps it with the saved settings, the script of Dynamic Fog Control reads it here.
+local fog = "KrinikOblivionGraphics.FogDistance"
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -12,8 +20,13 @@ local settings = {
     ["r.Shadow.DistanceScale"]=true, ["r.Shadow.Virtual.SMRT.RayCountDirectional"]=true,
     ["r.SkylightIntensityMultiplier"]=true, ["r.Color.Mid"]=true,
     ["r.EyeAdaptation.LensAttenuation"]=true,
+    ["r.Shadow.Virtual.SMRT.RayCountLocal"]=true, ["r.VolumetricCloud.ViewRaySampleMaxCount"]=true, ["r.MotionBlur.Scale"]=true, [fog]=true,
     [limit]=true,
 }
+local function engine(k,name)
+    if name==fog then return ModRef:GetSharedVariable(fog) or 1 end
+    return k:GetConsoleVariableFloatValue(name)
+end
 local function spec(s)
     if not s or not s:IsValid() or s:GetClass():GetFName():ToString() ~= slider then return end
     local name=s.SettingData.CVAR:ToString()
@@ -91,11 +104,68 @@ local function label(s, n, name)
         s.EditableText:UpdateTextNumber(n+0.00001)
     end
 end
+-- The grass is sown anew at every change of its density or its distance: one frame of a quarter to three quarters of a second, and 0.4 GB until the engine tidies up.
+-- Measured in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, V18. So in the transparent menu only the row shows the new number
+-- while the hand moves, and the world gets it when the hand has rested for a moment or lets go. The page of graphics works as before, its world stands.
+local sown={["grass.DensityScale"]=true,["grass.CullDistanceScale"]=true}
+local REST=200          -- milliseconds
+local waiting           -- the number the world does not have yet: row, slider, value, name
+local resting           -- the one delayed call that hands it on
+local passing=false     -- our own call is under way, the game takes its number as it is
+local resetting=false   -- the game puts a row back to its default
+local function wanted(s) return waiting and waiting.slider:GetAddress()==s:GetAddress() and waiting.value or nil end
+-- The game's own call, so that the number, the engine and the saved setting stay equal.
+local function hand(row,s,x,name)
+    passing=true
+    local ok,err=pcall(row.ApplyNewValue,row,x,false,false)
+    passing=false
+    if not ok then error(err) end
+    s:SetValue(x)
+    label(s,x,name)
+end
+local function sow()
+    local w=waiting
+    waiting=nil
+    if not w or not w.row:IsValid() then return end
+    local parent=w.row:GetParent()
+    if parent and parent:IsValid() then hand(w.row,w.slider,w.value,w.name) end
+end
+local function rested()
+    local ok,err=pcall(sow)
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+end
+-- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
+local function keep(w,v)
+    if resetting or not menu.active() or w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    local bounds,name=spec(w.Slider)
+    if not bounds or not sown[name] then return end
+    local now,n=w:GetCurrentWidgetValue(),v:get()
+    if waiting and not wanted(w.Slider) then sow() end
+    if waiting and math.abs(waiting.value-n)<0.001 then v:set(now) return end
+    waiting=nil
+    if math.abs(now-n)<0.001 then return end
+    waiting={row=w,slider=w.Slider,value=n,name=name}
+    v:set(now)
+    resting=resting or MakeActionHandle()
+    RetriggerableExecuteInGameThreadWithDelay(resting,REST,rested)
+end
+-- The game has drawn the number of the row, the hand wants to see its own.
+local function show(w)
+    if passing or not waiting or w:GetAddress()~=waiting.row:GetAddress() then return end
+    waiting.slider:SetValue(waiting.value)
+    label(waiting.slider,waiting.value,waiting.name)
+end
 local function sync(s)
     local bounds, name=spec(s)
     if not bounds then return end
+    local kept=wanted(s)
+    if kept then
+        s:SetValue(kept)
+        label(s,kept,name)
+        return
+    end
     local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
-    local n=k:GetConsoleVariableFloatValue(name)
+    local n=engine(k,name)
     if n < bounds.MinValue-0.001 or n > bounds.MaxValue+0.001 then return end
     s:SetValue(name==limit and position(bounds,n) or n)
     label(s,n,name)
@@ -114,6 +184,31 @@ local function rows()
     end
     return list
 end
+-- A number typed into the field of a slider. The game was made for whole numbers there: it writes the number into the record and moves the handle only when the
+-- whole part changes, so 1.4 stood in the row of the grass and the world kept 0.8, KUMM bug 295. The field speaks once, at Enter or when it loses the focus.
+-- The row gets the number by the game's own call, as from an arrow. The frame limit has whole numbers and stays with the game.
+-- The Russian game writes 0,8 into the field and takes only 0.8 out of it, a number with a comma is thrown away. So what the player types is looked at in the field
+-- itself, letter by letter.
+local withComma
+local function typing(field)
+    withComma=nil
+    if not spec(field:GetOuter():GetOuter()) then return end
+    local whole,part=field:GetEditableText():GetText():ToString():match("^%s*(%d*),(%d+)%s*$")
+    withComma=whole and tonumber((whole=="" and "0" or whole).."."..part)
+end
+local function typed(s,n)
+    local bounds,name=spec(s)
+    if not bounds or name==limit then return end
+    local x=withComma or n:get()
+    withComma=nil
+    snap(s,{get=function() return x end,set=function(_,to) x=to end})
+    local row=s:GetOuter():GetOuter()   -- the tree of the row, the row
+    if row:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    if math.abs((wanted(s) or row:GetCurrentWidgetValue())-x)>0.001 then row:ApplyNewValue(x,false,false) end
+    s:SetValue(x)
+    label(s,x,name)
+    s.EditableText:StopEditText()   -- else the arrows and R go on writing into the field
+end
 -- A quality level sets several variables of its group in the engine and tells only its own row. The sliders of those
 -- variables take the new value through the game's own call, so the number, the engine and the saved setting stay equal.
 -- The last choice of the player wins. A level outside a track (shrubs 0, Nanite 2) moves the slider to the nearest end.
@@ -125,12 +220,10 @@ local function follow(chosen)
         local s=row.Slider
         local bounds,name=spec(s)
         if bounds and name~=limit then
-            local shown,n=s.SettingData.Value,k:GetConsoleVariableFloatValue(name)
+            local shown,n=s.SettingData.Value,engine(k,name)
             local x=chosen and name~=lights and math.max(bounds.MinValue,math.min(n,bounds.MaxValue)) or shown
             if math.abs(x-shown)>0.001 then
-                row:ApplyNewValue(x,false,false)
-                s:SetValue(x)
-                label(s,x,name)
+                hand(row,s,x,name)
             elseif math.abs(x-n)>0.001 then
                 force(k,s,name,x)
             end
@@ -139,10 +232,7 @@ local function follow(chosen)
 end
 -- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
 local pending
-local function levelChanged(w,v)
-    local class=w:GetClass():GetFName():ToString()
-    if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
-    local other=math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5
+local function followSoon(other)
     if pending~=nil then pending=pending or other return end
     pending=other
     ExecuteInGameThreadAfterFrames(2,function()
@@ -152,10 +242,15 @@ local function levelChanged(w,v)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end
+local function levelChanged(w,v)
+    local class=w:GetClass():GetFName():ToString()
+    if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
+    followSoon(math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5)
+end
 local function syncLabel(s)
     local bounds,name=spec(s)
     if not name then return end
-    local n=s.SettingData.Value
+    local n=wanted(s) or s.SettingData.Value
     if name==limit and n==bounds.MaxValue+bounds.StepSize then n=0 end
     label(s,n,name)
 end
@@ -215,11 +310,37 @@ local function guarded(fn)
     end
 end
 
+-- One number needs a hand of ours beside the game's: the fog, which no engine knows. The blur has its switch in the game, a row of its own, and we never touch that one.
+local function own(w,n)
+    if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    local _,name=spec(w.Slider)
+    if name==fog then ModRef:SetSharedVariable(fog,n) end
+end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
-RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) end))
+-- Our button is the one without a command of the game. Its press comes through the same door as every number.
+local button = "WBP_Modern_Settings_ButtonWidget_C"
+local function opens(w)
+    return w:GetClass():GetFName():ToString()==button and #w:GetSettingRow().ButtonProperties.Commands==0
+end
+RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v)
+    if passing then return end
+    if opens(w) then return menu.open(w) end
+    applyCap(w,v)
+    own(w,v:get())
+    levelChanged(w,v)
+    keep(w,v)
+    menu.step(w)
+end),guarded(show))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
+-- A reset empties the record of the row, its slider hands on the lower end of the track for that, then the default comes, all of it through the door above.
+-- Read line by line in run g1. So nothing is kept back meanwhile: kept back, the row of the grass ended at 0.20. A number that still waits for the hand is dropped.
+RegisterHook("/Script/Altar.VModernSettingWidget:RevertSettingToDefault",guarded(function() resetting,waiting=true,nil end),guarded(function() resetting=false end))
+-- The game gives a number back to the engine when the player leaves without «Применить». The fog has to hear of it from us.
+for _,name in ipairs({"RevertSettingToDefault","RevertSettingToLastChange","RevertSettingToSavedState"}) do
+    RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(function(w) own(w,w:GetCurrentWidgetValue()) end))
+end
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
 -- pack without the sliders would get it on every quality level. So once, at the start, the sliders that still hold their
@@ -233,9 +354,19 @@ local levels = {
     ["r.Nanite.MaxPixelsPerEdge"]={"EffectsQuality","1.50","1.50","1.50","1.00"},
     ["r.Shadow.DistanceScale"]={"ShadowQuality","0.60","0.70","0.85","1.00"},
     ["r.Shadow.Virtual.SMRT.RayCountDirectional"]={"ShadowQuality","4","4","4","16"},
+    -- With pack 0.4.6.
+    ["r.Shadow.Virtual.SMRT.RayCountLocal"]={"ShadowQuality","4","4","4","8"},
 }
--- The mark lies among the saved settings and goes to the disk with them. Until then the next start repeats the step.
-local mark = "KrinikOblivionGraphics.Levels"
+-- The mark of that one start lies in a file beside the script, 2 is pack 0.4.6. Packs 0.4.2 to 0.4.5 kept it among the saved settings, and the game throws a name without a row
+-- of its own away at the next load. So every start was the first one, and a slider on its default, R sets it too, got the number of the level back. KUMM bug 301.
+local mark = "ue4ss/Mods/KrinikOblivionGraphics/levels.txt"
+local function marked()
+    local f=io.open(mark,"rb")
+    if not f then return 0 end
+    local n=tonumber(f:read(4) or "")
+    f:close()
+    return n or 0
+end
 local adopted = false
 local function adoptLevels()
     if adopted then return end
@@ -243,7 +374,7 @@ local function adoptLevels()
     if not s or not s:IsValid() then return end
     local saved,default=s.SavedSettings,s.DefaultSavedSettings
     local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
-    if read(saved,mark) then adopted=true return end
+    if marked()>=2 then adopted=true return end
     local changes={}
     for name,row in pairs(levels) do
         local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
@@ -253,20 +384,87 @@ local function adoptLevels()
         if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
     end
     for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
-    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 1"})
+    local f=io.open(mark,"wb")
+    if f then f:write("2") f:close() else print("[KrinikOblivionGraphics] the mark of the first start cannot be written\n") end
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
 end
+-- The fog of the last game, once, as soon as the saved settings are known.
+local started = false
+local function startOwn()
+    if started then return end
+    local s=FindFirstOf("AltarGameUserSetting")
+    if not s or not s:IsValid() or not s.SavedSettings:Contains(fog) then return end
+    started=true
+    ModRef:SetSharedVariable(fog,tonumber(s.SavedSettings:Find(fog):get():ToString()) or 1)
+end
 local function adopt()
-    local ok,err=pcall(adoptLevels)
+    local ok,err=pcall(function() adoptLevels() startOwn() end)
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+end
+
+-- The transparent menu: the handle is taken and let go, another row gets the light, Escape, R, the page changes or closes.
+local page = "/Game/UI/Modern/MenuLayer/Settings/WBP_Modern_SettingsMenu.WBP_Modern_SettingsMenu_C"
+local kinds = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/"
+local captured = ":BndEvt__WBP_Modern_%s_Slider_K2Node_ComponentBoundEvent_%s__DelegateSignature"
+-- T held resets every setting of the page, those the menu does not show too, the resolution among them. The page asks its own flag when the key is let go.
+local function keepOthers(m) if menu.active() then m.bNeedReset=false end end
+local events = {
+    [asset..":SyncEditableText"]=syncLabel,
+    [asset..":SetSliderProperties"]=layout,
+    [asset..":BndEvt__WBP_Modern_CharacterCreation_Slider_EditableText_K2Node_ComponentBoundEvent_1_OnNumberChanged__DelegateSignature"]=typed,
+    ["/Script/VCommonUIEnhancedInputNavigation.VNavigableEditableText:HandleOnValueChanged"]=typing,
+    [asset..captured:format("Settings_Slider","3_OnMouseCaptureBeginEvent")]=menu.grab,
+    [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=function() sow() menu.release() end,
+    [page..":ProcessBackAction"]=function() sow() menu.escape() end,
+    [page..":InpActEvt_IA_UI_Specific_SettingMenu_ResetAll_K2Node_EnhancedInputActionEvent_3"]=keepOthers,
+    [page..":BP_OnDeactivated"]=function() waiting=nil menu.drop() end,
+}
+for _,kind in ipairs({"Slider","Steps","Presets"}) do
+    local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
+    local name="WBP_Modern_Settings_"..kind.."Widget"
+    events[kinds..folder.."/"..name.."."..name.."_C:OnFocus"]=menu.focus
+end
+-- The title menu has the same page and no world behind it, so our button is not there.
+local function titleMenu()
+    local title=false
+    for _,m in ipairs(FindAllOf("WBP_Modern_SettingsMenu_C") or {}) do
+        if m:IsValid() and m:IsActivated() and not m.IsInPlayerMenu then title=true end
+    end
+    if not title then return end
+    for _,row in ipairs(FindAllOf(button) or {}) do
+        if row:IsValid() and row:GetParent():IsValid() and opens(row) then row:SetVisibility(1) end
+    end
+end
+
+-- There the game has chosen our row before it was hidden, and the panel at the right explains a button nobody sees. The next row takes the light.
+local GRAPHICS=2    -- its number in the title menu, which has no page of saves
+local function titleRow(m,number)
+    if m.IsInPlayerMenu or number:get()~=GRAPHICS then return end
+    ExecuteInGameThreadAfterFrames(3,function()
+        local ok,err=pcall(function()
+            local panel=m:IsValid() and m.PageSwitcher:GetCurrentWidget()
+            local row=panel and panel:GetFocusedElement()
+            if not row or not row:IsValid() or not opens(row) then return end
+            local list=row:GetParent()
+            panel:OnChildHovered(list:GetChildAt(list:GetChildIndex(row)+1))
+        end)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+    end)
+end
+events[page..":NavigateToPage"]=function(m,number) sow() menu.drop() titleRow(m,number) end
+
+-- The hint of the key is 40 wide and its place 32: with the light the button got narrower and its word jumped, KUMM bug 297. Our row gives it 40 from the start.
+local function ourButton()
+    for _,row in ipairs(FindAllOf(button) or {}) do
+        if row:IsValid() and row:GetParent():IsValid() and opens(row) then row.HintKey:GetParent():GetChildAt(0):SetSize({X=40,Y=32}) end
+    end
 end
 
 local installed={}
 local function bind()
-    for suffix,callback in pairs({[":SyncEditableText"]=syncLabel,[":SetSliderProperties"]=layout}) do
-        local name=asset..suffix
+    for name,callback in pairs(events) do
         local fn=StaticFindObject(name)
         if fn and fn:IsValid() and installed[name]~=fn:GetAddress() then
             RegisterHook(name,guarded(callback))
@@ -280,12 +478,21 @@ local function queue()
     queued=true
     ExecuteInGameThreadAfterFrames(2,function()
         queued=false
+        local ok,err
         bind()
         -- The first construction can precede Blueprint hook registration.
         for _,row in ipairs(rows()) do
-            local ok,err=pcall(layout,row.Slider)
+            ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
+        -- Building the page the game applies the quality levels once more, and after them no slider that stands on the default of its table. Its row kept the number
+        -- and the engine had the one of the level, 4 and 8 for the lamps on Ultra, until the next start. So the engine gets the numbers of the rows. KUMM bug 301.
+        ok,err=pcall(follow,false)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        ok,err=pcall(ourButton)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        ok,err=pcall(titleMenu)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end
 NotifyOnNewObject(asset,queue)

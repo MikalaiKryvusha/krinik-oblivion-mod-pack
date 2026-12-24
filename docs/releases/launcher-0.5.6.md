@@ -10,7 +10,7 @@
 
 ## Русский
 
-**Сборка обновляется, даже если вы изменили настройки модов.** Нажмите «Обновить лаунчер». После перезапуска окно предложит сборку 0.4.5, когда она выйдет.
+**Сборка обновляется, даже если вы изменили настройки модов.** Нажмите «Обновить лаунчер». После перезапуска окно предложит сборку 0.4.5.
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.5.6"></a></p>
 
@@ -25,13 +25,13 @@
 - **Установочные файлы прежних версий можно удалить прямо в лаунчере.** После обновления и после удаления сборки он показывает, сколько места освободится на диске. Лаунчер удаляет эти файлы только с вашего согласия.
 - **Исправлено сообщение о том, что сборку не удалось удалить.** Раньше в нём говорилось об установке.
 
-[Как установить и восстановить сборку](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#как-установить) · [Руководство по сборке 0.4.4 в PDF](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf)
+[Как установить и восстановить сборку](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#как-установить) · [Руководство по сборке 0.4.5 в PDF](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf)
 
 ---
 
 ## English
 
-**The pack updates even if you have changed the settings of its mods.** Click “Update launcher”. After the restart, the window offers mod pack 0.4.5 once it is out.
+**The pack updates even if you have changed the settings of its mods.** Click “Update launcher”. After the restart, the window offers mod pack 0.4.5.
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.5.6"></a></p>
 
@@ -46,4 +46,4 @@
 - **You can delete the setup files of earlier versions right in the launcher.** After an update or a removal, it shows how much disk space you would get back. The launcher deletes these files only if you agree.
 - **The message you see when the pack could not be removed is fixed.** It used to talk about installation.
 
-[Install and repair the mod pack](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#install-and-play) · [PDF guide for mod pack 0.4.4](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf)
+[Install and repair the mod pack](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/README.md#install-and-play) · [PDF guide for mod pack 0.4.5](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/main/docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf)
