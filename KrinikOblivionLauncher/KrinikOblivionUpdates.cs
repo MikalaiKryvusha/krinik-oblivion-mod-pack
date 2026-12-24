@@ -436,7 +436,9 @@ static class Feed
             sha.TransformFinalBlock(buf, 0, 0);
             var hex = new StringBuilder(64);
             foreach (var b in sha.Hash) hex.Append(b.ToString("x2"));
-            return hex.ToString();
+            string digest = hex.ToString();
+            Digests.Keep(fs, digest);
+            return digest;
         }
     }
 

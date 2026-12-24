@@ -65,6 +65,15 @@ static class Delta
         }
     }
 
+    // What tells one state of a body from another, for Digests.
+    public static bool Mark(Microsoft.Win32.SafeHandles.SafeFileHandle open, out (uint Volume, ulong Index, long Size, long Written) mark)
+    {
+        mark = default;
+        if (!GetFileInformationByHandle(open, out var info)) return false;
+        mark = (info.Volume, (ulong)info.IndexHigh << 32 | info.IndexLow, (long)info.SizeHigh << 32 | info.SizeLow, info.Written);
+        return mark.Index != 0;
+    }
+
     // Выпуск не сходится со своим списком файлов: ассета нет или он другого размера, его байты дважды не совпали с хешем, файла нет в общем zip,
     // разложенный файл не совпал с хешем списка. BuildUpdate переходит на части архива, если они есть в выпуске; иначе Message — текст игроку
     // (судья 2026-11-21, круг 2, R2: такой сбой кончался ошибкой и при частях архива в выпуске). [NOT-TESTED]

@@ -146,7 +146,7 @@ static class Komp
     public static bool IsDigest(string h) => h != null && h.Length == 64 && h.All(Uri.IsHexDigit);
     public static bool Matches(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     public static string Hex(byte[] bytes) { var s = new StringBuilder(bytes.Length * 2); foreach (var b in bytes) s.Append(b.ToString("x2")); return s.ToString(); }
-    public static string Hash(string path) => Feed.Sha256(path, null, () => false);
+    public static string Hash(string path) => Digests.Of(path) ?? Feed.Sha256(path, null, () => false);
     public static string TryHash(string path) => File.Exists(path) ? Hash(path) : null;
     public static string HashBytes(byte[] bytes) { using (var sha = new SHA256Cng()) return Hex(sha.ComputeHash(bytes)); }
 
