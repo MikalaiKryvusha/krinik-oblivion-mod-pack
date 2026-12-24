@@ -291,6 +291,8 @@ function View.close()
     end
 end
 function View.active() return session ~= nil end
+-- The menu has given way, the page is locked: the keys of the game do nothing but bring it back.
+function View.away() return session ~= nil and session.row ~= nil end
 
 -- The page the player stands on. Only the window of the player has a world behind it, the title screen has none.
 function View.page(menu, number)

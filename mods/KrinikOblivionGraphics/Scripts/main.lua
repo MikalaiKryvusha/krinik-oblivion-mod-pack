@@ -92,10 +92,10 @@ local function label(s, n, name)
         s.EditableText:UpdateTextNumber(n+0.00001)
     end
 end
--- The grass is sown anew at every change of its density: one frame of a quarter to three quarters of a second, and 0.4 GB until the engine tidies up.
+-- The grass is sown anew at every change of its density or its distance: one frame of a quarter to three quarters of a second, and 0.4 GB until the engine tidies up.
 -- Measured in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, V18. So while the hand moves only the row shows the new number,
 -- and the world gets it when the hand has rested for a moment or lets go.
-local sown={["grass.DensityScale"]=true}
+local sown={["grass.DensityScale"]=true,["grass.CullDistanceScale"]=true}
 local REST=200          -- milliseconds
 local waiting           -- the number the world does not have yet: row, slider, value, name
 local resting           -- the one delayed call that hands it on
@@ -122,9 +122,16 @@ local function rested()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 -- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
+-- A row of an earlier visit has no parent and hands on the zero of its lost record, the lower end of the track. It gets the number of the engine.
 local function keep(w,v)
     if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
     local bounds,name=spec(w.Slider)
+    if not bounds then return end
+    local parent=w:GetParent()
+    if not parent or not parent:IsValid() then
+        if name~=limit then v:set(StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):GetConsoleVariableFloatValue(name)) end
+        return
+    end
     if not sown[name] then return end
     local now,n=w:GetCurrentWidgetValue(),v:get()
     if waiting and not wanted(w.Slider) then sow() end
@@ -211,7 +218,9 @@ local function levelChanged(w,v)
 end
 -- Reset puts the number of the row back and can leave the engine at the one the hand has chosen, seen in run r9b with pack 0.4.5 as well. So the engine
 -- takes the numbers of the rows afterwards. A number that still waits for the hand is dropped, and the row shows its own again.
+-- While the menu is away the page is locked and the game resets nothing: the number of the hand is a step like any other.
 local function reset()
+    if view.away() then return sow() end
     local w=waiting
     waiting=nil
     if w and w.row:IsValid() then
