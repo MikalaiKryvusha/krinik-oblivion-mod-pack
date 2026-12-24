@@ -11,6 +11,7 @@ menu.inputs = {
 }
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
+local water = require("WaterRays")
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -223,6 +224,17 @@ local function follow(chosen)
         end
     end
 end
+-- The switch of the water among the rows with fixed choices, known by the command of its first choice.
+local unread=false -- one line in the log is enough
+local function isWater(w)
+    -- The elements of an array inside a returned struct come wrapped, without get() every field is nil.
+    local ok,command=pcall(function() return w:GetSettingRow().StepProperties.Steps[1]:get().Command.ConsoleCommand:ToString() end)
+    if not ok and not unread then
+        unread=true
+        print("[KrinikOblivionGraphics] a row of the page cannot be read: "..tostring(command).."\n")
+    end
+    return ok and command:sub(1,#water.key)==water.key
+end
 -- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
 local pending
 local function followSoon(other)
@@ -231,13 +243,22 @@ local function followSoon(other)
     ExecuteInGameThreadAfterFrames(2,function()
         local chosen=pending
         pending=nil
-        local ok,err=pcall(follow,chosen)
+        local ok,err=pcall(function() follow(chosen) water.follow() end)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end
 local function levelChanged(w,v)
     local class=w:GetClass():GetFName():ToString()
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
+    if class=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then
+        if not water.choose(v:get()>=0.5) then
+            -- No rays in this card: the row goes back to «off» through the game's own way, which saves it too.
+            ExecuteInGameThreadAfterFrames(2,function()
+                if w:IsValid() then w.StepsBox:SelectSteps(0,false) end
+            end)
+        end
+        return
+    end
     followSoon(math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5)
 end
 local function syncLabel(s)
@@ -323,6 +344,13 @@ RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(init
 -- A reset empties the record of the row, its slider hands on the lower end of the track for that, then the default comes, all of it through the door above.
 -- Read line by line in run g1. So nothing is kept back meanwhile: kept back, the row of the grass ended at 0.20. A number that still waits for the hand is dropped.
 RegisterHook("/Script/Altar.VModernSettingWidget:RevertSettingToDefault",guarded(function() resetting,waiting=true,nil end),guarded(function() resetting=false end))
+-- A choice works at once and is kept by «Apply Changes». The page takes it back through these three when the player leaves without it or resets.
+local function takenBack(w)
+    if w:GetClass():GetFName():ToString()=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then water.choose(w:GetCurrentWidgetValue()>=0.5) end
+end
+for _,name in ipairs({"RevertSettingToDefault","RevertSettingToLastChange","RevertSettingToSavedState"}) do
+    RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(takenBack))
+end
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
 -- pack without the sliders would get it on every quality level. So once, at the start, the sliders that still hold their
@@ -361,8 +389,18 @@ local function adoptLevels()
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
 end
+-- The choice of the player from the last game. Once, as soon as the saved settings are known.
+local started = false
+local function startWater()
+    if started then return end
+    local s=FindFirstOf("AltarGameUserSetting")
+    if not s or not s:IsValid() or not s.SavedSettings:Contains(water.key) then return end
+    started=true
+    if s.SavedSettings:Find(water.key):get():ToString()~="1" then return end
+    if not water.choose(true) then s:AddOrUpdateSettingsToSave({ConsoleCommand=water.key.." 0"}) end
+end
 local function adopt()
-    local ok,err=pcall(adoptLevels)
+    local ok,err=pcall(function() adoptLevels() startWater() end)
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 
@@ -455,4 +493,9 @@ end
 NotifyOnNewObject(asset,queue)
 ExecuteInGameThread(function() adopt() bind() end)
 -- For a player who starts the game for the first time: the levels are known at the latest in the world.
-RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",adopt)
+-- The rays need the far land of every new world, WaterRays.lua.
+RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",function()
+    adopt()
+    local ok,err=pcall(water.world)
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+end)
