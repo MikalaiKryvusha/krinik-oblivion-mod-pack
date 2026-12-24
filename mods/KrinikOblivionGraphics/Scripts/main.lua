@@ -11,8 +11,11 @@ menu.inputs = {
 }
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
--- The distance of the fog is no number of the engine. The game keeps it with the saved settings, the script of Dynamic Fog Control reads it here.
+-- The distance of the fog is no number of the engine, the script of Dynamic Fog Control reads it from a shared variable.
 local fog = "KrinikOblivionGraphics.FogDistance"
+-- A smaller number means finer work here, so these tracks run from right to left.
+local mirrored = {[nanite]=true, ["r.VolumetricFog.GridPixelSize"]=true}
+-- Every slider of ours, those too whose row still waits in WAITING of graphics_sliders.py: a name without a row costs nothing.
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -21,10 +24,21 @@ local settings = {
     ["r.SkylightIntensityMultiplier"]=true, ["r.Color.Mid"]=true,
     ["r.EyeAdaptation.LensAttenuation"]=true,
     ["r.Shadow.Virtual.SMRT.RayCountLocal"]=true, ["r.VolumetricCloud.ViewRaySampleMaxCount"]=true, ["r.MotionBlur.Scale"]=true, [fog]=true,
+    ["foliage.CullDistanceScale"]=true, ["r.EmitterSpawnRateScale"]=true, ["r.VolumetricFog.GridPixelSize"]=true, ["r.MaxAnisotropy"]=true,
     [limit]=true,
 }
+-- Numbers no engine knows. The game keeps them with the saved settings like all others, and a hand of ours makes each of them true: at the start, when the player
+-- moves the slider and when the game takes the number back. A new one needs its line here and nothing else. 1 is the world without us.
+local hands = {
+    [fog]=function(n) ModRef:SetSharedVariable(fog,n) end,
+}
+local held = {}
+local function act(name,n)
+    held[name]=n
+    hands[name](n)
+end
 local function engine(k,name)
-    if name==fog then return ModRef:GetSharedVariable(fog) or 1 end
+    if hands[name] then return held[name] or 1 end
     return k:GetConsoleVariableFloatValue(name)
 end
 local function spec(s)
@@ -172,6 +186,7 @@ local function sync(s)
 end
 -- The game leaves the engine alone when the row already holds the number, so the variable is set directly.
 local function force(k, s, name, n)
+    if hands[name] then return act(name,n) end
     k:ExecuteConsoleCommand(s,name.." "..string.format("%.2f",n),nil,true)
 end
 -- The rows on the page. Pages of earlier visits stay in memory for a while without a parent. They still answer to a
@@ -273,7 +288,7 @@ local function layout(s)
             text.Slot:SetHorizontalAlignment(0)
         end
     end
-    if name==nanite and s.Slider and s.Slider:IsValid() then
+    if mirrored[name] and s.Slider and s.Slider:IsValid() then
         -- Separate native layers draw the thumb and receive input.
         local handle=s.Handle:GetParent()
         if handle and handle:IsValid() and handle:GetFName():ToString()=="HandlePanel" then
@@ -310,11 +325,11 @@ local function guarded(fn)
     end
 end
 
--- One number needs a hand of ours beside the game's: the fog, which no engine knows. The blur has its switch in the game, a row of its own, and we never touch that one.
+-- The blur has its switch in the game, a row of its own, and we never touch that one.
 local function own(w,n)
     if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
     local _,name=spec(w.Slider)
-    if name==fog then ModRef:SetSharedVariable(fog,n) end
+    if name and hands[name] then act(name,n) end
 end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
@@ -337,7 +352,7 @@ RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(init
 -- A reset empties the record of the row, its slider hands on the lower end of the track for that, then the default comes, all of it through the door above.
 -- Read line by line in run g1. So nothing is kept back meanwhile: kept back, the row of the grass ended at 0.20. A number that still waits for the hand is dropped.
 RegisterHook("/Script/Altar.VModernSettingWidget:RevertSettingToDefault",guarded(function() resetting,waiting=true,nil end),guarded(function() resetting=false end))
--- The game gives a number back to the engine when the player leaves without «Применить». The fog has to hear of it from us.
+-- The game gives a number back to the engine when the player leaves without «Применить». A number the engine does not know has to hear of it from us.
 for _,name in ipairs({"RevertSettingToDefault","RevertSettingToLastChange","RevertSettingToSavedState"}) do
     RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(function(w) own(w,w:GetCurrentWidgetValue()) end))
 end
@@ -354,11 +369,14 @@ local levels = {
     ["r.Nanite.MaxPixelsPerEdge"]={"EffectsQuality","1.50","1.50","1.50","1.00"},
     ["r.Shadow.DistanceScale"]={"ShadowQuality","0.60","0.70","0.85","1.00"},
     ["r.Shadow.Virtual.SMRT.RayCountDirectional"]={"ShadowQuality","4","4","4","16"},
-    -- These came with pack 0.4.6.
-    ["r.Shadow.Virtual.SMRT.RayCountLocal"]={"ShadowQuality","4","4","4","8",later=true},
+    ["r.Shadow.Virtual.SMRT.RayCountLocal"]={"ShadowQuality","4","4","4","8",since=2},
+    ["foliage.CullDistanceScale"]={"ViewDistanceQuality","0.80","0.80","1.00","1.00",since=3},
+    ["r.EmitterSpawnRateScale"]={"EffectsQuality","0.10","0.25","0.50","1.00",since=3},
+    ["r.VolumetricFog.GridPixelSize"]={"ShadowQuality","8","8","16","8",since=3},
+    ["r.MaxAnisotropy"]={"TextureQuality","0","2","4","8",since=3},
 }
 -- The mark lies among the saved settings and goes to the disk with them. Until then the next start repeats the step.
--- 1: the first seven have been set, by a pack before 0.4.6. 2: the later ones too.
+-- 1: the first seven have been set, by a pack before 0.4.6. 2: by 0.4.6. 3: by 0.4.7. A row is set once, by the first pack that has it, `since`.
 local mark = "KrinikOblivionGraphics.Levels"
 local adopted = false
 local function adoptLevels()
@@ -368,10 +386,11 @@ local function adoptLevels()
     local saved,default=s.SavedSettings,s.DefaultSavedSettings
     local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
     local done=tonumber(read(saved,mark)) or 0
-    if done>=2 then adopted=true return end
+    if done>=3 then adopted=true return end
     local changes={}
     for name,row in pairs(levels) do
-        if done==0 or row.later then
+        -- The defaults come out of the table of the page, all rows at once. A name that is not among them has no row, so nobody waits for its number.
+        if done<(row.since or 1) and (default:Contains(name) or not default:Contains("grass.DensityScale")) then
             local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
             -- Not known yet, as on the very first start of the game. A later call decides.
             if not level or not now then return end
@@ -380,19 +399,24 @@ local function adoptLevels()
         end
     end
     for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
-    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 2"})
+    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 3"})
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
 end
--- The fog of the last game, once, as soon as the saved settings are known.
-local started = false
+-- The numbers of the last game that no engine knows, each once, as soon as the saved settings have it.
+local unheard = {}
+for name in pairs(hands) do unheard[name]=true end
 local function startOwn()
-    if started then return end
+    if not next(unheard) then return end
     local s=FindFirstOf("AltarGameUserSetting")
-    if not s or not s:IsValid() or not s.SavedSettings:Contains(fog) then return end
-    started=true
-    ModRef:SetSharedVariable(fog,tonumber(s.SavedSettings:Find(fog):get():ToString()) or 1)
+    if not s or not s:IsValid() then return end
+    for name in pairs(unheard) do
+        if s.SavedSettings:Contains(name) then
+            unheard[name]=nil
+            act(name,tonumber(s.SavedSettings:Find(name):get():ToString()) or 1)
+        end
+    end
 end
 local function adopt()
     local ok,err=pcall(function() adoptLevels() startOwn() end)
