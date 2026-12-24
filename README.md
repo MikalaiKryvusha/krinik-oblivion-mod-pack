@@ -45,7 +45,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.4.6
 
-**The graphics settings open over the living world.** Grab a slider with the mouse, and everything else fades away, so you can watch the place around you change. Let go, and the menu comes back.
+**Adjust the graphics in the game itself.** On the Graphics tab, select “Open” in the Adjust in game row, and the game leaves its pause. Grab a slider with the mouse, and everything else fades away, so you can watch the place around you change. Let go, and the menu comes back.
 
 > **Before you install**
 >
@@ -95,7 +95,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 **Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, and Nirnroot glows in the dark.
 
-**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory. The graphics settings open over the living world: grab a slider, and everything else fades away.
+**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory. You can adjust the graphics in the game itself: grab a slider, and everything else fades away.
 
 ## Install and play
 
@@ -148,7 +148,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
 | KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (2) | 24 Dec, 00:40 |
-| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change. | 1.0.0 (11) | 22 Dec, 21:29 |
+| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. | 1.0.0 (11) | 22 Dec, 21:29 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. | 1.0.0 (1) | 21 Dec, 18:33 |
@@ -216,7 +216,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. |
 | 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
 | 41 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 42 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
@@ -447,7 +447,7 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.6
 
-**Настройки графики открываются поверх живого мира.** Возьмите шкалу мышью, и на экране останется только она: видно, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся.
+**Графику можно настраивать прямо в игре.** На вкладке «Графика» в строке «Настроить в игре» нажмите «Открыть», и игра снимется с паузы. Возьмите шкалу мышью, и на экране останется только она: видно, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся.
 
 > **Перед установкой**
 >
@@ -497,7 +497,7 @@ Thank you, and enjoy the game!
 
 **Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, а корень Нирна светится в темноте.
 
-**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым. Настройки графики открываются поверх живого мира: возьмите шкалу, и на экране останется только она.
+**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым. Графику можно настраивать прямо в игре: возьмите шкалу, и на экране останется только она.
 
 ## Как установить
 
@@ -550,7 +550,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
 | KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (2) | 24 дек, 00:40 |
-| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется. | 1.0.0 (11) | 22 дек, 21:29 |
+| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. | 1.0.0 (11) | 22 дек, 21:29 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. | 1.0.0 (1) | 21 дек, 18:33 |
@@ -618,7 +618,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. |
 | 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
 | 41 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 42 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |

@@ -383,8 +383,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется.",
-    "en": "The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change.",
+    "ru": "На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир.",
+    "en": "The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
