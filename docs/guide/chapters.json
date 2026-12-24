@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "156",
+        "number": "155",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -265,7 +265,7 @@
           },
           {
             "title": "Свет заклинаний и замедление времени",
-            "body": "Молния и огненный шар озаряют стены на пути к цели, а лечебные чары на мгновение освещают самого героя. Когда противник погибает или теряет сознание, время замедляется в десять раз на 0,7 секунды. Так бывает и после удара оружием, и после заклинания."
+            "body": "Молния и огненный шар озаряют стены на пути к цели, а лечебные чары на мгновение освещают самого героя. Когда противник погибает или теряет сознание, время замедляется в десять раз на 0,7 секунды. Так бывает и после удара оружием, и после заклинания. Пока открыто колесо быстрого доступа, время идёт так же медленно: оружие, зелье или заклинание можно выбрать посреди боя, не торопясь."
           },
           {
             "title": "Панель быстрого доступа",
@@ -474,7 +474,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 156 модов, а с английским текстом и оригинальными голосами их 147. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 155 модов, а с английским текстом и оригинальными голосами их 146. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -761,7 +761,7 @@
           },
           {
             "title": "Spell lighting and slow motion",
-            "body": "Lightning bolts and fireballs light up the walls on their way to the target, and healing spells briefly illuminate your character. When an enemy dies or falls unconscious, time slows to 10% of normal speed for 0.7 seconds, whether you used a weapon or a spell."
+            "body": "Lightning bolts and fireballs light up the walls on their way to the target, and healing spells briefly illuminate your character. When an enemy dies or falls unconscious, time slows to 10% of normal speed for 0.7 seconds, whether you used a weapon or a spell. Time runs just as slowly while the shortcut wheel is open, so you can pick a weapon, a potion or a spell in the middle of a fight."
           },
           {
             "title": "Quickbar",
@@ -970,7 +970,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 156 mods with Russian text and voices, or 147 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 155 mods with Russian text and voices, or 146 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",

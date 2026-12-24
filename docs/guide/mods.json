@@ -220,16 +220,6 @@
     "author": "Krinik"
   },
   {
-    "id": "1201",
-    "name": "Xorberax's Slow Motion Shortcut Wheel · Krinik Modified",
-    "category": "Interface and camera",
-    "ru": "Когда открыто колесо быстрого доступа, время замедляется в десять раз.",
-    "en": "Time slows to 10% while the shortcut wheel is open.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/1201",
-    "ruOnly": false,
-    "author": "Xorberax"
-  },
-  {
     "id": "2440",
     "name": "Delete Spells",
     "category": "Interface and camera",
@@ -755,8 +745,8 @@
     "category": "Combat and equipment",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionSlowMotion",
-    "ru": "При убийстве или нокауте время замедляется в десять раз на 0,7 секунды.",
-    "en": "Time slows to 10% for 0.7 seconds when you kill or knock out an enemy.",
+    "ru": "Время идёт в десять раз медленнее, пока открыто колесо быстрого доступа, и 0,7 секунды после убийства или нокаута. Мод развивает идею Slow Motion Shortcut Wheel автора Xorberax.",
+    "en": "Time slows to 10% while the shortcut wheel is open and for 0.7 seconds after you kill or knock out an enemy. Builds on the idea of Slow Motion Shortcut Wheel by Xorberax.",
     "author": "Krinik"
   },
   {
