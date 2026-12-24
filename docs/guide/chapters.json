@@ -1,5 +1,5 @@
 {
-  "version": "0.4.5",
+  "version": "0.4.6",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -25,7 +25,7 @@
         },
         {
           "title": "Тонкая настройка графики",
-          "text": "Одиннадцать новых шкал управляют травой, кустами, тенями, светом и детализацией мира. Лимит частоты кадров можно тонко настроить в широком диапазоне, от 30 до 240 FPS, или отключить."
+          "text": "Пятнадцать новых шкал управляют травой, тенями, светом, туманом, облаками и детализацией мира. Лимит частоты кадров можно настроить от 30 до 240 FPS или отключить."
         },
         {
           "title": "Установка и обновление",
@@ -58,7 +58,7 @@
         },
         {
           "title": "Fine graphics controls",
-          "text": "Eleven new sliders shape grass, shrubs, shadows, light and the detail of the world. You can fine-tune the frame rate limit across a wide range, from 30 to 240 FPS, or turn it off."
+          "text": "Fifteen new sliders shape grass, shadows, light, fog, clouds and the detail of the world. You can set the frame rate limit from 30 to 240 FPS or turn it off."
         },
         {
           "title": "Install and update",
@@ -82,9 +82,9 @@
         "en": "lines now spoken in Russian"
       },
       {
-        "number": "13",
-        "ru": "посохов ждут ваших чар",
-        "en": "staves await your magic"
+        "number": "15",
+        "ru": "новых шкал графики",
+        "en": "new graphics sliders"
       },
       {
         "number": "100+",
@@ -144,7 +144,7 @@
       },
       {
         "title": "Установка",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.5 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.6 не проверена.",
         "sections": [
           {
             "title": "Что нужно для игры",
@@ -201,7 +201,7 @@
           },
           {
             "title": "Как настроить графику",
-            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Начните с общего уровня качества, а затем подстройте картинку одиннадцатью новыми шкалами для травы, кустов, теней, света и детализации. Порядок важен: если позже изменить качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить изменения».\nЧтобы сразу видеть перемены, нажмите «Открыть» в строке «Настроить в игре» вверху вкладки. Игра снимется с паузы, а у левого края экрана появится меню со шкалами. Внизу видно, что делает выбранная настройка. Возьмите шкалу мышью, и на экране останется только она: двигайте шкалу и смотрите, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся. После щелчка стрелкой или нажатия клавиши меню вернётся через пять секунд, следующий щелчок даёт ещё пять. Новая трава вырастает, когда вы остановите мышь или отпустите шкалу. Клавиша Escape ведёт обратно на вкладку «Графика», там нажмите «Применить изменения», чтобы сохранить новые значения. Траву и кусты удобно настраивать на лугу, тени и свет на городской улице.\nЛимит частоты кадров можно тонко настроить от 30 до 240 FPS с шагом в 5 кадров или отключить. Чтобы отключить лимит, передвиньте ползунок на одно деление правее 240, рядом со шкалой появится знак ∞."
+            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Начните с общего уровня качества, а затем подстройте картинку пятнадцатью новыми шкалами для травы, кустов, теней, света, тумана, облаков, размытия и детализации. «Сила размытия» работает, когда включена строка «Размытие в движении» над ней. Порядок важен: если позже изменить качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить изменения».\nЧтобы сразу видеть перемены, нажмите «Открыть» в строке «Настроить в игре» вверху вкладки. Игра снимется с паузы, а у левого края экрана появится меню со шкалами. Люди и существа при этом замирают, а трава, вода и свет живут. Внизу видно, что делает выбранная настройка. Возьмите шкалу мышью, и на экране останется только она: двигайте шкалу и смотрите, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся. После щелчка стрелкой или нажатия клавиши меню вернётся через пять секунд, следующий щелчок даёт ещё пять. Новая трава вырастает, когда вы остановите мышь или отпустите шкалу. Клавиша Escape ведёт обратно на вкладку «Графика», там нажмите «Применить изменения», чтобы сохранить новые значения. Траву и кусты удобно настраивать на лугу, тени и свет на городской улице.\nЛимит частоты кадров можно тонко настроить от 30 до 240 FPS с шагом в 5 кадров или отключить. Чтобы отключить лимит, передвиньте ползунок на одно деление правее 240, рядом со шкалой появится знак ∞."
           },
           {
             "title": "Как нанести яд на оружие",
@@ -340,7 +340,7 @@
       },
       {
         "title": "Обновление и смена варианта",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.5 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.6 не проверена.",
         "sections": [
           {
             "title": "Обновление",
@@ -451,7 +451,7 @@
       },
       {
         "title": "Благодарности",
-        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.5 не входят.",
+        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.6 не входят.",
         "sections": []
       },
       {
@@ -535,8 +535,8 @@
             "24 дек, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.0.0 (28)",
-            "24 дек, 14:10"
+            "1.0.0 (31)",
+            "24 дек, 20:25"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -640,7 +640,7 @@
       },
       {
         "title": "Installation",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.5.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.6.",
         "sections": [
           {
             "title": "What you need",
@@ -697,7 +697,7 @@
           },
           {
             "title": "Adjusting graphics",
-            "body": "Open Settings and select Graphics. Start with the overall quality level, then shape the picture with eleven new sliders for grass, shrubs, shadows, light and detail. The order matters: if you change foliage quality later, the game sets grass and shrub density again. Click “Apply Changes” to keep your numbers.\nTo see each change at once, select “Open” in the Adjust in game row at the top of the tab. The game leaves its pause, and a menu with the sliders appears at the left edge of the screen. The words at the bottom tell what the selected setting does. Grab a slider with the mouse, and everything else fades away: move the slider and watch the place around you change. Let go, and the menu comes back. After a click on an arrow or a press of a key, the menu comes back five seconds later, and another step gives you five more. New grass grows when you pause or let go. Escape takes you back to the Graphics tab, where you select “Apply Changes” to keep the new values. A meadow is a good place to set up grass and shrubs, a city street to set up shadows and light.\nYou can fine-tune the frame rate limit from 30 to 240 FPS in steps of 5, or turn it off: move the slider one step past 240, and the ∞ symbol appears beside it."
+            "body": "Open Settings and select Graphics. Start with the overall quality level, then shape the picture with fifteen new sliders for grass, shrubs, shadows, light, fog, clouds, motion blur and detail. Motion blur strength works while the Motion Blur row above it is on. The order matters: if you change foliage quality later, the game sets grass and shrub density again. Click “Apply Changes” to keep your numbers.\nTo see each change at once, select “Open” in the Adjust in game row at the top of the tab. The game leaves its pause, and a menu with the sliders appears at the left edge of the screen. People and creatures stand still meanwhile, but grass, water and light stay alive. The words at the bottom tell what the selected setting does. Grab a slider with the mouse, and everything else fades away: move the slider and watch the place around you change. Let go, and the menu comes back. After a click on an arrow or a press of a key, the menu comes back five seconds later, and another step gives you five more. New grass grows when you pause or let go. Escape takes you back to the Graphics tab, where you select “Apply Changes” to keep the new values. A meadow is a good place to set up grass and shrubs, a city street to set up shadows and light.\nYou can fine-tune the frame rate limit from 30 to 240 FPS in steps of 5, or turn it off: move the slider one step past 240, and the ∞ symbol appears beside it."
           },
           {
             "title": "Applying poison",
@@ -836,7 +836,7 @@
       },
       {
         "title": "Updates and changing the edition",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.5.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.6.",
         "sections": [
           {
             "title": "Updates",
@@ -947,7 +947,7 @@
       },
       {
         "title": "Thanks",
-        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.5.",
+        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.6.",
         "sections": []
       },
       {
@@ -1031,8 +1031,8 @@
             "24 Dec, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.0.0 (28)",
-            "24 Dec, 14:10"
+            "1.0.0 (31)",
+            "24 Dec, 20:25"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",

@@ -380,12 +380,19 @@ local levels = {
     ["r.Nanite.MaxPixelsPerEdge"]={"EffectsQuality","1.50","1.50","1.50","1.00"},
     ["r.Shadow.DistanceScale"]={"ShadowQuality","0.60","0.70","0.85","1.00"},
     ["r.Shadow.Virtual.SMRT.RayCountDirectional"]={"ShadowQuality","4","4","4","16"},
-    -- These came with pack 0.4.6.
-    ["r.Shadow.Virtual.SMRT.RayCountLocal"]={"ShadowQuality","4","4","4","8",later=true},
+    -- With pack 0.4.6.
+    ["r.Shadow.Virtual.SMRT.RayCountLocal"]={"ShadowQuality","4","4","4","8"},
 }
--- The mark lies among the saved settings and goes to the disk with them. Until then the next start repeats the step.
--- 1: the first seven have been set, by a pack before 0.4.6. 2: the later ones too.
-local mark = "KrinikOblivionGraphics.Levels"
+-- The mark of that one start lies in a file beside the script, 2 is pack 0.4.6. Packs 0.4.2 to 0.4.5 kept it among the saved settings, and the game throws a name without a row
+-- of its own away at the next load. So every start was the first one, and a slider on its default, R sets it too, got the number of the level back. KUMM bug 301.
+local mark = "ue4ss/Mods/KrinikOblivionGraphics/levels.txt"
+local function marked()
+    local f=io.open(mark,"rb")
+    if not f then return 0 end
+    local n=tonumber(f:read(4) or "")
+    f:close()
+    return n or 0
+end
 local adopted = false
 local function adoptLevels()
     if adopted then return end
@@ -393,20 +400,18 @@ local function adoptLevels()
     if not s or not s:IsValid() then return end
     local saved,default=s.SavedSettings,s.DefaultSavedSettings
     local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
-    local done=tonumber(read(saved,mark)) or 0
-    if done>=2 then adopted=true return end
+    if marked()>=2 then adopted=true return end
     local changes={}
     for name,row in pairs(levels) do
-        if done==0 or row.later then
-            local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
-            -- Not known yet, as on the very first start of the game. A later call decides.
-            if not level or not now then return end
-            local wanted=row[(tonumber(level) or 9)+2]
-            if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
-        end
+        local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
+        -- Not known yet, as on the very first start of the game. A later call decides.
+        if not level or not now then return end
+        local wanted=row[(tonumber(level) or 9)+2]
+        if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
     end
     for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
-    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 2"})
+    local f=io.open(mark,"wb")
+    if f then f:write("2") f:close() else print("[KrinikOblivionGraphics] the mark of the first start cannot be written\n") end
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
