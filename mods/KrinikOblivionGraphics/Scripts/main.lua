@@ -4,6 +4,7 @@ local asset = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/SliderWidget/W
 local limit = "Altar.GraphicsOptions.FrameRateLimit"
 local minCap = 30
 local menu = require("menu")
+local plants = require("plants")
 local actions = "/Game/Dev/Input/UserInterface/InputActions/"
 menu.inputs = {
     Generic_Back=actions.."Generic/IA_UI_Generic_Back.IA_UI_Generic_Back",
@@ -13,6 +14,10 @@ local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
 -- The distance of the fog is no number of the engine, the script of Dynamic Fog Control reads it from a shared variable.
 local fog = "KrinikOblivionGraphics.FogDistance"
+-- Two more names of our own. foliage.CullDistanceScale is asked while plants are loaded and belongs to a quality level, with plants.lua it would count twice. The bias
+-- of the textures is negative and has two owners, see `sharpen`.
+local shrubs = "KrinikOblivionGraphics.ShrubDistance"
+local textures = "KrinikOblivionGraphics.TextureSharpness"
 -- A smaller number means finer work here, so these tracks run from right to left.
 local mirrored = {[nanite]=true, ["r.VolumetricFog.GridPixelSize"]=true}
 -- Every slider of ours, those too whose row still waits in WAITING of graphics_sliders.py: a name without a row costs nothing.
@@ -24,18 +29,46 @@ local settings = {
     ["r.SkylightIntensityMultiplier"]=true, ["r.Color.Mid"]=true,
     ["r.EyeAdaptation.LensAttenuation"]=true,
     ["r.Shadow.Virtual.SMRT.RayCountLocal"]=true, ["r.VolumetricCloud.ViewRaySampleMaxCount"]=true, ["r.MotionBlur.Scale"]=true, [fog]=true,
-    ["foliage.CullDistanceScale"]=true, ["r.EmitterSpawnRateScale"]=true, ["r.VolumetricFog.GridPixelSize"]=true, ["r.MaxAnisotropy"]=true,
+    [shrubs]=true, [textures]=true, ["fx.Niagara.QualityLevel"]=true, ["r.VolumetricFog.GridPixelSize"]=true,
     [limit]=true,
 }
+-- How sharp the textures are, 0 to 2. The engine adds r.ViewTextureMipBias.Offset to the bias of the scaled picture and holds the sum above .Min, less is sharper. It asks both in
+-- every frame while the picture is scaled in time. FSR3 has numbers of its own: it writes them once, in the frame it goes on, and when it goes off it writes back what
+-- stood there before, OblivionRemastered researches/132_instances.md. So `again` asks this hand once more behind every such moment, and it writes only what differs.
+-- On 1 nothing is written until the slider has been moved: the picture is the one without us, also for a player with a number of his own in Engine.ini.
+-- [NOT-TESTED in the game, model KUMM testcases/tools/komp_hands182.lua]
+local SHARPER = 1.3     -- what one whole number of the slider moves the bias: 1.0 at 0, -0.3 at 1, -1.6 at 2
+local sharpened = false
+local function sharpen(n)
+    if n==1 and not sharpened then return end
+    local player=FindFirstOf("PlayerController")
+    if not player or not player:IsValid() then return end     -- a command needs one. At the start there is none, the entry into the world asks again
+    local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    local fsr=k:GetConsoleVariableFloatValue("r.FidelityFX.FSR3.Enabled")>0 and k:GetConsoleVariableFloatValue("r.FidelityFX.FSR3.AdjustMipBias")>0
+    local more=SHARPER*(1-n)
+    -- The floor goes down with the sharp half of the track, else a picture scaled from half its size would not get sharper any more.
+    for name,x in pairs({["r.ViewTextureMipBias.Offset"]=(fsr and -1 or -0.3)+more,["r.ViewTextureMipBias.Min"]=(fsr and -2.585 or -2)+math.min(0,more)}) do
+        if math.abs(k:GetConsoleVariableFloatValue(name)-x)>0.002 then k:ExecuteConsoleCommand(player,name.." "..string.format("%.3f",x),nil,true) end
+    end
+    sharpened=true
+end
 -- Numbers no engine knows. The game keeps them with the saved settings like all others, and a hand of ours makes each of them true: at the start, when the player
 -- moves the slider and when the game takes the number back. A new one needs its line here and nothing else. 1 is the world without us.
 local hands = {
     [fog]=function(n) ModRef:SetSharedVariable(fog,n) end,
+    [shrubs]=plants.set,
+    [textures]=sharpen,
 }
 local held = {}
 local function act(name,n)
     held[name]=n
     hands[name](n)
+end
+-- The scaling of the picture may have changed, or a world was entered: FSR3 may have written over the numbers of the textures.
+local function again()
+    if not held[textures] then return end
+    local ok,err=pcall(sharpen,held[textures])
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 local function engine(k,name)
     if hands[name] then return held[name] or 1 end
@@ -137,15 +170,15 @@ local function hand(row,s,x,name)
     s:SetValue(x)
     label(s,x,name)
 end
+-- An error stays in here: the menu has to hear of the hand, of Escape and of the other page all the same.
 local function sow()
     local w=waiting
     waiting=nil
-    if not w or not w.row:IsValid() then return end
-    local parent=w.row:GetParent()
-    if parent and parent:IsValid() then hand(w.row,w.slider,w.value,w.name) end
-end
-local function rested()
-    local ok,err=pcall(sow)
+    if not w then return end
+    local ok,err=pcall(function()
+        local parent=w.row:IsValid() and w.row:GetParent()
+        if parent and parent:IsValid() then hand(w.row,w.slider,w.value,w.name) end
+    end)
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 -- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
@@ -161,7 +194,7 @@ local function keep(w,v)
     waiting={row=w,slider=w.Slider,value=n,name=name}
     v:set(now)
     resting=resting or MakeActionHandle()
-    RetriggerableExecuteInGameThreadWithDelay(resting,REST,rested)
+    RetriggerableExecuteInGameThreadWithDelay(resting,REST,sow)
 end
 -- The game has drawn the number of the row, the hand wants to see its own.
 local function show(w)
@@ -255,6 +288,7 @@ local function followSoon(other)
         pending=nil
         local ok,err=pcall(follow,chosen)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        again()
     end)
 end
 local function levelChanged(w,v)
@@ -370,60 +404,101 @@ local levels = {
     ["r.Shadow.DistanceScale"]={"ShadowQuality","0.60","0.70","0.85","1.00"},
     ["r.Shadow.Virtual.SMRT.RayCountDirectional"]={"ShadowQuality","4","4","4","16"},
     ["r.Shadow.Virtual.SMRT.RayCountLocal"]={"ShadowQuality","4","4","4","8",since=2},
-    ["foliage.CullDistanceScale"]={"ViewDistanceQuality","0.80","0.80","1.00","1.00",since=3},
-    ["r.EmitterSpawnRateScale"]={"EffectsQuality","0.10","0.25","0.50","1.00",since=3},
+    ["fx.Niagara.QualityLevel"]={"EffectsQuality","0","1","2","3",since=3},
     ["r.VolumetricFog.GridPixelSize"]={"ShadowQuality","8","8","16","8",since=3},
-    ["r.MaxAnisotropy"]={"TextureQuality","0","2","4","8",since=3},
 }
--- The mark of that one start lies in a file beside the script. 2: the rows up to pack 0.4.6 have been set. 3: by 0.4.7. A row is set once, by the first pack that
--- has it, `since`. Packs 0.4.2 to 0.4.5 kept the mark among the saved settings, and the game throws a name without a row of its own away at the next load. So every
--- start was the first one, and a slider on its default, R sets it too, got the number of the level back. KUMM bug 301.
+-- The file beside the script says two things. Its first four bytes are the mark of that one start. 2: the rows up to pack 0.4.6 have been set. 3: by 0.4.7. A row is
+-- set once, by the first pack that has it, `since`. Packs 0.4.2 to 0.4.5 kept the mark among the saved settings, and the game throws a name without a row of its own away
+-- at the next load. So every start was the first one, and a slider on its default, R sets it too, got the number of the level back. KUMM bug 301.
+-- The lines behind it are what our sliders held when the page of settings was left the last time: name, number, level of its group. A player who plays without the pack
+-- loses all of them at once, the game keeps no name without a row, and with the pack back they stood on the numbers of High for ever. KUMM bug 301, case L5.
 local mark = "ue4ss/Mods/KrinikOblivionGraphics/levels.txt"
+local MARK = 3
+local written = ""      -- the file as it is
+local adopted = false
+local function saves()
+    local s=FindFirstOf("AltarGameUserSetting")
+    if s and s:IsValid() then return s,s.SavedSettings,s.DefaultSavedSettings end
+end
+local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
+local function same(a,b) return a==b or tonumber(a)~=nil and tonumber(a)==tonumber(b) end
 local function marked()
     local f=io.open(mark,"rb")
-    if not f then return 0 end
-    local n=tonumber(f:read(4) or "")
+    if not f then return 0,{} end
+    written=f:read("a") or ""
     f:close()
-    return n or 0
+    local kept={}
+    for name,number,level in written:gmatch("\n(%S+) (%S+) (%S+)") do kept[name]={number=number,level=level} end
+    return tonumber(written:sub(1,4)) or 0,kept
 end
-local adopted = false
+-- Only the game itself puts all of ours on their defaults without a word to us, so one that is not there, or a file that knew them there, says no. nil: not known yet.
+local function lost(kept,saved,default)
+    local moved=false
+    for name,was in pairs(kept) do
+        local own,now=read(default,name),read(saved,name)
+        if own and not now then return nil end
+        if own and not same(now,own) then return false end
+        if own and not same(was.number,own) then moved=true end
+    end
+    return moved
+end
+-- After the first start and whenever the page of settings has been left: the game has saved by then what it saves.
+local function remember()
+    if not adopted then return end
+    local s,saved,default=saves()
+    if not s then return end
+    local names={}
+    for name in pairs(settings) do if name~=limit and default:Contains(name) and saved:Contains(name) then names[#names+1]=name end end
+    if #names==0 and (tonumber(written:sub(1,4)) or 0)>=MARK then return end
+    table.sort(names)
+    for i,name in ipairs(names) do names[i]=name.." "..read(saved,name).." "..(levels[name] and read(saved,"Altar.GraphicsOptions."..levels[name][1]) or "-") end
+    local text=("%-4d\n"):format(MARK)..table.concat(names,"\n").."\n"     -- the blanks: the script of 0.4.6 reads a number in the first four bytes
+    if text==written then return end
+    local f=io.open(mark,"wb")
+    if not f then print("[KrinikOblivionGraphics] the numbers of the sliders cannot be written\n") return end
+    f:write(text)
+    f:close()
+    written=text
+end
 local function adoptLevels()
     if adopted then return end
-    local s=FindFirstOf("AltarGameUserSetting")
-    if not s or not s:IsValid() then return end
-    local saved,default=s.SavedSettings,s.DefaultSavedSettings
-    local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
-    local done=marked()
-    if done>=3 then adopted=true return end
+    local s,saved,default=saves()
+    if not s then return end
+    local done,kept=marked()
+    local gone=lost(kept,saved,default)
+    if gone==nil then return end
     local changes={}
     for name,row in pairs(levels) do
         -- The defaults come out of the table of the page, all rows at once. A name that is not among them has no row, so nobody waits for its number.
-        if done<(row.since or 1) and (default:Contains(name) or not default:Contains("grass.DensityScale")) then
-            local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
+        if (gone or done<(row.since or 1)) and (default:Contains(name) or not default:Contains("grass.DensityScale")) then
+            local level,now,was=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name),gone and kept[name]
             -- Not known yet, as on the very first start of the game. A later call decides.
             if not level or not now then return end
-            local wanted=row[(tonumber(level) or 9)+2]
+            -- His own number comes back, or that of the level when he has chosen another one meanwhile.
+            local wanted=was and was.level==level and was.number or row[(tonumber(level) or 9)+2]
             if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
         end
     end
+    for name,was in pairs(gone and kept or {}) do
+        if not levels[name] and default:Contains(name) and not same(was.number,read(default,name)) then changes[#changes+1]=name.." "..was.number end
+    end
     for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
-    local f=io.open(mark,"wb")
-    if f then f:write("3") f:close() else print("[KrinikOblivionGraphics] the mark of the first start cannot be written\n") end
-    if #changes>0 then s:ApplyAltarCVARSettings(false) end
     adopted=true
-    print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
+    remember()
+    if #changes>0 then s:ApplyAltarCVARSettings(false) end
+    if gone or done<MARK then print("[KrinikOblivionGraphics] sliders set from the "..(gone and "numbers of the last game with the pack: " or "quality levels: ")..#changes.."\n") end
 end
 -- The numbers of the last game that no engine knows, each once, as soon as the saved settings have it.
 local unheard = {}
 for name in pairs(hands) do unheard[name]=true end
 local function startOwn()
     if not next(unheard) then return end
-    local s=FindFirstOf("AltarGameUserSetting")
-    if not s or not s:IsValid() then return end
+    local s,saved=saves()
+    if not s then return end
     for name in pairs(unheard) do
-        if s.SavedSettings:Contains(name) then
+        if saved:Contains(name) then
             unheard[name]=nil
-            act(name,tonumber(s.SavedSettings:Find(name):get():ToString()) or 1)
+            act(name,tonumber(read(saved,name)) or 1)
         end
     end
 end
@@ -432,6 +507,12 @@ local function adopt()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 
+-- The page of settings is gone, by «Применить», by «Сбросить» or with its window. What it took back it has taken back by now, FSR3 hears of it in the next frame.
+local function left()
+    local ok,err=pcall(remember)
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+    ExecuteInGameThreadAfterFrames(2,again)
+end
 -- The transparent menu: the handle is taken and let go, another row gets the light, Escape, R, the page changes or closes.
 local page = "/Game/UI/Modern/MenuLayer/Settings/WBP_Modern_SettingsMenu.WBP_Modern_SettingsMenu_C"
 local kinds = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/"
@@ -447,7 +528,9 @@ local events = {
     [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=function() sow() menu.release() end,
     [page..":ProcessBackAction"]=function() sow() menu.escape() end,
     [page..":InpActEvt_IA_UI_Specific_SettingMenu_ResetAll_K2Node_EnhancedInputActionEvent_3"]=keepOthers,
-    [page..":BP_OnDeactivated"]=function() waiting=nil menu.drop() end,
+    [page..":BP_OnDeactivated"]=function() waiting=nil left() menu.drop() end,
+    -- A holder of grass, ferns and weeds comes with its cell. The blueprint is loaded with the first world, not before.
+    ["/Game/Art/DoubleDressing/BP_DressingSwitcher.BP_DressingSwitcher_C:ReceiveBeginPlay"]=plants.arrive,
 }
 for _,kind in ipairs({"Slider","Steps","Presets"}) do
     local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
@@ -517,6 +600,7 @@ local function queue()
         -- and the engine had the one of the level, 4 and 8 for the lamps on Ultra, until the next start. So the engine gets the numbers of the rows. KUMM bug 301.
         ok,err=pcall(follow,false)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        again()
         ok,err=pcall(ourButton)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         ok,err=pcall(titleMenu)
@@ -525,5 +609,11 @@ local function queue()
 end
 NotifyOnNewObject(asset,queue)
 ExecuteInGameThread(function() adopt() bind() end)
--- For a player who starts the game for the first time: the levels are known at the latest in the world.
-RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",adopt)
+-- A world has been entered. For a player who starts the game for the first time the levels are known here at the latest, the plants of the world have the distances
+-- of the game, and the blueprint that holds them is there to be heard.
+RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",guarded(function()
+    adopt()
+    bind()
+    plants.enter()
+    again()
+end))
