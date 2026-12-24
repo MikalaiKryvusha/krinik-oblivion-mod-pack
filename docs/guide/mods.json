@@ -253,8 +253,8 @@
     "id": "1843",
     "name": "Russian Map Textures 1C",
     "category": "Maps and travel",
-    "ru": "Золотистая карта мира с русскими подписями. В этой версии вместо неё открывается карта из перевода Анны Сегнет, тоже с русскими подписями.",
-    "en": "A gold world map labeled in Russian. In this version, the map from Anna Segnet's translation opens instead, also labeled in Russian.",
+    "ru": "Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С.",
+    "en": "Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1843",
     "ruOnly": true,
     "author": "madis"
