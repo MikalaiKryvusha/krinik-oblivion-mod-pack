@@ -103,8 +103,8 @@
     "id": "5804",
     "name": "Resource HUD MSPR",
     "category": "Interface and camera",
-    "ru": "Мод показывает здоровье, магию и запас сил числами, но на этой версии игры панель не включается.",
-    "en": "Shows health, magicka and fatigue as numbers, but the panel stays off with this version of the game.",
+    "ru": "Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается.",
+    "en": "Shows health, magicka and fatigue as numbers. For some players, this panel stays off.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5804",
     "ruOnly": false,
     "author": "Galreonis team"
@@ -218,6 +218,26 @@
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHUD",
     "ruOnly": false,
     "author": "Krinik"
+  },
+  {
+    "id": "1201",
+    "name": "Xorberax's Slow Motion Shortcut Wheel",
+    "category": "Interface and camera",
+    "ru": "Когда открыто колесо быстрого доступа, время замедляется в десять раз.",
+    "en": "Time slows to 10% while the shortcut wheel is open.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1201",
+    "ruOnly": false,
+    "author": "Xorberax"
+  },
+  {
+    "id": "2440",
+    "name": "Delete Spells",
+    "category": "Interface and camera",
+    "ru": "В меню магии удерживайте левый Shift и щёлкните ненужное заклинание. Игра спросит, удалить ли его.",
+    "en": "In the Magic menu, hold left Shift and click a spell you no longer need. The game asks whether to delete it.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2440",
+    "ruOnly": false,
+    "author": "xConfused"
   },
   {
     "id": "479",
@@ -363,8 +383,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации.",
-    "en": "The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail.",
+    "ru": "На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется.",
+    "en": "The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
@@ -1018,6 +1038,36 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1414",
     "ruOnly": false,
     "author": "Maegfaer"
+  },
+  {
+    "id": "2776",
+    "name": "Block Experience Multiplied – 2x variant",
+    "category": "Skills and gathering",
+    "ru": "За отбитые удары герой получает вдвое больше опыта блока.",
+    "en": "Every blow you block earns twice as much Block experience.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2776",
+    "ruOnly": false,
+    "author": "EliLauff"
+  },
+  {
+    "id": "2770",
+    "name": "Sneak Experience Multiplied – 2x variant",
+    "category": "Skills and gathering",
+    "ru": "За скрытность герой получает вдвое больше опыта.",
+    "en": "Sneaking earns twice as much Sneak experience.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2770",
+    "ruOnly": false,
+    "author": "EliLauff"
+  },
+  {
+    "id": "4045",
+    "name": "Heavy and Light Armor Skill exp multiplier – 2x variant",
+    "category": "Skills and gathering",
+    "ru": "Когда герой пропускает удары, навык лёгких доспехов растёт вдвое быстрее, а навык тяжёлых в 1,7 раза быстрее.",
+    "en": "Taking hits trains Light Armor twice as fast and Heavy Armor about 1.7 times as fast.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4045",
+    "ruOnly": false,
+    "author": "SoraFlamingstar"
   },
   {
     "id": "improved-alchemy-4x-variant",

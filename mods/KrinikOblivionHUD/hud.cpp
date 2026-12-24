@@ -8,6 +8,8 @@
 // The game moves it in every frame and tells nobody, there is no event of the minute. So this module looks at the field once a frame through a
 // pointer it has already: no search, no call into the game. Waiting, sleeping, travel, a load and the console need no case of their own.
 // The place of the field is not trusted: GetTime has to give the same value first, otherwise the clock stays empty.
+//
+// actors.hpp has another duty: it spares the game the search of the bars over the heads for summoned creatures, KUMM bug 287.
 #include "krinik_mspr.hpp"
 #include "rules.hpp"
 
@@ -31,6 +33,11 @@ MsprUFunction* setText{};
 Clock::time_point again{};
 int shown = krinik::UNKNOWN;
 bool told = false;
+}  // namespace
+
+#include "actors.hpp"   // it needs the world above
+
+namespace {
 
 // An object property of any object, by its name.
 MsprUObject* inside(MsprUObject* object, const char* name) {
@@ -122,6 +129,7 @@ void write(MsprUObject* block, int minute) {
 
 void frame(void*, const MsprEvent*) {
     Measure measure{frames};
+    shortenWalks();
     if (!ready()) return;
     const auto* s = reinterpret_cast<const uint8_t*>(sdk->ue->weakGet(&sky));
     const int minute = krinik::minuteOfDay(*reinterpret_cast<const float*>(s + HOUR));

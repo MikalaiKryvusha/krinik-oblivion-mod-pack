@@ -25,11 +25,9 @@ function M.request(active,ready,failed)
         if supported and closed then
             if remaining==0 then return failed("blink") end
             remaining=remaining-1
-            ExecuteWithDelay(65,function()
-                ExecuteInGameThread(function()
-                    local ok,err=pcall(step)
-                    if not ok then failed(err) end
-                end)
+            ExecuteInGameThreadWithDelay(65,function()
+                local ok,err=pcall(step)
+                if not ok then failed(err) end
             end)
             return
         end
