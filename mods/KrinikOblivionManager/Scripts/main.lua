@@ -5,6 +5,7 @@ local wrapper = "/Game/UI/Modern/Prefabs/Buttons/WBP_MainMenu_Button_Wrapper.WBP
 local clicked = wrapper .. ":BndEvt__WBP_MainMenu_Button_Wrapper_WBP_MainMenu_Button_K2Node_ComponentBoundEvent_0_CommonButtonBaseClicked__DelegateSignature"
 local screen="/Game/UI/Legacy/MenuLayer/WBP_LegacyMenu_Main.WBP_LegacyMenu_Main_C"
 local active, hooked, bound, lastError
+local started = {}
 local function valid(obj) return obj and obj:IsValid() end
 local function log(s) print("[KrinikOblivionManager] " .. s .. "\n") end
 -- The native keyboard hint may contain the literal key name None while
@@ -74,8 +75,11 @@ local function openFeedback(button)
     local system=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
     local saved=system:GetProjectSavedDirectory():ToString():gsub("[/\\]+$","")
     if saved:find('[%%!^"\r\n]') then unavailable("Unsupported saved directory");return end
+    -- The pipe is kept and never closed: closing waits for the command, on whatever thread it happens, and the collector of Lua would close it too.
+    -- One handle for a press of the button, the system takes them back with the game. ExecuteWithDelay closed it on a thread of UE4SS, KUMM bug 281.
+    -- [NOT-TESTED in the game]
     local ok, pipe=pcall(io.popen,'start "" /b "'..helper..'" --saved "'..saved..'"'..(english() and " --en" or ""))
-    if ok and pipe then ExecuteWithDelay(1500,function() pcall(function() pipe:close() end) end)
+    if ok and pipe then started[#started+1]=pipe
     else unavailable("Could not start feedback") end
 end
 local function place(root,widget,w,h,x,y)
@@ -269,17 +273,6 @@ local function bind()
     end)
     bound=true
 end
--- On packaged UE4SS 3.0.1 the initial lookup can precede Blueprint
--- loading and the per-class notification may never arrive. Keep one
--- pending startup check at a time. Stop as soon as the menu owns Tick.
-local retries = 600
-local function bindAtStartup()
-    if bound then return end
-    bind()
-    if bound then return end
-    if retries == 0 then log("Menu Tick unavailable during startup") return end
-    retries = retries - 1
-    ExecuteWithDelay(100,function() ExecuteInGameThread(bindAtStartup) end)
-end
+-- The retry for UE4SS 3.0.1, which lost the notification, is gone: both editions bring 4.0.0, which has the timers of the game thread.
 NotifyOnNewObject(screen,function() if not bound then ExecuteInGameThread(bind) end end)
-ExecuteInGameThread(ExecuteInGameThreadAfterFrames and bind or bindAtStartup)
+ExecuteInGameThread(bind)

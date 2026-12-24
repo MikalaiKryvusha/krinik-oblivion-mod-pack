@@ -101,10 +101,10 @@
   },
   {
     "id": "5804",
-    "name": "Resource HUD MSPR",
+    "name": "Resource HUD MSPR · Krinik Modified",
     "category": "Interface and camera",
-    "ru": "Мод показывает здоровье, магию и запас сил числами, но на этой версии игры панель не включается.",
-    "en": "Shows health, magicka and fatigue as numbers, but the panel stays off with this version of the game.",
+    "ru": "Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается.",
+    "en": "Shows health, magicka and fatigue as numbers. For some players, this panel stays off.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5804",
     "ruOnly": false,
     "author": "Galreonis team"
@@ -133,8 +133,8 @@
     "id": "oblivion-ui",
     "name": "OblivionUI",
     "category": "Interface and camera",
-    "ru": "Прочие улучшения интерфейса игры.",
-    "en": "Other improvements to the game's user interface.",
+    "ru": "Новые значки оружия и доспехов в инвентаре.",
+    "en": "New icons for weapons and armor in your inventory.",
     "url": "",
     "ruOnly": false,
     "author": ""
@@ -218,6 +218,26 @@
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHUD",
     "ruOnly": false,
     "author": "Krinik"
+  },
+  {
+    "id": "1201",
+    "name": "Xorberax's Slow Motion Shortcut Wheel · Krinik Modified",
+    "category": "Interface and camera",
+    "ru": "Когда открыто колесо быстрого доступа, время замедляется в десять раз.",
+    "en": "Time slows to 10% while the shortcut wheel is open.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1201",
+    "ruOnly": false,
+    "author": "Xorberax"
+  },
+  {
+    "id": "2440",
+    "name": "Delete Spells",
+    "category": "Interface and camera",
+    "ru": "В меню магии удерживайте левый Shift и щёлкните ненужное заклинание. Игра спросит, удалить ли его.",
+    "en": "In the Magic menu, hold left Shift and click a spell you no longer need. The game asks whether to delete it.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2440",
+    "ruOnly": false,
+    "author": "xConfused"
   },
   {
     "id": "479",
@@ -363,8 +383,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации.",
-    "en": "The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail.",
+    "ru": "На вкладке «Графика» есть пятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир.",
+    "en": "The Graphics tab has fifteen new sliders for grass, shrubs, shadows, light, fog, clouds, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
@@ -641,7 +661,7 @@
   },
   {
     "id": "3858",
-    "name": "Radiant Mages Guild Dungeon Quests",
+    "name": "Radiant Mages Guild Dungeon Quests · Krinik Modified",
     "category": "Adventures",
     "ru": "Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов.",
     "en": "The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers.",
@@ -661,7 +681,7 @@
   },
   {
     "id": "5478",
-    "name": "Radiant Knights of the Nine Dungeon Quests",
+    "name": "Radiant Knights of the Nine Dungeon Quests · Krinik Modified",
     "category": "Adventures",
     "ru": "В Приорате Девяти рыцари получают новые задания на поиски священных реликвий.",
     "en": "Knights can seek lost holy relics for the Priory of the Nine.",
@@ -813,8 +833,8 @@
     "id": "5801",
     "name": "Bow Undraw MSPR",
     "category": "Combat and equipment",
-    "ru": "Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет.",
-    "en": "Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack.",
+    "ru": "Клавиша, которой герой убирает оружие, опускает натянутый лук. Стрела остаётся в колчане.",
+    "en": "The key that sheathes your weapon lowers a drawn bow. The arrow stays in the quiver.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5801",
     "ruOnly": false,
     "author": "Galreonis team"
@@ -861,7 +881,7 @@
   },
   {
     "id": "836",
-    "name": "Robe Unlocker",
+    "name": "Robe Unlocker · Krinik Modified",
     "category": "Combat and equipment",
     "ru": "К мантии можно надеть поножи, перчатки и сапоги.",
     "en": "Robes can be worn with greaves, gloves and boots.",
@@ -963,8 +983,8 @@
     "id": "2445",
     "name": "Simple Uncapped Skills",
     "category": "Skills and gathering",
-    "ru": "Навыки можно развивать выше 100.",
-    "en": "Skills can rise above 100.",
+    "ru": "Навыки можно развивать выше 100. «Алхимия» и «Оружейник» растут от практики до 100.",
+    "en": "Skills can rise above 100. Alchemy and Armorer grow with practice up to 100.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2445",
     "ruOnly": false,
     "author": "Swampfox"
@@ -1013,11 +1033,41 @@
     "id": "1414",
     "name": "Skill Leveling XP Curvature Increased",
     "category": "Skills and gathering",
-    "ru": "Каждое следующее очко навыка требует больше опыта.",
-    "en": "Each new skill point takes more experience than the last.",
+    "ru": "До 100 каждое следующее очко навыка требует больше опыта, а выше 100 цена очка не меняется.",
+    "en": "Up to 100, each new skill point takes more experience than the last. Beyond 100, the price of a point stays the same.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1414",
     "ruOnly": false,
     "author": "Maegfaer"
+  },
+  {
+    "id": "2776",
+    "name": "Block Experience Multiplied – 2x variant",
+    "category": "Skills and gathering",
+    "ru": "За отбитые удары герой получает вдвое больше опыта блока.",
+    "en": "Every blow you block earns twice as much Block experience.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2776",
+    "ruOnly": false,
+    "author": "EliLauff"
+  },
+  {
+    "id": "2770",
+    "name": "Sneak Experience Multiplied – 2x variant",
+    "category": "Skills and gathering",
+    "ru": "За скрытность герой получает вдвое больше опыта.",
+    "en": "Sneaking earns twice as much Sneak experience.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2770",
+    "ruOnly": false,
+    "author": "EliLauff"
+  },
+  {
+    "id": "4045",
+    "name": "Heavy and Light Armor Skill exp multiplier – 2x variant",
+    "category": "Skills and gathering",
+    "ru": "Когда герой пропускает удары, навык лёгких доспехов растёт вдвое быстрее, а навык тяжёлых в 1,7 раза быстрее.",
+    "en": "Taking hits trains Light Armor twice as fast and Heavy Armor about 1.7 times as fast.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4045",
+    "ruOnly": false,
+    "author": "SoraFlamingstar"
   },
   {
     "id": "improved-alchemy-4x-variant",
@@ -1081,7 +1131,7 @@
   },
   {
     "id": "1895",
-    "name": "Respawning Varla and Welkynd Stones",
+    "name": "Respawning Varla and Welkynd Stones · Krinik Modified",
     "category": "Skills and gathering",
     "ru": "Камни Варла и Велкинд восстанавливаются за игровые сутки.",
     "en": "Varla and Welkynd stones return after a day of game time.",
@@ -1191,7 +1241,7 @@
   },
   {
     "id": "108",
-    "name": "H.U.E. – Handmade Unique Eyes",
+    "name": "H.U.E. – Handmade Unique Eyes · Krinik Modified",
     "category": "Characters and armor",
     "ru": "У всех рас новые текстуры глаз.",
     "en": "Every race gets new eye textures.",
@@ -1404,7 +1454,7 @@
   },
   {
     "id": "5799",
-    "name": "Mainspring Loader MSPR",
+    "name": "Mainspring Loader MSPR · Krinik Modified",
     "category": "Fixes and mod support",
     "ru": "Подключает модули Mainspring и открывает их настройки в игре.",
     "en": "Loads Mainspring modules and opens their settings in the game.",
