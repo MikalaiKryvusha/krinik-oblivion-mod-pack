@@ -240,6 +240,10 @@
             "body": "Пустые посохи продаёт Риндир в Имперском городе. Их можно найти и в сундуках пещер, фортов, руин и планов Обливиона, иногда они остаются после погибших магов и шаманов. Положите посох и камень душ на алтарь зачарования и выберите эффект.\nКнопка «Дальность» на странице эффекта выбирает, как подействует посох: «Цель» бьёт издалека, «Касание» действует вплотную, а «Себя» накладывает чары на самого героя."
           },
           {
+            "caption": "Рогатый посох на алтаре зачарования.",
+            "image": "docs/releases/media/0.4.5/staff_ru.webp"
+          },
+          {
             "caption": "Как устроены алтари и камни душ: сила чар, предел заклинания, цена работы и износ камня.",
             "image": "docs/releases/media/0.4.5/magic_sheet_ru.webp"
           },
@@ -250,6 +254,10 @@
           {
             "title": "Все задания на карте",
             "body": "Карта показывает метки всех заданий, которые взял герой. Наведите курсор на метку, чтобы прочитать название и цель, и щёлкните по ней, чтобы выбрать это задание. В пути задания переключают клавиши ] и [."
+          },
+          {
+            "caption": "Под курсором видны название и цель задания.",
+            "image": "docs/releases/media/0.4.5/quests_ru.webp"
           },
           {
             "title": "Как действует «Хамелеон»",
@@ -415,7 +423,7 @@
             "title": "Где найти кнопку «Отзыв»",
             "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Вы найдёте её в окне лаунчера и в главном меню игры, под логотипом сборки.",
             "caption": "Кнопка «Отзыв» в главном меню полной сборки.",
-            "image": "docs/guide/img/menu043.webp"
+            "image": "docs/guide/img/menu_ru.webp"
           },
           {
             "title": "Как сообщить об ошибке",
@@ -729,6 +737,10 @@
             "body": "Rindir sells blank staves in the Imperial City. You can also find them in chests in caves, forts, ruins and the planes of Oblivion, and sometimes on dead mages and shamans. Put a staff and a soul gem on the enchanting altar and choose an effect.\nA button on the page of the effect chooses how the staff works: on a target from afar, by touch up close, or on yourself."
           },
           {
+            "caption": "The Horned Staff on the altar of enchanting.",
+            "image": "docs/releases/media/0.4.5/staff_en.webp"
+          },
+          {
             "caption": "How the altars and the soul gems work: the strength of an enchantment, the limit of a spell, the fee and the wear of a gem.",
             "image": "docs/releases/media/0.4.5/magic_sheet_en.webp"
           },
@@ -904,7 +916,7 @@
             "title": "Where to find the Feedback button",
             "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window and in the game's main menu, below the pack logo.",
             "caption": "The Feedback button in the main menu of the Full edition.",
-            "image": "art/storefront/feedback-menu-en.webp"
+            "image": "docs/guide/img/menu_en.webp"
           },
           {
             "title": "How to report a bug",
