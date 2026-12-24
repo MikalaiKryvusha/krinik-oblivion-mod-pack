@@ -122,7 +122,8 @@ local function rested()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 -- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
--- A row of an earlier visit has no parent and hands on the zero of its lost record, the lower end of the track. It gets the number of the engine.
+-- A row of an earlier visit has no parent and may hand on the zero of its lost record, the lower end of the track. It is never kept back and gets the
+-- number of the engine: kept back, «Сбросить всё» ended at 0.20 once, run r9b.
 local function keep(w,v)
     if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
     local bounds,name=spec(w.Slider)
@@ -216,8 +217,7 @@ local function levelChanged(w,v)
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
     followSoon(math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5)
 end
--- Reset puts the number of the row back and can leave the engine at the one the hand has chosen, seen in run r9b with pack 0.4.5 as well. So the engine
--- takes the numbers of the rows afterwards. A number that still waits for the hand is dropped, and the row shows its own again.
+-- The game resets the row and the engine by itself. A number that still waits for the hand is dropped, and the row shows its own again.
 -- While the menu is away the page is locked and the game resets nothing: the number of the hand is a step like any other.
 local function reset()
     if view.away() then return sow() end
@@ -228,7 +228,6 @@ local function reset()
         w.slider:SetValue(x)
         label(w.slider,x,w.name)
     end
-    followSoon(false)
 end
 local function syncLabel(s)
     local bounds,name=spec(s)
