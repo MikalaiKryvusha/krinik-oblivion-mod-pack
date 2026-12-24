@@ -1,5 +1,6 @@
-// KrinikOblivionSlowMotion. Player credit comes from TES, time dilation belongs to Unreal.
-// [NOT-TESTED] Live acceptance: KUMM testcases/TC_komp_kill_credit.md
+// KrinikOblivionSlowMotion. The world slows to a tenth for 0.7 s after a kill of the player and as long as the shortcut wheel is open.
+// Player credit comes from TES, time dilation belongs to Unreal, speed_owner.hpp decides who holds the speed.
+// The kill: seen in the game, KUMM testcases/reports/2026-12-20_komp_slow_motion.md. [NOT-TESTED] The wheel: KUMM testcases/TC_komp_wheel_slow.md
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -9,27 +10,28 @@
 #include "msprsdk_ue.h"
 #include "msprsdk_rules.h"
 #include "msprsdk_scene.h"
+#include "msprsdk_save.h"
 #include "build_info.h"
+#include "speed_owner.hpp"
 
 MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
     sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
-    {1,0,0,KOMP_BUILD}, "krinik.oblivion.slowmotion", "KrinikOblivionSlowMotion", "Krinik",
+    {1,1,0,KOMP_BUILD}, "krinik.oblivion.slowmotion", "KrinikOblivionSlowMotion", "Krinik",
     0,0,0,0,
-    "Time slows to 10% for 0.7 seconds when you kill a target or knock it unconscious.",
-    "", "ue4ss:KillSlowMotion",
-    "Когда вы убиваете цель или лишаете её сознания, время замедляется в десять раз на 0,7 секунды."
+    "Time slows to 10% while the shortcut wheel is open, and for 0.7 seconds when you kill a target or knock it unconscious.",
+    "", "ue4ss:KillSlowMotion,ue4ss:SlowMotionShortcutWheel",
+    "Время замедляется в десять раз, пока открыто колесо быстрого доступа, и на 0,7 секунды, когда вы убиваете цель или лишаете её сознания."
 };
 
 namespace {
 using U = uint32_t;
 using Id = uint64_t;
-using Clock = std::chrono::steady_clock;
+using namespace slowmotion;
 constexpr float slow = 0.1f;
-constexpr auto duration = std::chrono::milliseconds(700);
 const MsprSdkApi* sdk;
 MsprMod* owner;
 MsprRuleHook* kills;
-MsprSubscription* worlds;
+MsprSubscription *worlds, *loads;
 std::atomic<uintptr_t> readyWorld{0}; // zero between worlds, no UObject crosses threads
 
 // Separate TES and Unreal counters. Only handlers that actually do work are timed.
@@ -48,7 +50,7 @@ struct Costs {
         }
     }
 };
-Costs tesCost,ueCost;
+Costs tesCost,ueCost,regenCost; // regenCost is of the TES thread as well, a count of its own
 struct Measure {
     Costs& costs;
     const char* label;
@@ -98,69 +100,134 @@ struct Dilation {
     }
 };
 
-// Unreal thread only. The expiry callback exists only while this mod owns a slowdown.
+// Unreal thread only, down to world().
 Dilation speed;
-MsprSubscription* frames;
-Clock::time_point started;
-Clock::time_point retryAt;
 float previous;
-bool playing=false;
-bool warned=false;
 bool near(float a,float b) { return std::abs(a-b)<0.0001f; }
+struct GameWorld {
+    // Only a world at its normal speed is slowed. Another mod's speed stays as it is.
+    bool take() {
+        float now{};
+        if(!speed.defaults && !speed.bind(sdk->ue->weakGet(&speed.world))) return false;
+        if(!speed.read(now) || !near(now,1.f) || !speed.write(slow)) return false;
+        previous=now;
+        return true;
+    }
+    // Another mod may have taken over. Never undo its change.
+    bool giveBack() {
+        float now{};
+        if(!speed.read(now)) return false;
+        if(!near(now,slow)) return true;
+        return speed.write(previous) && speed.read(now) && !near(now,slow);
+    }
+} gameWorld;
+SpeedOwner<GameWorld> owned{gameWorld};
+MsprSubscription* frames;
+Clock::time_point retryAt;
 
-void disarm() {
-    playing=false;
-    if(frames && sdk->unsubscribe(frames)==MSPR_OK) frames=nullptr;
+// The game counts regeneration by its own clock: with the wheel open health, magicka and fatigue would come back ten times faster than the world moves.
+// The rule gives every gain as seconds since the last one, a tenth of them is a tenth of the gain. No number of the game is written, so none can stay behind.
+// Hooked while the wheel is open, the game asks it three times a frame for every actor near.
+MsprRuleHook* regeneration;
+std::atomic<float> regained{0}; // seconds the hero's health was given, the measure of how the game counts them
+void onRegen(void*,MsprRuleCall* call) { // TES thread
+    Measure measurement{regenCost,"regeneration"};
+    if(!MSPR_RULE_HAS(call,MsprRuleValue,valueFlags)) return;
+    auto& gain=*reinterpret_cast<MsprRuleValue*>(call);
+    if(!(gain.valueFlags&MSPR_REGEN_FRAME)) return;
+    if((call->who&MSPR_RULE_WHO_ACTOR) && (gain.valueFlags&MSPR_REGEN_KIND)==MSPR_AV_HEALTH) regained.fetch_add(gain.value);
+    gain.value*=slow;
+}
+
+void frame(void*,const MsprEvent*);
+// What the owner needs right now and nothing else: frames for an end that comes by the clock, the regeneration for the open wheel.
+void follow() {
+    if(owned.needsFrames()) {
+        if(!frames) sdk->subscribe(MSPR_EVENT_GAME_FRAME,frame,nullptr,&frames);
+    } else if(frames && sdk->unsubscribe(frames)==MSPR_OK) frames=nullptr;
+    const bool open=owned.causes&Wheel;
+    if(open && !regeneration) {
+        regained.store(0);
+        if(sdk->rules->hook(MSPR_RULE_REGEN,MSPR_RULE_AFTER,onRegen,nullptr,&regeneration)!=MSPR_OK) {
+            regeneration=nullptr;
+            sdk->logf(owner,"the regeneration keeps its pace while the wheel is open");
+        }
+    } else if(!open && regeneration && sdk->rules->unhook(regeneration)==MSPR_OK) regeneration=nullptr;
 }
 void frame(void*,const MsprEvent*) {
     const auto now=Clock::now();
     Measure measurement{ueCost,"UE",now};
-    if(!playing || now-started<duration || now<retryAt) return;
-    float current{};
-    if(speed.read(current)) {
-        // Another mod may have taken over. Never undo its change.
-        if(!near(current,slow)) {
-            disarm();
-            return;
-        }
-        if(speed.write(previous) && speed.read(current) && !near(current,slow)) {
-            disarm();
-            sdk->logf(owner,"restored=%.3f elapsed_ms=%.2f",current,
-                std::chrono::duration<double,std::milli>(now-started).count());
-            return;
-        }
-    }
+    if(now<retryAt) return;
+    owned.tick(now);
     // A temporary read or write failure must not strand the player in slow motion.
-    if(!warned) { warned=true; sdk->logf(owner,"restore pending, retrying on next frame"); }
-    else retryAt=now+std::chrono::milliseconds(100);
+    if(owned.held && !owned.causes) retryAt=now+std::chrono::milliseconds(100);
+    follow();
 }
-void start(void* token) {
+void onKillSeen(void* token) {
     Measure measurement{ueCost,"UE"};
-    if(playing || !token || readyWorld.load()!=reinterpret_cast<uintptr_t>(token)) return;
-    if(!speed.defaults && !speed.bind(sdk->ue->weakGet(&speed.world)))return;
-    if(!speed.read(previous) || !near(previous,1.f)) return;
-    if(!frames && sdk->subscribe(MSPR_EVENT_GAME_FRAME,frame,nullptr,&frames)!=MSPR_OK) return;
-    if(!speed.write(slow)) { disarm(); return; }
-    started=Clock::now(); playing=true; warned=false; retryAt={};
-    float actual{};
-    bool read=speed.read(actual);
-    sdk->logf(owner,"speed=%.3f expected=0.100",read?actual:-1.f);
+    if(!token || readyWorld.load()!=reinterpret_cast<uintptr_t>(token)) return;
+    if(owned.begin(Kill,Clock::now())) follow();
 }
+
+// The key of the wheel, as the game itself hears it, whatever key the player has given it.
+Clock::time_point opened;
+MsprCallHandle *press, *release;
+void onPress(void*,const MsprCall*) {
+    Measure measurement{ueCost,"UE"};
+    if(!readyWorld.load() || !owned.begin(Wheel,measurement.begin)) return;
+    opened=measurement.begin;
+    follow();
+}
+void onRelease(void*,const MsprCall*) {
+    if(!(owned.causes&Wheel)) return;
+    Measure measurement{ueCost,"UE"};
+    owned.end(Wheel);
+    follow();
+    float now{};
+    const bool known=speed.read(now);
+    sdk->logf(owner,"wheel open %.2f s, health of the hero counted %.2f s, speed after it %.3f",
+        std::chrono::duration<double>(measurement.begin-opened).count(),regained.load(),known?now:-1.f);
+}
+void listen() {
+    if(press && release) return;
+    auto ue=sdk->ue;
+    MsprUClass* cls=nullptr;
+    MsprUFunction *down=nullptr,*up=nullptr;
+    const bool ok=ue->findClass("/Script/Altar.VEnhancedAltarPlayerController",&cls)==MSPR_OK && cls &&
+        ue->findFunction(cls,"QuickMenuInput_Pressed",&down)==MSPR_OK && down &&
+        ue->findFunction(cls,"QuickMenuInput_Released",&up)==MSPR_OK && up &&
+        // The release first: a wheel that opens must be heard closing.
+        (release || ue->hookCall(up,MSPR_CALL_PRE,onRelease,nullptr,&release)==MSPR_OK) &&
+        (press || ue->hookCall(down,MSPR_CALL_PRE,onPress,nullptr,&press)==MSPR_OK);
+    sdk->logf(owner,ok?"the shortcut wheel is heard":"the shortcut wheel cannot be heard, it opens at the normal speed");
+}
+
 void world(void*,const MsprEvent* event) {
     const auto* change=static_cast<const MsprWorldChange*>(event->data);
     if(!change || change->size<sizeof(*change))return;
     if(change->phase!=MSPR_WORLD_READY) {
         readyWorld.store(0);
-        disarm(); // LEFT supplies no valid old world, never restore its speed in the new one
+        owned.forget(); // LEFT supplies no valid old world, never restore its speed in the new one
+        follow();
         speed={};
     } else if(speed.bind(change->world)) {
         readyWorld.store(event->count);
         sdk->logf(owner,"world=%llu ready",static_cast<unsigned long long>(event->count));
+        listen();
     } else {
         speed.defaults=nullptr;
         if(sdk->ue->weakGet(&speed.world)) readyWorld.store(event->count);
         sdk->logf(owner,"GameplayStatics unavailable at world load, deferring until combat");
+        listen();
     }
+}
+// A save of the world the hero died in brings no new world, and the key he held is not heard again (KUMM bug 296).
+void loaded(void*,const MsprEvent* event) {
+    const auto* save=static_cast<const MsprSaveEvent*>(event->data);
+    if(!save || save->phase!=MSPR_SAVE_LOADED || !owned.held) return;
+    owned.stop();
+    follow();
+    sdk->logf(owner,"a save was loaded in slow motion, the world has its own speed again");
 }
 
 // The API 39 header says 3. In 1.512.105 UE IsUnconscious matched 0 -> 6 on sheep
@@ -179,7 +246,7 @@ bool deliver(Candidate c) {
     if(!c.world || c.world!=readyWorld.load() || !c.kill) return false;
     if(historyWorld!=c.world) { historyWorld=c.world; delivered.fill(0); }
     for(auto id:delivered) if(id==c.kill) return false;
-    if(sdk->ue->runOnGameThread(start,reinterpret_cast<void*>(c.world))!=MSPR_OK) return false;
+    if(sdk->ue->runOnGameThread(onKillSeen,reinterpret_cast<void*>(c.world))!=MSPR_OK) return false;
     delivered[cursor++ % delivered.size()]=c.kill;
     return true;
 }
@@ -226,11 +293,16 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api,MsprMod* self) {
     sdk=api; owner=self;
     pending.reserve(8);
     if(api->subscribe(MSPR_EVENT_WORLD,world,nullptr,&worlds)!=MSPR_OK) return 1;
-    const auto flags=MSPR_RULE_BEFORE|MSPR_RULE_AFTER|MSPR_RULE_PLAYER_ACTOR;
-    if(api->rules->hook(MSPR_RULE_KILL,flags,onKill,nullptr,&kills)!=MSPR_OK) {
+    if(api->subscribe(MSPR_EVENT_SAVE,loaded,nullptr,&loads)!=MSPR_OK) {
         api->unsubscribe(worlds);
         return 1;
     }
-    api->logf(self,"KrinikOblivionSlowMotion 1.0.0 build %u %s API=%u",unsigned(KOMP_BUILD),KOMP_TIME,api->version);
+    const auto flags=MSPR_RULE_BEFORE|MSPR_RULE_AFTER|MSPR_RULE_PLAYER_ACTOR;
+    if(api->rules->hook(MSPR_RULE_KILL,flags,onKill,nullptr,&kills)!=MSPR_OK) {
+        api->unsubscribe(loads);
+        api->unsubscribe(worlds);
+        return 1;
+    }
+    api->logf(self,"KrinikOblivionSlowMotion 1.1.0 build %u %s API=%u",unsigned(KOMP_BUILD),KOMP_TIME,api->version);
     return 0;
 }
