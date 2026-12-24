@@ -215,7 +215,8 @@ local function toward(k, goal, by) return goal < k and math.max(goal, k - by) or
 local function whole(s, k)
     for _, w in ipairs({s.menu, s.page.modern_header, s.page.modern_footer}) do if valid(w) then w:SetRenderOpacity(k) end end
 end
--- One picture of a fade. The time comes from the clock, so a long frame makes no longer fade.
+-- One picture of a fade. The time comes from the clock, so few frames a second make no longer fade. A frame counts a tenth of a second at the most: behind one that has
+-- stood longer the fade goes on where it was and does not jump, it ends later by what the frame took more.
 local function step(s)
     if not valid(s.menu) then return Menu.drop() end
     local t = os.clock()
@@ -342,10 +343,15 @@ local function live(s)
         s.layers[#s.layers + 1] = name
     end
 end
+-- On the way out a call that refuses is told and passed over. An error here would leave the session half closed, and the settings locked for good.
+local function try(call, ...)
+    local ok, err = pcall(call, ...)
+    if not ok then Menu.log("way out: " .. tostring(err)) end
+end
 local function stand(s)
-    for _, name in ipairs(s.layers or {}) do s.freeze:Freeze(FName(name), false) end
+    for _, name in ipairs(s.layers or {}) do try(s.freeze.Freeze, s.freeze, FName(name), false) end
     s.frozen, s.layers = s.layers ~= nil, nil
-    if s.top then band(s) end
+    if s.top then try(band, s) end
 end
 
 -- The page is laid out as a menu as soon as it has gone and the world lives behind it.
@@ -476,10 +482,11 @@ function Menu.focus(row)
     local s = open()
     if s and s.row and not s.held and owner(s, row) ~= s.row then back() end
 end
--- Escape, or the button «Назад» of a gamepad: first the menu comes back, then it leads to the page.
+-- Escape, or the button «Назад» of a gamepad: first the menu comes back, then it leads to the page. While the handle is held too: should the end of a pull ever be lost,
+-- this is the way out.
 function Menu.escape()
     local s = open()
-    if not s or s.held then return end
+    if not s then return end
     if s.row then back() else Menu.close() end
 end
 function Menu.active() return session ~= nil end
