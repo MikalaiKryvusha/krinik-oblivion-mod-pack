@@ -620,13 +620,13 @@ sealed class KompPlanner
         {
             if (cancelled()) throw new OperationCanceledException();
             var path = Komp.At(root, item.Path);
-            if (Directory.Exists(path)) throw new InvalidDataException(Ui.T("i.c.folder"));
+            if (Directory.Exists(path)) throw new InvalidDataException(Ui.F("u.conflict", item.Path, Ui.T("i.c.folder")));
             var receipt = byPath[item.Path];
             if (receipt.RestoreHash != null)
             {
                 var backup = Komp.At(root, Komp.Originals + item.Path);
                 if (!File.Exists(backup) || !Komp.Matches(receipt.RestoreHash, Feed.Sha256(backup, null, cancelled)))
-                    throw new InvalidDataException(Ui.T("i.c.backup"));
+                    throw new InvalidDataException(Ui.F("u.conflict", item.Path, Ui.T("i.c.backup")));
             }
             string actual = File.Exists(path) ? Feed.Sha256(path, Progress, cancelled) : null;
             done += item.Size;
