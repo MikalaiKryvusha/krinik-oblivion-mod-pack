@@ -91,7 +91,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 <p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_en.webp" width="760" alt="The altars and the soul gems: the strength of an enchantment, the limit of a spell, the fee, the wear of a gem"></p>
 
-**Growth and gathering.** Skills and attributes climb past 100, and every point beyond that still makes your character stronger. Each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
+**Growth and gathering.** Skills and attributes climb past 100 and go on making your character stronger. Alchemy and Armorer grow with practice up to 100. On the way to 100, each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
 
 **Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, and Nirnroot glows in the dark.
 
@@ -296,7 +296,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. |
+| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. Alchemy and Armorer grow with practice up to 100. |
 | 100 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Your attributes can rise above 100. |
 | 101 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Skill levels above 100 still raise your damage and lower the magicka cost of spells. |
 | 102 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Attributes above 100 keep adding to the damage you deal. |
@@ -493,7 +493,7 @@ Thank you, and enjoy the game!
 
 <p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_ru.webp" width="760" alt="Алтари и камни душ: сила чар, предел заклинания, цена работы, износ камня"></p>
 
-**Рост героя и добыча.** Навыки и характеристики растут выше 100, и каждое очко сверх сотни делает героя сильнее. Новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
+**Рост героя и добыча.** Навыки и характеристики растут выше 100 и продолжают усиливать героя. «Алхимия» и «Оружейник» растут от практики до 100. На пути к сотне каждое новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
 
 **Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, а корень Нирна светится в темноте.
 
@@ -698,7 +698,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. |
+| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. «Алхимия» и «Оружейник» растут от практики до 100. |
 | 100 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Характеристики героя можно поднимать выше 100. |
 | 101 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Навык выше 100 усиливает удар и снижает расход магии на заклинания. |
 | 102 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Характеристики выше 100 продолжают увеличивать урон героя. |

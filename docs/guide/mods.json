@@ -983,8 +983,8 @@
     "id": "2445",
     "name": "Simple Uncapped Skills",
     "category": "Skills and gathering",
-    "ru": "Навыки можно развивать выше 100.",
-    "en": "Skills can rise above 100.",
+    "ru": "Навыки можно развивать выше 100. «Алхимия» и «Оружейник» растут от практики до 100.",
+    "en": "Skills can rise above 100. Alchemy and Armorer grow with practice up to 100.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2445",
     "ruOnly": false,
     "author": "Swampfox"
