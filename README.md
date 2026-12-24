@@ -45,7 +45,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.4.5
 
-**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait at Rindir’s shop and in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less.
+**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait at Rindir’s shop and in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less. In both editions, a Russian letter in a menu no longer crashes the game.
 
 <p align="center"><img src="docs/releases/media/0.4.5/staves_en.webp" width="860" alt="The thirteen blank staves, each in the hero’s hand"></p>
 
@@ -444,7 +444,7 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.5
 
-**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в лавке Риндира и в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает.
+**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в лавке Риндира и в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает. В обеих редакциях русская буква в меню больше не приводит к вылету.
 
 <p align="center"><img src="docs/releases/media/0.4.5/staves_ru.webp" width="860" alt="Тринадцать пустых посохов, каждый в руке героя"></p>
 
