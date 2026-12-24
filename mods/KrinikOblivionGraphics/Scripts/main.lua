@@ -484,7 +484,10 @@ local function queue()
             local ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
-        local ok,err=pcall(ourButton)
+        -- With the window of the settings the game writes all its saved settings into the engine once more, the trace of the screen among them, KUMM bug 298.
+        local ok,err=pcall(water.follow)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        ok,err=pcall(ourButton)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         ok,err=pcall(titleMenu)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
