@@ -26,7 +26,7 @@ def build(folder, name, main, version, sdk, output, number, stamp):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
         work = Path(temp)
-        for item in (folder / main, folder / 'rules.hpp', COMMON):
+        for item in (folder / main, *sorted(folder.glob('*.hpp')), COMMON):
             (work / item.name).write_bytes(item.read_bytes())
         (work / 'build_info.h').write_text(f'#define KOMP_BUILD {number}\n#define KOMP_TIME "{tag}"\n', 'ascii')
         (work / 'compile.cmd').write_text(f'@call "{vc}" >nul || exit /b 1\n'
