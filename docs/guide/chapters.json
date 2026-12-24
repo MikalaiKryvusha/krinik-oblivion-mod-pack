@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "151",
+        "number": "156",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -475,7 +475,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 151 мод, а с английским текстом и оригинальными голосами их 142. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 156 модов, а с английским текстом и оригинальными голосами их 147. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -972,7 +972,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 151 mods with Russian text and voices, or 142 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 156 mods with Russian text and voices, or 147 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
