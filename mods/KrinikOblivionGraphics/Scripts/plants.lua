@@ -6,12 +6,12 @@
 -- A number we write ends with the place of the own one in OWN, 1 to 8, so many centimetres, the numbers of the game end with 0. So a group that has been
 -- unloaded, one that lies at an old address and a script that has been started anew are all read alike. A distance that is not in OWN belongs to somebody else and stays.
 --
--- Trigger: the slider has come to rest, a world was entered, a holder of plants begins to play. Nothing looks at anything in between, and with the slider on 1 nothing works here.
--- Events of the game thread alone: this game loads on a second thread (s.AsyncLoadingThreadEnabled), and NotifyOnNewObject would call Lua from there, the class of KUMM bug 281.
+-- Trigger: the slider has come to rest, a world was entered, a holder of plants begins to play or is being made. Nothing looks at anything in between, and with the slider on 1
+-- nothing works here. This game loads on a second thread, our UE4SS keeps what is made there and tells it in the game thread (30afe5ff, LuaMod.cpp from line 6669).
 -- Work: `hand` or `world` calls of the engine in a frame, a call is about 16 us, so a pass over 2700 groups takes ten frames for the hand and is spread thin on a journey.
 local Plants = {
     rest = 200,       -- milliseconds the slider has to stand still
-    quiet = 1000,     -- milliseconds without a new holder before the old kind of holder is looked through, it does not say when it comes
+    quiet = 1000,     -- milliseconds without a new holder before those of the engine are looked through: they are told of when they are made, their groups come later
     hand = 250,       -- calls in a frame after the slider has moved or a world was entered
     world = 20,       -- calls in a frame on a journey
 }
@@ -106,16 +106,21 @@ function Plants.set(x)
 end
 -- A world has been entered, its plants have the distances of the game.
 function Plants.enter() if factor ~= 1 then everything() end end
--- A holder of the game begins to play.
-function Plants.arrive(holder)
+-- A holder of the engine is being made. A cell can take long to come, so a holder of the game that begins to play in it asks for this look once more.
+function Plants.coming()
     if factor == 1 then return end
-    holders[#holders + 1] = holder
-    run(Plants.world)
     silent = silent or MakeActionHandle()
     RetriggerableExecuteInGameThreadWithDelay(silent, Plants.quiet, function()
         if factor == 1 then return end
         look(FOLIAGE)
         run(Plants.world)
     end)
+end
+-- A holder of the game begins to play.
+function Plants.arrive(holder)
+    if factor == 1 then return end
+    holders[#holders + 1] = holder
+    run(Plants.world)
+    Plants.coming()
 end
 return Plants
