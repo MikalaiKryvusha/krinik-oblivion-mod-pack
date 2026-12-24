@@ -26,7 +26,8 @@ using System.Windows.Forms;
 sealed class Job
 {
     // Copy — лаунчер копирует файлы прежней сборки в новую там, где жёсткая ссылка невозможна (FAT32, exFAT, другой том; KrinikOblivionDelta.cs).
-    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover }
+    // Clean: the setup files of earlier versions go (KrinikOblivionOldPacks.cs).
+    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover, Clean }
     public volatile Stage Now;
     public volatile bool Update;            // обновление поставленной сборки (полоса «Обновление сборки до …»), а не первая установка
     public string Version = "";             // версия сборки или лаунчера, о которой идёт речь
@@ -89,11 +90,22 @@ static class Feed
     // не подходит. [NOT-TESTED]
     public sealed class Release
     {
-        public bool VoiceChoices, Cumulative;
+        // Pieces: the list names for every piece the earlier release where it lies (format 3). Published are the releases to look in.
+        public bool VoiceChoices, Cumulative, Pieces;
         public Release Basis;
+        public IReadOnlyList<Release> Published;
         public byte[] CheckedInventory;
         public bool CheckingInventory, RejectedInventory, Unsupported;
-        public string RefusalKey => Unsupported ? "u.operations" : "u.offer.unavailable";
+        // The number of the earlier release that lacks a piece now.
+        public string MissingSource;
+        public string Refusal => Unsupported ? Ui.T("u.operations")
+                               : MissingSource != null ? Ui.F("u.source.gone", Number, MissingSource) : Ui.T("u.offer.unavailable");
+        public void Refuse(Exception why)
+        {
+            RejectedInventory = true;
+            Unsupported = why is Delta.UnsupportedOperations;
+            MissingSource = (why as Delivery.SourceGone)?.Lacking;
+        }
         public string Tag, Page, GameVersion, GameFingerprint, BaseDigest;
         public ReleaseNumber Number;
         public readonly List<Asset> Assets = new List<Asset>();
@@ -132,7 +144,9 @@ static class Feed
     static readonly Regex GAME_MARK = new Regex(@"krinik-game:\s*(?<v>\d+(?:\.\d+){1,3})\s+sha256:(?<fp>[0-9a-fA-F]{64})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     const string BUILD_PREFIX = "v", LAUNCHER_PREFIX = "launcher-v";
-    static readonly Regex SERIES = new Regex(@"<!-- krinik-series: 2 game:(?<v>\d+(?:\.\d+){1,3}) sha256:(?<fp>[0-9a-f]{64}) base:(?<pin>[0-9a-f]{64}) -->", RegexOptions.CultureInvariant);
+    // 2: one base, the X.Y.0 of the series, pinned by the digest of its list. 3: any earlier releases, each piece has its own digest in the list.
+    // A launcher skips a number it does not know, so an old one never sees a pack it cannot read and asks for its own update.
+    static readonly Regex SERIES = new Regex(@"<!-- krinik-series: (?<n>2|3) game:(?<v>\d+(?:\.\d+){1,3}) sha256:(?<fp>[0-9a-f]{64})(?: base:(?<pin>[0-9a-f]{64}))? -->", RegexOptions.CultureInvariant);
     // Лента — подсказка, а не условие запуска: окно открывается сразу, ответ ждём не дольше этого.
     const int FEED_TIMEOUT_MS = 5000;
     // Скачивание частей сборки: на медленной сети одна операция чтения может идти долго, но не минуту без единого байта.
@@ -260,10 +274,12 @@ static class Feed
             {
                 var markers = SERIES.Matches(body);
                 // A future or malformed pack must not hide an independent launcher fix.
-                if (mark.Success || markers.Count != 1 || version.Patch == 0 || version.Rc != 0 || tag != "v" + version ||
+                if (mark.Success || markers.Count != 1 || version.Rc != 0 || tag != "v" + version ||
                     Regex.Matches(body, "krinik-series:", RegexOptions.IgnoreCase).Count != 1) continue;
                 mark = markers[0];
-                release.BaseDigest = mark.Groups["pin"].Value;
+                release.Pieces = mark.Groups["n"].Value == "3";
+                if (mark.Groups["pin"].Success == release.Pieces || (!release.Pieces && version.Patch == 0)) continue;
+                release.BaseDigest = release.Pieces ? null : mark.Groups["pin"].Value;
                 release.Cumulative = release.VoiceChoices = true;
             }
             if (mark.Success)
@@ -294,6 +310,7 @@ static class Feed
         }
         foreach (var target in answer.Builds.Where(x => x.Cumulative))
         {
+            if (target.Pieces) { target.Published = answer.Builds; continue; }
             string required = $"v{target.Number.Major}.{target.Number.Minor}.0";
             var bases = answer.Builds.Where(x => x.Tag == required && !x.Cumulative &&
                 x.GameFingerprint == target.GameFingerprint && x.Assets.Count(a => a.Name == Delta.MANIFEST) == 1).ToList();
@@ -847,6 +864,8 @@ sealed class BuildUpdate
     public bool Settings { get; private set; }
     public bool VerifyInstalled;
     public RepairAudit Audit { get; private set; }
+    // The settings files of the player that this installation puts aside, for the question of the window. Their copies go into RepairAudit.BackupDir.
+    public string[] PutAside { get; private set; } = new string[0];
     public bool Choice => Local != null && expectedRecipe != null;
     public long RequiredSpace { get; private set; }
     public string Here; // Additional source beside the running launcher, possibly outside the game.
@@ -1084,7 +1103,12 @@ sealed class BuildUpdate
                     foreach (var entry in payload) verify.Add(entry.Sha256);
                     RequiredSpace = checked(Audit.StageBytes + Audit.BackupBytes + RESERVE);
                 }
-                else RequiredSpace = KompPlanner.StagingBytes(GameDir, Local, payload, installed, verify) + RESERVE;
+                else
+                {
+                    string refusal = Refusal(local, installed, job, cancelled);
+                    if (refusal != null) return refusal;
+                    RequiredSpace = KompPlanner.StagingBytes(GameDir, Local, payload, installed, verify) + RESERVE;
+                }
                 ReadFree();
                 if (FreeKnown && Free < RequiredSpace)
                     return Ui.F("box.space", Path.GetPathRoot(GameDir).TrimEnd('\\'), Ui.Size(RequiredSpace), Ui.Size(Free));
@@ -1190,7 +1214,7 @@ sealed class BuildUpdate
                 previous != null && Komp.WriteInstalled(previous) != Komp.WriteInstalled(state.Installed))
                 return Ui.T("i.changed");
             if (state.Status == "unsupported") return Ui.T("u.unsupported");
-            if (state.Status == "incomplete" && state.Installed == null) return Ui.T("u.incomplete");
+            if (state.Status == "incomplete" && state.Installed == null) return Ui.T("i.bad.receipt");
             string target = Target ?? state.Installed?.Profile ?? "full", lang = Language ?? state.Installed?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
             var requestedVoice = Voice ?? (Language == null ? state.Installed?.Voice : null);
             job.Enter(Job.Stage.Install);
@@ -1255,6 +1279,30 @@ sealed class BuildUpdate
         return folder;
     }
 
+    // Said before the question and before the first byte: a file the installer would refuse, by its name and with the way out. It also learns which
+    // settings of the player will be put aside. null: nothing stands in the way as far as sizes and times tell.
+    // [TESTED: 2026-12-24 · KUMM komp_updates_install.py, U20 to U24, komp056_window.py, N1 and N3]
+    string Refusal(KompPlanner planner, KompInstalled saved, Job job, Func<bool> cancelled)
+    {
+        int read = 0;
+        var clock = Stopwatch.StartNew();
+        string Read(string file)
+        {
+            read++;
+            long size = new FileInfo(file).Length;
+            job.Enter(Job.Stage.Verify, 0, size);
+            return Feed.Sha256(file, done => job.Set(done, size), cancelled);
+        }
+        var plan = planner.Foresee(GameDir, saved, Target, Language, Voice, Read);
+        PutAside = plan.Where(o => o.Seen != null && o.Kind != "own").Select(o => o.Path).ToArray();
+        MetalWindow.Log($"look before the download: {plan.Length} files in {clock.ElapsedMilliseconds} ms, read {read}, put aside {PutAside.Length}, " +
+                        $"kept {plan.Count(o => o.Kind == "own")}");
+        var conflict = plan.FirstOrDefault(o => o.Kind == "conflict");
+        if (conflict == null) return null;
+        MetalWindow.Log("раскладка невозможна, скачивание не начато: " + conflict.Path + " — " + conflict.Reason);
+        return Ui.F("u.conflict", conflict.Path, conflict.Reason);
+    }
+
     bool MatchesInstallation(KompPlanner planner)
     {
         var saved = KompPlanner.ReadJournal(GameDir);
@@ -1302,7 +1350,9 @@ sealed class BuildUpdate
         if (bad != null) return Unusable(staging, dl, file, bad);
         // Resolve once, after authenticating the target manifest. The same origins
         // must serve the catalog, the estimate and every subsequent transfer.
-        var sources = Delivery.Resolve(Release, m);
+        Feed.Release sources;
+        try { sources = Delivery.Resolve(Release, m); }
+        catch (Delivery.SourceGone ex) { return ex.Message; }
         // Папка этой версии без метки «распаковано целиком» (попытка по архиву) — тоже прежняя сборка: её годные файлы сверка возьмёт ссылками, а сама
         // папка уходит только после сборки .staging, не до вопроса игроку (судья, R6). [NOT-TESTED]
         KompInstalled saved = null;
@@ -1335,11 +1385,13 @@ sealed class BuildUpdate
             var current = catalogue.Inspect(GameDir, startup: true);
             if (current.Status == "interrupted") current = new KompInstall(catalogue).Recover(current);
             if (current.Status == "unsupported" || current.Status == "invalid") return Ui.T("u.unsupported");
-            if (current.Status == "incomplete" && current.Installed == null) return Ui.T("u.incomplete");
+            if (current.Status == "incomplete" && current.Installed == null) return Ui.T("i.bad.receipt");
             saved = current.Installed;
             Target = Target ?? saved?.Profile ?? "full";
             if (Language == null) Voice = Voice ?? saved?.Voice;
             Language = Language ?? saved?.Language ?? (Ui.Current == Ui.Lang.Ru ? "ru" : "en");
+            string refusal = Local == null ? Refusal(catalogue, saved, job, cancelled) : null;   // Run has asked already for a pack folder on the disk.
+            if (refusal != null) return refusal;
             var payload = catalogue.Payload(Target, Language, Voice).ToArray();
             if (Audit != null) payload = payload.Where(a => Audit.Files.ContainsKey(a.Path)).ToArray();
             m = Delta.Select(m, payload);
@@ -1445,7 +1497,7 @@ sealed class BuildUpdate
 
     // Части — один zip, разрезанный по байтам (make_volumes.sh): читаем их одним потоком, без склеенной копии на диске. Метка «распаковано целиком» —
     // pack\.krinik_unpacked: удаляется первой и пишется последней (судья B7, круг 2, R2). [NOT-TESTED]
-    static FileStream LockTransfer(string gameDir)
+    internal static FileStream LockTransfer(string gameDir)
     {
         string path = Komp.At(gameDir, ".komp/downloads/operation.lock");
         Directory.CreateDirectory(Path.GetDirectoryName(path));

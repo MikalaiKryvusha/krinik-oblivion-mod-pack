@@ -12,10 +12,10 @@
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
 
-[![Pack version 0.4.4](https://img.shields.io/badge/Pack_version-0.4.4-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
+[![Pack version 0.4.5](https://img.shields.io/badge/Pack_version-0.4.5-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 15 + 112](https://img.shields.io/badge/Russian_text_and_voices-15_%2B_112-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 14 + 104](https://img.shields.io/badge/English_text_and_voices-14_%2B_104-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 18 + 133](https://img.shields.io/badge/Russian_text_and_voices-18_%2B_133-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 17 + 125](https://img.shields.io/badge/English_text_and_voices-17_%2B_125-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -37,23 +37,25 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 **SHUT THE GATES OF OBLIVION!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.4/KrinikOblivionLauncher_0.5.4.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-`KrinikOblivionLauncher_0.5.4.exe` · SHA-256 `9c17eef32d4a9800f294d45e0deafbade791063fe96bdfad99683c176e113116`
+`KrinikOblivionLauncher_0.5.6.exe` · SHA-256 `a73d5d472b5e67f279cec1ed3f5de78fd57117835c59422d100a867627f42d41`
 
-[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.4/docs/releases/KrinikOblivionLauncher_0.5.4_Defender.txt)
+[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.6/docs/releases/KrinikOblivionLauncher_0.5.6_Defender.txt)
 
-## What’s new in 0.4.4
+## What’s new in 0.4.5
 
-The new Russian voices with full lip sync now speak in Fixed Vanilla too. 43,271 lines of that edition used to be in English and are now spoken in Russian. The Full edition has had these voices since 0.4.3. Performance Fix 2.0.2 now works in Fixed Vanilla as well, with shorter pauses when you open the map and close menus. With Russian text, your character in Fixed Vanilla can now have a Russian name.
+**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait at Rindir’s shop and in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less. In both editions, a Russian letter in a menu no longer crashes the game.
+
+<p align="center"><img src="docs/releases/media/0.4.5/staves_en.webp" width="860" alt="The thirteen blank staves, each in the hero’s hand"></p>
 
 > **Before you install**
 >
-> Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.4.
+> Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.5.
 >
-> To go straight from 0.4.0 or any later version to 0.4.4, open Launcher 0.5.4 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
+> To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. The Full edition of 0.4.4 downloads about 387 MB, Fixed Vanilla 0.4.4 about 8 MB. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.4.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.4](docs/releases/launcher-0.5.4.md#english)
+[Release notes](docs/releases/0.4.5.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
 
 ## Two editions
 
@@ -79,7 +81,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 **Roads by night, cities by lamplight.** Lanterns burn at signposts and inns, travelers carry torches after dark, and the glow of campfires and Ayleid wells carries three times as far. Your own torch lights twice the area around you. In the evening the streets of the Imperial City, Cheydinhal and Bruma fill with new lights, light and shadow give the landscape a new look, and the weather follows a different rhythm.
 
-**Maps and travel.** Player homes, shrines and Ayleid wells appear on the map, each under its own name. In a town or indoors, the map opens on a local plan centered on your character. Your horse comes when you whistle, quest companions break into a run to keep up, and the days last longer: ten minutes pass in Cyrodiil for every minute you play.
+**Maps and travel.** The map marks every quest you are on, and player homes, shrines and Ayleid wells appear there, each under its own name. In a town or indoors, the map opens on a local plan centered on your character. Your horse comes when you whistle, quest companions break into a run to keep up, and the days last longer: ten minutes pass in Cyrodiil for every minute you play.
 
 **Combat and gear.** Enemies show a health bar overhead. Select a poison in your inventory or on the quick-access bar to apply it immediately. You can take a fallen enemy’s weapon from the body. Robes can be worn with greaves, gloves and boots, enchanted weapons and staves hold twice the charge, and leveled quest rewards grow along with you. In conversations, the speaker's name has no dark plate behind it. An arrow to the head deals double damage. Sneak has no ceiling: every point hides you better and makes attacks from hiding stronger. A smooth slider sets the difficulty from −100 to 100.
 
@@ -87,19 +89,23 @@ The full pack radically expands and enriches the original game, from the road at
 
 <p align="center"><img src="docs/releases/media/0.4.3/difficulty_scale_en.webp" width="640" alt="Every 50 points of the slider change the damage you deal and the damage you take twofold"></p>
 
+**Magic and enchanting.** Soul gems save up their charge from one trapped soul to the next. At the altars, the strength of your spells and enchantments grows with your Intelligence, and from 100 on any of them costs 10 gold. A blank staff takes the enchantment you choose: it strikes from afar, works by touch or helps you yourself.
+
+<p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_en.webp" width="760" alt="The altars and the soul gems: the strength of an enchantment, the limit of a spell, the fee, the wear of a gem"></p>
+
 **Growth and gathering.** Skills and attributes climb past 100, and every point beyond that still makes your character stronger. Each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
 
-**Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot.
+**Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, and Nirnroot glows in the dark.
 
-**A clearer screen.** Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory.
+**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory.
 
 ## Install and play
 
-We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.4 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
+We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.6 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
 
 If a file is already present at a path used by the mod pack, the launcher backs it up in `.komp/originals` inside the game folder and installs the copy from the pack. Removing the pack restores the previous file.
 
-1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.4.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
+1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.6.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
 2. Click “Install mod pack”. Check the game folder. You can type or paste the path or click “Browse…”. Choose the edition, text language and voices.
 3. Check the download size and required disk space. Confirm the installation and wait for it to finish.
 4. Click “Play”.
@@ -112,13 +118,15 @@ Close the game and open “Mod pack settings”. To change just the voices, leav
 
 You can skip releases. The launcher checks local files and downloads what is missing. If a file is part of a shared archive, the launcher downloads the entire archive.
 
+If you have changed the settings file of a mod and the new version of the pack has the same file, your settings stay in the game. If the file has been updated, the launcher tells you before the download, installs the new file and saves yours in `.komp/repair-backups` inside the game folder. After an update, the launcher can delete the setup files of earlier versions. It shows how much disk space you would get back and asks for your consent.
+
 ### Verify and repair
 
 Close the game. Open “Mod pack settings”, check the game folder and click “Verify”. If files are missing or have changed, the launcher shows the results and asks whether to repair the pack. Before replacing modified files, it backs them up in `.komp/repair-backups` inside the game folder.
 
 ## Removal
 
-Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves.
+Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves. If you have changed the settings files of any mods, it saves them in `.komp/repair-backups` inside the game folder. The launcher then shows how much disk space the setup files of the pack take up and asks whether to delete them.
 
 ## Feedback
 
@@ -126,7 +134,7 @@ Click “Feedback” in the launcher window. In both editions, the same button s
 
 ## Krinik Oblivion Mod Pack contents
 
-The tables list 127 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 118 mods. The badges count entries credited to Krinik first and the other authors’ entries second. The build table also includes KrinikCast, KrinikFourRings and KrinikQuestCompatibility, which ship as part of other features.
+The tables list 151 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 142 mods. The badges count entries credited to Krinik first and the other authors’ entries second. The build table also includes KrinikCast, KrinikFourRings and KrinikQuestCompatibility, which ship as part of other features.
 
 <!-- krinik-builds-en -->
 ### Krinik mods and adaptations in the Full pack
@@ -137,10 +145,11 @@ Minsk time, 2026. Build numbers are in parentheses.
 |---|---|---|---|
 | KrinikOblivionManager | A Feedback button in the main menu lets you write to the pack's author straight from the game. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionHideUI | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. | 1.0.0 (1) | 22 Dec, 21:01 |
-| KrinikOblivionTweaks | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. | 1.0.0 (10) | 22 Dec, 18:36 |
+| KrinikOblivionTweaks | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. | 1.0.0 (13) | 24 Dec, 00:59 |
 | KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (1) | 20 Dec, 17:43 |
-| KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (4) | 23 Dec, 19:12 |
+| KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
+| KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (2) | 24 Dec, 00:40 |
 | KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. | 1.0.0 (11) | 22 Dec, 21:29 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
@@ -148,6 +157,8 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionCombat | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. | 1.0.0 (4) | 23 Dec, 15:07 |
 | KrinikOblivionStealth | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. | 1.0.0 (1) | 23 Dec, 15:07 |
 | KrinikOblivionDifficultySettings | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. | 1.0.0 (4) | 22 Dec, 21:49 |
+| KrinikOblivionSmartSoulGems | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. | 0.5.0 | 24 Dec, 02:28 |
+| KrinikOblivionMagicAltars | The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too. | 0.3.0 | 24 Dec, 02:28 |
 | KrinikOblivionChameleon | Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person. | 1.0.0 (2) | 22 Dec, 16:31 |
 | KrinikOblivionRussianLocalisation (Russian text only) | Translates quests, dialogue, items and notices of ten mods into Russian. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikCast | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
@@ -167,7 +178,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 6 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | The camera sits higher, directly behind your character. |
 | 7 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | With your weapon sheathed, you can turn the camera freely around your character. |
 | 8 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/) | Krinik | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. |
-| 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. |
+| 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. |
 | 10 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Shows your eight quick slots along the bottom of the screen. |
 | 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers, but the panel stays off with this version of the game. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Press E to confirm your choice in most menus. |
@@ -178,159 +189,183 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 17 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/) | Krinik | The Presets tab lets you export a face and use it for another character. |
 | 18 | [KrinikOblivionRussianNames](mods/KrinikOblivionRussianNames/) | Krinik | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. |
 | 19 | [KrinikOblivionDialogueNames](mods/KrinikOblivionDialogueNames/) | Krinik | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. |
+| 20 | [Active Effects HUD Icons Fix](https://www.nexusmods.com/oblivionremastered/mods/4994) | Wolfmark | The icons on the screen show exactly which magic effects are active. |
+| 21 | [Configurable Unvoiced Dialogue](https://www.nexusmods.com/oblivionremastered/mods/5767) | DerHeimataerde | A line without a voice stays on the screen long enough to read. |
+| 22 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/) | Krinik | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. |
 
 ### Maps and travel
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 20 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | Player homes, shrines, standing stones and Ayleid wells appear on the map. |
-| 21 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | Every new map marker has its own name, so similar places are easy to tell apart. |
-| 22 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian text only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
-| 23 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
-| 24 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | The map page of your journal gets a new layout. |
-| 25 | [Auto Local Map](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | In a town or indoors, the map opens on a local plan centered on your character. |
-| 26 | [M To Close Map](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Press M again to close the map and get back to the game. |
-| 27 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Whistle to call your horse. |
-| 28 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | Shadowmere has a black saddle and a brown bridle. Other horses keep their original saddles. |
-| 29 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · Russian text only | Lavallet | The prompts for calling your horse appear in Russian. |
-| 30 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Quest companions can run, so you spend less time waiting for them. |
-| 31 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | Ten minutes pass in Cyrodiil for every minute you play, so the days last longer. |
-| 32 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | The hours go by faster while you sleep or wait. |
+| 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | Player homes, shrines, standing stones and Ayleid wells appear on the map. |
+| 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | Every new map marker has its own name, so similar places are easy to tell apart. |
+| 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian text only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
+| 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | The map page of your journal gets a new layout. |
+| 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | In a town or indoors, the map opens on a local plan centered on your character. |
+| 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Press M again to close the map and get back to the game. |
+| 30 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Whistle to call your horse. |
+| 31 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | Shadowmere has a black saddle and a brown bridle. Other horses keep their original saddles. |
+| 32 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · Russian text only | Lavallet | The prompts for calling your horse appear in Russian. |
+| 33 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Quest companions can run, so you spend less time waiting for them. |
+| 34 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | Ten minutes pass in Cyrodiil for every minute you play, so the days last longer. |
+| 35 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | The hours go by faster while you sleep or wait. |
+| 36 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | The map marks every quest you are on. Point at a marker to see the quest and its goal, and click it to track that quest. The ] and [ keys switch quests while you play. |
 
 ### Light and weather
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 33 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. |
-| 34 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
-| 35 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
-| 36 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
-| 37 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain. |
-| 38 | [Rabbit's Real Lights Imperial City](https://www.nexusmods.com/oblivionremastered/mods/2852) | RabbitDoesStuff | New lights glow in the streets of the Imperial City at night. |
-| 39 | [Rabbit's Real Lights Cheydinhal](https://www.nexusmods.com/oblivionremastered/mods/4197) | RabbitDoesStuff | New lights brighten the streets of Cheydinhal. |
-| 40 | [Rabbit's Real Lights Bruma](https://www.nexusmods.com/oblivionremastered/mods/4460) | RabbitDoesStuff | Bruma glows with new lights after sunset. |
-| 41 | [Rabbit's Real Lights Skingrad](https://www.nexusmods.com/oblivionremastered/mods/5087) | RabbitDoesStuff | New lights glow in the streets and houses of Skingrad. |
-| 42 | [Rabbit's Real Lights Wawnet Inn](https://www.nexusmods.com/oblivionremastered/mods/4316) | RabbitDoesStuff | New lights glow in the Wawnet Inn near the Imperial City. |
-| 43 | [Rabbit's Real Lights West Weald Inn](https://www.nexusmods.com/oblivionremastered/mods/4015) | RabbitDoesStuff | New lights brighten the West Weald Inn in Skingrad. |
-| 44 | [Lumière – Lights of Cyrodiil](https://www.nexusmods.com/oblivionremastered/mods/3100) | Tewix | Lanterns light the roads at signposts and inns. |
-| 45 | [Traveling NPCs Carry Torches](https://www.nexusmods.com/oblivionremastered/mods/3689) | War | Travelers carry torches on the roads at night. |
+| 37 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. |
+| 38 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
+| 39 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
+| 40 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
+| 41 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain. |
+| 42 | [Rabbit's Real Lights Imperial City](https://www.nexusmods.com/oblivionremastered/mods/2852) | RabbitDoesStuff | New lights glow in the streets of the Imperial City at night. |
+| 43 | [Rabbit's Real Lights Cheydinhal](https://www.nexusmods.com/oblivionremastered/mods/4197) | RabbitDoesStuff | New lights brighten the streets of Cheydinhal. |
+| 44 | [Rabbit's Real Lights Bruma](https://www.nexusmods.com/oblivionremastered/mods/4460) | RabbitDoesStuff | Bruma glows with new lights after sunset. |
+| 45 | [Rabbit's Real Lights Skingrad](https://www.nexusmods.com/oblivionremastered/mods/5087) | RabbitDoesStuff | New lights glow in the streets and houses of Skingrad. |
+| 46 | [Rabbit's Real Lights Wawnet Inn](https://www.nexusmods.com/oblivionremastered/mods/4316) | RabbitDoesStuff | New lights glow in the Wawnet Inn near the Imperial City. |
+| 47 | [Rabbit's Real Lights West Weald Inn](https://www.nexusmods.com/oblivionremastered/mods/4015) | RabbitDoesStuff | New lights brighten the West Weald Inn in Skingrad. |
+| 48 | [Lumière – Lights of Cyrodiil](https://www.nexusmods.com/oblivionremastered/mods/3100) | Tewix | Lanterns light the roads at signposts and inns. |
+| 49 | [Traveling NPCs Carry Torches](https://www.nexusmods.com/oblivionremastered/mods/3689) | War | Travelers carry torches on the roads at night. |
 
 ### World visuals
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 46 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Ayleid ruins are white again, as in the original Oblivion, with crisp high-resolution textures. |
-| 47 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Tree bark gets sharper, higher-quality textures. |
-| 48 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Grass and ground take on a lusher green. |
-| 49 | [Ruins of Sutch](https://www.nexusmods.com/oblivionremastered/mods/855) | Gerald | The ruins of the old city stand near Fort Sutch. |
+| 50 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Ayleid ruins are white again, as in the original Oblivion, with crisp high-resolution textures. |
+| 51 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Tree bark gets sharper, higher-quality textures. |
+| 52 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Grass and ground take on a lusher green. |
+| 53 | [Ruins of Sutch](https://www.nexusmods.com/oblivionremastered/mods/855) | Gerald | The ruins of the old city stand near Fort Sutch. |
+| 54 | [Display Case Glare Fix](https://www.nexusmods.com/oblivionremastered/mods/5532) | electionis | Glass display cases stay clear, so you can see what is inside. |
+| 55 | [Clutter Glare Fix](https://www.nexusmods.com/oblivionremastered/mods/5577) | electionis | Pewter and silver dishes, bottles, crystal balls and alembics look natural even in a dark room. |
+| 56 | [Leyawiin Grass Ground Fix](https://www.nexusmods.com/oblivionremastered/mods/5262) | electionis | The streets of Leyawiin are clean: no more grass sprouting from under your feet. |
+| 57 | [Cabin Window Fix](https://www.nexusmods.com/oblivionremastered/mods/5732) | electionis | Daylight and moonlight come in through the windows of ship cabins. |
+| 58 | [Nirnroot Glow Fix](https://www.nexusmods.com/oblivionremastered/mods/5229) | electionis | Nirnroot glows in the dark, both the large one by the water and the small one in a pot. |
+| 59 | [Brazier Meets Wood](https://www.nexusmods.com/oblivionremastered/mods/5213) | electionis | Real wood burns in the braziers of castles, forts and shrines. |
 
 ### Quests and adventures
 
 | # | Mod | Author | What changes for the player |
 |---:|---|---|---|
-| 50 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | The Grand Champion can return to the Arena and choose how many challengers to face. |
-| 51 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | Fighters Guild halls offer contracts to hunt monsters and Daedra. |
-| 52 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | New contracts await in the Dark Brotherhood Sanctuary. |
-| 53 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | The Garden of Dareloth offers jobs to steal items or falsify records. |
-| 54 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | The Mages Guild has new work: study beasts, craft staves and deliver elixirs. |
-| 55 | [Radiant Mages Guild Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers. |
-| 56 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | After defeating Umaril, you can answer prayers and defend people from attack. |
-| 57 | [Radiant Knights of the Nine Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | Knights can seek lost holy relics for the Priory of the Nine. |
-| 58 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | Inns and castles offer paid work in the surrounding county. |
-| 59 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | Castles pay a hundred gold for proof of a bandit leader’s death. |
-| 60 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | Over a hundred unmarked locations await outside the cities. |
-| 61 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · Russian text only | Lavallet | Translates Little Locations into Russian. |
-| 62 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | Six player homes have basements. Followers may stay at the entrance. |
-| 63 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes. |
+| 60 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | The Grand Champion can return to the Arena and choose how many challengers to face. |
+| 61 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | Fighters Guild halls offer contracts to hunt monsters and Daedra. |
+| 62 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | New contracts await in the Dark Brotherhood Sanctuary. |
+| 63 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | The Garden of Dareloth offers jobs to steal items or falsify records. |
+| 64 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | The Mages Guild has new work: study beasts, craft staves and deliver elixirs. |
+| 65 | [Radiant Mages Guild Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers. |
+| 66 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | After defeating Umaril, you can answer prayers and defend people from attack. |
+| 67 | [Radiant Knights of the Nine Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | Knights can seek lost holy relics for the Priory of the Nine. |
+| 68 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | Inns and castles offer paid work in the surrounding county. |
+| 69 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | Castles pay a hundred gold for proof of a bandit leader’s death. |
+| 70 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | Over a hundred unmarked locations await outside the cities. |
+| 71 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · Russian text only | Lavallet | Translates Little Locations into Russian. |
+| 72 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | Six player homes have basements. Followers may stay at the entrance. |
+| 73 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes. |
 
 ### Combat and gear
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 64 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/) | Krinik | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. |
-| 65 | [KrinikOblivionAutoConfirmPoison](mods/KrinikOblivionAutoConfirmPoison/) | Krinik | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. |
-| 66 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. |
-| 67 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. |
-| 68 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. |
-| 69 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
-| 70 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
-| 71 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
-| 72 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack. |
-| 73 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
-| 74 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
-| 75 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
-| 76 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
-| 77 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | Robes can be worn with greaves, gloves and boots. |
-| 78 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Fixes gloves and amulets showing through robes after a camera switch or a change of location. |
-| 79 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Enchanted weapons and staves hold twice as much charge. |
-| 80 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Your enchanted weapons slowly regain their charge on their own, no soul gems needed. |
-| 81 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Leveled quest rewards grow along with your character. |
-| 82 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Weaker creatures and basic gear keep turning up in the world as you level up. |
-| 83 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | You can wear four rings. Take one off before putting on a different one. |
+| 74 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/) | Krinik | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. |
+| 75 | [KrinikOblivionAutoConfirmPoison](mods/KrinikOblivionAutoConfirmPoison/) | Krinik | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. |
+| 76 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. |
+| 77 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. |
+| 78 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. |
+| 79 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
+| 80 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
+| 81 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
+| 82 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack. |
+| 83 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
+| 84 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
+| 85 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
+| 86 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
+| 87 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | Robes can be worn with greaves, gloves and boots. |
+| 88 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Fixes gloves and amulets showing through robes after a camera switch or a change of location. |
+| 89 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Enchanted weapons and staves hold twice as much charge. |
+| 90 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Your enchanted weapons slowly regain their charge on their own, no soul gems needed. |
+| 91 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Leveled quest rewards grow along with your character. |
+| 92 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Weaker creatures and basic gear keep turning up in the world as you level up. |
+| 93 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | You can wear four rings. Take one off before putting on a different one. |
+| 94 | [Stop combat guard fix](https://www.nexusmods.com/oblivionremastered/mods/4433) | hexaae | A guard who has agreed to stop fighting goes back to his duties, as long as your bounty is under 500 gold. |
+| 95 | [Shield Spell Durability Bug Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5759) | ArcaneUniversityDropout | Your armor wears at its normal rate while a Shield effect is active. |
+| 96 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | The noise of a fight used to call enemies from 57 meters away. Now it carries 14 meters, and so does the noise of a crime. |
 
 ### Skills and gathering
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 84 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. |
-| 85 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Your attributes can rise above 100. |
-| 86 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Skill levels above 100 still raise your damage and lower the magicka cost of spells. |
-| 87 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Attributes above 100 keep adding to the damage you deal. |
-| 88 | [Magic Skill Leveling Fixed · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Casting a spell grants experience in its school once, even if you miss. |
-| 89 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Each new skill point takes more experience than the last. |
-| 90 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Potions you brew are four times as strong. |
-| 91 | [Alchemy Overhaul](https://www.nexusmods.com/oblivionremastered/mods/496) | Zzyxzz | Healing potions restore health over five seconds. Poisons deal damage over the same period. |
-| 92 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Enchantments you make are stronger and hold their charge longer, and armor enchantments are much more powerful. |
-| 93 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Weapons and armor wear out five times more slowly, and each repair earns five times as much Armorer experience. |
-| 94 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Ore and amber veins replenish over time, and clams yield new finds. |
-| 95 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Nirnroot you pick grows back in the same spot over time. |
-| 96 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Varla and Welkynd stones return after a day of game time. |
-| 97 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Silverware, gems, pelts and other odds and ends are worth more. |
-| 98 | [Unlimited Shop Investments · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3200) | TheDaveNexus | At Mercantile 75 you can invest 500 gold in the same shop more than once. Investments remain in your save if you remove the mod. |
+| 97 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. |
+| 98 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Your attributes can rise above 100. |
+| 99 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Skill levels above 100 still raise your damage and lower the magicka cost of spells. |
+| 100 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Attributes above 100 keep adding to the damage you deal. |
+| 101 | [Magic Skill Leveling Fixed · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Casting a spell grants experience in its school once, even if you miss. |
+| 102 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Each new skill point takes more experience than the last. |
+| 103 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Potions you brew are four times as strong. |
+| 104 | [Alchemy Overhaul](https://www.nexusmods.com/oblivionremastered/mods/496) | Zzyxzz | Healing potions restore health over five seconds. Poisons deal damage over the same period. |
+| 105 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Enchantments you make are stronger and hold their charge longer, and armor enchantments are much more powerful. |
+| 106 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Weapons and armor wear out five times more slowly, and each repair earns five times as much Armorer experience. |
+| 107 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Ore and amber veins replenish over time, and clams yield new finds. |
+| 108 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Nirnroot you pick grows back in the same spot over time. |
+| 109 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Varla and Welkynd stones return after a day of game time. |
+| 110 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Silverware, gems, pelts and other odds and ends are worth more. |
+| 111 | [Unlimited Shop Investments · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3200) | TheDaveNexus | At Mercantile 75 you can invest 500 gold in the same shop more than once. Investments remain in your save if you remove the mod. |
+| 112 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/) | Krinik | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. |
+| 113 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/) | Krinik | The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too. |
+| 114 | [ReAjusted-Unenchanted Staves · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5842) | RobertX13forNexus | Thirteen blank staves await your enchantments. Rindir sells them in the Imperial City, and lucky heroes find them in dungeon chests and on dead mages. |
 
 ### Characters and armor
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 99 | [KrinikOblivionChameleon](mods/KrinikOblivionTweaks/) | Krinik | Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person. |
-| 100 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Male and female faces get youthful textures, while Argonians and Khajiit keep their own faces. |
-| 101 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Body skin gets richer surface detail. |
-| 102 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Characters' underwear gets new fabric textures. |
-| 103 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | The shackles in the Imperial Prison fit your character's wrists and ankles. |
-| 104 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | Every race gets new eye textures. |
-| 105 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Dunmer women get younger facial features. |
-| 106 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | Your character leans less on steep slopes. |
-| 107 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Imperial bodies are rendered in much finer detail. |
-| 108 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Khajiit are rendered in finer detail. |
-| 109 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Iron armor gets crisp, high-quality, high-resolution textures. |
-| 110 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Leather armor gets crisp, high-quality, high-resolution textures. |
-| 111 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Ebony armor gets crisp, high-quality, high-resolution textures. |
-| 112 | [Classic Blackwood Company Armor](https://www.nexusmods.com/oblivionremastered/mods/609) | ProhagonCreations | Restores the dark metal of the original Blackwood Company armor and shields. |
-| 113 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | The glow from enchanted gear fades when its effect ends. |
-| 114 | [No More Shield Effect Outline](https://www.nexusmods.com/oblivionremastered/mods/5851) | donmamonde | A permanent Shield effect no longer outlines your character in blue. |
+| 115 | [KrinikOblivionChameleon](mods/KrinikOblivionTweaks/) | Krinik | Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person. |
+| 116 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Male and female faces get youthful textures, while Argonians and Khajiit keep their own faces. |
+| 117 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Body skin gets richer surface detail. |
+| 118 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Characters' underwear gets new fabric textures. |
+| 119 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | The shackles in the Imperial Prison fit your character's wrists and ankles. |
+| 120 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | Every race gets new eye textures. |
+| 121 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Dunmer women get younger facial features. |
+| 122 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | Your character leans less on steep slopes. |
+| 123 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Imperial bodies are rendered in much finer detail. |
+| 124 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Khajiit are rendered in finer detail. |
+| 125 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Iron armor gets crisp, high-quality, high-resolution textures. |
+| 126 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Leather armor gets crisp, high-quality, high-resolution textures. |
+| 127 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Ebony armor gets crisp, high-quality, high-resolution textures. |
+| 128 | [Classic Blackwood Company Armor](https://www.nexusmods.com/oblivionremastered/mods/609) | ProhagonCreations | Restores the dark metal of the original Blackwood Company armor and shields. |
+| 129 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | The glow from enchanted gear fades when its effect ends. |
+| 130 | [No More Shield Effect Outline](https://www.nexusmods.com/oblivionremastered/mods/5851) | donmamonde | A permanent Shield effect no longer outlines your character in blue. |
 
 ### Russian language
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 115 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · Russian text only | Анна Сегнет (Segnetofaza) | Dialogue, game text and lettering on textures are translated into Russian. |
-| 116 | [GarikGrea – 1C voices with LipSync 0.6](https://www.playground.ru/elder_scrolls_4_oblivion_remastered/file/the_elder_scrolls_4_oblivion_remastered_rusifikator_zvuka_na_baze_1s_lipsync_0_6-1879204) · Russian voices only | GarikGrea | Complete lip sync for the Russian dub: lips follow the Russian speech. The voices come from the 1C dub of the original 2006 Oblivion, and a neural network voices the new lines of the remaster. |
-| 117 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · Russian voices only | Anduric | Gives characters back their voices from the original Oblivion. The Russian dub is built on this mod. |
-| 118 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · Russian text only | The Unofficial Patch Project Team | Lines changed by the unofficial patch are translated into Russian. |
+| 131 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · Russian text only | Анна Сегнет (Segnetofaza) | Dialogue, game text and lettering on textures are translated into Russian. |
+| 132 | [GarikGrea – 1C voices with LipSync 0.6](https://www.playground.ru/elder_scrolls_4_oblivion_remastered/file/the_elder_scrolls_4_oblivion_remastered_rusifikator_zvuka_na_baze_1s_lipsync_0_6-1879204) · Russian voices only | GarikGrea | Complete lip sync for the Russian dub: lips follow the Russian speech. The voices come from the 1C dub of the original 2006 Oblivion, and a neural network voices the new lines of the remaster. |
+| 133 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · Russian voices only | Anduric | Gives characters back their voices from the original Oblivion. The Russian dub is built on this mod. |
+| 134 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · Russian text only | The Unofficial Patch Project Team | Lines changed by the unofficial patch are translated into Russian. |
 
 ### Fixes and mod loaders
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 119 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · Russian text only | Krinik | Translates quests, dialogue, items and notices of ten mods into Russian. |
-| 120 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
-| 121 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
-| 122 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
-| 123 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
-| 124 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
-| 125 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Loads Mainspring modules and opens their settings in the game. |
-| 126 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Merges mod changes into files the game can read. |
-| 127 | [UE4SS TesSyncMapInjector](https://www.nexusmods.com/oblivionremastered/mods/1272) | GodschildGaming | Links new items and characters to their in-game models. |
+| 135 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · Russian text only | Krinik | Translates quests, dialogue, items and notices of ten mods into Russian. |
+| 136 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
+| 137 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
+| 138 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
+| 139 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
+| 140 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
+| 141 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Loads Mainspring modules and opens their settings in the game. |
+| 142 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Merges mod changes into files the game can read. |
+| 143 | [UE4SS TesSyncMapInjector](https://www.nexusmods.com/oblivionremastered/mods/1272) | GodschildGaming | Links new items and characters to their in-game models. |
+| 144 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Fixes the echo of voices in the Arboretum of the Imperial City. |
+| 145 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Fixes Umbacano's muffled voice in the finale of “Secrets of the Ayleids”. |
+| 146 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Turns the roar of the fire on the Anvil lighthouse down by 20 dB. |
+| 147 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | In Ayleid ruins, gas hurts you only while you are within nine meters of the trap. |
+| 148 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | Chests and the inventory show every item, even with several stacks of repaired gear or filled soul gems inside. |
+| 149 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Gives chests, barrels and sacks sounds of their own when you open and close them. |
+| 150 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Guards the game against several known crashes and against a freeze after loading a save. |
+| 151 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Gives Welkynd and Varla stones their sound back when you use their power. |
 
 ## The author and links
 
@@ -344,7 +379,7 @@ Krinik Oblivion Mod Pack is made by Krinik.
 
 ## Thanks
 
-The four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.4.
+The four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.5.
 
 Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#krinik-oblivion-mod-pack-contents).
 
@@ -376,10 +411,10 @@ Thank you, and enjoy the game!
   <a href="#русский"><img src="https://img.shields.io/badge/Русский-C0392B?style=for-the-badge" alt="Русский"></a>
 </p>
 
-[![Версия сборки 0.4.4](https://img.shields.io/badge/Версия_сборки-0.4.4-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
+[![Версия сборки 0.4.5](https://img.shields.io/badge/Версия_сборки-0.4.5-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 15 + 112](https://img.shields.io/badge/Русский_текст_и_озвучка-15_%2B_112-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 14 + 104](https://img.shields.io/badge/Английский_текст_и_озвучка-14_%2B_104-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 18 + 133](https://img.shields.io/badge/Русский_текст_и_озвучка-18_%2B_133-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 17 + 125](https://img.shields.io/badge/Английский_текст_и_озвучка-17_%2B_125-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -401,23 +436,25 @@ Thank you, and enjoy the game!
 
 **ЗАХЛОПНИ ПАСТЬ ОБЛИВИОНА!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.4/KrinikOblivionLauncher_0.5.4.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-`KrinikOblivionLauncher_0.5.4.exe` · SHA-256 `9c17eef32d4a9800f294d45e0deafbade791063fe96bdfad99683c176e113116`
+`KrinikOblivionLauncher_0.5.6.exe` · SHA-256 `a73d5d472b5e67f279cec1ed3f5de78fd57117835c59422d100a867627f42d41`
 
-[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.4/docs/releases/KrinikOblivionLauncher_0.5.4_Defender.txt)
+[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.6/docs/releases/KrinikOblivionLauncher_0.5.6_Defender.txt)
 
-## Что нового в 0.4.4
+## Что нового в 0.4.5
 
-Новая русская озвучка с полным липсинком теперь звучит и в «Исправленной ванили». Раньше 43 271 реплика звучала там на английском языке, теперь персонажи произносят её по-русски. В полной сборке эта озвучка появилась в версии 0.4.3. В «Исправленной ванили» теперь работает и Performance Fix 2.0.2: паузы при открытии карты и закрытии меню стали короче. С русским текстом герою в «Исправленной ванили» теперь можно дать русское имя.
+**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в лавке Риндира и в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает. В обеих редакциях русская буква в меню больше не приводит к вылету.
+
+<p align="center"><img src="docs/releases/media/0.4.5/staves_ru.webp" width="860" alt="Тринадцать пустых посохов, каждый в руке героя"></p>
 
 > **Перед установкой**
 >
-> Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.4 не проверена.
+> Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.5 не проверена.
 >
-> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.4, откройте лаунчер 0.5.4 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Если новой русской озвучки у вас ещё нет, лаунчер скачает около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
+> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Полной сборке 0.4.4 лаунчер скачает около 387 МБ, «Исправленной ванили» 0.4.4 около 8 МБ. Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.4.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.4_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.4](docs/releases/launcher-0.5.4.md#русский)
+[Заметки к выпуску](docs/releases/0.4.5.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
 
 ## Два варианта сборки
 
@@ -443,7 +480,7 @@ Thank you, and enjoy the game!
 
 **Ночные дороги и огни городов.** У указателей и трактиров горят фонари, ночью путники идут по дорогам с факелами, а свет костров и айлейдских колодцев виден втрое дальше. Факел героя освещает вдвое больше пространства. Вечером на улицах Имперского города, Чейдинхола и Брумы зажигаются новые огни, свет и тени по-новому рисуют пейзажи, а погода сменяется в ином ритме.
 
-**Карта и путь.** На карте отмечены дома героя, святилища и айлейдские колодцы, и у каждого места своё название. В городе и в доме карта открывается местным планом с героем в центре. Коня можно подозвать свистом, спутники по заданиям поспевают за героем бегом, а день длится дольше: за минуту игры в Сиродиле проходит десять минут.
+**Карта и путь.** На карте отмечены все взятые задания, дома героя, святилища и айлейдские колодцы, и у каждого места своё название. В городе и в доме карта открывается местным планом с героем в центре. Коня можно подозвать свистом, спутники по заданиям поспевают за героем бегом, а день длится дольше: за минуту игры в Сиродиле проходит десять минут.
 
 **Бой и снаряжение.** Над противником видна полоска здоровья. Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. Оружие поверженного врага можно забрать с тела. К мантии можно надеть поножи, перчатки и сапоги, заряда чар на оружии и посохах хватает вдвое дольше, а уровневые награды за задания растут вместе с героем. В разговоре имя собеседника написано без тёмной подложки. Стрела в голову наносит двойной урон. У навыка скрытности нет потолка: каждый пункт прячет героя лучше и усиливает атаки из укрытия. Сложность настраивается плавной шкалой от −100 до 100.
 
@@ -451,19 +488,23 @@ Thank you, and enjoy the game!
 
 <p align="center"><img src="docs/releases/media/0.4.3/difficulty_scale_ru.webp" width="640" alt="Каждые 50 делений шкалы меняют вдвое урон героя и урон по герою"></p>
 
+**Магия и чары.** Камни душ копят заряд от одной пойманной души к другой. На алтарях сила заклинаний и чар растёт вместе с интеллектом героя, а при интеллекте 100 и выше любая такая работа стоит 10 золотых. Пустой посох можно зачаровать своими руками: он бьёт издалека, действует касанием или помогает самому герою.
+
+<p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_ru.webp" width="760" alt="Алтари и камни душ: сила чар, предел заклинания, цена работы, износ камня"></p>
+
 **Рост героя и добыча.** Навыки и характеристики растут выше 100, и каждое очко сверх сотни делает героя сильнее. Новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
 
-**Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка.
+**Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, а корень Нирна светится в темноте.
 
-**Удобный экран.** Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым.
+**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым.
 
 ## Как установить
 
-Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.4 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
+Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.6 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
 
 Если на месте файла сборки уже есть другой файл, лаунчер сохранит его в папке `.komp/originals` внутри папки игры и установит файл из сборки. При удалении сборки лаунчер вернёт прежний файл.
 
-1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.4.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
+1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.6.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
 2. Нажмите «Установить сборку». Проверьте папку игры. Можно ввести путь, вставить его из буфера обмена или нажать «Обзор…». Выберите редакцию, язык текста и озвучку.
 3. Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.
 4. Нажмите «Играть».
@@ -476,13 +517,15 @@ Thank you, and enjoy the game!
 
 Можно пропустить несколько выпусков. Лаунчер проверит местные файлы и скачает недостающие. Если файл входит в общий архив, лаунчер скачает этот архив целиком.
 
+Если вы изменили файл настроек мода, а в новой версии сборки этот файл такой же, ваши настройки останутся в игре. Если файл обновился, лаунчер предупредит об этом до скачивания, поставит новый файл и сохранит ваш в папке `.komp/repair-backups` внутри папки игры. После обновления лаунчер может удалить установочные файлы прежних версий. Он покажет, сколько места освободится на диске, и спросит вашего согласия.
+
 ### Как проверить и восстановить сборку
 
 Закройте игру. Откройте «Настройки сборки», проверьте папку игры и нажмите «Проверить». Если какие-то файлы изменились или пропали, лаунчер покажет результат проверки и предложит восстановить сборку. Перед заменой изменённых файлов лаунчер сохранит их копии в папке `.komp/repair-backups` внутри папки игры.
 
 ## Удаление
 
-Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте.
+Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте. Если вы меняли файлы настроек модов, лаунчер сохранит их в папке `.komp/repair-backups` внутри папки игры. Затем он покажет, сколько места занимают установочные файлы сборки, и спросит, удалить ли их.
 
 ## Отзыв
 
@@ -490,7 +533,7 @@ Thank you, and enjoy the game!
 
 ## Состав сборки Krinik Oblivion Mod Pack
 
-В таблицах перечислены 127 модов полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 118 модов. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
+В таблицах перечислен 151 мод полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 142 мода. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
 
 <!-- krinik-builds-ru -->
 ### Моды и доработки Krinik в полной сборке
@@ -501,10 +544,11 @@ Thank you, and enjoy the game!
 |---|---|---|---|
 | KrinikOblivionManager | Кнопка «Отзыв» в главном меню помогает быстро написать автору сборки. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionHideUI | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. | 1.0.0 (1) | 22 дек, 21:01 |
-| KrinikOblivionTweaks | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. | 1.0.0 (10) | 22 дек, 18:36 |
+| KrinikOblivionTweaks | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. | 1.0.0 (13) | 24 дек, 00:59 |
 | KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (1) | 20 дек, 17:43 |
-| KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (4) | 23 дек, 19:12 |
+| KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
+| KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (2) | 24 дек, 00:40 |
 | KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. | 1.0.0 (11) | 22 дек, 21:29 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
@@ -512,6 +556,8 @@ Thank you, and enjoy the game!
 | KrinikOblivionCombat | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. | 1.0.0 (4) | 23 дек, 15:07 |
 | KrinikOblivionStealth | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. | 1.0.0 (1) | 23 дек, 15:07 |
 | KrinikOblivionDifficultySettings | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. | 1.0.0 (4) | 22 дек, 21:49 |
+| KrinikOblivionSmartSoulGems | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. | 0.5.0 | 24 дек, 02:28 |
+| KrinikOblivionMagicAltars | Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать. | 0.3.0 | 24 дек, 02:28 |
 | KrinikOblivionChameleon | «Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица. | 1.0.0 (2) | 22 дек, 16:31 |
 | KrinikOblivionRussianLocalisation (только русский текст) | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikCast | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. | 1.0.0 (1) | 20 дек, 17:43 |
@@ -531,7 +577,7 @@ Thank you, and enjoy the game!
 | 6 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | Камера поднята выше и стоит прямо за спиной героя. |
 | 7 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | С убранным оружием камеру можно свободно вращать вокруг героя. |
 | 8 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/) | Krinik | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. |
-| 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. |
+| 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. |
 | 10 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Внизу экрана видны восемь ячеек быстрого доступа. |
 | 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Мод показывает здоровье, магию и запас сил числами, но на этой версии игры панель не включается. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Выбор в большинстве меню подтверждает клавиша E. |
@@ -542,159 +588,183 @@ Thank you, and enjoy the game!
 | 17 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/) | Krinik | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. |
 | 18 | [KrinikOblivionRussianNames](mods/KrinikOblivionRussianNames/) | Krinik | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. |
 | 19 | [KrinikOblivionDialogueNames](mods/KrinikOblivionDialogueNames/) | Krinik | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. |
+| 20 | [Active Effects HUD Icons Fix](https://www.nexusmods.com/oblivionremastered/mods/4994) | Wolfmark | Значки на экране точно показывают, какие магические эффекты действуют на героя. |
+| 21 | [Configurable Unvoiced Dialogue](https://www.nexusmods.com/oblivionremastered/mods/5767) | DerHeimataerde | Реплика без озвучки остаётся на экране столько времени, сколько нужно, чтобы её прочитать. |
+| 22 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/) | Krinik | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. |
 
 ### Карта и путешествия
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 20 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | На карте отмечены дома героя, святилища, особые камни и айлейдские колодцы. |
-| 21 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | У каждой новой отметки на карте своё название, и похожие места легко различить. |
-| 22 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским текстом | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
-| 23 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
-| 24 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | Страница карты в журнале героя получает новое оформление. |
-| 25 | [Auto Local Map](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
-| 26 | [M To Close Map](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
-| 27 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Своего коня можно подозвать свистом. |
-| 28 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет. |
-| 29 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским текстом | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
-| 30 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
-| 31 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
-| 32 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
+| 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | На карте отмечены дома героя, святилища, особые камни и айлейдские колодцы. |
+| 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | У каждой новой отметки на карте своё название, и похожие места легко различить. |
+| 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским текстом | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
+| 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | Страница карты в журнале героя получает новое оформление. |
+| 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
+| 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
+| 30 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Своего коня можно подозвать свистом. |
+| 31 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет. |
+| 32 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским текстом | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
+| 33 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
+| 34 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
+| 35 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
+| 36 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название и цель, и щёлкните по ней, чтобы выбрать задание. Клавиши ] и [ переключают задания во время игры. |
 
 ### Свет и погода
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 33 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. |
-| 34 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
-| 35 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
-| 36 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
-| 37 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается. |
-| 38 | [Rabbit's Real Lights Imperial City](https://www.nexusmods.com/oblivionremastered/mods/2852) | RabbitDoesStuff | Вечером на улицах Имперского города горят новые огни. |
-| 39 | [Rabbit's Real Lights Cheydinhal](https://www.nexusmods.com/oblivionremastered/mods/4197) | RabbitDoesStuff | Улицы Чейдинхола освещают новые огни. |
-| 40 | [Rabbit's Real Lights Bruma](https://www.nexusmods.com/oblivionremastered/mods/4460) | RabbitDoesStuff | После заката Бруму освещают новые огни. |
-| 41 | [Rabbit's Real Lights Skingrad](https://www.nexusmods.com/oblivionremastered/mods/5087) | RabbitDoesStuff | На улицах и в домах Скинграда горят новые огни. |
-| 42 | [Rabbit's Real Lights Wawnet Inn](https://www.nexusmods.com/oblivionremastered/mods/4316) | RabbitDoesStuff | В таверне «Ваунет» у Имперского города горят новые огни. |
-| 43 | [Rabbit's Real Lights West Weald Inn](https://www.nexusmods.com/oblivionremastered/mods/4015) | RabbitDoesStuff | Таверну «Западный вельд» в Скинграде освещают новые огни. |
-| 44 | [Lumière – Lights of Cyrodiil](https://www.nexusmods.com/oblivionremastered/mods/3100) | Tewix | Фонари освещают дороги у указателей и трактиров. |
-| 45 | [Traveling NPCs Carry Torches](https://www.nexusmods.com/oblivionremastered/mods/3689) | War | Ночью путники идут по дорогам с факелами. |
+| 37 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. |
+| 38 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
+| 39 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
+| 40 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
+| 41 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается. |
+| 42 | [Rabbit's Real Lights Imperial City](https://www.nexusmods.com/oblivionremastered/mods/2852) | RabbitDoesStuff | Вечером на улицах Имперского города горят новые огни. |
+| 43 | [Rabbit's Real Lights Cheydinhal](https://www.nexusmods.com/oblivionremastered/mods/4197) | RabbitDoesStuff | Улицы Чейдинхола освещают новые огни. |
+| 44 | [Rabbit's Real Lights Bruma](https://www.nexusmods.com/oblivionremastered/mods/4460) | RabbitDoesStuff | После заката Бруму освещают новые огни. |
+| 45 | [Rabbit's Real Lights Skingrad](https://www.nexusmods.com/oblivionremastered/mods/5087) | RabbitDoesStuff | На улицах и в домах Скинграда горят новые огни. |
+| 46 | [Rabbit's Real Lights Wawnet Inn](https://www.nexusmods.com/oblivionremastered/mods/4316) | RabbitDoesStuff | В таверне «Ваунет» у Имперского города горят новые огни. |
+| 47 | [Rabbit's Real Lights West Weald Inn](https://www.nexusmods.com/oblivionremastered/mods/4015) | RabbitDoesStuff | Таверну «Западный вельд» в Скинграде освещают новые огни. |
+| 48 | [Lumière – Lights of Cyrodiil](https://www.nexusmods.com/oblivionremastered/mods/3100) | Tewix | Фонари освещают дороги у указателей и трактиров. |
+| 49 | [Traveling NPCs Carry Torches](https://www.nexusmods.com/oblivionremastered/mods/3689) | War | Ночью путники идут по дорогам с факелами. |
 
 ### Облик мира
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 46 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Айлейдские руины выглядят белыми, как в оригинальном Oblivion, и получают чёткие текстуры высокого разрешения. |
-| 47 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Кора деревьев получает более качественные и чёткие текстуры. |
-| 48 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Трава и земля окрашены в более сочный зелёный цвет. |
-| 49 | [Ruins of Sutch](https://www.nexusmods.com/oblivionremastered/mods/855) | Gerald | У форта Сатч сохранились развалины старого города. |
+| 50 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Айлейдские руины выглядят белыми, как в оригинальном Oblivion, и получают чёткие текстуры высокого разрешения. |
+| 51 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Кора деревьев получает более качественные и чёткие текстуры. |
+| 52 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Трава и земля окрашены в более сочный зелёный цвет. |
+| 53 | [Ruins of Sutch](https://www.nexusmods.com/oblivionremastered/mods/855) | Gerald | У форта Сатч сохранились развалины старого города. |
+| 54 | [Display Case Glare Fix](https://www.nexusmods.com/oblivionremastered/mods/5532) | electionis | Стекло витрин прозрачно, вещи за ним хорошо видны. |
+| 55 | [Clutter Glare Fix](https://www.nexusmods.com/oblivionremastered/mods/5577) | electionis | Оловянная и серебряная посуда, бутылки, хрустальные шары и перегонные кубы выглядят естественно даже в тёмной комнате. |
+| 56 | [Leyawiin Grass Ground Fix](https://www.nexusmods.com/oblivionremastered/mods/5262) | electionis | Улицы Лейавина чисты: трава под ногами героя больше не вырастает. |
+| 57 | [Cabin Window Fix](https://www.nexusmods.com/oblivionremastered/mods/5732) | electionis | В окна кают на кораблях проходит дневной и лунный свет. |
+| 58 | [Nirnroot Glow Fix](https://www.nexusmods.com/oblivionremastered/mods/5229) | electionis | Корень Нирна светится в темноте, и большой у воды, и маленький в горшке. |
+| 59 | [Brazier Meets Wood](https://www.nexusmods.com/oblivionremastered/mods/5213) | electionis | В жаровнях замков, фортов и святилищ горят настоящие дрова. |
 
 ### Задания и приключения
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 50 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | Великий чемпион может снова выходить на Арену и выбирать число соперников. |
-| 51 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра. |
-| 52 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | В убежище Тёмного братства появляются новые контракты. |
-| 53 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | В саду Дарелота можно получить заказ на кражу или подделку записей. |
-| 54 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | Гильдия магов даёт новые поручения: изучать зверей, делать посохи и доставлять эликсиры. |
-| 55 | [Radiant Mages Guild Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов. |
-| 56 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | После победы над Умарилом можно вновь откликаться на молитвы жителей и защищать их от нападений. |
-| 57 | [Radiant Knights of the Nine Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | В Приорате Девяти рыцари получают новые задания на поиски священных реликвий. |
-| 58 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | В тавернах и замках можно брать поручения местных жителей за награду. |
-| 59 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | За доказательство гибели главаря разбойников в замке можно получить сто золотых. |
-| 60 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | За пределами городов можно найти больше сотни новых мест без отметок на карте. |
-| 61 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · только с русским текстом | Lavallet | Переводит на русский язык тексты Little Locations. |
-| 62 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | В шести домах героя появились подвалы. Спутники могут остаться у входа. |
-| 63 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага. |
+| 60 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | Великий чемпион может снова выходить на Арену и выбирать число соперников. |
+| 61 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра. |
+| 62 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | В убежище Тёмного братства появляются новые контракты. |
+| 63 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | В саду Дарелота можно получить заказ на кражу или подделку записей. |
+| 64 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | Гильдия магов даёт новые поручения: изучать зверей, делать посохи и доставлять эликсиры. |
+| 65 | [Radiant Mages Guild Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов. |
+| 66 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | После победы над Умарилом можно вновь откликаться на молитвы жителей и защищать их от нападений. |
+| 67 | [Radiant Knights of the Nine Dungeon Quests](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | В Приорате Девяти рыцари получают новые задания на поиски священных реликвий. |
+| 68 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | В тавернах и замках можно брать поручения местных жителей за награду. |
+| 69 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | За доказательство гибели главаря разбойников в замке можно получить сто золотых. |
+| 70 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | За пределами городов можно найти больше сотни новых мест без отметок на карте. |
+| 71 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · только с русским текстом | Lavallet | Переводит на русский язык тексты Little Locations. |
+| 72 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | В шести домах героя появились подвалы. Спутники могут остаться у входа. |
+| 73 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага. |
 
 ### Бой и снаряжение
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 64 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/) | Krinik | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. |
-| 65 | [KrinikOblivionAutoConfirmPoison](mods/KrinikOblivionAutoConfirmPoison/) | Krinik | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. |
-| 66 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. |
-| 67 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. |
-| 68 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. |
-| 69 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
-| 70 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
-| 71 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
-| 72 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
-| 73 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
-| 74 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
-| 75 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
-| 76 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
-| 77 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |
-| 78 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь. |
-| 79 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Заряда чар на оружии и посохах хватает вдвое дольше. |
-| 80 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Зачарованное оружие героя понемногу восстанавливает заряд само, без камней душ. |
-| 81 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Уровневые награды за задания растут вместе с героем. |
-| 82 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Слабые существа и простое снаряжение не исчезают из мира, когда герой растёт в уровнях. |
-| 83 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх. |
+| 74 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/) | Krinik | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. |
+| 75 | [KrinikOblivionAutoConfirmPoison](mods/KrinikOblivionAutoConfirmPoison/) | Krinik | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. |
+| 76 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. |
+| 77 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. |
+| 78 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. |
+| 79 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
+| 80 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
+| 81 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
+| 82 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
+| 83 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
+| 84 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
+| 85 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
+| 86 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
+| 87 | [Robe Unlocker](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |
+| 88 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь. |
+| 89 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Заряда чар на оружии и посохах хватает вдвое дольше. |
+| 90 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Зачарованное оружие героя понемногу восстанавливает заряд само, без камней душ. |
+| 91 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Уровневые награды за задания растут вместе с героем. |
+| 92 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Слабые существа и простое снаряжение не исчезают из мира, когда герой растёт в уровнях. |
+| 93 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх. |
+| 94 | [Stop combat guard fix](https://www.nexusmods.com/oblivionremastered/mods/4433) | hexaae | Стражник, который согласился прекратить бой, возвращается к своим делам, если штраф героя меньше 500 золотых. |
+| 95 | [Shield Spell Durability Bug Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5759) | ArcaneUniversityDropout | Доспехи изнашиваются с обычной скоростью, когда на герое действует эффект «Щит». |
+| 96 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | Раньше шум боя созывал врагов с 57 метров, теперь его слышно в 14 метрах от героя. С того же расстояния слышат и о преступлении. |
 
 ### Навыки и добыча
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 84 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. |
-| 85 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Характеристики героя можно поднимать выше 100. |
-| 86 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Навык выше 100 усиливает удар и снижает расход магии на заклинания. |
-| 87 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Характеристики выше 100 продолжают увеличивать урон героя. |
-| 88 | [Magic Skill Leveling Fixed · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Герой получает опыт школы один раз за сотворённое заклинание, даже при промахе. |
-| 89 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Каждое следующее очко навыка требует больше опыта. |
-| 90 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Зелья, которые готовит герой, действуют вчетверо сильнее. |
-| 91 | [Alchemy Overhaul](https://www.nexusmods.com/oblivionremastered/mods/496) | Zzyxzz | Лечебные зелья восстанавливают здоровье в течение пяти секунд. Яды за это время постепенно наносят урон. |
-| 92 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Зачарования, которые создаёт герой, сильнее и дольше держат заряд, а чары на доспехах заметно мощнее. |
-| 93 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Оружие и доспехи изнашиваются впятеро медленнее, а за каждую починку герой получает впятеро больше опыта в навыке «Оружейник». |
-| 94 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Жилы руды и янтаря со временем восстанавливаются, а в раковинах вновь появляется добыча. |
-| 95 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Сорванный корень Нирна со временем отрастает на прежнем месте. |
-| 96 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Камни Варла и Велкинд восстанавливаются за игровые сутки. |
-| 97 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Серебряная посуда, самоцветы, шкуры и другие мелкие вещи стоят дороже. |
-| 98 | [Unlimited Shop Investments · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3200) | TheDaveNexus | При навыке торговли 75 можно несколько раз вложить по 500 золотых в одну лавку. Вложения останутся в сохранении после удаления мода. |
+| 97 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. |
+| 98 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Характеристики героя можно поднимать выше 100. |
+| 99 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Навык выше 100 усиливает удар и снижает расход магии на заклинания. |
+| 100 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Характеристики выше 100 продолжают увеличивать урон героя. |
+| 101 | [Magic Skill Leveling Fixed · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Герой получает опыт школы один раз за сотворённое заклинание, даже при промахе. |
+| 102 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Каждое следующее очко навыка требует больше опыта. |
+| 103 | [Improved Alchemy – 4X variant](https://www.nexusmods.com/oblivionremastered/mods/4470) | XJiggitsX | Зелья, которые готовит герой, действуют вчетверо сильнее. |
+| 104 | [Alchemy Overhaul](https://www.nexusmods.com/oblivionremastered/mods/496) | Zzyxzz | Лечебные зелья восстанавливают здоровье в течение пяти секунд. Яды за это время постепенно наносят урон. |
+| 105 | [Better Enchanting and Soul Gems](https://www.nexusmods.com/oblivionremastered/mods/1500) | arkii | Зачарования, которые создаёт герой, сильнее и дольше держат заряд, а чары на доспехах заметно мощнее. |
+| 106 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Оружие и доспехи изнашиваются впятеро медленнее, а за каждую починку герой получает впятеро больше опыта в навыке «Оружейник». |
+| 107 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Жилы руды и янтаря со временем восстанавливаются, а в раковинах вновь появляется добыча. |
+| 108 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Сорванный корень Нирна со временем отрастает на прежнем месте. |
+| 109 | [Respawning Varla and Welkynd Stones](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Камни Варла и Велкинд восстанавливаются за игровые сутки. |
+| 110 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Серебряная посуда, самоцветы, шкуры и другие мелкие вещи стоят дороже. |
+| 111 | [Unlimited Shop Investments · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3200) | TheDaveNexus | При навыке торговли 75 можно несколько раз вложить по 500 золотых в одну лавку. Вложения останутся в сохранении после удаления мода. |
+| 112 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/) | Krinik | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. |
+| 113 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/) | Krinik | Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать. |
+| 114 | [ReAjusted-Unenchanted Staves · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5842) | RobertX13forNexus | Тринадцать пустых посохов ждут ваших чар. Их продаёт Риндир в Имперском городе, а самые удачливые находят их в сундуках подземелий и у погибших магов. |
 
 ### Персонажи и доспехи
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 99 | [KrinikOblivionChameleon](mods/KrinikOblivionTweaks/) | Krinik | «Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица. |
-| 100 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Мужские и женские лица получают молодые текстуры, а у аргониан и каджитов лица прежние. |
-| 101 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Кожа тела получает более выразительный рельеф. |
-| 102 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Нижнее бельё персонажей получает новые текстуры ткани. |
-| 103 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | Оковы в Имперской тюрьме подогнаны по запястьям и лодыжкам героя. |
-| 104 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | У всех рас новые текстуры глаз. |
-| 105 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Данмерки получают более юные черты лица. |
-| 106 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | На крутом склоне герой меньше наклоняется корпусом. |
-| 107 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Тела имперцев прорисованы гораздо подробнее. |
-| 108 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Каджиты прорисованы подробнее. |
-| 109 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Железные доспехи получают качественные чёткие текстуры высокого разрешения. |
-| 110 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Кожаные доспехи получают качественные чёткие текстуры высокого разрешения. |
-| 111 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Эбонитовые доспехи получают качественные чёткие текстуры высокого разрешения. |
-| 112 | [Classic Blackwood Company Armor](https://www.nexusmods.com/oblivionremastered/mods/609) | ProhagonCreations | Возвращает доспехам и щитам компании «Чёрный лес» тёмный цвет из оригинала. |
-| 113 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | Свечение от зачарованного снаряжения гаснет вместе с его эффектом. |
-| 114 | [No More Shield Effect Outline](https://www.nexusmods.com/oblivionremastered/mods/5851) | donmamonde | Постоянный эффект «Щит» больше не обводит силуэт героя синим. |
+| 115 | [KrinikOblivionChameleon](mods/KrinikOblivionTweaks/) | Krinik | «Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица. |
+| 116 | [Young Textures Revamped](https://www.nexusmods.com/oblivionremastered/mods/445) | Fuse00 | Мужские и женские лица получают молодые текстуры, а у аргониан и каджитов лица прежние. |
+| 117 | [Realistic High Quality Skin](https://www.nexusmods.com/oblivionremastered/mods/1284) | Halk Hogan PL | Кожа тела получает более выразительный рельеф. |
+| 118 | [High Quality Underwear and Color Options](https://www.nexusmods.com/oblivionremastered/mods/1433) | Halk Hogan PL | Нижнее бельё персонажей получает новые текстуры ткани. |
+| 119 | [Prison Chains Redux](https://www.nexusmods.com/oblivionremastered/mods/5850) | electionis | Оковы в Имперской тюрьме подогнаны по запястьям и лодыжкам героя. |
+| 120 | [H.U.E. – Handmade Unique Eyes](https://www.nexusmods.com/oblivionremastered/mods/108) | KOALYNHA | У всех рас новые текстуры глаз. |
+| 121 | [Younger Dunmer Lady Head Mesh](https://www.nexusmods.com/oblivionremastered/mods/673) | Blue Ogre | Данмерки получают более юные черты лица. |
+| 122 | [Reduced Procedural Slope Leaning](https://www.nexusmods.com/oblivionremastered/mods/2570) | Everglaid | На крутом склоне герой меньше наклоняется корпусом. |
+| 123 | [Ultra Quality 8K Body Textures – Imperials](https://www.nexusmods.com/oblivionremastered/mods/1614) | Halk Hogan PL | Тела имперцев прорисованы гораздо подробнее. |
+| 124 | [HD Reworked Khajiits](https://www.nexusmods.com/oblivionremastered/mods/3904) | Halk Hogan PL | Каджиты прорисованы подробнее. |
+| 125 | [HD Reworked Iron Armor](https://www.nexusmods.com/oblivionremastered/mods/3233) | Halk Hogan PL | Железные доспехи получают качественные чёткие текстуры высокого разрешения. |
+| 126 | [HD Reworked Leather Armor](https://www.nexusmods.com/oblivionremastered/mods/4567) | Halk Hogan PL | Кожаные доспехи получают качественные чёткие текстуры высокого разрешения. |
+| 127 | [HD Reworked Ebony Armor](https://www.nexusmods.com/oblivionremastered/mods/3395) | Halk Hogan PL | Эбонитовые доспехи получают качественные чёткие текстуры высокого разрешения. |
+| 128 | [Classic Blackwood Company Armor](https://www.nexusmods.com/oblivionremastered/mods/609) | ProhagonCreations | Возвращает доспехам и щитам компании «Чёрный лес» тёмный цвет из оригинала. |
+| 129 | [Fix Persistent Character Glow](https://www.nexusmods.com/oblivionremastered/mods/3987) | Decode64 | Свечение от зачарованного снаряжения гаснет вместе с его эффектом. |
+| 130 | [No More Shield Effect Outline](https://www.nexusmods.com/oblivionremastered/mods/5851) | donmamonde | Постоянный эффект «Щит» больше не обводит силуэт героя синим. |
 
 ### Русский язык
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 115 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · только с русским текстом | Анна Сегнет (Segnetofaza) | Диалоги, тексты игры и надписи на текстурах переведены на русский язык. |
-| 116 | [GarikGrea – 1C voices with LipSync 0.6](https://www.playground.ru/elder_scrolls_4_oblivion_remastered/file/the_elder_scrolls_4_oblivion_remastered_rusifikator_zvuka_na_baze_1s_lipsync_0_6-1879204) · только с русской озвучкой | GarikGrea | Полный липсинк русской озвучки: губы персонажей двигаются под русскую речь. Звучат голоса 1С из оригинального Oblivion 2006 года, новые реплики ремастера озвучила нейросеть. |
-| 117 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · только с русской озвучкой | Anduric | Возвращает персонажам голоса оригинального Oblivion. На основе этого мода работает русская озвучка. |
-| 118 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · только с русским текстом | The Unofficial Patch Project Team | Строки, исправленные неофициальным патчем, переведены на русский язык. |
+| 131 | [Segnetofaza Russian text and textures](https://boosty.to/segnetofaza/posts/0525c5bd-a60a-4ab5-8290-217451923e6f) · только с русским текстом | Анна Сегнет (Segnetofaza) | Диалоги, тексты игры и надписи на текстурах переведены на русский язык. |
+| 132 | [GarikGrea – 1C voices with LipSync 0.6](https://www.playground.ru/elder_scrolls_4_oblivion_remastered/file/the_elder_scrolls_4_oblivion_remastered_rusifikator_zvuka_na_baze_1s_lipsync_0_6-1879204) · только с русской озвучкой | GarikGrea | Полный липсинк русской озвучки: губы персонажей двигаются под русскую речь. Звучат голоса 1С из оригинального Oblivion 2006 года, новые реплики ремастера озвучила нейросеть. |
+| 133 | [All Original Voices Deluxe](https://www.nexusmods.com/oblivionremastered/mods/1237) · только с русской озвучкой | Anduric | Возвращает персонажам голоса оригинального Oblivion. На основе этого мода работает русская озвучка. |
+| 134 | [UORP-RU Deluxe](https://www.nexusmods.com/oblivionremastered/mods/3312) · только с русским текстом | The Unofficial Patch Project Team | Строки, исправленные неофициальным патчем, переведены на русский язык. |
 
 ### Исправления и загрузчики модов
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 119 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · только с русским текстом | Krinik | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. |
-| 120 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
-| 121 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
-| 122 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
-| 123 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
-| 124 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
-| 125 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Подключает модули Mainspring и открывает их настройки в игре. |
-| 126 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Собирает изменения модов в файлы, которые читает игра. |
-| 127 | [UE4SS TesSyncMapInjector](https://www.nexusmods.com/oblivionremastered/mods/1272) | GodschildGaming | Связывает новые предметы и персонажей модов с их моделями в игре. |
+| 135 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/) · только с русским текстом | Krinik | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. |
+| 136 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
+| 137 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
+| 138 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
+| 139 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
+| 140 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
+| 141 | [Mainspring Loader MSPR](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Подключает модули Mainspring и открывает их настройки в игре. |
+| 142 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Собирает изменения модов в файлы, которые читает игра. |
+| 143 | [UE4SS TesSyncMapInjector](https://www.nexusmods.com/oblivionremastered/mods/1272) | GodschildGaming | Связывает новые предметы и персонажей модов с их моделями в игре. |
+| 144 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Исправляет эхо голосов в Дендрарии Имперского города. |
+| 145 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Исправляет приглушённый голос Умбакано в финале задания «Тайны айлейдов». |
+| 146 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Убавляет гул огня на маяке Анвила на 20 дБ. |
+| 147 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | В айлейдских руинах газ ранит героя, только пока герой ближе девяти метров к ловушке. |
+| 148 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | В сундуках и в инвентаре видны все вещи, даже если там лежит несколько стопок починенных предметов или заполненных камней душ. |
+| 149 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Добавляет сундукам, бочкам и мешкам собственные звуки, когда герой их открывает и закрывает. |
+| 150 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Защищает игру от нескольких известных вылетов и от зависания после загрузки сохранения. |
+| 151 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Возвращает звук камням Велкинд и Варла, когда герой использует их силу. |
 
 ## Автор сборки и ссылки
 
@@ -708,7 +778,7 @@ Thank you, and enjoy the game!
 
 ## Благодарности
 
-Для работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.4 не входят.
+Для работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.5 не входят.
 
 Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#состав-сборки-krinik-oblivion-mod-pack).
 

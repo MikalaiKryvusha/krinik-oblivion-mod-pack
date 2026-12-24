@@ -21,8 +21,8 @@ const CATEGORY_KEYS = ['Interface and camera', 'Maps and travel', 'Light and wea
   'Skills and gathering', 'Characters and armor', 'Russian language', 'Fixes and mod support']
 
 // Only bindings retained in the current Full profile receive an accent.
-const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
-const ACCENT_KEYS = new Set(['E', 'M', 'Delete'])
+const KEY_ROWS = ['QWERTYUIOP[]', 'ASDFGHJKL', 'ZXCVBNM']
+const ACCENT_KEYS = new Set(['E', 'M', 'Delete', '[', ']'])
 
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -86,7 +86,7 @@ function sectionHtml(section) {
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
   } else if (section.image) {
-    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : /\/stealth_sheet_/.test(section.image) ? ' class="chart sheet"' : /\/(stealth|difficulty)_/.test(section.image) ? ' class="chart"' : ''
+    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : /\/stealth_sheet_/.test(section.image) ? ' class="chart sheet"' : /\/(magic_sheet|staves)_/.test(section.image) ? ' class="chart half"' : /\/(stealth|difficulty)_/.test(section.image) ? ' class="chart"' : ''
     html += '<figure' + figureClass + '><img src="' + imageData(section.image) + '" alt="' + escapeHtml(section.caption || section.title || '') + '">'
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
@@ -112,7 +112,7 @@ h1,h2,h3 {font-family: Georgia, "Times New Roman", serif; font-weight: normal; b
 h1 {font-size: 30pt; line-height: 1.07; color: #36261a; margin: 2mm 0 2mm;}
 h2 {font-size: 20pt; line-height: 1.12; color: #472e20; border-top: 1pt solid #a68b60; margin: 8mm 0 3mm; padding-top: 3mm;}
 h3 {font-size: 14pt; line-height: 1.2; color: #654621; margin: 5mm 0 1.7mm;}
-p {margin: 0 0 2.1mm; orphans: 2; widows: 2;}
+p {margin: 0 0 2.1mm; break-inside: avoid;}
 a {color: #574119; text-decoration-color: #b7a079; text-underline-offset: 2px; overflow-wrap: anywhere;}
 
 /* Cover: the README picture with its own logo, the gold emblem, the title, two language links, the reasons to play. */
@@ -150,10 +150,12 @@ a {color: #574119; text-decoration-color: #b7a079; text-underline-offset: 2px; o
 .toc li {break-inside: avoid; margin: 0 0 2mm; line-height: 1.35;}
 .toc a {text-decoration: none; border-bottom: .45pt solid #c0aa8a;}
 .part-head h2 {margin-top: 5mm;}
-.intro {font-family: Georgia,serif; font-size: 12pt; color: #5f4a38;}
+.intro {font-family: Georgia,serif; font-size: 12pt; color: #5f4a38; break-after: avoid;}
 ol {padding-left: 7mm; margin-bottom: 2.2mm;} li {margin: 0 0 1.3mm; orphans: 2; widows: 2;}
 li::marker {color: #75572e; font-weight: 600;}
 ul.links {padding-left: 6mm; margin-bottom: 2.2mm;}
+/* The last words of a part stay with the text before them. */
+ol + p:last-child {break-before: avoid;}
 table {width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; font-size: 9.5pt;}
 th,td {padding: 1.8mm 2mm; text-align: left; vertical-align: top; border-bottom: .45pt solid #c7bba9; overflow-wrap: break-word; hyphens: auto;}
 th {background: #ece3d1; font-weight: 600; color: #463726;}
@@ -163,6 +165,8 @@ figure img {display: block; max-width: 100%; width: auto; height: auto; max-heig
 .feedback-window img {max-height: 105mm;}
 /* A chart brings its own card and frame, three of them fit on a page. */
 .chart img {max-height: 68mm; border: 0;}
+/* Two of them share a page. */
+.chart.half img {max-height: 112mm;}
 .sheet img {max-height: 184mm;}
 figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: center;}
 
@@ -175,8 +179,6 @@ figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: cente
 .key.wide {width: 17mm;} .gap {width: 4mm;}
 
 /* Keep the author group at the beginning of each language's catalogue. */
-.catalog {break-before: page;}
-.catalog section:first-of-type {break-inside: avoid;}
 .catalog .builds col.name {width: 54mm;}
 .catalog .builds col.version {width: 20mm;}
 .catalog .builds col.date {width: 29mm;}

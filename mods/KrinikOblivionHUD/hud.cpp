@@ -1,5 +1,5 @@
 // KrinikOblivionHUD, the native half: the hour of the game above the compass.
-// [NOT-TESTED] Live acceptance: KUMM testcases/TC_komp_hud_clock.md
+// [TESTED: 2026-12-23 · clock over a day, midnight, a cave, runs k1 and k2 · KUMM testcases/reports/2026-12-23_komp050_hud_clock.md]
 //
 // The line itself is a text block in our compass widget, tools/pack050/hud.py puts it there. So it stands, hides, fades and scales with the
 // compass, and this module only writes five characters into it when the minute of the game changes.

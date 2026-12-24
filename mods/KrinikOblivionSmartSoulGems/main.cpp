@@ -1,30 +1,45 @@
-// KrinikOblivionSmartSoulGems. OBSE64, Steam 1.512.105.0 only. [NOT-TESTED in the game]
+// KrinikOblivionSmartSoulGems. OBSE64, Steam 1.512.105.0 only. The strength by the charge, 0.4.0, and by the Intelligence, 0.5.0,
+// is [TESTED: 2026-12-23 · run t2, E10 to E12 · KUMM testcases/reports/2026-12-23_komp045_t2.md]
 //
 // A trapped soul first tops up partly filled soul gems of its catcher, the rest goes into empty ones. The altar, the
 // enchanting page and the recharge window then see the charge that really lies in the gem.
 //
+// What is taken out of a gem wears it. A weapon takes only the charge it lacks, the altar takes all of it. The gem
+// loses as much of its capacity as it gave: 450 of 1600 minus 329 leaves 121 of 1271. A gem without capacity is gone.
+// Azura's Star never wears. The menus show both numbers, "121/1271", in place of the word for the size of the soul.
+//
+// The altar goes by the charge in one straight line, the five sizes of a soul decide nothing there. What the grand soul
+// gives, times the charge of the gem, by the charge of a grand soul: 1600 is twice as strong as 800. The line holds for
+// the largest cost an enchantment of a weapon may have and for the constant effects of armour and jewellery. The largest
+// cost also grows with the Intelligence of the hero, the constant effects do not.
+//
 // Where the charge lives. The game keeps one byte per filled gem, the size of its soul from 1 to 5, in the gem's own
-// data list. That byte stays an ordinary size, because the enchanting page uses it as an index. The exact charge lies
+// data list. That byte stays an ordinary size, because without this plugin the altar uses it as an index. The exact charge lies
 // beside it in ExtraTimeLeft, the burning time of a torch, which the game copies, compares, saves and loads for any
 // item. It is counted in the game's own numbers for the five sizes, 150, 300, 800, 1200 and 1600: two petty souls are
 // one lesser soul, pouring neither makes nor loses charge. A gem without that field holds exactly the charge of its
 // size, so every gem of an old save is valid, and without this plugin a topped-up gem is an ordinary filled gem of the
 // size below its charge.
 //
+// The wear stands in the same field: wear * 4096 + charge. Both stay below 4096, so a float holds them exactly.
+//
 // How it is connected. The function that returns the charge of an item is replaced, its old body holds the jumps to
-// this plugin. One call of the soul trap and four pairs of calls "size of the soul, then its charge" get new targets.
+// this plugin. One call of the soul trap and the pairs of calls "size of the soul, then its charge" or "then its word"
+// get new targets. Two blocks that remove the used gem, of the recharge window and of the altar, call this plugin, and
+// two that look up the largest cost, of the altar and of the page of an effect.
 // No tick, no polling, no allocation outside a capture.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <iterator>
 
 #define NAME "KrinikOblivionSmartSoulGems"
-#define VERSION "0.2.0"
+#define VERSION "0.5.0"
 
 namespace {
 using U = std::uint32_t;
@@ -52,6 +67,7 @@ template <class F> F at(U rva) { return reinterpret_cast<F>(game + rva); }
 
 // Data lists.
 int soulOf(void* list) { return at<int (*)(void*)>(0x6618290)(list); }
+void removeSoul(void* list) { at<void (*)(void*)>(0x661d6f0)(list); }
 void setSoul(void* list, int size) { at<void (*)(void*, int)>(0x6621e80)(list, size); }
 float timeOf(void* list) { return at<float (*)(void*)>(0x6618470)(list); }
 void setTime(void* list, float value) { at<void (*)(void*, float)>(0x6622340)(list, value); }
@@ -68,6 +84,20 @@ void* cast(void* object, U type) {
 }
 constexpr U soulGemType = 0x8fe60f0, creatureType = 0x8fe5280, personType = 0x8fe4be8;
 int settingOf(int size) { return at<int (*)(int)>(0x69303d0)(size); }
+const char* wordOf(int size) { return at<const char* (*)(int)>(0x6930350)(size); }
+Byte* player() { return *at<Byte**>(0x941f708); }
+Inventory* bagOf(Byte* person) { return at<Inventory* (*)(void*)>(0x6617250)(person + 0x88); }
+// The game's table of all forms by number.
+Form* formOf(U id) {
+    struct Entry { Entry* next; U id; Form* form; };
+    const auto table = game + 0x8fab540;
+    const auto index = (*reinterpret_cast<U (***)(void*, U)>(table))[1](table, id);
+    auto entry = (*reinterpret_cast<Entry***>(table + 0x10))[index];
+    while (entry && entry->id != id) entry = entry->next;
+    return entry ? entry->form : nullptr;
+}
+
+constexpr int step = 4096;  // one float holds wear * step + charge
 
 // What the five sizes of a soul give, 150 to 1600 in the game. Read each time, the pack may change these settings.
 struct Scale {
@@ -75,7 +105,7 @@ struct Scale {
     Scale() { for (int size = 1; size < 6; ++size) of[size] = settingOf(size); }
     bool usable() const {
         for (int size = 1; size < 6; ++size) if (of[size] <= of[size - 1]) return false;
-        return true;
+        return of[5] < step;
     }
     int sizeFor(int charge) const {
         int size = 1;
@@ -86,44 +116,109 @@ struct Scale {
 
 // The five sizes, empty or sold with a soul in them, and Azura's Star. Quest gems and gems of other mods stay with the
 // game's own rules.
-constexpr U blackGem = 0x192, star = 0x193, firstFilled = 0x382d1, lastFilled = 0x382df;
+constexpr U blackGem = 0x192, star = 0x193, firstFilled = 0x382d1, filledBlack = 0x382e0;
 constexpr U emptyGems[]{0x23d67, 0x23d69, 0x15b8b, 0x15b8c, 0x15b8e, blackGem, star};
 struct Gem { int born{}, capacity{}; bool black{}; };  // capacity 0: not ours
 Gem gemOf(const Item* item) {
     if (!item || item->count < 1 || !item->object) return {};
     const U id = item->object->id;
-    if ((id < firstFilled || id > lastFilled) && std::find(std::begin(emptyGems), std::end(emptyGems), id) == std::end(emptyGems)) return {};
+    if ((id < firstFilled || id > filledBlack) && std::find(std::begin(emptyGems), std::end(emptyGems), id) == std::end(emptyGems)) return {};
     const auto base = reinterpret_cast<const Byte*>(item->object);
     if (base[baseSoul] > 5 || base[baseCapacity] > 5) return {};
-    return {base[baseSoul], base[baseCapacity], id == blackGem};
+    return {base[baseSoul], base[baseCapacity], id == blackGem || id == filledBlack};
 }
 
-// The field counts only while it agrees with the size. Anything else wrote the soul after us: trust the size.
-int chargeOf(const Scale& scale, void* list, int size) {
-    if (size < 1 || size > 5) return 0;
-    const auto time = timeOf(list);
-    if (time > 0 && time <= scale.of[5]) {
-        const auto charge = static_cast<int>(time + 0.5f);
-        if (scale.sizeFor(charge) == size) return charge;
+struct Load { int charge{}, wear{}; };
+
+// The field counts only while it agrees with the size and the capacity. Anything else wrote the soul after us: trust
+// the size. list: null or the own data of a gem, born and capacity: sizes of its base form.
+Load loadOf(const Scale& scale, void* list, int born, int capacity) {
+    const int own = list ? soulOf(list) : 0;
+    if (own < 0 || own > 5) return {};
+    const auto time = list ? timeOf(list) : 0.0f;
+    if (time > 0 && time < static_cast<float>(step) * step) {
+        const int both = static_cast<int>(time + 0.5f);
+        const Load load{both % step, both / step};
+        if (load.charge + load.wear <= scale.of[capacity] && (load.charge ? scale.sizeFor(load.charge) : 0) == own) return load;
     }
-    return scale.of[size];
+    return {scale.of[own ? own : born], 0};
 }
 
 // Replaces exe+0x66401D0 with the same answers for everything we did not write.
 int charge(Item* item) {
     if (item->lists && item->lists->data) {
         const auto list = item->lists->data;
-        if (const int size = soulOf(list)) return chargeOf(Scale{}, list, size);
+        if (soulOf(list)) return loadOf(Scale{}, list, 0, std::min<int>(reinterpret_cast<Byte*>(item->object)[baseCapacity], 5)).charge;
     }
     const auto gem = static_cast<Byte*>(cast(item->object, soulGemType));
     return gem && gem[baseSoul] ? settingOf(gem[baseSoul]) : -1;
 }
-int chargeOrNone(Item* item) { return std::max(charge(item), 0); }
 
-void write(const Scale& scale, void* list, int charge) {
-    const int size = scale.sizeFor(charge);
-    setSoul(list, size);
-    if (charge != scale.of[size]) setTime(list, static_cast<float>(charge));
+// What the grand soul gives, times the charge, by the charge of a grand soul. In double, and divided last: a whole number
+// stays whole, and a full grand gem gives exactly what it gives in the game.
+float partOf(float whole, int held) {
+    const int grand = settingOf(5);
+    return grand > 0 ? static_cast<float>(static_cast<double>(whole) * std::clamp(held, 0, grand) / grand) : 0.0f;
+}
+// The Intelligence of the hero, with potions and rings: virtual int Actor::GetActorValue(int), attribute 1.
+int intelligence() {
+    const auto hero = player();
+    return hero ? std::max((*reinterpret_cast<int (***)(void*, int)>(hero))[0x578 / 8](hero, 1), 0) : 0;
+}
+// What a full grand gem allows. The setting of the pack stands for 50, at 100 it is twice as much, 800 with Better Enchanting.
+// Away from 100 the natural logarithm flattens the curve on both sides. This curve has no end, the charge of
+// the gem is the end: limitOf() below never gives more than 1600 for a grand one, reached at an Intelligence of about 420.
+float grandLimit(float setting, int mind) {
+    const double away = 50 * std::log(1 + std::abs(mind - 100) / 50.0);
+    return static_cast<float>(std::floor(setting * (mind < 100 ? 100 - away : 100 + away) / 50 + 0.5));
+}
+// The largest cost of an enchantment this gem allows. The game takes one of five limits by the size of the soul, here the
+// limit of the grand soul counts for all. Never more than the charge, as in the game.
+int limitOf(Item* item) {
+    const int held = std::max(charge(item), 0);
+    const auto grand = *at<const float**>(0x9481ca8);  // fEnchantGrandLimit, the last of the game's five
+    return grand ? std::min(held, static_cast<int>(partOf(grandLimit(*grand, intelligence()), held))) : 0;
+}
+// Replaces exe+0x68A9C40, the strength of a constant effect: cost * factor * size of the soul + offset, rounded. `held` is
+// the charge, the callers of this plugin hand it over in place of the size. The weakest effect is 1, an effect of 0 would
+// use the gem up for nothing.
+float strengthOf(float cost, float factor, int held) {
+    const float grand = cost * factor * 5.0f + *at<const float*>(0x8fb6158);  // fMagicCEEnchantMagOffset
+    return std::max(std::floor(partOf(grand, held) + 0.5f), 1.0f);
+}
+
+// What the menus show. They ask for the charge of an item, then for the full charge of its size, then for the word.
+// One thread and one row at a time, so the row's gem is remembered between these calls.
+struct Row { Load load; int full{}; } row;
+Row rowOf(Item* item) {
+    const Scale scale;
+    const auto gem = gemOf(item);
+    if (!gem.capacity || !scale.usable()) return {};
+    const auto load = loadOf(scale, item->lists ? item->lists->data : nullptr, gem.born, gem.capacity);
+    return {load, scale.of[gem.capacity] - load.wear};
+}
+int chargeOrNone(Item* item) {
+    row = rowOf(item);
+    return std::max(charge(item), 0);
+}
+int fullOf(int size) { return row.full ? row.full : settingOf(size); }
+// Two calls in a row: the first gets the item, the second the answer of the first.
+char words[8][16];
+int nextWord{};
+int wordOfItem(Item* item) {
+    const auto now = rowOf(item);
+    if (!now.full) return at<int (*)(Item*)>(0x6640140)(item);
+    nextWord = (nextWord + 1) % static_cast<int>(std::size(words));
+    snprintf(words[nextWord], sizeof words[0], "%d/%d", now.load.charge, now.full);
+    return 8 + nextWord;
+}
+const char* wordFor(int size) { return size < 8 ? wordOf(size) : words[size - 8]; }
+
+void write(const Scale& scale, void* list, Load load) {
+    const int size = load.charge ? scale.sizeFor(load.charge) : 0;
+    if (size) setSoul(list, size);
+    else removeSoul(list);
+    if (load.wear || load.charge != scale.of[size]) setTime(list, static_cast<float>(load.wear * step + load.charge));
     else if (timeOf(list) > 0) removeTime(list);
 }
 
@@ -147,7 +242,7 @@ void* attach(Item* item, void* source) {
 struct Place {
     Item* item{};
     void* list{};     // null: a gem without a data list
-    int charge{}, room{};
+    int charge{}, room{}, wear{};
     bool black{};
     bool betterThan(const Place& other, int soul) const {
         if (!other.item) return true;
@@ -169,11 +264,11 @@ Place findPlace(const Scale& scale, Inventory* inventory, int soul, bool person)
         int plain = item->count;
         for (auto entry = item->lists; entry && entry->data; entry = entry->next) {
             const auto list = entry->data;
-            const int own = soulOf(list), charge = own ? chargeOf(scale, list, own) : born;
+            const auto load = loadOf(scale, list, gem.born, gem.capacity);
             plain -= countOf(list);
-            offer({item, list, charge, capacity - charge, gem.black});
+            offer({item, list, load.charge, capacity - load.wear - load.charge, load.wear, gem.black});
         }
-        if (plain > 0) offer({item, nullptr, born, capacity - born, gem.black});
+        if (plain > 0) offer({item, nullptr, born, capacity - born, 0, gem.black});
     }
     return best;
 }
@@ -247,7 +342,7 @@ bool capture(Inventory* inventory, void* dead) {
         if (!place.item) break;
         const int poured = std::min(rest, place.room);
         const bool shared = !place.list || countOf(place.list) > 1;
-        write(scale, shared ? attach(place.item, place.list) : place.list, place.charge + poured);
+        write(scale, shared ? attach(place.item, place.list) : place.list, {place.charge + poured, place.wear});
         rest -= poured;
         report.add(" %06X %d>%d", place.item->object->id, place.charge, place.charge + poured);
     }
@@ -262,17 +357,124 @@ bool capture(Inventory* inventory, void* dead) {
     return done;
 }
 
+// The game's own way to use a gem up, with the arguments of its two callers. The second call forgets its quick key.
+void useUp(Form* object, void* list) {
+    const auto person = player();
+    (*reinterpret_cast<void* (***)(void*, void*, void*, int, bool, bool, void*, void*, void*, bool, bool)>(person))[0x230 / 8](
+        person, object, list, 1, false, false, nullptr, nullptr, nullptr, true, false);
+    at<void (*)()>(0x6724b90)();
+}
+Item* itemOf(const Form* object) {
+    const auto bag = bagOf(player());
+    for (auto node = bag ? bag->items : nullptr; node; node = node->next) {
+        const auto item = static_cast<Item*>(node->data);
+        if (item && item->object == object) return item;
+    }
+    return nullptr;
+}
+
+// Takes charge out of the gem a menu shows. seen: the menu's own copy of the item, its data list is the real one.
+// Returns what is left in the gem.
+int spend(Item* seen, int wanted, const char* where) {
+    Report report;
+    const Scale scale;
+    const auto gem = gemOf(seen);
+    const auto object = seen->object;
+    const auto list = seen->lists ? seen->lists->data : nullptr;
+    if (!gem.capacity || !scale.usable()) {
+        useUp(object, list);
+        return 0;
+    }
+    auto load = loadOf(scale, list, gem.born, gem.capacity);
+    const int full = scale.of[gem.capacity], before = load.charge, capacity = full - load.wear;
+    const int taken = std::clamp(wanted, 0, load.charge);
+    load.charge -= taken;
+    if (object->id != star) load.wear += taken;
+    report.add("%s, wants %d: %06X %d/%d > %d/%d", where, wanted, object->id, before, capacity, load.charge, full - load.wear);
+    if (load.wear >= full) {
+        useUp(object, list);
+        report.finish("used up");
+        return 0;
+    }
+    if (!taken) {
+        report.finish("nothing taken");
+        return load.charge;
+    }
+    if (!load.charge && gem.born) {
+        // This form is born with a soul and cannot be empty. The empty gem of the same size takes its place.
+        const auto empty = formOf(gem.black ? blackGem : emptyGems[gem.capacity - 1]);
+        useUp(object, list);
+        if (empty) {
+            const auto person = player();
+            (*reinterpret_cast<void (***)(void*, void*, void*, int)>(person))[0x228 / 8](person, empty, nullptr, 1);
+            if (const auto item = itemOf(empty)) write(scale, attach(item, nullptr), load);
+        }
+        report.finish(empty ? "empty gem of the same size" : "no empty form");
+        return 0;
+    }
+    if (list && countOf(list) == 1) write(scale, list, load);
+    else if (const auto item = itemOf(object)) write(scale, attach(item, list), load);  // one gem out of a stack
+    report.finish("worn");
+    return load.charge;
+}
+
+// The recharge window reads the charge of the weapon, adds the whole charge of the gem and then removes the gem.
+struct { float have, full; } weapon;
+float weaponCharge(Item* item) {
+    weapon = {at<float (*)(Item*)>(0x663dd80)(item), at<float (*)(Item*)>(0x663df60)(item)};
+    return weapon.have;
+}
+void afterRecharge(Byte* menu) {
+    const float lacks = std::clamp(weapon.full - weapon.have, 0.0f, 65535.0f);
+    int whole = static_cast<int>(lacks);
+    if (static_cast<float>(whole) < lacks) ++whole;
+    const auto charge = reinterpret_cast<int*>(menu + 0x98);
+    *charge = spend(*reinterpret_cast<Item**>(menu + 0x88), std::min(whole, *charge), "recharge");
+}
+// The altar turns the whole charge into the charge of the new weapon.
+void afterEnchanting(Byte* menu) { spend(*reinterpret_cast<Item**>(menu + 0x58), step, "altar"); }
+
 // The body of the replaced function becomes the board for the jumps.
 constexpr U board = 0x66401d0, boardEnd = 0x6640272, boardPrint = 0xcb8c3fd4;
-constexpr U toZero = board + 0x10, toCapture = board + 0x20, same = board + 0x30;
+constexpr U jumpSize = 14;
+constexpr U slot(U number) { return board + number * jumpSize; }
+constexpr U toCharge = slot(0), toZero = slot(1), toCapture = slot(2), toFull = slot(3), toWordOfItem = slot(4), toWord = slot(5),
+    toWeapon = slot(6), toRecharge = slot(7), toAltar = slot(8), toLimit = slot(9), toStrength = slot(10), same = slot(11);
+constexpr Byte echo[]{0x89, 0xc8, 0xc3};  // mov eax, ecx; ret
+static_assert(toCharge == board && same + sizeof echo <= boardEnd);
 struct Call { U place, before, after; };
-constexpr U sizeOfItem = 0x6640140, setting = 0x69303d0;
+constexpr U sizeOfItem = 0x6640140, setting = 0x69303d0, word = 0x6930350, strength = 0x68a9c40;
 constexpr Call calls[]{
     {0x69ab633, 0x66486c0, toCapture},
     {0x675d9ee, sizeOfItem, toZero}, {0x675d9f5, setting, same},  // a gem's row at the altar
     {0x67702b0, sizeOfItem, toZero}, {0x67702b7, setting, same},  // a gem's row in the inventory
     {0x67b40f6, sizeOfItem, toZero}, {0x67b40fd, setting, same},  // the charge a recharge gives
     {0x67b41b1, sizeOfItem, toZero}, {0x67b41b8, setting, same},  // the number on the recharge page
+    {0x675da2a, setting, toFull}, {0x67702ec, setting, toFull},  // the capacity in the two rows
+    {0x675da35, sizeOfItem, toWordOfItem}, {0x675da3c, word, toWord},  // the word of a row the game of 2006 drew at the altar
+    {0x67a9287, sizeOfItem, toWordOfItem}, {0x67a928e, word, toWord},  // the word in the list of the altar the player sees
+    {0x67702fe, sizeOfItem, toWordOfItem}, {0x6770305, word, toWord},  // the word in the inventory
+    {0x67b418a, sizeOfItem, toWordOfItem}, {0x67b4191, word, toWord},  // the word on the recharge page
+    {0x677a5d5, word, toWord},                                         // the word in the details of an item
+    {0x67b49ac, 0x663dd80, toWeapon},
+    // A constant effect of armour and jewellery: when a gem is put in, for the price, on the page of the effect
+    {0x67a7d88, sizeOfItem, toCharge}, {0x67a7d99, strength, toStrength},
+    {0x67a8269, sizeOfItem, toCharge}, {0x67a827a, strength, toStrength},
+    {0x67c11fc, sizeOfItem, toCharge}, {0x67c120d, strength, toStrength},
+};
+// Blocks that get other code: `code`, a call of `target`, `answer`, a jump to `end`. The old bytes are held against the print.
+struct Block { U first, end, print; Byte code[8]; U size, target; Byte answer[4]; U answerSize; };
+constexpr Block blocks[]{
+    // mov rcx, r13; call; jmp
+    {0x67b4b5e, 0x67b4bd3, 0xe6efd5b7, {0x49, 0x8b, 0xcd}, 3, toRecharge, {}, 0},
+    // mov rcx, rdi; call; jmp
+    {0x67a6c71, 0x67a6cd8, 0xa0d4d538, {0x48, 0x8b, 0xcf}, 3, toAltar, {}, 0},
+    // mov rcx, [rsp+48h]; call; mov ecx, eax; jmp. The details of a gem, `end` loads the label of the line
+    {0x677a5bc, 0x677a5ce, 0x7018def4, {0x48, 0x8b, 0x4c, 0x24, 0x48}, 5, toWordOfItem, {0x89, 0xc1}, 2},
+    // call; mov r12d, eax; jmp. The largest cost on the page of an effect. The game has put the gem into rcx
+    {0x67c1839, 0x67c1871, 0xde93e0fb, {}, 0, toLimit, {0x41, 0x89, 0xc4}, 3},
+    // call; mov r15d, eax; jmp. The same at the altar
+    {0x67a833b, 0x67a837e, 0xfd287e9d, {}, 0, toLimit, {0x41, 0x89, 0xc7}, 3},
 };
 
 U fingerprint(const Byte* first, const Byte* last) {
@@ -282,7 +484,7 @@ U fingerprint(const Byte* first, const Byte* last) {
 }
 
 template <class F> void jump(Byte* place, F target) {
-    const Byte code[6]{0xff, 0x25};
+    const Byte code[jumpSize - sizeof(std::uint64_t)]{0xff, 0x25};
     const auto address = reinterpret_cast<std::uint64_t>(target);
     std::memcpy(place, code, sizeof code);
     std::memcpy(place + sizeof code, &address, sizeof address);
@@ -305,25 +507,56 @@ U install(Byte* image) {
         std::memcpy(&distance, image + call.place + 1, sizeof distance);
         if (image[call.place] != 0xe8 || distance != call.before - (call.place + 5)) return call.place;
     }
+    for (const auto& block : blocks)
+        if (fingerprint(image + block.first, image + block.end) != block.print) return block.first;
     game = image;
     Byte body[boardEnd - board], old[sizeof body];
     std::memcpy(old, image + board, sizeof old);
     std::memset(body, 0xcc, sizeof body);
-    jump(body, charge);
+    jump(body + (toCharge - board), charge);
     jump(body + (toZero - board), chargeOrNone);
     jump(body + (toCapture - board), capture);
-    const Byte echo[]{0x89, 0xc8, 0xc3};  // mov eax, ecx; ret
+    jump(body + (toFull - board), fullOf);
+    jump(body + (toWordOfItem - board), wordOfItem);
+    jump(body + (toWord - board), wordFor);
+    jump(body + (toWeapon - board), weaponCharge);
+    jump(body + (toRecharge - board), afterRecharge);
+    jump(body + (toAltar - board), afterEnchanting);
+    jump(body + (toLimit - board), limitOf);
+    jump(body + (toStrength - board), strengthOf);
     std::memcpy(body + (same - board), echo, sizeof echo);
     // The board first: a call must never point at the old code.
     if (!put(image + board, body, sizeof body)) return board;
-    std::size_t done = 0;
-    for (const auto& call : calls) {
+    Byte was[std::size(blocks)][32];
+    std::size_t built = 0, done = 0;
+    U failed{};
+    for (const auto& block : blocks) {
+        Byte code[32];
+        const U length = std::min<U>(block.end - block.first, sizeof code);
+        std::memcpy(was[built], image + block.first, sizeof code);
+        std::memcpy(code, was[built], sizeof code);
+        std::memset(code, 0xcc, length);
+        std::memcpy(code, block.code, block.size);
+        Byte* next = code + block.size;
+        const auto branch = [&](Byte operation, U target) {
+            const U distance = target - (block.first + static_cast<U>(next - code) + 5);
+            *next = operation;
+            std::memcpy(next + 1, &distance, sizeof distance);
+            next += 5;
+        };
+        branch(0xe8, block.target);
+        next = std::copy_n(block.answer, block.answerSize, next);
+        branch(0xe9, block.end);
+        if (!put(image + block.first, code, length)) { failed = block.first; break; }
+        ++built;
+    }
+    if (!failed) for (const auto& call : calls) {
         const U distance = call.after - (call.place + 5);
-        if (!put(image + call.place + 1, reinterpret_cast<const Byte*>(&distance), sizeof distance)) break;
+        if (!put(image + call.place + 1, reinterpret_cast<const Byte*>(&distance), sizeof distance)) { failed = call.place; break; }
         ++done;
     }
-    if (done == std::size(calls)) return 0;
-    const U failed = calls[done].place;
+    if (!failed) return 0;
+    while (built--) put(image + blocks[built].first, was[built], std::min<U>(blocks[built].end - blocks[built].first, sizeof was[0]));
     while (done--) {
         const U distance = calls[done].before - (calls[done].place + 5);
         put(image + calls[done].place + 1, reinterpret_cast<const Byte*>(&distance), sizeof distance);
@@ -335,7 +568,8 @@ U install(Byte* image) {
 
 #ifdef KOMP_FIXTURE
 // The fixture accepts a private copy of the game image only.
-extern "C" __declspec(dllexport) bool testCopy(Byte* image) { return !install(image); }
+// Its logarithm keeps to SSE2, the emulator of the stand knows no more.
+extern "C" __declspec(dllexport) bool testCopy(Byte* image) { _set_FMA3_enable(0); return !install(image); }
 // Writes the line of a capture into the given file without a game.
 extern "C" __declspec(dllexport) void testLog(HANDLE file, int count) {
     logFile = file;
