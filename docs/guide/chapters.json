@@ -201,7 +201,7 @@
           },
           {
             "title": "Как настроить графику",
-            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Начните с общего уровня качества, а затем подстройте картинку одиннадцатью новыми шкалами для травы, кустов, теней, света и детализации. Порядок важен: если позже изменить качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить».\nСтраница «Графика» открывается поверх живого мира. Возьмите шкалу мышью, и на экране останется только она: двигайте шкалу и смотрите, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся. После щелчка стрелкой или нажатия клавиши меню вернётся через три секунды, следующий щелчок даёт ещё три. Новая трава вырастает, когда вы задержали шкалу или отпустили её. Траву и кусты удобно настраивать на лугу, тени и свет на городской улице.\nЛимит частоты кадров можно тонко настроить от 30 до 240 FPS с шагом в 5 кадров или отключить. Чтобы отключить лимит, передвиньте ползунок на одно деление правее 240, рядом со шкалой появится знак ∞."
+            "body": "Откройте «Настройки» и перейдите на вкладку «Графика». Начните с общего уровня качества, а затем подстройте картинку одиннадцатью новыми шкалами для травы, кустов, теней, света и детализации. Порядок важен: если позже изменить качество растительности, игра заново выставит густоту травы и кустов. Чтобы оставить свои значения, нажмите «Применить изменения».\nЧтобы сразу видеть перемены, нажмите «Открыть» в строке «Настроить в игре» вверху вкладки. Игра снимется с паузы, а у левого края экрана появится меню со шкалами. Внизу видно, что делает выбранная настройка. Возьмите шкалу мышью, и на экране останется только она: двигайте шкалу и смотрите, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся. После щелчка стрелкой или нажатия клавиши меню вернётся через пять секунд, следующий щелчок даёт ещё пять. Новая трава вырастает, когда вы остановите мышь или отпустите шкалу. Клавиша Escape ведёт обратно на вкладку «Графика», там нажмите «Применить изменения», чтобы сохранить новые значения. Траву и кусты удобно настраивать на лугу, тени и свет на городской улице.\nЛимит частоты кадров можно тонко настроить от 30 до 240 FPS с шагом в 5 кадров или отключить. Чтобы отключить лимит, передвиньте ползунок на одно деление правее 240, рядом со шкалой появится знак ∞."
           },
           {
             "title": "Как нанести яд на оружие",
@@ -409,8 +409,7 @@
             "title": "Известные проблемы и планы на будущее",
             "items": [
               "В русской озвучке 358 реплик звучат на английском языке.",
-              "Мод Resource HUD MSPR показывает здоровье, магию и запас сил числами. У части игроков его панель не включается.",
-              "Мод Bow Undraw MSPR позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной для этого анимации в сборке нет."
+              "Мод Resource HUD MSPR показывает здоровье, магию и запас сил числами. У части игроков его панель не включается."
             ]
           }
         ]
@@ -508,8 +507,8 @@
         "caption": "Минское время, 2026 год. В скобках указан номер билда.",
         "values": {
           "KrinikOblivionManager": [
-            "1.0.0 (1)",
-            "20 дек, 17:43"
+            "1.0.0 (2)",
+            "24 дек, 03:37"
           ],
           "KrinikOblivionHideUI": [
             "1.0.0 (1)",
@@ -520,8 +519,8 @@
             "24 дек, 00:59"
           ],
           "KrinikOblivionCharacterSaver": [
-            "0.9.0 (1)",
-            "20 дек, 17:43"
+            "0.9.0 (3)",
+            "24 дек, 08:40"
           ],
           "KrinikOblivionRussianNames": [
             "1.0.0 (5)",
@@ -532,12 +531,12 @@
             "23 дек, 16:06"
           ],
           "KrinikOblivionHUD": [
-            "1.0.0 (2)",
-            "24 дек, 00:40"
+            "1.0.0 (3)",
+            "24 дек, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.0.0 (11)",
-            "22 дек, 21:29"
+            "1.0.0 (28)",
+            "24 дек, 14:10"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -698,7 +697,7 @@
           },
           {
             "title": "Adjusting graphics",
-            "body": "Open Settings and select Graphics. Start with the overall quality level, then shape the picture with eleven new sliders for grass, shrubs, shadows, light and detail. The order matters: if you change foliage quality later, the game sets grass and shrub density again. Click “Apply” to keep your changes.\nThe Graphics page opens over the living world. Grab a slider with the mouse, and everything else fades away: move the slider and watch the place around you change. Let go, and the menu comes back. After a click on an arrow or a press of a key, the menu comes back three seconds later, and another step gives you three more. New grass grows when you pause or let go. A meadow is a good place to set up grass and shrubs, a city street to set up shadows and light.\nYou can fine-tune the frame rate limit from 30 to 240 FPS in steps of 5, or turn it off: move the slider one step past 240, and the ∞ symbol appears beside it."
+            "body": "Open Settings and select Graphics. Start with the overall quality level, then shape the picture with eleven new sliders for grass, shrubs, shadows, light and detail. The order matters: if you change foliage quality later, the game sets grass and shrub density again. Click “Apply Changes” to keep your numbers.\nTo see each change at once, select “Open” in the Adjust in game row at the top of the tab. The game leaves its pause, and a menu with the sliders appears at the left edge of the screen. The words at the bottom tell what the selected setting does. Grab a slider with the mouse, and everything else fades away: move the slider and watch the place around you change. Let go, and the menu comes back. After a click on an arrow or a press of a key, the menu comes back five seconds later, and another step gives you five more. New grass grows when you pause or let go. Escape takes you back to the Graphics tab, where you select “Apply Changes” to keep the new values. A meadow is a good place to set up grass and shrubs, a city street to set up shadows and light.\nYou can fine-tune the frame rate limit from 30 to 240 FPS in steps of 5, or turn it off: move the slider one step past 240, and the ∞ symbol appears beside it."
           },
           {
             "title": "Applying poison",
@@ -906,8 +905,7 @@
             "title": "Known issues and future plans",
             "items": [
               "With the Russian voices, 358 lines are still spoken in English.",
-              "Resource HUD MSPR shows health, magicka and fatigue as numbers. For some players, its panel stays off.",
-              "Bow Undraw MSPR lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack."
+              "Resource HUD MSPR shows health, magicka and fatigue as numbers. For some players, its panel stays off."
             ]
           }
         ]
@@ -1005,8 +1003,8 @@
         "caption": "Minsk time, 2026. Build numbers are in parentheses.",
         "values": {
           "KrinikOblivionManager": [
-            "1.0.0 (1)",
-            "20 Dec, 17:43"
+            "1.0.0 (2)",
+            "24 Dec, 03:37"
           ],
           "KrinikOblivionHideUI": [
             "1.0.0 (1)",
@@ -1017,8 +1015,8 @@
             "24 Dec, 00:59"
           ],
           "KrinikOblivionCharacterSaver": [
-            "0.9.0 (1)",
-            "20 Dec, 17:43"
+            "0.9.0 (3)",
+            "24 Dec, 08:40"
           ],
           "KrinikOblivionRussianNames": [
             "1.0.0 (5)",
@@ -1029,12 +1027,12 @@
             "23 Dec, 16:06"
           ],
           "KrinikOblivionHUD": [
-            "1.0.0 (2)",
-            "24 Dec, 00:40"
+            "1.0.0 (3)",
+            "24 Dec, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.0.0 (11)",
-            "22 Dec, 21:29"
+            "1.0.0 (28)",
+            "24 Dec, 14:10"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
