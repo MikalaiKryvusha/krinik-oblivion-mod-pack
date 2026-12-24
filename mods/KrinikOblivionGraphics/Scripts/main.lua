@@ -281,7 +281,10 @@ local pressed = "_K2Node_EnhancedInputActionEvent_"
 for _,key in ipairs({"Common_NextMenu"..pressed.."1","Common_PreviousMenu"..pressed.."0","PlayerMenu_CloseMenu"..pressed.."2"}) do
     events[window..key]=view.key
 end
-for _,key in ipairs({"NextTab"..pressed.."0","PreviousTab"..pressed.."1"}) do events[page..":InpActEvt_IA_UI_Specific_Common_"..key]=view.key end
+for _,key in ipairs({"Common_NextTab"..pressed.."0","Common_PreviousTab"..pressed.."1","SettingMenu_Apply"..pressed.."6","SettingMenu_Reset"..pressed.."7",
+    "SettingMenu_ResetAll"..pressed.."2","SettingMenu_ResetAll"..pressed.."3","SettingMenu_ResetAll"..pressed.."4"}) do
+    events[page..":InpActEvt_IA_UI_Specific_"..key]=view.key
+end
 for _,kind in ipairs({"Slider","Steps","Presets"}) do
     local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
     local name="WBP_Modern_Settings_"..kind.."Widget"
