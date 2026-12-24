@@ -264,7 +264,7 @@ local function adopt()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 
--- The transparent view: the handle is taken and let go, another row gets the light, the page changes or closes.
+-- The transparent view: the handle is taken and let go, another row gets the light, a key of the window, the page changes or closes.
 local page = "/Game/UI/Modern/MenuLayer/Settings/WBP_Modern_SettingsMenu.WBP_Modern_SettingsMenu_C"
 local kinds = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/"
 local captured = ":BndEvt__WBP_Modern_%s_Slider_K2Node_ComponentBoundEvent_%s__DelegateSignature"
@@ -276,6 +276,12 @@ local events = {
     [page..":NavigateToPage"]=function(menu,number) view.page(menu,number:get()) end,
     [page..":BP_OnDeactivated"]=view.close,
 }
+local window = "/Game/UI/Legacy/GameMenuLayer/WBP_ModernMenu_Player.WBP_ModernMenu_Player_C:InpActEvt_IA_UI_Specific_"
+local pressed = "_K2Node_EnhancedInputActionEvent_"
+for _,key in ipairs({"Common_NextMenu"..pressed.."1","Common_PreviousMenu"..pressed.."0","PlayerMenu_CloseMenu"..pressed.."2"}) do
+    events[window..key]=view.key
+end
+for _,key in ipairs({"NextTab"..pressed.."0","PreviousTab"..pressed.."1"}) do events[page..":InpActEvt_IA_UI_Specific_Common_"..key]=view.key end
 for _,kind in ipairs({"Slider","Steps","Presets"}) do
     local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
     local name="WBP_Modern_Settings_"..kind.."Widget"
