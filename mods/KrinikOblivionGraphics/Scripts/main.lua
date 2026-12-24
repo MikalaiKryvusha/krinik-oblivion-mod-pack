@@ -410,8 +410,10 @@ local levels = {
 -- The file beside the script says two things. Its first four bytes are the mark of that one start. 2: the rows up to pack 0.4.6 have been set. 3: by 0.4.7. A row is
 -- set once, by the first pack that has it, `since`. Packs 0.4.2 to 0.4.5 kept the mark among the saved settings, and the game throws a name without a row of its own away
 -- at the next load. So every start was the first one, and a slider on its default, R sets it too, got the number of the level back. KUMM bug 301.
--- The lines behind it are what our sliders held when the page of settings was left the last time: name, number, level of its group. A player who plays without the pack
--- loses all of them at once, the game keeps no name without a row, and with the pack back they stood on the numbers of High for ever. KUMM bug 301, case L5.
+-- The lines behind it are what our sliders held after the first start and when the page of settings was left the last time: name, number, level of its group. The game loses
+-- numbers in two ways and puts the default there: a player who plays without the pack loses all of ours, a name without a row is not kept, and a first game that ends in a
+-- crash has not written its settings yet. The mark alone said «set», and they stood on the numbers of High for ever. KUMM bug 301, case L5.
+-- GAP: R on a slider and a crash before the page is left bring the number of before back.
 local mark = "ue4ss/Mods/KrinikOblivionGraphics/levels.txt"
 local MARK = 3
 local written = ""      -- the file as it is
@@ -430,17 +432,6 @@ local function marked()
     local kept={}
     for name,number,level in written:gmatch("\n(%S+) (%S+) (%S+)") do kept[name]={number=number,level=level} end
     return tonumber(written:sub(1,4)) or 0,kept
-end
--- Only the game itself puts all of ours on their defaults without a word to us, so one that is not there, or a file that knew them there, says no. nil: not known yet.
-local function lost(kept,saved,default)
-    local moved=false
-    for name,was in pairs(kept) do
-        local own,now=read(default,name),read(saved,name)
-        if own and not now then return nil end
-        if own and not same(now,own) then return false end
-        if own and not same(was.number,own) then moved=true end
-    end
-    return moved
 end
 -- After the first start and whenever the page of settings has been left: the game has saved by then what it saves.
 local function remember()
@@ -465,28 +456,24 @@ local function adoptLevels()
     local s,saved,default=saves()
     if not s then return end
     local done,kept=marked()
-    local gone=lost(kept,saved,default)
-    if gone==nil then return end
     local changes={}
-    for name,row in pairs(levels) do
+    for name in pairs(settings) do
+        local row,was=levels[name],kept[name]
         -- The defaults come out of the table of the page, all rows at once. A name that is not among them has no row, so nobody waits for its number.
-        if (gone or done<(row.since or 1)) and (default:Contains(name) or not default:Contains("grass.DensityScale")) then
-            local level,now,was=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name),gone and kept[name]
+        if (was or row and done<(row.since or 1)) and (default:Contains(name) or not default:Contains("grass.DensityScale")) then
+            local level,now=row and read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
             -- Not known yet, as on the very first start of the game. A later call decides.
-            if not level or not now then return end
+            if row and not level or not now then return end
             -- His own number comes back, or that of the level when he has chosen another one meanwhile.
-            local wanted=was and was.level==level and was.number or row[(tonumber(level) or 9)+2]
-            if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
+            local wanted=was and (not row or was.level==level) and was.number or row and row[(tonumber(level) or 9)+2]
+            if wanted and not same(wanted,now) and same(now,read(default,name)) then changes[#changes+1]=name.." "..wanted end
         end
-    end
-    for name,was in pairs(gone and kept or {}) do
-        if not levels[name] and default:Contains(name) and not same(was.number,read(default,name)) then changes[#changes+1]=name.." "..was.number end
     end
     for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
     adopted=true
     remember()
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
-    if gone or done<MARK then print("[KrinikOblivionGraphics] sliders set from the "..(gone and "numbers of the last game with the pack: " or "quality levels: ")..#changes.."\n") end
+    if #changes>0 or done<MARK then print("[KrinikOblivionGraphics] sliders set from the quality levels or the last game: "..#changes.."\n") end
 end
 -- The numbers of the last game that no engine knows, each once, as soon as the saved settings have it.
 local unheard = {}
@@ -608,6 +595,8 @@ local function queue()
     end)
 end
 NotifyOnNewObject(asset,queue)
+-- The other holder of plants, the shrubs, twigs and leaves. It has no blueprint that begins to play.
+NotifyOnNewObject("/Script/Foliage.InstancedFoliageActor",plants.coming)
 ExecuteInGameThread(function() adopt() bind() end)
 -- A world has been entered. For a player who starts the game for the first time the levels are known here at the latest, the plants of the world have the distances
 -- of the game, and the blueprint that holds them is there to be heard.
