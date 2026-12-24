@@ -92,9 +92,65 @@ local function label(s, n, name)
         s.EditableText:UpdateTextNumber(n+0.00001)
     end
 end
+-- The grass is sown anew at every change of its density: one frame of a quarter to three quarters of a second, and 0.4 GB until the engine tidies up.
+-- Measured in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, V18. So while the hand moves only the row shows the new number,
+-- and the world gets it when the hand has rested for a moment or lets go.
+local sown={["grass.DensityScale"]=true}
+local REST=200          -- milliseconds
+local waiting           -- the number the world does not have yet: row, slider, value, name
+local resting           -- the one delayed call that hands it on
+local passing=false     -- our own call is under way, the game takes its number as it is
+local function wanted(s) return waiting and waiting.slider:GetAddress()==s:GetAddress() and waiting.value or nil end
+-- The game's own call, so that the number, the engine and the saved setting stay equal.
+local function hand(row,s,x,name)
+    passing=true
+    local ok,err=pcall(row.ApplyNewValue,row,x,false,false)
+    passing=false
+    if not ok then error(err) end
+    s:SetValue(x)
+    label(s,x,name)
+end
+local function sow()
+    local w=waiting
+    waiting=nil
+    if not w or not w.row:IsValid() then return end
+    local parent=w.row:GetParent()
+    if parent and parent:IsValid() then hand(w.row,w.slider,w.value,w.name) end
+end
+local function rested()
+    local ok,err=pcall(sow)
+    if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+end
+-- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
+local function keep(w,v)
+    if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    local bounds,name=spec(w.Slider)
+    if not sown[name] then return end
+    local now,n=w:GetCurrentWidgetValue(),v:get()
+    if waiting and not wanted(w.Slider) then sow() end
+    if waiting and math.abs(waiting.value-n)<0.001 then v:set(now) return end
+    waiting=nil
+    if math.abs(now-n)<0.001 then return end
+    waiting={row=w,slider=w.Slider,value=n,name=name}
+    v:set(now)
+    resting=resting or MakeActionHandle()
+    RetriggerableExecuteInGameThreadWithDelay(resting,REST,rested)
+end
+-- The game has drawn the number of the row, the hand wants to see its own.
+local function show(w)
+    if passing or not waiting or w:GetAddress()~=waiting.row:GetAddress() then return end
+    waiting.slider:SetValue(waiting.value)
+    label(waiting.slider,waiting.value,waiting.name)
+end
 local function sync(s)
     local bounds, name=spec(s)
     if not bounds then return end
+    local kept=wanted(s)
+    if kept then
+        s:SetValue(kept)
+        label(s,kept,name)
+        return
+    end
     local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
     local n=k:GetConsoleVariableFloatValue(name)
     if n < bounds.MinValue-0.001 or n > bounds.MaxValue+0.001 then return end
@@ -129,9 +185,7 @@ local function follow(chosen)
             local shown,n=s.SettingData.Value,k:GetConsoleVariableFloatValue(name)
             local x=chosen and name~=lights and math.max(bounds.MinValue,math.min(n,bounds.MaxValue)) or shown
             if math.abs(x-shown)>0.001 then
-                row:ApplyNewValue(x,false,false)
-                s:SetValue(x)
-                label(s,x,name)
+                hand(row,s,x,name)
             elseif math.abs(x-n)>0.001 then
                 force(k,s,name,x)
             end
@@ -156,7 +210,7 @@ end
 local function syncLabel(s)
     local bounds,name=spec(s)
     if not name then return end
-    local n=s.SettingData.Value
+    local n=wanted(s) or s.SettingData.Value
     if name==limit and n==bounds.MaxValue+bounds.StepSize then n=0 end
     label(s,n,name)
 end
@@ -219,7 +273,13 @@ end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
-RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) view.step(w) end))
+RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v)
+    if passing then return end
+    applyCap(w,v)
+    levelChanged(w,v)
+    keep(w,v)
+    view.step(w)
+end),guarded(show))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
@@ -272,18 +332,21 @@ local events = {
     [asset..":SyncEditableText"]=syncLabel,
     [asset..":SetSliderProperties"]=layout,
     [asset..captured:format("Settings_Slider","3_OnMouseCaptureBeginEvent")]=view.grab,
-    [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=view.release,
-    [page..":NavigateToPage"]=function(menu,number) view.page(menu,number:get()) end,
-    [page..":BP_OnDeactivated"]=view.close,
+    [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=function() sow() view.release() end,
+    [page..":NavigateToPage"]=function(menu,number) sow() view.page(menu,number:get()) end,
+    [page..":BP_OnDeactivated"]=function() waiting=nil view.close() end,
 }
 local window = "/Game/UI/Legacy/GameMenuLayer/WBP_ModernMenu_Player.WBP_ModernMenu_Player_C:InpActEvt_IA_UI_Specific_"
 local pressed = "_K2Node_EnhancedInputActionEvent_"
 for _,key in ipairs({"Common_NextMenu"..pressed.."1","Common_PreviousMenu"..pressed.."0","PlayerMenu_CloseMenu"..pressed.."2"}) do
     events[window..key]=view.key
 end
-for _,key in ipairs({"Common_NextTab"..pressed.."0","Common_PreviousTab"..pressed.."1","SettingMenu_Apply"..pressed.."6","SettingMenu_Reset"..pressed.."7",
-    "SettingMenu_ResetAll"..pressed.."2","SettingMenu_ResetAll"..pressed.."3","SettingMenu_ResetAll"..pressed.."4"}) do
-    events[page..":InpActEvt_IA_UI_Specific_"..key]=view.key
+for _,key in ipairs({"Common_NextTab"..pressed.."0","Common_PreviousTab"..pressed.."1","SettingMenu_Apply"..pressed.."6"}) do
+    events[page..":InpActEvt_IA_UI_Specific_"..key]=function() sow() view.key() end
+end
+for _,key in ipairs({"SettingMenu_Reset"..pressed.."7","SettingMenu_ResetAll"..pressed.."2","SettingMenu_ResetAll"..pressed.."3",
+    "SettingMenu_ResetAll"..pressed.."4"}) do
+    events[page..":InpActEvt_IA_UI_Specific_"..key]=function() waiting=nil view.key() end
 end
 for _,kind in ipairs({"Slider","Steps","Presets"}) do
     local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
