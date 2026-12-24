@@ -292,9 +292,8 @@ for _,kind in ipairs({"Slider","Steps","Presets"}) do
 end
 -- The hooks come with the first page of a start, after its events. So the page that is open now is asked once.
 local function openPage()
-    if view.active() then return end
     for _,menu in ipairs(FindAllOf("WBP_Modern_SettingsMenu_C") or {}) do
-        if menu:IsValid() and menu:IsActivated() then view.page(menu,menu.VSettingsMenuViewModel:GetPageIndex()) end
+        if menu:IsValid() then view.look(menu) end
     end
 end
 

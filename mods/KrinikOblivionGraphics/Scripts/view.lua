@@ -215,10 +215,18 @@ function View.page(menu, number)
         if not session or session.menu:GetAddress() ~= menu:GetAddress() then
             View.close()
             View.open(menu)
+        elseif not session.layers or #session.layers == 0 then
+            live(session) -- the window was still on its way when the view opened
         end
     else
         View.close()
     end
+end
+
+-- The page that stands on the screen. The model of the menu names the page of the last visit until the player chooses one, so the switcher is asked.
+function View.look(menu)
+    if session or not menu:IsActivated() then return end
+    View.page(menu, menu.PageSwitcher:GetSwitcher():GetActiveWidgetIndex())
 end
 
 return View
