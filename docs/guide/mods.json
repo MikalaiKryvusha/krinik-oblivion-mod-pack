@@ -101,7 +101,7 @@
   },
   {
     "id": "5804",
-    "name": "Resource HUD MSPR",
+    "name": "Resource HUD MSPR · Krinik Modified",
     "category": "Interface and camera",
     "ru": "Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается.",
     "en": "Shows health, magicka and fatigue as numbers. For some players, this panel stays off.",
@@ -221,7 +221,7 @@
   },
   {
     "id": "1201",
-    "name": "Xorberax's Slow Motion Shortcut Wheel",
+    "name": "Xorberax's Slow Motion Shortcut Wheel · Krinik Modified",
     "category": "Interface and camera",
     "ru": "Когда открыто колесо быстрого доступа, время замедляется в десять раз.",
     "en": "Time slows to 10% while the shortcut wheel is open.",
@@ -661,7 +661,7 @@
   },
   {
     "id": "3858",
-    "name": "Radiant Mages Guild Dungeon Quests",
+    "name": "Radiant Mages Guild Dungeon Quests · Krinik Modified",
     "category": "Adventures",
     "ru": "Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов.",
     "en": "The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers.",
@@ -681,7 +681,7 @@
   },
   {
     "id": "5478",
-    "name": "Radiant Knights of the Nine Dungeon Quests",
+    "name": "Radiant Knights of the Nine Dungeon Quests · Krinik Modified",
     "category": "Adventures",
     "ru": "В Приорате Девяти рыцари получают новые задания на поиски священных реликвий.",
     "en": "Knights can seek lost holy relics for the Priory of the Nine.",
@@ -881,7 +881,7 @@
   },
   {
     "id": "836",
-    "name": "Robe Unlocker",
+    "name": "Robe Unlocker · Krinik Modified",
     "category": "Combat and equipment",
     "ru": "К мантии можно надеть поножи, перчатки и сапоги.",
     "en": "Robes can be worn with greaves, gloves and boots.",
@@ -1131,7 +1131,7 @@
   },
   {
     "id": "1895",
-    "name": "Respawning Varla and Welkynd Stones",
+    "name": "Respawning Varla and Welkynd Stones · Krinik Modified",
     "category": "Skills and gathering",
     "ru": "Камни Варла и Велкинд восстанавливаются за игровые сутки.",
     "en": "Varla and Welkynd stones return after a day of game time.",
@@ -1241,7 +1241,7 @@
   },
   {
     "id": "108",
-    "name": "H.U.E. – Handmade Unique Eyes",
+    "name": "H.U.E. – Handmade Unique Eyes · Krinik Modified",
     "category": "Characters and armor",
     "ru": "У всех рас новые текстуры глаз.",
     "en": "Every race gets new eye textures.",
@@ -1454,7 +1454,7 @@
   },
   {
     "id": "5799",
-    "name": "Mainspring Loader MSPR",
+    "name": "Mainspring Loader MSPR · Krinik Modified",
     "category": "Fixes and mod support",
     "ru": "Подключает модули Mainspring и открывает их настройки в игре.",
     "en": "Loads Mainspring modules and opens their settings in the game.",

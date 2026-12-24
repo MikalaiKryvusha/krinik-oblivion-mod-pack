@@ -375,9 +375,17 @@ local levels = {
     ["r.VolumetricFog.GridPixelSize"]={"ShadowQuality","8","8","16","8",since=3},
     ["r.MaxAnisotropy"]={"TextureQuality","0","2","4","8",since=3},
 }
--- The mark lies among the saved settings and goes to the disk with them. Until then the next start repeats the step.
--- 1: the first seven have been set, by a pack before 0.4.6. 2: by 0.4.6. 3: by 0.4.7. A row is set once, by the first pack that has it, `since`.
-local mark = "KrinikOblivionGraphics.Levels"
+-- The mark of that one start lies in a file beside the script. 2: the rows up to pack 0.4.6 have been set. 3: by 0.4.7. A row is set once, by the first pack that
+-- has it, `since`. Packs 0.4.2 to 0.4.5 kept the mark among the saved settings, and the game throws a name without a row of its own away at the next load. So every
+-- start was the first one, and a slider on its default, R sets it too, got the number of the level back. KUMM bug 301.
+local mark = "ue4ss/Mods/KrinikOblivionGraphics/levels.txt"
+local function marked()
+    local f=io.open(mark,"rb")
+    if not f then return 0 end
+    local n=tonumber(f:read(4) or "")
+    f:close()
+    return n or 0
+end
 local adopted = false
 local function adoptLevels()
     if adopted then return end
@@ -385,7 +393,7 @@ local function adoptLevels()
     if not s or not s:IsValid() then return end
     local saved,default=s.SavedSettings,s.DefaultSavedSettings
     local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
-    local done=tonumber(read(saved,mark)) or 0
+    local done=marked()
     if done>=3 then adopted=true return end
     local changes={}
     for name,row in pairs(levels) do
@@ -399,7 +407,8 @@ local function adoptLevels()
         end
     end
     for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
-    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 3"})
+    local f=io.open(mark,"wb")
+    if f then f:write("3") f:close() else print("[KrinikOblivionGraphics] the mark of the first start cannot be written\n") end
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
@@ -497,13 +506,18 @@ local function queue()
     queued=true
     ExecuteInGameThreadAfterFrames(2,function()
         queued=false
+        local ok,err
         bind()
         -- The first construction can precede Blueprint hook registration.
         for _,row in ipairs(rows()) do
-            local ok,err=pcall(layout,row.Slider)
+            ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
-        local ok,err=pcall(ourButton)
+        -- Building the page the game applies the quality levels once more, and after them no slider that stands on the default of its table. Its row kept the number
+        -- and the engine had the one of the level, 4 and 8 for the lamps on Ultra, until the next start. So the engine gets the numbers of the rows. KUMM bug 301.
+        ok,err=pcall(follow,false)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        ok,err=pcall(ourButton)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         ok,err=pcall(titleMenu)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
