@@ -833,8 +833,8 @@
     "id": "5801",
     "name": "Bow Undraw MSPR",
     "category": "Combat and equipment",
-    "ru": "Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет.",
-    "en": "Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack.",
+    "ru": "Клавиша, которой герой убирает оружие, опускает натянутый лук. Стрела остаётся в колчане.",
+    "en": "The key that sheathes your weapon lowers a drawn bow. The arrow stays in the quiver.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5801",
     "ruOnly": false,
     "author": "Galreonis team"
