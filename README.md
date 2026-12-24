@@ -45,7 +45,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.4.5
 
-**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait at Rindir’s shop and in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less.
+**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait at Rindir’s shop and in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less. In both editions, a Russian letter in a menu no longer crashes the game.
 
 <p align="center"><img src="docs/releases/media/0.4.5/staves_en.webp" width="860" alt="The thirteen blank staves, each in the hero’s hand"></p>
 
@@ -53,7 +53,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.5.
 >
-> To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. The Full edition of 0.4.4 downloads about 388 MB, Fixed Vanilla 0.4.4 about 9 MB. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
+> To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. The Full edition of 0.4.4 downloads about 387 MB, Fixed Vanilla 0.4.4 about 8 MB. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
 [Release notes](docs/releases/0.4.5.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
 
@@ -444,7 +444,7 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.5
 
-**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в лавке Риндира и в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает.
+**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в лавке Риндира и в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает. В обеих редакциях русская буква в меню больше не приводит к вылету.
 
 <p align="center"><img src="docs/releases/media/0.4.5/staves_ru.webp" width="860" alt="Тринадцать пустых посохов, каждый в руке героя"></p>
 
@@ -452,7 +452,7 @@ Thank you, and enjoy the game!
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.5 не проверена.
 >
-> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Полной сборке 0.4.4 лаунчер скачает около 388 МБ, «Исправленной ванили» 0.4.4 около 9 МБ. Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
+> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Полной сборке 0.4.4 лаунчер скачает около 387 МБ, «Исправленной ванили» 0.4.4 около 8 МБ. Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
 [Заметки к выпуску](docs/releases/0.4.5.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
 
