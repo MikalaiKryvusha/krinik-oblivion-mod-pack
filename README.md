@@ -43,11 +43,9 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 [Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.6/docs/releases/KrinikOblivionLauncher_0.5.6_Defender.txt)
 
-## What’s new in 0.4.5
+## What’s new in 0.4.6
 
-**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait at Rindir’s shop and in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less. In both editions, a Russian letter in a menu no longer crashes the game.
-
-<p align="center"><img src="docs/releases/media/0.4.5/staves_en.webp" width="860" alt="The thirteen blank staves, each in the hero’s hand"></p>
+**The graphics settings open over the living world.** Grab a slider with the mouse, and everything else fades away, so you can watch the place around you change. Let go, and the menu comes back.
 
 > **Before you install**
 >
@@ -55,7 +53,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 >
 > To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. The Full edition of 0.4.4 downloads about 387 MB, Fixed Vanilla 0.4.4 about 8 MB. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.5.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
+[Release notes](docs/releases/0.4.6.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
 
 ## Two editions
 
@@ -97,7 +95,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 **Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, and Nirnroot glows in the dark.
 
-**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory.
+**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory. The graphics settings open over the living world: grab a slider, and everything else fades away.
 
 ## Install and play
 
@@ -150,7 +148,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
 | KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (2) | 24 Dec, 00:40 |
-| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. | 1.0.0 (11) | 22 Dec, 21:29 |
+| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change. | 1.0.0 (11) | 22 Dec, 21:29 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. | 1.0.0 (1) | 21 Dec, 18:33 |
@@ -216,7 +214,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 37 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. |
+| 37 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change. |
 | 38 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
 | 39 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 40 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
@@ -442,11 +440,9 @@ Thank you, and enjoy the game!
 
 [Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.6/docs/releases/KrinikOblivionLauncher_0.5.6_Defender.txt)
 
-## Что нового в 0.4.5
+## Что нового в 0.4.6
 
-**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в лавке Риндира и в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает. В обеих редакциях русская буква в меню больше не приводит к вылету.
-
-<p align="center"><img src="docs/releases/media/0.4.5/staves_ru.webp" width="860" alt="Тринадцать пустых посохов, каждый в руке героя"></p>
+**Настройки графики открываются поверх живого мира.** Возьмите шкалу мышью, и на экране останется только она: видно, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся.
 
 > **Перед установкой**
 >
@@ -454,7 +450,7 @@ Thank you, and enjoy the game!
 >
 > Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Полной сборке 0.4.4 лаунчер скачает около 387 МБ, «Исправленной ванили» 0.4.4 около 8 МБ. Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.5.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
+[Заметки к выпуску](docs/releases/0.4.6.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
 
 ## Два варианта сборки
 
@@ -496,7 +492,7 @@ Thank you, and enjoy the game!
 
 **Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, а корень Нирна светится в темноте.
 
-**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым.
+**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым. Настройки графики открываются поверх живого мира: возьмите шкалу, и на экране останется только она.
 
 ## Как установить
 
@@ -549,7 +545,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
 | KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (2) | 24 дек, 00:40 |
-| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. | 1.0.0 (11) | 22 дек, 21:29 |
+| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется. | 1.0.0 (11) | 22 дек, 21:29 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. | 1.0.0 (1) | 21 дек, 18:33 |
@@ -615,7 +611,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 37 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. |
+| 37 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется. |
 | 38 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
 | 39 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 40 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
