@@ -14,7 +14,7 @@ NAME = 'KrinikOblivionSlowMotion'
 def build(sdk, output, number, stamp):
     if not 0 < number <= 65535 or stamp.tzinfo is None:
         raise ValueError("A positive 16-bit build number and a timestamp with UTC offset are required")
-    for item in ('msprsdk', 'msprsdk_ue', 'msprsdk_scene', 'msprsdk_rules'):
+    for item in ('msprsdk', 'msprsdk_ue', 'msprsdk_scene', 'msprsdk_rules', 'msprsdk_save'):
         if not (sdk / (item + '.h')).is_file():
             raise FileNotFoundError(item)
     vswhere = Path('C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe')
@@ -27,7 +27,8 @@ def build(sdk, output, number, stamp):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
         work = Path(temp)
-        (work/'slow_motion.cpp').write_bytes((HERE/'slow_motion.cpp').read_bytes())
+        for name in ('slow_motion.cpp', 'speed_owner.hpp'):
+            (work/name).write_bytes((HERE/name).read_bytes())
         (work/'build_info.h').write_text(f'#define KOMP_BUILD {number}\n#define KOMP_TIME "{tag}"\n', 'ascii')
         (work/'compile.cmd').write_text(f'@call "{vc}" >nul || exit /b 1\n'
             f'cl /nologo /std:c++20 /utf-8 /EHsc /O2 /MT /LD /W4 /WX /external:I"{sdk.resolve()}" '
@@ -36,7 +37,7 @@ def build(sdk, output, number, stamp):
         body = (work / (NAME + '.dll')).read_bytes()
     target = output / (NAME + '.dll')
     target.write_bytes(body)
-    meta = dict(name=NAME,version='1.0.0',build=number,builtAt=tag,sha256=hashlib.sha256(body).hexdigest())
+    meta = dict(name=NAME,version='1.1.0',build=number,builtAt=tag,sha256=hashlib.sha256(body).hexdigest())
     (output/'version.json').write_text(json.dumps(meta,indent=2)+'\n','utf-8')
     print(target, meta)
     return meta
