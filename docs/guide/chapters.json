@@ -409,7 +409,7 @@
             "title": "Известные проблемы и планы на будущее",
             "items": [
               "В русской озвучке 358 реплик звучат на английском языке.",
-              "Мод Resource HUD MSPR должен показывать здоровье, магию и запас сил числами, но на этой версии игры его панель не включается.",
+              "Мод Resource HUD MSPR показывает здоровье, магию и запас сил числами. У части игроков его панель не включается.",
               "Мод Bow Undraw MSPR позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной для этого анимации в сборке нет."
             ]
           }
@@ -906,7 +906,7 @@
             "title": "Known issues and future plans",
             "items": [
               "With the Russian voices, 358 lines are still spoken in English.",
-              "Resource HUD MSPR is meant to show health, magicka and fatigue as numbers, but its panel stays off with this version of the game.",
+              "Resource HUD MSPR shows health, magicka and fatigue as numbers. For some players, its panel stays off.",
               "Bow Undraw MSPR lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack."
             ]
           }

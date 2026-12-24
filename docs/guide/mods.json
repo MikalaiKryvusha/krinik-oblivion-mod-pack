@@ -103,8 +103,8 @@
     "id": "5804",
     "name": "Resource HUD MSPR",
     "category": "Interface and camera",
-    "ru": "Мод показывает здоровье, магию и запас сил числами, но на этой версии игры панель не включается.",
-    "en": "Shows health, magicka and fatigue as numbers, but the panel stays off with this version of the game.",
+    "ru": "Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается.",
+    "en": "Shows health, magicka and fatigue as numbers. For some players, this panel stays off.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5804",
     "ruOnly": false,
     "author": "Galreonis team"

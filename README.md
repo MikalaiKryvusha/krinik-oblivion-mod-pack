@@ -178,7 +178,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 8 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/) | Krinik | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. |
 | 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. |
 | 10 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Shows your eight quick slots along the bottom of the screen. |
-| 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers, but the panel stays off with this version of the game. |
+| 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers. For some players, this panel stays off. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Press E to confirm your choice in most menus. |
 | 13 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Whatever you wear or hold is highlighted in purple in your inventory. |
 | 14 | OblivionUI |  | Other improvements to the game's user interface. |
@@ -580,7 +580,7 @@ Thank you, and enjoy the game!
 | 8 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/) | Krinik | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. |
 | 9 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/) | Krinik | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. |
 | 10 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Внизу экрана видны восемь ячеек быстрого доступа. |
-| 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Мод показывает здоровье, магию и запас сил числами, но на этой версии игры панель не включается. |
+| 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Выбор в большинстве меню подтверждает клавиша E. |
 | 13 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Надетые вещи и оружие в руках выделены в инвентаре фиолетовым. |
 | 14 | OblivionUI |  | Прочие улучшения интерфейса игры. |
