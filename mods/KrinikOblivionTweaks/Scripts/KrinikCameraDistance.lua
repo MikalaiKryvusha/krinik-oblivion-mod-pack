@@ -98,19 +98,20 @@ local function apply(controller, seconds)
     manager:SetCurrentCameraSetting(state.CameraSettings)
 end
 
-local revision = 0
+-- One timer of the game thread, every notch sets it back. The timers of the other thread of UE4SS damage the memory of Lua,
+-- KUMM bug 281. So the frame that writes these few bytes waits for the disk, once after a turn: its time is logged.
+local resting
+local function store()
+    local t = os.clock()
+    local f = io.open(FILE, "wb")
+    if f then f:write(("%.0f"):format(distance)) f:close() end
+    log(("distance %.0f%s, %d calls, %.0f ms, worst %.0f ms, file %.0f ms"):format(distance, f and "" or " not stored",
+        cost.n, cost.sum, cost.worst, (os.clock() - t) * 1000))
+    cost.n, cost.sum, cost.worst = 0, 0, 0
+end
 local function storeAfterRest()
-    revision = revision + 1
-    local mine = revision
-    -- ExecuteWithDelay runs outside the game thread, so no frame waits for the disk.
-    ExecuteWithDelay(REST_MS, function()
-        if mine ~= revision then return end
-        local f = io.open(FILE, "wb")
-        if f then f:write(("%.0f"):format(distance)) f:close() end
-        log(("distance %.0f%s, %d calls, %.0f ms, worst %.0f ms"):format(distance, f and "" or " not stored",
-            cost.n, cost.sum, cost.worst))
-        cost.n, cost.sum, cost.worst = 0, 0, 0
-    end)
+    resting = resting or MakeActionHandle()
+    RetriggerableExecuteInGameThreadWithDelay(resting, REST_MS, store)
 end
 
 -- A notch forward is positive and brings the camera closer.
@@ -180,5 +181,5 @@ local function adopt()
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", adopt)
 adopt()
-log(("build 3, distance %.0f"):format(distance))
+log(("build 4, distance %.0f"):format(distance))
 return true
