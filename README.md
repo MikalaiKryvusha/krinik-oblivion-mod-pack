@@ -416,8 +416,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.4.5](https://img.shields.io/badge/Версия_сборки-0.4.5-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 18 + 133](https://img.shields.io/badge/Русский_текст_и_озвучка-18_%2B_133-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 17 + 125](https://img.shields.io/badge/Английский_текст_и_озвучка-17_%2B_125-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 18 + 138](https://img.shields.io/badge/Русский_текст_и_озвучка-18_%2B_138-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 17 + 130](https://img.shields.io/badge/Английский_текст_и_озвучка-17_%2B_130-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
