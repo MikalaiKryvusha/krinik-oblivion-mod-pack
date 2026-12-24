@@ -417,6 +417,13 @@ local function titleRow(m,number)
 end
 events[page..":NavigateToPage"]=function(m,number) sow() menu.drop() titleRow(m,number) end
 
+-- The hint of the key is 40 wide and its place 32: with the light the button got narrower and its word jumped, KUMM bug 297. Our row gives it 40 from the start.
+local function ourButton()
+    for _,row in ipairs(FindAllOf(button) or {}) do
+        if row:IsValid() and row:GetParent():IsValid() and opens(row) then row.HintKey:GetParent():GetChildAt(0):SetSize({X=40,Y=32}) end
+    end
+end
+
 local installed={}
 local function bind()
     for name,callback in pairs(events) do
@@ -439,7 +446,9 @@ local function queue()
             local ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
-        local ok,err=pcall(titleMenu)
+        local ok,err=pcall(ourButton)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        ok,err=pcall(titleMenu)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end

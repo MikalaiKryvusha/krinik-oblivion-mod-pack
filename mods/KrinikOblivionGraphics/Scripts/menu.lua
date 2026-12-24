@@ -9,13 +9,15 @@
 local Menu = {
     fade = 0.6,       -- seconds the menu needs to give way to the row in use, and to come back
     turn = 0.3,       -- seconds the page needs to go before the menu comes, and the other way round
-    hold = 3000,      -- milliseconds the menu stays away after the last step
+    hold = 5000,      -- milliseconds the menu stays away after the last step, [OWNER] 24 December 2026 14:04 Minsk
     scale = 0.74,     -- the size of the list, 1 = the page of the game
     width = 850,      -- the width of the list before the scale, the page of the game has 935
     left = 23, top = 58, bottom = 1000, -- its place on a screen 1080 high
     lit = 0.82,       -- how dense the light plate of the row in use is. The other rows have no plate
     veil = 0.82,      -- how dark the left edge of the screen is, for the words without a plate
     reach = 850,      -- how far the dark edge reaches into the screen
+    -- What the row in use does, the panel of the page, at the bottom beside the list, [OWNER] 24 December 2026 14:04 Minsk.
+    about = {left = 665, bottom = 30, width = 580, height = 265, scale = 0.8, veil = 0.7, reach = 360},
     log = function(s) print("[KrinikOblivionGraphics] " .. s .. "\n") end,
 }
 local COLLAPSED, HIDDEN, NO_MOUSE, SEEN = 1, 2, 3, 4 -- ESlateVisibility: Collapsed, Hidden, HitTestInvisible, SelfHitTestInvisible
@@ -110,15 +112,22 @@ local function veil(s)
     if not valid(ground) or not valid(soft) then return end
     for n = 0, ground:GetChildrenCount() - 1 do set(s, ground:GetChildAt(n), "Visibility", COLLAPSED) end
     set(s, ground, "Visibility", NO_MOUSE)
-    local picture = StaticConstructObject(StaticFindObject("/Script/UMG.Image"), s.menu.WidgetTree)
-    put(s, function() if valid(picture) then picture:RemoveFromParent() end end, function()
-        picture:SetBrushFromTexture(soft, false)
-        picture:SetColorAndOpacity({R = 0, G = 0, B = 0, A = Menu.veil})
-        local slot = ground:AddChildToCanvas(picture)
-        slot:SetOffsets({Left = Menu.reach / 2 - 1200, Top = 540 - Menu.reach / 2, Right = 2400, Bottom = Menu.reach})
-        picture:SetRenderTransformAngle(90)
-    end)
-    s.veil = picture
+    local function shade(density, offsets, angle, anchors)
+        local picture = StaticConstructObject(StaticFindObject("/Script/UMG.Image"), s.menu.WidgetTree)
+        put(s, function() if valid(picture) then picture:RemoveFromParent() end end, function()
+            picture:SetBrushFromTexture(soft, false)
+            picture:SetColorAndOpacity({R = 0, G = 0, B = 0, A = density})
+            local slot = ground:AddChildToCanvas(picture)
+            if anchors then slot:SetAnchors(anchors) end
+            slot:SetOffsets(offsets)
+            picture:SetRenderTransformAngle(angle)
+        end)
+        s.veils[#s.veils + 1] = picture
+    end
+    s.veils = {}
+    shade(Menu.veil, {Left = Menu.reach / 2 - 1200, Top = 540 - Menu.reach / 2, Right = 2400, Bottom = Menu.reach}, 90)
+    -- And one along the lower edge, for the words about the row.
+    shade(Menu.about.veil, {Left = 0, Top = -Menu.about.reach, Right = 0, Bottom = Menu.about.reach}, 0, {Minimum = {X = 0, Y = 1}, Maximum = {X = 1, Y = 1}})
 end
 
 -- The list of the page becomes the menu. Nobody sees this moment, the page has faded away.
@@ -127,12 +136,17 @@ local function layout(s)
     -- The left half of the page and the box with the list have no names of their own, the title stands in them.
     local box = menu.PageTitle:GetParent():GetParent():GetParent()
     local half = box:GetParent()
-    for _, w in ipairs({menu.Header, menu.DetailsSwitcher, menu.version, menu.SSDWarning, menu.PageIcon, page.modern_header, page.modern_footer}) do
+    for _, w in ipairs({menu.Header, menu.version, menu.SSDWarning, menu.PageIcon, page.modern_header, page.modern_footer}) do
         set(s, w, "Visibility", COLLAPSED)
     end
     place(s, half, {Left = Menu.left, Top = Menu.top, Right = Menu.width, Bottom = (Menu.bottom - Menu.top) / Menu.scale},
         {Minimum = {X = 0, Y = 0}, Maximum = {X = 0, Y = 0}}, {X = 0, Y = 0})
     transform(s, half, {Translation = {X = 0, Y = 0}, Scale = {X = Menu.scale, Y = Menu.scale}, Shear = {X = 0, Y = 0}, Angle = 0}, {X = 0, Y = 0})
+    -- The right half of the page, a box with the panel in it. The game fills it with the words about the row that has the light.
+    local a = Menu.about
+    s.about = menu.DetailsSwitcher:GetParent():GetParent()
+    place(s, s.about, {Left = a.left, Top = -a.bottom, Right = a.width / a.scale, Bottom = a.height / a.scale}, {Minimum = {X = 0, Y = 1}, Maximum = {X = 0, Y = 1}}, {X = 0, Y = 1})
+    transform(s, s.about, {Translation = {X = 0, Y = 0}, Scale = {X = a.scale, Y = a.scale}, Shear = {X = 0, Y = 0}, Angle = 0}, {X = 0, Y = 1})
     local wide = box.WidthOverride
     put(s, function() if valid(box) then box:SetWidthOverride(wide) end end, function() box:SetWidthOverride(Menu.width) end)
     -- The keys of the menu stand below the list. The footer of the page itself has no work in the window of the player.
@@ -185,7 +199,8 @@ local function collect(s)
     end
     add(s.menu.PageTitle)
     add(s.menu.Footer)
-    add(s.veil)
+    add(s.about)
+    for _, picture in ipairs(s.veils) do add(picture) end
     for _, row in ipairs(rows(s)) do add(row) end
     found.bar = s.list.ScrollBarVisibility
     return found
