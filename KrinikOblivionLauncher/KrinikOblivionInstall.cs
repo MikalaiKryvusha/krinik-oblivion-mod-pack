@@ -135,6 +135,7 @@ static class Komp
     public const string Bootstrap = "OblivionRemastered.exe";
     public const string Data = "OblivionRemastered/Content/Dev/ObvData/Data";
     public const string Journal = ".komp/installation.json";
+    public const string JournalCopy = ".komp/installation.copy.json";
     public const string Originals = ".komp/originals/";
     public const string Work = ".komp/transaction";
     public const string Pending = Work + "/undo.json";
@@ -511,10 +512,29 @@ sealed class KompPlanner
         return null;
     }
 
+    // The receipt has a copy beside it, written after every installation and gone before a removal ends. So a copy without a receipt, or beside one that
+    // cannot be read, means that the receipt was damaged. What the copy says is compared with the files like every receipt.
     public static KompInstalled ReadJournal(string root)
     {
-        var journal = Komp.At(root, Komp.Journal);
-        return File.Exists(journal) ? Komp.ReadInstalled(File.ReadAllText(journal, Encoding.UTF8)) : null;
+        string journal = Komp.At(root, Komp.Journal), copy = Komp.At(root, Komp.JournalCopy);
+        try { if (File.Exists(journal)) return Komp.ReadInstalled(File.ReadAllText(journal, Encoding.UTF8)); }
+        catch (Exception ex) when (File.Exists(copy) && (ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException))
+        { MetalWindow.Log("The receipt of the installation is damaged, its copy is read: " + ex.Message); }
+        return File.Exists(copy) ? Komp.ReadInstalled(File.ReadAllText(copy, Encoding.UTF8)) : null;
+    }
+
+    internal static void CopyJournal(string root, string work, string text)
+    {
+        var copy = Komp.At(root, Komp.JournalCopy);
+        try
+        {
+            var temporary = Path.Combine(work, "copy.json");
+            File.WriteAllText(temporary, text, new UTF8Encoding(false));
+            if (File.Exists(copy)) File.Delete(copy);
+            File.Move(temporary, copy);
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        { MetalWindow.Log("The copy of the receipt was not written: " + ex.Message); }   // the installation itself is whole
     }
 
     // startup — при показе окна: хеш исполняемого файла игры и файлов журнала не читается, если размер и время записи совпадают с записанными.
@@ -932,10 +952,12 @@ sealed class KompInstall
                     RequireHash(destination, change.After);
                     progress?.Invoke(Math.Min(total, plan.Operations.Length + (index + 1) * plan.Operations.Length / Math.Max(1, changes.Count)), total);
                 }
+                if (next == null) File.Delete(Komp.At(root, Komp.JournalCopy)); // a copy without a receipt would say that the pack still stands
                 var verified = planner.Examine(root, true, false, kept);
                 if (verified.Status != (next == null ? "ready" : "installed") || !Komp.Matches(verified.Fingerprint, game.Fingerprint))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
                 File.Move(Komp.At(root, Komp.Pending), Path.Combine(work, "done.json"));
+                if (next != null) KompPlanner.CopyJournal(root, work, Komp.WriteInstalled(next));
                 RemoveEmptyFolders(root, changes);
                 progress?.Invoke(total, total);
                 return verified;
@@ -952,13 +974,19 @@ sealed class KompInstall
         }
     }
 
-    // The player's version of a file, once by its digest. A retry finds the copy of the first attempt. Never overwrite a backup.
+    // The player's version of a file, once by its digest. A retry finds the copy of the first attempt. A copy the player has changed since is his: never
+    // overwrite it, the next one stands beside it with a number.
     static void KeepCopy(string root, string work, KompOperation op)
     {
-        var copy = RepairAudit.BackupPath(root, op.Path, op.Seen);
-        if (File.Exists(copy)) { RequireHash(copy, op.Seen); return; }
-        // A failed copy stays in the transaction workspace.
+        string first = RepairAudit.BackupPath(root, op.Path, op.Seen), copy = first;
+        for (int number = 2; File.Exists(copy); number++)
+        {
+            if (Komp.Matches(Komp.TryHash(copy), op.Seen)) return;
+            copy = first + "." + number;
+        }
+        // A failed copy stays in the transaction workspace, the next attempt writes it anew.
         var temporary = Path.Combine(work, "repair.tmp");
+        File.Delete(temporary);
         CopyVerified(Komp.At(root, op.Path), temporary, op.Seen);
         Directory.CreateDirectory(Path.GetDirectoryName(copy));
         File.Move(temporary, copy);
@@ -1068,7 +1096,7 @@ sealed class KompInstall
             c.Before != null && !Komp.IsDigest(c.Before) || c.After != null && !Komp.IsDigest(c.After)))
             throw new InvalidDataException(Ui.T("i.undo.bad"));
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var restore = new List<(string Destination, string Previous, string Before, string After)>();
+        var restore = new List<(string Path, string Destination, string Previous, string Before, string After, string Placed)>();
         for (int index = 0; index < changes.Length; index++)
         {
             var change = changes[index];
@@ -1090,9 +1118,10 @@ sealed class KompInstall
             if (!Directory.Exists(destination) && Komp.Matches(Komp.TryHash(destination), change.Before)) continue;
             if (change.Before != null) RequireHash(previous, change.Before);
             // Stopped between the two renames: the old file waits under its number and the place is empty.
-            string placed = change.Before != null && !File.Exists(destination) ? null : change.After;
-            RequireHash(destination, placed);
-            restore.Add((destination, change.Before == null ? null : previous, change.Before, placed));
+            string placed = Komp.TryHash(destination);
+            // Somebody else has changed a file after it was placed. One file must not close the way back for all: it goes into repair-backups.
+            if (Directory.Exists(destination)) RequireHash(destination, change.After);
+            restore.Add((change.Path, destination, change.Before == null ? null : previous, change.Before, change.After, placed));
         }
         for (int index = restore.Count - 1; index >= 0; index--)
         {
@@ -1100,8 +1129,16 @@ sealed class KompInstall
             // The previous file is already on this volume. A retry recognises restored
             // destinations by their before hash, even if the backup was consumed.
             if (change.Before != null) RequireHash(change.Previous, change.Before);
-            RequireHash(change.Destination, change.After);
-            if (change.After != null) Delta.Erase(change.Destination);
+            RequireHash(change.Destination, change.Placed);
+            if (change.Placed != null)
+            {
+                if (!Komp.Matches(change.Placed, change.After))
+                {
+                    MetalWindow.Log("The way back: " + change.Path + " was changed after it was placed, a copy goes into " + RepairAudit.BackupDir);
+                    KeepCopy(root, work, new KompOperation { Path = change.Path, Seen = change.Placed });
+                }
+                Delta.Erase(change.Destination);
+            }
             if (change.Before != null) Delta.MoveFile(change.Previous, change.Destination);
             RequireHash(change.Destination, change.Before);
         }
