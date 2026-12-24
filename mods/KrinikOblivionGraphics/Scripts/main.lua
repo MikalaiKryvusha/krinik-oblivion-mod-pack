@@ -3,7 +3,12 @@ local slider = "WBP_Modern_Settings_Slider_C"
 local asset = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/SliderWidget/WBP_Modern_Settings_Slider." .. slider
 local limit = "Altar.GraphicsOptions.FrameRateLimit"
 local minCap = 30
-local view = require("view")
+local menu = require("menu")
+local actions = "/Game/Dev/Input/UserInterface/InputActions/"
+menu.inputs = {
+    Generic_Back=actions.."Generic/IA_UI_Generic_Back.IA_UI_Generic_Back",
+    SettingMenu_Reset=actions.."Specific/SettingMenu/IA_UI_Specific_SettingMenu_Reset.IA_UI_Specific_SettingMenu_Reset",
+}
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
 local settings = {
@@ -93,8 +98,8 @@ local function label(s, n, name)
     end
 end
 -- The grass is sown anew at every change of its density or its distance: one frame of a quarter to three quarters of a second, and 0.4 GB until the engine tidies up.
--- Measured in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, V18. So while the hand moves only the row shows the new number,
--- and the world gets it when the hand has rested for a moment or lets go.
+-- Measured in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, V18. So in the transparent menu only the row shows the new number
+-- while the hand moves, and the world gets it when the hand has rested for a moment or lets go. The page of graphics works as before, its world stands.
 local sown={["grass.DensityScale"]=true,["grass.CullDistanceScale"]=true}
 local REST=200          -- milliseconds
 local waiting           -- the number the world does not have yet: row, slider, value, name
@@ -122,18 +127,14 @@ local function rested()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 -- A row that already holds the number leaves the engine alone, so the call of the game goes on with the number the row has.
--- A row of an earlier visit has no parent and may hand on the zero of its lost record, the lower end of the track. It is never kept back and gets the
--- number of the engine: kept back, «Сбросить всё» ended at 0.20 once, run r9b.
+-- A row of an earlier visit has no parent and may hand on the zero of its lost record, the lower end of the track. It is never kept back: kept back,
+-- «Сбросить всё» ended at 0.20 once, run r9b.
 local function keep(w,v)
-    if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    if not menu.active() or w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
     local bounds,name=spec(w.Slider)
-    if not bounds then return end
+    if not bounds or not sown[name] then return end
     local parent=w:GetParent()
-    if not parent or not parent:IsValid() then
-        if name~=limit then v:set(StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):GetConsoleVariableFloatValue(name)) end
-        return
-    end
-    if not sown[name] then return end
+    if not parent or not parent:IsValid() then return end
     local now,n=w:GetCurrentWidgetValue(),v:get()
     if waiting and not wanted(w.Slider) then sow() end
     if waiting and math.abs(waiting.value-n)<0.001 then v:set(now) return end
@@ -218,9 +219,7 @@ local function levelChanged(w,v)
     followSoon(math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5)
 end
 -- The game resets the row and the engine by itself. A number that still waits for the hand is dropped, and the row shows its own again.
--- While the menu is away the page is locked and the game resets nothing: the number of the hand is a step like any other.
 local function reset()
-    if view.away() then return sow() end
     local w=waiting
     waiting=nil
     if w and w.row:IsValid() then
@@ -295,12 +294,18 @@ end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
+-- Our button is the one without a command of the game. Its press comes through the same door as every number.
+local button = "WBP_Modern_Settings_ButtonWidget_C"
+local function opens(w)
+    return w:GetClass():GetFName():ToString()==button and #w:GetSettingRow().ButtonProperties.Commands==0
+end
 RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v)
     if passing then return end
+    if opens(w) then return menu.open(w) end
     applyCap(w,v)
     levelChanged(w,v)
     keep(w,v)
-    view.step(w)
+    menu.step(w)
 end),guarded(show))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
 
@@ -346,39 +351,35 @@ local function adopt()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 
--- The transparent view: the handle is taken and let go, another row gets the light, a key of the window, the page changes or closes.
+-- The transparent menu: the handle is taken and let go, another row gets the light, Escape, R, the page changes or closes.
 local page = "/Game/UI/Modern/MenuLayer/Settings/WBP_Modern_SettingsMenu.WBP_Modern_SettingsMenu_C"
 local kinds = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/"
 local captured = ":BndEvt__WBP_Modern_%s_Slider_K2Node_ComponentBoundEvent_%s__DelegateSignature"
 local events = {
     [asset..":SyncEditableText"]=syncLabel,
     [asset..":SetSliderProperties"]=layout,
-    [asset..captured:format("Settings_Slider","3_OnMouseCaptureBeginEvent")]=view.grab,
-    [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=function() sow() view.release() end,
-    [page..":NavigateToPage"]=function(menu,number) sow() view.page(menu,number:get()) end,
-    [page..":BP_OnDeactivated"]=function() waiting=nil view.close() end,
+    [asset..captured:format("Settings_Slider","3_OnMouseCaptureBeginEvent")]=menu.grab,
+    [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=function() sow() menu.release() end,
+    [page..":ProcessBackAction"]=function() sow() menu.escape() end,
+    [page..":TryResetCurrent"]=reset,
+    [page..":TryResetAll"]=reset,
+    [page..":NavigateToPage"]=function() sow() menu.drop() end,
+    [page..":BP_OnDeactivated"]=function() waiting=nil menu.drop() end,
 }
-local window = "/Game/UI/Legacy/GameMenuLayer/WBP_ModernMenu_Player.WBP_ModernMenu_Player_C:InpActEvt_IA_UI_Specific_"
-local pressed = "_K2Node_EnhancedInputActionEvent_"
-for _,key in ipairs({"Common_NextMenu"..pressed.."1","Common_PreviousMenu"..pressed.."0","PlayerMenu_CloseMenu"..pressed.."2"}) do
-    events[window..key]=view.key
-end
-for _,key in ipairs({"Common_NextTab"..pressed.."0","Common_PreviousTab"..pressed.."1","SettingMenu_Apply"..pressed.."6"}) do
-    events[page..":InpActEvt_IA_UI_Specific_"..key]=function() sow() view.key() end
-end
-for _,key in ipairs({"SettingMenu_Reset"..pressed.."7","SettingMenu_ResetAll"..pressed.."2","SettingMenu_ResetAll"..pressed.."3",
-    "SettingMenu_ResetAll"..pressed.."4"}) do
-    events[page..":InpActEvt_IA_UI_Specific_"..key]=function() reset() view.key() end
-end
 for _,kind in ipairs({"Slider","Steps","Presets"}) do
     local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
     local name="WBP_Modern_Settings_"..kind.."Widget"
-    events[kinds..folder.."/"..name.."."..name.."_C:OnFocus"]=view.focus
+    events[kinds..folder.."/"..name.."."..name.."_C:OnFocus"]=menu.focus
 end
--- The hooks come with the first page of a start, after its events. So the page that is open now is asked once.
-local function openPage()
-    for _,menu in ipairs(FindAllOf("WBP_Modern_SettingsMenu_C") or {}) do
-        if menu:IsValid() then view.look(menu) end
+-- The title menu has the same page and no world behind it, so our button is not there.
+local function titleMenu()
+    local title=false
+    for _,m in ipairs(FindAllOf("WBP_Modern_SettingsMenu_C") or {}) do
+        if m:IsValid() and m:IsActivated() and not m.IsInPlayerMenu then title=true end
+    end
+    if not title then return end
+    for _,row in ipairs(FindAllOf(button) or {}) do
+        if row:IsValid() and row:GetParent():IsValid() and opens(row) then row:SetVisibility(1) end
     end
 end
 
@@ -404,7 +405,7 @@ local function queue()
             local ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
-        local ok,err=pcall(openPage)
+        local ok,err=pcall(titleMenu)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end
