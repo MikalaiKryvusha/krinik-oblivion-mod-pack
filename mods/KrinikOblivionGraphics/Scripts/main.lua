@@ -194,10 +194,7 @@ local function follow(chosen)
 end
 -- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
 local pending
-local function levelChanged(w,v)
-    local class=w:GetClass():GetFName():ToString()
-    if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
-    local other=math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5
+local function followSoon(other)
     if pending~=nil then pending=pending or other return end
     pending=other
     ExecuteInGameThreadAfterFrames(2,function()
@@ -206,6 +203,23 @@ local function levelChanged(w,v)
         local ok,err=pcall(follow,chosen)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
+end
+local function levelChanged(w,v)
+    local class=w:GetClass():GetFName():ToString()
+    if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
+    followSoon(math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5)
+end
+-- Reset puts the number of the row back and can leave the engine at the one the hand has chosen, seen in run r9b with pack 0.4.5 as well. So the engine
+-- takes the numbers of the rows afterwards. A number that still waits for the hand is dropped, and the row shows its own again.
+local function reset()
+    local w=waiting
+    waiting=nil
+    if w and w.row:IsValid() then
+        local x=w.row:GetCurrentWidgetValue()
+        w.slider:SetValue(x)
+        label(w.slider,x,w.name)
+    end
+    followSoon(false)
 end
 local function syncLabel(s)
     local bounds,name=spec(s)
@@ -346,7 +360,7 @@ for _,key in ipairs({"Common_NextTab"..pressed.."0","Common_PreviousTab"..presse
 end
 for _,key in ipairs({"SettingMenu_Reset"..pressed.."7","SettingMenu_ResetAll"..pressed.."2","SettingMenu_ResetAll"..pressed.."3",
     "SettingMenu_ResetAll"..pressed.."4"}) do
-    events[page..":InpActEvt_IA_UI_Specific_"..key]=function() waiting=nil view.key() end
+    events[page..":InpActEvt_IA_UI_Specific_"..key]=function() reset() view.key() end
 end
 for _,kind in ipairs({"Slider","Steps","Presets"}) do
     local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
