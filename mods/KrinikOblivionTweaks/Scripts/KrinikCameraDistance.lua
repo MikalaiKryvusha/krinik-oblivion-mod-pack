@@ -10,9 +10,11 @@
 -- switches its views inside it unless the view is locked. The middle button and the right stick arrive as
 -- TogglePOVInput_Released. A state copies its lengths from its parameter
 -- object when it is entered. The arm itself cannot be written, the game sets it again every frame.
+-- Read in the game file on 24 December 2026: the wheel changes the view and nothing else, no held thing and no
+-- telekinesis (0x488a9c0). On a horse neither the wheel nor the button leads into the first person.
 --
 -- Work: one notch walks the states of the local camera once. Nothing runs between notches.
--- [NOT-TESTED] in the game. Without it: KUMM testcases/tools/komp_camera_distance.lua, 12 cases.
+-- [NOT-TESTED] in the game. Without it: KUMM testcases/tools/komp_camera_distance.lua, 16 cases.
 local MIN, MAX = 100, 1000      -- units behind the hero; the game's far view is 310
 local FACTOR = 1.15             -- one notch changes the distance by 15 %, so near and far feel alike
 local MOVE_S = 0.3              -- how long the camera travels after a notch
@@ -119,11 +121,14 @@ local function turn(controller, notches)
         if notches < 0 then controller:SwitchPOV(FAR, true) end
         return
     end
-    if notches > 0 and distance <= MIN then
-        controller:SwitchPOV(FIRST, true)
+    -- A notch starts from what the player sees. A rider is shown farther away than a near distance kept from the road.
+    local nearest = controller:IsHorseRiding() and RIDING_MIN or MIN
+    local now = math.max(distance, nearest)
+    if notches > 0 and now <= nearest then
+        if nearest == MIN then controller:SwitchPOV(FIRST, true) end
         return
     end
-    local wanted = math.min(MAX, math.max(MIN, distance / FACTOR ^ notches))
+    local wanted = math.min(MAX, math.max(nearest, now / FACTOR ^ notches))
     if wanted == distance then return end
     distance = wanted
     apply(controller, MOVE_S)
@@ -131,9 +136,10 @@ local function turn(controller, notches)
 end
 
 -- The game's button goes from first person to the near view, to the far view and back. Both views behind the hero have
--- one distance here, so one press of three would show nothing.
+-- one distance here, so one press of three would show nothing. A rider has no first person, his press stays without an answer.
 local function toggle(controller)
-    if controller.POV <= FAR then controller:SwitchPOV(controller.POV == FIRST and FAR or FIRST, true) end
+    if controller.POV > FAR or controller:IsHorseRiding() then return end
+    controller:SwitchPOV(controller.POV == FIRST and FAR or FIRST, true)
 end
 
 -- The view stays locked only while the game handles this one input. A lock of the game's own, in a
@@ -174,5 +180,5 @@ local function adopt()
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", adopt)
 adopt()
-log(("build 2, distance %.0f"):format(distance))
+log(("build 3, distance %.0f"):format(distance))
 return true
