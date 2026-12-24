@@ -263,7 +263,9 @@ static class Games
         Array.TrueForAll(receipt.Files, f => f != null && !string.IsNullOrEmpty(f.Path) && Komp.IsDigest(f.Sha256));
 
     // A previous receipt can still be present during a partially committed switch.
-    internal static string PlayEntry(string root)
+    internal static string PlayEntry(string root) => PlayStart(root)?.FileName;
+
+    internal static ProcessStartInfo PlayStart(string root)
     {
         if (File.Exists(Path.Combine(root, Komp.Pending))) return null;
         var receipt = InstalledJournal(root);
@@ -283,7 +285,11 @@ static class Games
             Komp.CheckArtifactPath(entry);
         }
         string exe = Komp.At(root, entry);
-        return File.Exists(exe) ? exe : null;
+        return File.Exists(exe) ? new ProcessStartInfo(exe)
+        {
+            WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true,
+            Arguments = string.Join(" ", receipt.Launch?.Arguments ?? new string[0])
+        } : null;
     }
 
     static KompInstalled InstalledJournal(string dir)

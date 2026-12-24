@@ -1,5 +1,5 @@
 // Plan 150. Declarative, one-time changes in the verified installation manifest.
-// Only this known SDK file and supported Boolean keys may be edited. No caller-supplied path.
+// Keep the legacy Quickbar policy separate from the pack-defined INI contract.
 using System;
 using System.IO;
 using System.Linq;
@@ -9,10 +9,18 @@ using System.Text.RegularExpressions;
 
 sealed class SettingsEdit
 {
+    internal const string LegacyVisible = "quickbar.keep-visible.1";
     internal const string Target = "OblivionRemastered/Binaries/Win64/MSPR/config/mspr.quickbar.ini";
     internal const string Plugin = "OblivionRemastered/Binaries/Win64/MSPR/mods/MSPRQuickbar.dll";
     internal string Id, Key;
-    internal int Value;
+    internal string Value, FileName = Target, Section = "values", Edition = "full";
+    internal bool DefaultOnly;
+    internal bool Legacy => FileName == Target;
+    // The launcher can change scalar settings under mod directories only.
+    static bool Name(string s) => s != null && Regex.IsMatch(s, @"\A[A-Za-z0-9_][A-Za-z0-9_ .:-]{0,95}\z") && !s.EndsWith(" ");
+    static bool Scalar(string s) => s != null && Regex.IsMatch(s, @"\A[A-Za-z0-9_+.,-]{1,128}\z");
+    static bool Allowed(string path) => path != null && !Komp.Matches(path, Target) &&
+        Regex.IsMatch(path, @"\AOblivionRemastered/Binaries/Win64/(?:MSPR/config/|OBSE/Plugins/|ue4ss/Mods/[A-Za-z0-9_-]+/)[A-Za-z0-9_][A-Za-z0-9_.-]{0,95}\.ini\z");
 
     static InvalidDataException Bad() => new InvalidDataException(Ui.T("i.settings.invalid"));
     static bool ValidId(string id) => id != null && Regex.IsMatch(id, @"\A[a-z0-9][a-z0-9.-]{0,95}\z");
@@ -23,18 +31,34 @@ sealed class SettingsEdit
         if (!(raw is object[] entries)) throw Bad();
         var result = new List<SettingsEdit>();
         var ids = new HashSet<string>();
+        var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (entries.Length > 256) throw Bad();
         foreach (var item in entries)
         {
-            if (!(item is Dictionary<string, object> d) || d.Count != 6 ||
-                KompJson.Str(d, "operation") != "setBooleanOnce" ||
-                KompJson.Str(d, "edition") != "full" ||
-                KompJson.Str(d, "config") != "mspr.quickbar" ||
-                !d.TryGetValue("value", out var v) || !(v is int value) || (value != 0 && value != 1))
-                throw Bad();
-            var id = KompJson.Str(d, "id");
-            var key = KompJson.Str(d, "key");
-            if (!ValidId(id) || !ids.Add(id) || (key != "bHideSheathed" && key != "bNumbers")) throw Bad();
-            result.Add(new SettingsEdit { Id = id, Key = key, Value = value });
+            if (!(item is Dictionary<string, object> d)) throw Bad();
+            var edit = new SettingsEdit { Id = KompJson.Str(d, "id"), Key = KompJson.Str(d, "key"), Edition = KompJson.Str(d, "edition") };
+            string action = KompJson.Str(d, "operation");
+            if (!ValidId(edit.Id) || !ids.Add(edit.Id)) throw Bad();
+            if (action == "setBooleanOnce")
+            {
+                if (d.Count != 6 || edit.Edition != "full" || KompJson.Str(d, "config") != "mspr.quickbar" ||
+                    !d.TryGetValue("value", out var v) || !(v is int value) || (value != 0 && value != 1) ||
+                    (edit.Key != "bHideSheathed" && edit.Key != "bNumbers")) throw Bad();
+                edit.Value = value == 1 ? "1" : "0";
+            }
+            else
+            {
+                edit.FileName = KompJson.Str(d, "config");
+                edit.Section = KompJson.Str(d, "section");
+                edit.Value = KompJson.Str(d, "value");
+                edit.DefaultOnly = action == "defaultIni";
+                if (d.Count != 7 || (!edit.DefaultOnly && action != "setIniOnce") ||
+                    (edit.Edition != "full" && edit.Edition != "fixed") || !Allowed(edit.FileName) ||
+                    !Name(edit.Section) || !Name(edit.Key) || !Scalar(edit.Value)) throw Bad();
+                Komp.CheckArtifactPath(edit.FileName);
+            }
+            if (!targets.Add(string.Join("/", edit.Edition, edit.FileName, edit.Section, edit.Key))) throw Bad();
+            result.Add(edit);
         }
         return result.ToArray();
     }
@@ -50,7 +74,11 @@ sealed class SettingsEdit
 
     // Retain original byte order mark, whitespace, comments, unknown keys and line endings.
     // Malformed or ambiguous input aborts the transaction instead of rewriting a player's file.
-    internal byte[] Apply(byte[] original, bool preserveExisting = false)
+    internal byte[] Apply(byte[] original, bool preserveExisting = false) =>
+        ApplyGroup(original, new[] { this }, preserveExisting);
+
+    // One scan per file, including the 256-edit boundary. Keep line endings, spacing and inline comments.
+    internal static byte[] ApplyGroup(byte[] original, IEnumerable<SettingsEdit> group, bool preserveQuickbar)
     {
         var utf8 = new UTF8Encoding(false, true);
         string text = utf8.GetString(original);
@@ -58,48 +86,61 @@ sealed class SettingsEdit
         string bom = text.StartsWith("\uFEFF", StringComparison.Ordinal) ? "\uFEFF" : "";
         text = text.Substring(bom.Length);
         string nl = text.Contains("\r\n") || !text.Contains("\n") ? "\r\n" : "\n";
-        if (text.Length == 0) text = "[msprsdk]" + nl + "Schema=1" + nl + "[values]" + nl;
-        var lines = Regex.Split(text, @"(?<=\n)").ToList();
-        bool inside = false, found = false;
-        int section = -1;
-        var keyLine = new Regex(@"^(\s*" + Regex.Escape(Key) + @"\s*=\s*)([01])(\s*(?:[;#].*)?)$",
-                                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        for (int i = 0; i < lines.Count; ++i)
+        if (group.First().Legacy && text.Length == 0) text = "[msprsdk]" + nl + "Schema=1" + nl + "[values]" + nl;
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var sections = group.GroupBy(e => e.Section, comparer).ToDictionary(g => g.Key, g => g.ToDictionary(e => e.Key, comparer), comparer);
+        var headers = new Dictionary<string, int>(comparer);
+        var found = new HashSet<SettingsEdit>();
+        Dictionary<string, SettingsEdit> active = null;
+        var lines = text.Split('\n');
+        for (int i = 0; i < lines.Length; i++)
         {
-            var trimmed = lines[i].Trim();
+            string line = lines[i], trimmed = line.Trim();
             if (trimmed.Length == 0 || trimmed.StartsWith(";") || trimmed.StartsWith("#")) continue;
             if (trimmed.StartsWith("["))
             {
                 if (!trimmed.EndsWith("]")) throw Bad();
-                inside = trimmed.Equals("[values]", StringComparison.OrdinalIgnoreCase);
-                if (inside)
+                var section = trimmed.Substring(1, trimmed.Length - 2).Trim();
+                if (sections.TryGetValue(section, out active))
                 {
-                    if (section >= 0) throw Bad();
-                    section = i;
+                    if (headers.ContainsKey(section)) throw Bad();
+                    headers.Add(section, i);
                 }
                 continue;
             }
-            int eq = trimmed.IndexOf('=');
+            int eq = line.IndexOf('=');
             if (eq < 1) throw Bad();
-            if (!inside || !trimmed.Substring(0, eq).Trim().Equals(Key, StringComparison.OrdinalIgnoreCase)) continue;
-            var match = keyLine.Match(lines[i]);
-            if (found || !match.Success) throw Bad();
-            found = true;
-            if (preserveExisting) continue;
-            var start = match.Groups[2].Index;
-            lines[i] = lines[i].Substring(0, start) + Value + lines[i].Substring(start + 1);
+            if (active == null || !active.TryGetValue(line.Substring(0, eq).Trim(), out var edit)) continue;
+            if (!found.Add(edit)) throw Bad();
+            int start = eq + 1;
+            while (start < line.Length && (line[start] == ' ' || line[start] == '\t')) start++;
+            int end = line.IndexOfAny(new[] { ';', '#' }, start);
+            if (end < 0) end = line.Length;
+            while (end > start && char.IsWhiteSpace(line[end - 1])) end--;
+            var previous = line.Substring(start, end - start);
+            if (edit.Legacy ? previous != "0" && previous != "1" : !Scalar(previous)) throw Bad();
+            if (edit.DefaultOnly || preserveQuickbar && edit.Id == LegacyVisible) continue;
+            lines[i] = line.Substring(0, start) + edit.Value + line.Substring(end);
         }
-        if (!found)
+        var extra = new StringBuilder();
+        foreach (var section in sections)
         {
-            if (section < 0)
+            var missing = section.Value.Values.Where(e => !found.Contains(e)).Select(e => e.Key + "=" + e.Value).ToArray();
+            if (missing.Length == 0) continue;
+            string body = string.Join(nl, missing);
+            if (headers.TryGetValue(section.Key, out int index))
             {
-                if (!text.EndsWith("\n")) lines.Add(nl);
-                lines.Add("[values]" + nl);
-                section = lines.Count - 1;
+                if (index == lines.Length - 1) lines[index] += nl + body + nl;
+                else
+                {
+                    string ending = lines[index].EndsWith("\r", StringComparison.Ordinal) ? "\r" : "";
+                    lines[index] += "\n" + body + ending;
+                }
             }
-            if (!lines[section].EndsWith("\n")) lines[section] += nl;
-            lines.Insert(section+1, Key + "=" + Value + nl);
+            else extra.Append("[" + section.Key + "]" + nl + body + nl);
         }
-        return utf8.GetBytes(bom + string.Concat(lines));
+        var result = string.Join("\n", lines);
+        if (extra.Length > 0 && result.Length > 0 && !result.EndsWith("\n", StringComparison.Ordinal)) result += nl;
+        return utf8.GetBytes(bom + result + extra);
     }
 }

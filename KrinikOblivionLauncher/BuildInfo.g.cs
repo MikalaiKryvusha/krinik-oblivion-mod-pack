@@ -7,8 +7,8 @@
 [assembly: System.Reflection.AssemblyProduct("Krinik Oblivion Mod Pack")]
 static class BuildInfo
 {
-    public const string PackVersion = "0.4.4";
-    public const string LauncherVersion = "0.5.6";
+    public const string PackVersion = "0.4.6";
+    public const string LauncherVersion = "0.6.0";
     public const string GameVersion = "1.512.105.0";
     public const string GameNotes = "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases";
     public const string FeedRepo = "MikalaiKryvusha/krinik-oblivion-mod-pack";

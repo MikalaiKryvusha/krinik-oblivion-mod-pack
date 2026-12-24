@@ -1164,11 +1164,12 @@ sealed class Launcher
         }
         try
         {
-            bool started = KompInstall.Launch(game.Dir, exe =>
+            bool started = KompInstall.Launch(game.Dir, start =>
             {
+                var exe = start.FileName + (start.Arguments.Length == 0 ? "" : " " + start.Arguments);
                 if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: play " + exe); return true; }
                 MetalWindow.Log("запуск игры: " + exe);
-                using (var child = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true }))
+                using (var child = Process.Start(start))
                     return child != null;
             });
             if (started) { Form.Close(); return; }

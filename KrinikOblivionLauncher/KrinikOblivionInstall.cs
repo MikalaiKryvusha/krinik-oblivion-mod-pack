@@ -6,7 +6,7 @@
 // перевода у игрока нет.
 //
 // Каталог (catalog.json в корне папки сборки): release, executableSha256, gameVersion, gameBuild, stockPlugins[], requiredFiles[],
-// artifacts{id: {path, source, size, sha256, original}}, profiles[{id, language, artifacts[], plugins[], voice, launch}].
+// artifacts{id: {path, source, size, sha256, original}}, profiles[{id, language, artifacts[], plugins[], voice, launch, launchArguments}].
 // path — путь в игре через «/»; source — путь в папке сборки; original — SHA-256 файла чистой игры на этом месте (null — файла в чистой игре нет);
 // launch — путь в игре к программе запуска варианта (null — OblivionRemastered.exe). Каталог — КАРТА РАСКЛАДКИ (Николай 2026-12-11 19:56): она едет с
 // каждой сборкой и каждым обновлением, лаунчер её только исполняет и о модах ничего не знает.
@@ -43,7 +43,7 @@ sealed class KompArtifact
     public static bool IsSettings(string path, string original) => original == null &&
         (path.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".toml", StringComparison.OrdinalIgnoreCase));
 }
-sealed class KompProfile { public string Id, Language, Voice = "original", Launch; public string[] Artifacts = new string[0], Plugins = new string[0]; }
+sealed class KompProfile { public string Id, Language, Voice = "original", Launch; public string[] Arguments = new string[0], Artifacts = new string[0], Plugins = new string[0]; }
 sealed class KompCatalog
 {
     public Dictionary<string, string> VoiceAuthors;
@@ -61,7 +61,24 @@ sealed class KompInstalledFile
     public string RestoreHash => Preinstalled ?? Original;
     public KompInstalledFile Copy() => (KompInstalledFile)MemberwiseClone();
 }
-sealed class KompLaunch { public string Entry, Fingerprint; public long ShippingSize, ShippingWriteTime; }
+sealed class KompLaunch
+{
+    public string Entry, Fingerprint;
+    public long ShippingSize, ShippingWriteTime;
+    public string[] Arguments = new string[0];
+
+    // Catalogue and receipt cross separate trust boundaries. Only simple switches,
+    // never a shell command or a second executable. Missing means legacy.
+    public static string[] Switches(Dictionary<string, object> row)
+    {
+        if (!row.TryGetValue("launchArguments", out var raw)) return new string[0];
+        if (!(raw is object[] words) || words.Length > 8 || words.Any(w => !(w is string s) ||
+            !System.Text.RegularExpressions.Regex.IsMatch(s, @"\A-[a-zA-Z][a-zA-Z0-9_-]{0,62}\z")) ||
+            words.Cast<string>().Distinct(StringComparer.OrdinalIgnoreCase).Count() != words.Length)
+            throw new InvalidDataException(Ui.T("i.switches.invalid"));
+        return words.Cast<string>().ToArray();
+    }
+}
 sealed class KompInstalled
 {
     public string[] AppliedEdits = new string[0];
@@ -283,7 +300,7 @@ static class Komp
         c.Profiles = primary.Concat(extra).Cast<Dictionary<string, object>>().Select(p => new KompProfile
         {
             Id = KompJson.Str(p, "id"), Language = KompJson.Str(p, "language"), Voice = KompJson.Str(p, "voice") ?? "original",
-            Launch = KompJson.Str(p, "launch"), Artifacts = KompJson.Strings(p, "artifacts"), Plugins = KompJson.Strings(p, "plugins")
+            Launch = KompJson.Str(p, "launch"), Arguments = KompLaunch.Switches(p), Artifacts = KompJson.Strings(p, "artifacts"), Plugins = KompJson.Strings(p, "plugins")
         }).ToArray();
         if (extra.Length > 0)
         {
@@ -320,7 +337,7 @@ static class Komp
                 }).ToArray(),
             Launch = launch == null ? null : new KompLaunch
             {
-                Entry = KompJson.Str(launch, "entry"), Fingerprint = KompJson.Str(launch, "fingerprint"),
+                Entry = KompJson.Str(launch, "entry"), Arguments = KompLaunch.Switches(launch), Fingerprint = KompJson.Str(launch, "fingerprint"),
                 ShippingSize = KompJson.Long(launch, "shippingSize"), ShippingWriteTime = KompJson.Long(launch, "shippingWriteTime")
             }
         };
@@ -344,7 +361,7 @@ static class Komp
         if (i.Launch != null)
             d["launch"] = new Dictionary<string, object>
             {
-                ["entry"] = i.Launch.Entry, ["fingerprint"] = i.Launch.Fingerprint,
+                ["entry"] = i.Launch.Entry, ["launchArguments"] = i.Launch.Arguments, ["fingerprint"] = i.Launch.Fingerprint,
                 ["shippingSize"] = i.Launch.ShippingSize, ["shippingWriteTime"] = i.Launch.ShippingWriteTime
             };
         if (i.TargetGame != null) d["targetGame"] = i.TargetGame;
@@ -370,12 +387,13 @@ sealed class KompPlanner
         if (c == null) return;
         if (!Komp.IsDigest(c.ExecutableSha256) || string.IsNullOrWhiteSpace(c.Release) || c.Profiles.Length == 0 || c.Artifacts.Count == 0)
             throw new InvalidDataException("Проверьте каталог сборки.");
+        var editable = new HashSet<string>(c.Edits.Select(e => e.FileName), StringComparer.OrdinalIgnoreCase) { SettingsEdit.Target };
         foreach (var a in c.Artifacts.Values)
         {
             if (a == null || string.IsNullOrEmpty(a.Source) || a.Size < 0 || !Komp.IsDigest(a.Sha256) || a.Original != null && !Komp.IsDigest(a.Original))
                 throw new InvalidDataException("Проверьте описание файла сборки.");
             Komp.CheckArtifactPath(a.Path);
-            if (Komp.Matches(a.Path.Replace('\\', '/'), SettingsEdit.Target))
+            if (editable.Contains(a.Path))
                 throw new InvalidDataException(Ui.T("i.settings.invalid"));
             Komp.At(bundleDir ?? "C:\\", a.Source);
         }
@@ -386,7 +404,7 @@ sealed class KompPlanner
                 p.Artifacts.Length == 0 || p.Artifacts.Any(id => id == null || !c.Artifacts.ContainsKey(id)))
                 throw new InvalidDataException("Проверьте варианты сборки в каталоге.");
             var paths = p.Artifacts.Select(id => c.Artifacts[id].Path).ToArray();
-            if (p.Id == "full" && c.Edits.Length != 0 && !paths.Contains(SettingsEdit.Plugin, StringComparer.OrdinalIgnoreCase))
+            if (p.Id == "full" && c.Edits.Any(e => e.Legacy) && !paths.Contains(SettingsEdit.Plugin, StringComparer.OrdinalIgnoreCase))
                 throw new InvalidDataException(Ui.T("i.settings.invalid"));
             // Чем запускать игру, говорит карта (Николай 19:56): путь в игре — исполняемый файл игры или файл этого же варианта (загрузчик OBSE).
             if (p.Launch != null && !Komp.Matches(p.Launch, Komp.Bootstrap) &&
@@ -465,7 +483,7 @@ sealed class KompPlanner
         return new KompInstalled
         {
             Profile = plan.Target, Language = plan.Language, Voice = profile.Voice, Version = plan.Release, Files = files, RecipeId = RecipeId, TargetGame = catalog.GameVersion,
-            Launch = new KompLaunch { Entry = LaunchEntry(profile, files), Fingerprint = fingerprint, ShippingSize = shipping.Length, ShippingWriteTime = shipping.LastWriteTimeUtc.Ticks }
+            Launch = new KompLaunch { Entry = LaunchEntry(profile, files), Arguments = profile.Arguments, Fingerprint = fingerprint, ShippingSize = shipping.Length, ShippingWriteTime = shipping.LastWriteTimeUtc.Ticks }
         };
     }
 
@@ -578,7 +596,8 @@ sealed class KompPlanner
         var profile = Profile(saved.Profile, saved.Language, saved.Voice);
         try
         {
-            if (profile == null || !ValidJournal(root, saved, profile, verifyFiles: !fast, kept: kept) ||
+            if (profile == null || !profile.Arguments.SequenceEqual(saved.Launch?.Arguments ?? new string[0]) ||
+                !ValidJournal(root, saved, profile, verifyFiles: !fast, kept: kept) ||
                 saved.Launch != null && (!Komp.Matches(saved.Launch.Entry, LaunchEntry(profile, saved.Files)) || !File.Exists(Komp.At(root, saved.Launch.Entry))))
             { game.Status = "incomplete"; return game; }
         }
@@ -592,8 +611,8 @@ sealed class KompPlanner
         (Komp.Matches(fingerprint, catalog.ExecutableSha256) || Games.GameImage(root, fingerprint)) &&
         catalog.RequiredFiles.All(f => File.Exists(Komp.At(root, f)));
 
-    internal int PendingEdits(KompInstalled saved) => saved.Profile == "full"
-        ? SettingsChanges.Count(edit => !saved.AppliedEdits.Contains(edit.Id)) : 0;
+    internal int PendingEdits(KompInstalled saved) =>
+        SettingsChanges.Count(edit => edit.Edition == saved.Profile && !saved.AppliedEdits.Contains(edit.Id));
 
     internal RepairAudit Verify(string root, KompInstalled saved, Job job, Func<bool> cancelled)
     {
@@ -613,7 +632,10 @@ sealed class KompPlanner
         if (!ValidJournal(root, saved, profile, true, metadataOnly:true) ||
             saved.Launch != null && !Komp.Matches(saved.Launch.Entry, LaunchEntry(profile, saved.Files)))
             throw new InvalidDataException(Ui.T("i.bad.receipt"));
-        var result = new RepairAudit { Edits = PendingEdits(saved) };
+        // An older reader installed the same recipe without retaining the switches.
+        // Repair can rebuild this part of the receipt after validating ownership.
+        bool sameFlags = profile.Arguments.SequenceEqual(saved.Launch?.Arguments ?? new string[0]);
+        var result = new RepairAudit { Edits = PendingEdits(saved) + (sameFlags ? 0 : 1) };
         bool? links = null;
         var byPath = saved.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         foreach (var item in Payload(saved.Profile, saved.Language, saved.Voice))
@@ -999,36 +1021,28 @@ sealed class KompInstall
         next.AppliedEdits = prior?.AppliedEdits ?? new string[0];
         // Full 0.4.1 was the first catalog with this rule. A legacy installer
         // could omit its receipt. Carry uncertainty across a switch to Fixed.
-        const string visible = "quickbar.keep-visible.1";
+        const string visible = SettingsEdit.LegacyVisible;
         next.PreserveQuickbar = prior != null && !next.AppliedEdits.Contains(visible) &&
             (prior.PreserveQuickbar || (prior.Profile == "full" &&
              ReleaseNumber.Parse(prior.Version) >= ReleaseNumber.Parse("0.4.1")));
-        if (next.Profile != "full") return;
-        var pending = planner.SettingsChanges.Where(edit => !next.AppliedEdits.Contains(edit.Id)).ToArray();
-        if (pending.Length == 0) return;
-        if (!next.Files.Any(f => Komp.Matches(f.Path, SettingsEdit.Plugin)))
-            throw new InvalidDataException(Ui.T("i.settings.invalid"));
-        string path = Komp.At(root, SettingsEdit.Target);
-        if (Directory.Exists(path) || (File.Exists(path) && new FileInfo(path).Length > 1024 * 1024))
-            throw new InvalidDataException(Ui.T("i.settings.invalid"));
-        byte[] raw = File.Exists(path) ? File.ReadAllBytes(path) : null;
-        byte[] updated = raw ?? new byte[0];
-        foreach (var edit in pending)
+        var pending = planner.SettingsChanges.Where(edit => edit.Edition == next.Profile && !next.AppliedEdits.Contains(edit.Id)).ToArray();
+        foreach (var group in pending.GroupBy(e => e.FileName, StringComparer.OrdinalIgnoreCase))
         {
-            bool preserve = next.PreserveQuickbar && edit.Id == visible;
-            updated = edit.Apply(updated, preserve);
-            if (preserve)
-            {
-                next.PreserveQuickbar = false;
-                MetalWindow.Log("Quickbar: incomplete prior history, kept any explicit setting.");
-            }
-        }
-        if (raw == null || !raw.SequenceEqual(updated))
-        {
+            // Do not turn a managed artifact into a second destination in this transaction.
+            if (prior != null && prior.Files.Any(f => Komp.Matches(f.Path, group.Key)))
+                throw new InvalidDataException(Ui.T("i.settings.invalid"));
+            string path = Komp.At(root, group.Key);
+            if (Directory.Exists(path) || (File.Exists(path) && new FileInfo(path).Length > 1024 * 1024))
+                throw new InvalidDataException(Ui.T("i.settings.invalid"));
+            byte[] raw = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            bool preserve = next.PreserveQuickbar && group.Any(e => e.Legacy && e.Id == visible);
+            byte[] updated = SettingsEdit.ApplyGroup(raw ?? new byte[0], group, preserve);
+            if (updated.Length > 1024 * 1024) throw new InvalidDataException(Ui.T("i.settings.invalid"));
+            if (preserve) next.PreserveQuickbar = false;
+            if (raw != null && raw.SequenceEqual(updated)) continue;
             string prepared = Path.Combine(work, "settings.bin");
             File.WriteAllBytes(prepared, updated);
-            Stage(changes, work, root, SettingsEdit.Target, raw == null ? null : Komp.HashBytes(raw),
-                  prepared, Komp.HashBytes(updated));
+            Stage(changes, work, root, group.Key, raw == null ? null : Komp.HashBytes(raw), prepared, Komp.HashBytes(updated));
         }
         next.AppliedEdits = next.AppliedEdits.Concat(pending.Select(e => e.Id)).ToArray();
     }
@@ -1058,11 +1072,11 @@ sealed class KompInstall
         return planner.Inspect(root);
     }
 
-    internal static bool Launch(string root, Func<string, bool> start)
+    internal static bool Launch(string root, Func<ProcessStartInfo, bool> start)
     {
         using (Lock(root))
         {
-            var exe = Games.PlayEntry(root);
+            var exe = Games.PlayStart(root);
             if (exe == null) return false;
             if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("box.play.running"));
             return start(exe);
