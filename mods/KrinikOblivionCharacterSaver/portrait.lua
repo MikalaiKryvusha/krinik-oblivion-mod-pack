@@ -56,7 +56,7 @@ local function exists(path)
     return true
 end
 -- The timer of the game thread. ExecuteWithDelay calls Lua on a thread of UE4SS while the hooks run in the same state, KUMM bug 281.
--- [NOT-TESTED in the game]
+-- [TESTED: 24 December 2026 · portraits, a refusal and a cancelled one in the character editor · KUMM testcases/reports/2026-12-24_komp046_lua281.md]
 local function after(ms,fn,fail)
     ExecuteInGameThreadWithDelay(ms,function()
         local ok,err=pcall(fn)
@@ -99,12 +99,18 @@ function M.take(menu,active,complete,failed)
         busy=false
         log("view restored")
     end
+    -- The library writes on a thread of its own. After a cancelled export its picture is still on the way and would stay
+    -- in the folder of the presets, seen on 24 December 2026. So it is met there and removed. [NOT-TESTED in the game]
+    local sent=false
+    local function sweep(left)
+        local met=os.remove(name..".png") or os.remove(name..".failed")
+        if not met and left>0 then after(50,function() sweep(left-1) end,log) end
+    end
     local function fail(err)
         if finished then return end
         finished=true
         restore()
-        os.remove(name..".failed")
-        os.remove(name..".png")
+        if sent then sweep(40) end
         failed(err)
     end
     local function current()
@@ -143,6 +149,7 @@ function M.take(menu,active,complete,failed)
         local launched,err=pcall(grab)
         os.remove(request)
         assert(launched,err)
+        sent=true
         log("primary capture, blink retries="..retries)
         after(30,poll,fail)
     end
