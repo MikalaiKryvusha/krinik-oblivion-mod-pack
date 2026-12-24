@@ -301,7 +301,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 101 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Skill levels above 100 still raise your damage and lower the magicka cost of spells. |
 | 102 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Attributes above 100 keep adding to the damage you deal. |
 | 103 | [Magic Skill Leveling Fixed · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Casting a spell grants experience in its school once, even if you miss. |
-| 104 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Each new skill point takes more experience than the last. |
+| 104 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Up to 100, each new skill point takes more experience than the last. Beyond 100, the price of a point stays the same. |
 | 105 | [Block Experience Multiplied – 2x variant](https://www.nexusmods.com/oblivionremastered/mods/2776) | EliLauff | Every blow you block earns twice as much Block experience. |
 | 106 | [Sneak Experience Multiplied – 2x variant](https://www.nexusmods.com/oblivionremastered/mods/2770) | EliLauff | Sneaking earns twice as much Sneak experience. |
 | 107 | [Heavy and Light Armor Skill exp multiplier – 2x variant](https://www.nexusmods.com/oblivionremastered/mods/4045) | SoraFlamingstar | Taking hits trains Light Armor twice as fast and Heavy Armor about 1.7 times as fast. |
@@ -703,7 +703,7 @@ Thank you, and enjoy the game!
 | 101 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Навык выше 100 усиливает удар и снижает расход магии на заклинания. |
 | 102 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Характеристики выше 100 продолжают увеличивать урон героя. |
 | 103 | [Magic Skill Leveling Fixed · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3965) | Maegfaer | Герой получает опыт школы один раз за сотворённое заклинание, даже при промахе. |
-| 104 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | Каждое следующее очко навыка требует больше опыта. |
+| 104 | [Skill Leveling XP Curvature Increased](https://www.nexusmods.com/oblivionremastered/mods/1414) | Maegfaer | До 100 каждое следующее очко навыка требует больше опыта, а выше 100 цена очка не меняется. |
 | 105 | [Block Experience Multiplied – 2x variant](https://www.nexusmods.com/oblivionremastered/mods/2776) | EliLauff | За отбитые удары герой получает вдвое больше опыта блока. |
 | 106 | [Sneak Experience Multiplied – 2x variant](https://www.nexusmods.com/oblivionremastered/mods/2770) | EliLauff | За скрытность герой получает вдвое больше опыта. |
 | 107 | [Heavy and Light Armor Skill exp multiplier – 2x variant](https://www.nexusmods.com/oblivionremastered/mods/4045) | SoraFlamingstar | Когда герой пропускает удары, навык лёгких доспехов растёт вдвое быстрее, а навык тяжёлых в 1,7 раза быстрее. |

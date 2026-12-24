@@ -1033,8 +1033,8 @@
     "id": "1414",
     "name": "Skill Leveling XP Curvature Increased",
     "category": "Skills and gathering",
-    "ru": "Каждое следующее очко навыка требует больше опыта.",
-    "en": "Each new skill point takes more experience than the last.",
+    "ru": "До 100 каждое следующее очко навыка требует больше опыта, а выше 100 цена очка не меняется.",
+    "en": "Up to 100, each new skill point takes more experience than the last. Beyond 100, the price of a point stays the same.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1414",
     "ruOnly": false,
     "author": "Maegfaer"
