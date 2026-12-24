@@ -9,9 +9,10 @@ local View = {
 local GRAPHICS = 1   -- the number of the page in the settings of the game
 
 local session        -- the open view: menu, parts, row in use, loop. nil while the page is closed
-local holding = MakeActionHandle()
+local holding        -- the one delayed call that brings the menu back
 
 local function valid(o) return o and o:IsValid() end
+local function stopHolding() if holding then CancelDelayedAction(holding) end end
 
 -- Everything that gives way: {w = widget, base = its opacity before, now = its opacity, id = address}.
 local function collect(settings)
@@ -74,7 +75,7 @@ local function away(row)
 end
 function View.back()
     if not session or not session.row then return end
-    CancelDelayedAction(holding)
+    stopHolding()
     session.row, session.held = nil, nil
     run()
 end
@@ -95,19 +96,32 @@ function View.grab(slider)
     if not session then return end
     local row = owner(slider)
     if not row then return end
-    CancelDelayedAction(holding)
+    stopHolding()
     session.held = true
     away(row)
 end
 function View.release() View.back() end
 
--- One step by an arrow, a key or a gamepad: away for the hold, every further step starts it anew.
+-- The game lights the row the player works in. A preset and our own code change other rows too, those are not lit.
+local COLLAPSED = 1
+local function lit(row)
+    local light = row.FocusBackground
+    return valid(light) and light:GetVisibility() ~= COLLAPSED
+end
+
+-- One step by an arrow, a key, a typed number or a gamepad: away for the hold, every further step starts it anew.
 function View.step(row)
-    if not session or session.held then return end
+    if not session or session.held or not lit(row) then return end
     row = owner(row)
     if not row then return end
     away(row)
+    holding = holding or MakeActionHandle()
     RetriggerableExecuteInGameThreadWithDelay(holding, View.hold, View.back)
+end
+
+-- Another row gets the light while the menu is away: the player wants to see it.
+function View.focus(row)
+    if session and session.row and not session.held and owner(row) ~= session.row then View.back() end
 end
 
 function View.open(menu) session = {menu = menu} end
@@ -117,7 +131,7 @@ function View.close()
     local s = session
     if not s then return end
     session = nil
-    CancelDelayedAction(holding)
+    stopHolding()
     if s.loop then CancelDelayedAction(s.loop) end
     for _, p in ipairs(s.parts or {}) do
         if p.now ~= p.base and valid(p.w) then p.w:SetRenderOpacity(p.base) end

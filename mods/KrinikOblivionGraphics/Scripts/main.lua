@@ -3,6 +3,7 @@ local slider = "WBP_Modern_Settings_Slider_C"
 local asset = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/SliderWidget/WBP_Modern_Settings_Slider." .. slider
 local limit = "Altar.GraphicsOptions.FrameRateLimit"
 local minCap = 30
+local view = require("view")
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
 local settings = {
@@ -218,7 +219,7 @@ end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
-RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) end))
+RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function(w,v) applyCap(w,v) levelChanged(w,v) view.step(w) end))
 RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(initCap))
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
@@ -263,10 +264,34 @@ local function adopt()
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 
+-- The transparent view: the handle is taken and let go, another row gets the light, the page changes or closes.
+local page = "/Game/UI/Modern/MenuLayer/Settings/WBP_Modern_SettingsMenu.WBP_Modern_SettingsMenu_C"
+local kinds = "/Game/UI/Modern/MenuLayer/Settings/SettingsWidgets/"
+local captured = ":BndEvt__WBP_Modern_%s_Slider_K2Node_ComponentBoundEvent_%s__DelegateSignature"
+local events = {
+    [asset..":SyncEditableText"]=syncLabel,
+    [asset..":SetSliderProperties"]=layout,
+    [asset..captured:format("Settings_Slider","3_OnMouseCaptureBeginEvent")]=view.grab,
+    [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=view.release,
+    [page..":NavigateToPage"]=function(menu,number) view.page(menu,number:get()) end,
+    [page..":BP_OnDeactivated"]=view.close,
+}
+for _,kind in ipairs({"Slider","Steps","Presets"}) do
+    local folder=kind=="Presets" and "PresetWidget" or kind.."Widget"
+    local name="WBP_Modern_Settings_"..kind.."Widget"
+    events[kinds..folder.."/"..name.."."..name.."_C:OnFocus"]=view.focus
+end
+-- The hooks come with the first page of a start, after its events. So the page that is open now is asked once.
+local function openPage()
+    if view.active() then return end
+    for _,menu in ipairs(FindAllOf("WBP_Modern_SettingsMenu_C") or {}) do
+        if menu:IsValid() and menu:IsActivated() then view.page(menu,menu.VSettingsMenuViewModel:GetPageIndex()) end
+    end
+end
+
 local installed={}
 local function bind()
-    for suffix,callback in pairs({[":SyncEditableText"]=syncLabel,[":SetSliderProperties"]=layout}) do
-        local name=asset..suffix
+    for name,callback in pairs(events) do
         local fn=StaticFindObject(name)
         if fn and fn:IsValid() and installed[name]~=fn:GetAddress() then
             RegisterHook(name,guarded(callback))
@@ -286,6 +311,8 @@ local function queue()
             local ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
+        local ok,err=pcall(openPage)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
     end)
 end
 NotifyOnNewObject(asset,queue)
