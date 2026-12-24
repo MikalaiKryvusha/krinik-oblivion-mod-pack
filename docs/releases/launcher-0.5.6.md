@@ -21,7 +21,7 @@
 ### Что нового
 
 - **Ваши настройки модов больше не мешают обновить или удалить сборку.** Например, вы изменили скорость сна и ожидания в файле `FasterSleepWait.ini`. Если в новой версии сборки этот файл такой же, ваша настройка остаётся в игре. Если файл обновился, лаунчер ставит новый, а ваш сохраняет в папке `.komp/repair-backups` внутри папки игры и предупреждает об этом до скачивания. При удалении сборки ваш файл сохраняется в той же папке.
-- **Если сборку нельзя обновить, лаунчер сообщает об этом до скачивания.** Окно называет изменённый файл и подсказывает, что делать: открыть «Настройки сборки» и нажать «Проверить».
+- **Если сборку нельзя обновить, лаунчер сообщает об этом до скачивания.** Окно называет файл, причину и подсказывает, что делать. Например, если файл сборки изменила другая программа, откройте «Настройки сборки» и нажмите «Проверить»: лаунчер сохранит копию изменённого файла и вернёт файл сборки.
 - **Установочные файлы прежних версий можно удалить прямо в лаунчере.** После обновления и после удаления сборки он показывает, сколько места освободится на диске. Лаунчер удаляет эти файлы только с вашего согласия.
 - **Исправлено сообщение о том, что сборку не удалось удалить.** Раньше в нём говорилось об установке.
 
@@ -42,7 +42,7 @@
 ### What’s new
 
 - **Your mod settings no longer stop you from updating or removing the pack.** Say you have changed how fast sleeping and waiting go by in `FasterSleepWait.ini`. If the new version of the pack has the same file, your setting stays in the game. If the file has been updated, the launcher installs the new one, keeps yours in `.komp/repair-backups` inside the game folder, and tells you so before the download. When you remove the pack, your file is saved to the same folder.
-- **If the pack cannot be updated, the launcher tells you before the download.** The window names the file that was changed and says what to do: open “Mod pack settings” and click “Verify”.
+- **If the pack cannot be updated, the launcher tells you before the download.** The window names the file, the reason and the way out. If another program has changed a file of the pack, for example, open “Mod pack settings” and click “Verify”: the launcher keeps a copy of the changed file and puts the one from the pack back.
 - **You can delete the setup files of earlier versions right in the launcher.** After an update or a removal, it shows how much disk space you would get back. The launcher deletes these files only if you agree.
 - **The message you see when the pack could not be removed is fixed.** It used to talk about installation.
 
