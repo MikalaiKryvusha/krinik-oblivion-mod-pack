@@ -148,7 +148,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
 | KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (3) | 24 Dec, 04:40 |
-| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. | 1.0.0 (28) | 24 Dec, 14:10 |
+| KrinikOblivionGraphics | The Graphics tab has fifteen new sliders for grass, shrubs, shadows, light, fog, clouds, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. | 1.0.0 (30) | 24 Dec, 19:16 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. | 1.0.0 (1) | 21 Dec, 18:33 |
@@ -181,7 +181,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers. For some players, this panel stays off. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Press E to confirm your choice in most menus. |
 | 13 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Whatever you wear or hold is highlighted in purple in your inventory. |
-| 14 | OblivionUI |  | Other improvements to the game's user interface. |
+| 14 | OblivionUI |  | New icons for weapons and armor in your inventory. |
 | 15 | [Display Date Time Location](https://www.nexusmods.com/oblivionremastered/mods/4370) | yakuzadeso | Adds the date, time and location to the menu. The panel may be missing in this version. |
 | 16 | [NL-Tag Remover](https://www.nexusmods.com/oblivionremastered/mods/473) | Meridiano | Item names lose the [NL] tag that some mods leave behind. |
 | 17 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/) | Krinik | The Presets tab lets you export a face and use it for another character. |
@@ -216,7 +216,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has fifteen new sliders for grass, shrubs, shadows, light, fog, clouds, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. |
 | 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
 | 41 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 42 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
@@ -550,7 +550,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
 | KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (3) | 24 дек, 04:40 |
-| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. | 1.0.0 (28) | 24 дек, 14:10 |
+| KrinikOblivionGraphics | На вкладке «Графика» есть пятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. | 1.0.0 (30) | 24 дек, 19:16 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. | 1.0.0 (1) | 21 дек, 18:33 |
@@ -583,7 +583,7 @@ Thank you, and enjoy the game!
 | 11 | [Resource HUD MSPR](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Выбор в большинстве меню подтверждает клавиша E. |
 | 13 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Надетые вещи и оружие в руках выделены в инвентаре фиолетовым. |
-| 14 | OblivionUI |  | Прочие улучшения интерфейса игры. |
+| 14 | OblivionUI |  | Новые значки оружия и доспехов в инвентаре. |
 | 15 | [Display Date Time Location](https://www.nexusmods.com/oblivionremastered/mods/4370) | yakuzadeso | Мод добавляет в меню дату, время и название места. В этой версии панель может не появиться. |
 | 16 | [NL-Tag Remover](https://www.nexusmods.com/oblivionremastered/mods/473) | Meridiano | Из названий вещей пропадает служебная пометка [NL], которую оставляют некоторые моды. |
 | 17 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/) | Krinik | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. |
@@ -618,7 +618,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть пятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. |
 | 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
 | 41 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 42 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |

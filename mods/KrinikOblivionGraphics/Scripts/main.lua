@@ -11,6 +11,8 @@ menu.inputs = {
 }
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
+-- The distance of the fog is no number of the engine. The game keeps it with the saved settings, the script of Dynamic Fog Control reads it here.
+local fog = "KrinikOblivionGraphics.FogDistance"
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -18,8 +20,13 @@ local settings = {
     ["r.Shadow.DistanceScale"]=true, ["r.Shadow.Virtual.SMRT.RayCountDirectional"]=true,
     ["r.SkylightIntensityMultiplier"]=true, ["r.Color.Mid"]=true,
     ["r.EyeAdaptation.LensAttenuation"]=true,
+    ["r.Shadow.Virtual.SMRT.RayCountLocal"]=true, ["r.VolumetricCloud.ViewRaySampleMaxCount"]=true, ["r.MotionBlur.Scale"]=true, [fog]=true,
     [limit]=true,
 }
+local function engine(k,name)
+    if name==fog then return ModRef:GetSharedVariable(fog) or 1 end
+    return k:GetConsoleVariableFloatValue(name)
+end
 local function spec(s)
     if not s or not s:IsValid() or s:GetClass():GetFName():ToString() ~= slider then return end
     local name=s.SettingData.CVAR:ToString()
@@ -158,7 +165,7 @@ local function sync(s)
         return
     end
     local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
-    local n=k:GetConsoleVariableFloatValue(name)
+    local n=engine(k,name)
     if n < bounds.MinValue-0.001 or n > bounds.MaxValue+0.001 then return end
     s:SetValue(name==limit and position(bounds,n) or n)
     label(s,n,name)
@@ -213,7 +220,7 @@ local function follow(chosen)
         local s=row.Slider
         local bounds,name=spec(s)
         if bounds and name~=limit then
-            local shown,n=s.SettingData.Value,k:GetConsoleVariableFloatValue(name)
+            local shown,n=s.SettingData.Value,engine(k,name)
             local x=chosen and name~=lights and math.max(bounds.MinValue,math.min(n,bounds.MaxValue)) or shown
             if math.abs(x-shown)>0.001 then
                 hand(row,s,x,name)
@@ -303,6 +310,12 @@ local function guarded(fn)
     end
 end
 
+-- One number needs a hand of ours beside the game's: the fog, which no engine knows. The blur has its switch in the game, a row of its own, and we never touch that one.
+local function own(w,n)
+    if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
+    local _,name=spec(w.Slider)
+    if name==fog then ModRef:SetSharedVariable(fog,n) end
+end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
 RegisterHook("/Script/Altar.VAltarNavigableSlider:HandleOnValueChanged",guarded(snap),guarded(sync))
@@ -315,6 +328,7 @@ RegisterHook("/Script/Altar.VModernSettingWidget:ApplyNewValue",guarded(function
     if passing then return end
     if opens(w) then return menu.open(w) end
     applyCap(w,v)
+    own(w,v:get())
     levelChanged(w,v)
     keep(w,v)
     menu.step(w)
@@ -323,6 +337,10 @@ RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(init
 -- A reset empties the record of the row, its slider hands on the lower end of the track for that, then the default comes, all of it through the door above.
 -- Read line by line in run g1. So nothing is kept back meanwhile: kept back, the row of the grass ended at 0.20. A number that still waits for the hand is dropped.
 RegisterHook("/Script/Altar.VModernSettingWidget:RevertSettingToDefault",guarded(function() resetting,waiting=true,nil end),guarded(function() resetting=false end))
+-- The game gives a number back to the engine when the player leaves without «Применить». The fog has to hear of it from us.
+for _,name in ipairs({"RevertSettingToDefault","RevertSettingToLastChange","RevertSettingToSavedState"}) do
+    RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(function(w) own(w,w:GetCurrentWidgetValue()) end))
+end
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
 -- pack without the sliders would get it on every quality level. So once, at the start, the sliders that still hold their
@@ -336,8 +354,11 @@ local levels = {
     ["r.Nanite.MaxPixelsPerEdge"]={"EffectsQuality","1.50","1.50","1.50","1.00"},
     ["r.Shadow.DistanceScale"]={"ShadowQuality","0.60","0.70","0.85","1.00"},
     ["r.Shadow.Virtual.SMRT.RayCountDirectional"]={"ShadowQuality","4","4","4","16"},
+    -- These came with pack 0.4.6.
+    ["r.Shadow.Virtual.SMRT.RayCountLocal"]={"ShadowQuality","4","4","4","8",later=true},
 }
 -- The mark lies among the saved settings and goes to the disk with them. Until then the next start repeats the step.
+-- 1: the first seven have been set, by a pack before 0.4.6. 2: the later ones too.
 local mark = "KrinikOblivionGraphics.Levels"
 local adopted = false
 local function adoptLevels()
@@ -346,23 +367,35 @@ local function adoptLevels()
     if not s or not s:IsValid() then return end
     local saved,default=s.SavedSettings,s.DefaultSavedSettings
     local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
-    if read(saved,mark) then adopted=true return end
+    local done=tonumber(read(saved,mark)) or 0
+    if done>=2 then adopted=true return end
     local changes={}
     for name,row in pairs(levels) do
-        local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
-        -- Not known yet, as on the very first start of the game. A later call decides.
-        if not level or not now then return end
-        local wanted=row[(tonumber(level) or 9)+2]
-        if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
+        if done==0 or row.later then
+            local level,now=read(saved,"Altar.GraphicsOptions."..row[1]),read(saved,name)
+            -- Not known yet, as on the very first start of the game. A later call decides.
+            if not level or not now then return end
+            local wanted=row[(tonumber(level) or 9)+2]
+            if wanted and wanted~=now and now==read(default,name) then changes[#changes+1]=name.." "..wanted end
+        end
     end
     for _,command in ipairs(changes) do s:AddOrUpdateSettingsToSave({ConsoleCommand=command}) end
-    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 1"})
+    s:AddOrUpdateSettingsToSave({ConsoleCommand=mark.." 2"})
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
 end
+-- The fog of the last game, once, as soon as the saved settings are known.
+local started = false
+local function startOwn()
+    if started then return end
+    local s=FindFirstOf("AltarGameUserSetting")
+    if not s or not s:IsValid() or not s.SavedSettings:Contains(fog) then return end
+    started=true
+    ModRef:SetSharedVariable(fog,tonumber(s.SavedSettings:Find(fog):get():ToString()) or 1)
+end
 local function adopt()
-    local ok,err=pcall(adoptLevels)
+    local ok,err=pcall(function() adoptLevels() startOwn() end)
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 

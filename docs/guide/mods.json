@@ -133,8 +133,8 @@
     "id": "oblivion-ui",
     "name": "OblivionUI",
     "category": "Interface and camera",
-    "ru": "Прочие улучшения интерфейса игры.",
-    "en": "Other improvements to the game's user interface.",
+    "ru": "Новые значки оружия и доспехов в инвентаре.",
+    "en": "New icons for weapons and armor in your inventory.",
     "url": "",
     "ruOnly": false,
     "author": ""
@@ -383,8 +383,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир.",
-    "en": "The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change.",
+    "ru": "На вкладке «Графика» есть пятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир.",
+    "en": "The Graphics tab has fifteen new sliders for grass, shrubs, shadows, light, fog, clouds, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
