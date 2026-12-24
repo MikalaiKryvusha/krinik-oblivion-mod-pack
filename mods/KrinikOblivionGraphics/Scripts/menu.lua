@@ -9,10 +9,11 @@ local Menu = {
     turn = 0.3,       -- seconds the page needs to go before the menu comes, and the other way round
     hold = 3000,      -- milliseconds the menu stays away after the last step
     scale = 0.74,     -- the size of the list, 1 = the page of the game
-    width = 816,      -- the width of the list before the scale, the page of the game has 935
-    left = 23, top = 58, bottom = 973, -- its place on a screen 1080 high
+    width = 850,      -- the width of the list before the scale, the page of the game has 935
+    left = 23, top = 58, bottom = 1000, -- its place on a screen 1080 high
     lit = 0.82,       -- how dense the light plate of the row in use is. The other rows have no plate
     veil = 0.82,      -- how dark the left edge of the screen is, for the words without a plate
+    reach = 850,      -- how far the dark edge reaches into the screen
     log = function(s) print("[KrinikOblivionGraphics] " .. s .. "\n") end,
 }
 local COLLAPSED, HIDDEN, NO_MOUSE, SEEN = 1, 2, 3, 4 -- ESlateVisibility: Collapsed, Hidden, HitTestInvisible, SelfHitTestInvisible
@@ -38,7 +39,7 @@ local function window(menu)
         if valid(w) and valid(w.SettingsMenu) and w.SettingsMenu:GetAddress() == menu:GetAddress() then return w end
     end
 end
--- The common layer below all windows: `Blur` with the dark band of the top in it, `WBP_BackgroundWidget`, an empty picture over the whole screen.
+-- The common layer below all windows, with `Blur` and the dark band of the top in it.
 local function under()
     local ui = FindFirstOf("VAltarUISubsystem")
     local layout = valid(ui) and ui:GetPrimaryGameLayout()
@@ -99,35 +100,45 @@ local function others()
     return names
 end
 
--- The dark left edge: the empty picture of the common layer gets the soft gradient of the footer and is turned by a quarter.
+-- The dark left edge: a picture of our own with the soft gradient of the footer, turned by a quarter. It stands in the background of the page, which has
+-- no work in the window of the player, so it lies behind the words and fades with them.
 local function veil(s)
-    local layer = under()
-    if not layer then return end
-    set(s, layer.Blur.TopGradient, "RenderOpacity", 0)
-    local picture = valid(layer.WBP_BackgroundWidget) and layer.WBP_BackgroundWidget.WidgetTree.RootWidget
-    if valid(picture) then
-        local c = picture.ColorAndOpacity
-        local was = {R = c.R, G = c.G, B = c.B, A = c.A}
-        put(s, function() if valid(picture) then picture:SetColorAndOpacity(was) end end, function() picture:SetColorAndOpacity({R = 0, G = 0, B = 0, A = 0.3}) end)
-        s.veil = picture
-    end
+    local ground = s.menu.MainMenuBackground
+    local soft = StaticFindObject("/Game/Art/UI/Common/T_FooterGradient.T_FooterGradient")
+    if not valid(ground) or not valid(soft) then return end
+    for n = 0, ground:GetChildrenCount() - 1 do set(s, ground:GetChildAt(n), "Visibility", COLLAPSED) end
+    set(s, ground, "Visibility", NO_MOUSE)
+    local picture = StaticConstructObject(StaticFindObject("/Script/UMG.Image"), s.menu.WidgetTree)
+    put(s, function() if valid(picture) then picture:RemoveFromParent() end end, function()
+        picture:SetBrushFromTexture(soft, false)
+        picture:SetColorAndOpacity({R = 0, G = 0, B = 0, A = Menu.veil})
+        local slot = ground:AddChildToCanvas(picture)
+        slot:SetOffsets({Left = Menu.reach / 2 - 1200, Top = 540 - Menu.reach / 2, Right = 2400, Bottom = Menu.reach})
+        picture:SetRenderTransformAngle(90)
+    end)
+    s.veil = picture
 end
 
 -- The list of the page becomes the menu. Nobody sees this moment, the page has faded away.
 local function layout(s)
     local menu, page = s.menu, s.page
+    -- The left half of the page and the box with the list have no names of their own, the title stands in them.
+    local box = menu.PageTitle:GetParent():GetParent():GetParent()
+    local half = box:GetParent()
     for _, w in ipairs({menu.Header, menu.DetailsSwitcher, menu.version, menu.SSDWarning, menu.PageIcon, page.modern_header, page.modern_footer}) do
         set(s, w, "Visibility", COLLAPSED)
     end
-    local half = menu.Left
     place(s, half, {Left = Menu.left, Top = Menu.top, Right = Menu.width, Bottom = (Menu.bottom - Menu.top) / Menu.scale},
         {Minimum = {X = 0, Y = 0}, Maximum = {X = 0, Y = 0}}, {X = 0, Y = 0})
     transform(s, half, {Translation = {X = 0, Y = 0}, Scale = {X = Menu.scale, Y = Menu.scale}, Shear = {X = 0, Y = 0}, Angle = 0}, {X = 0, Y = 0})
-    local box = menu.SizeBox_196
     local wide = box.WidthOverride
     put(s, function() if valid(box) then box:SetWidthOverride(wide) end end, function() box:SetWidthOverride(Menu.width) end)
     -- The keys of the menu stand below the list. The footer of the page itself has no work in the window of the player.
+    transform(s, menu.PageTitle, {Translation = {X = 0, Y = 0}, Scale = {X = 1.2, Y = 1.2}, Shear = {X = 0, Y = 0}, Angle = 0}, {X = 0, Y = 0.5})
     set(s, menu.Footer, "Visibility", SEEN)
+    local keys = menu.Footer.BA_Box:GetParent()
+    set(s, keys:GetChildAt(0), "Visibility", COLLAPSED)                            -- the line above the keys
+    set(s, keys:GetParent():GetParent():GetChildAt(0), "Visibility", COLLAPSED)    -- the dark band behind them
     place(s, menu.Footer, {Left = 20, Top = 0, Right = 540, Bottom = 74}, {Minimum = {X = 0, Y = 1}, Maximum = {X = 0, Y = 1}}, {X = 0, Y = 1})
     put(s, function() if valid(menu) then menu:ClearFooter() end end, function()
         menu:ClearFooter()
@@ -286,6 +297,13 @@ local function blur(strength)
     local layer = under()
     if layer and valid(layer.Blur) then layer.Blur:SetBlurStrength(strength) end
 end
+local function band(s, density)
+    local layer = under()
+    local top = layer and valid(layer.Blur) and layer.Blur:GetChildAt(0):GetChildAt(0)
+    if not valid(top) then return end
+    s.top = s.top or top:GetRenderOpacity()
+    top:SetRenderOpacity(density or s.top)
+end
 local function live(s)
     s.box = valid(s.box) and s.box or box(s.page)
     if not s.box or not valid(s.hands) then return end
@@ -296,6 +314,7 @@ local function live(s)
         s.box.bIsInventoryCameraActive = true -- without it the call below does nothing
         s.box:EnableInventoryCamera(false)
         blur(0)
+        band(s, 0)
     end
     if not s.layers then return end
     local names = {}
@@ -308,6 +327,7 @@ end
 local function stand(s)
     for _, name in ipairs(s.layers or {}) do s.freeze:Freeze(FName(name), false) end
     s.frozen, s.layers = s.layers ~= nil, nil
+    if s.top then band(s) end
 end
 
 -- The hero stands there and nobody steers him. So the menu leads back to the still page as soon as somebody takes him for his target, or when he loses
@@ -413,7 +433,7 @@ function Menu.drop()
         if valid(s.box) then s.box:EnableInventoryCamera(true) end
     else
         -- When the window itself closes, the game wants the world to run and its own camera, both are there already. Only the blur has to be its own again.
-        ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) end end)
+        ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) if s.top then band(s) end end end)
     end
 end
 
