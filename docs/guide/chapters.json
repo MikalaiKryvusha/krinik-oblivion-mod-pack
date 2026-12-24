@@ -241,7 +241,7 @@
           },
           {
             "caption": "Рогатый посох на алтаре зачарования.",
-            "image": "docs/releases/media/0.4.5/staff_ru.webp"
+            "image": "docs/guide/img/staff_ru.jpg"
           },
           {
             "caption": "Как устроены алтари и камни душ: сила чар, предел заклинания, цена работы и износ камня.",
@@ -257,7 +257,7 @@
           },
           {
             "caption": "Под курсором видны название и цель задания.",
-            "image": "docs/releases/media/0.4.5/quests_ru.webp"
+            "image": "docs/guide/img/quests_ru.jpg"
           },
           {
             "title": "Как действует «Хамелеон»",
@@ -423,7 +423,7 @@
             "title": "Где найти кнопку «Отзыв»",
             "body": "Кнопка «Отзыв» открывает окно обратной связи с автором сборки. Вы найдёте её в окне лаунчера и в главном меню игры, под логотипом сборки.",
             "caption": "Кнопка «Отзыв» в главном меню полной сборки.",
-            "image": "docs/guide/img/menu_ru.webp"
+            "image": "docs/guide/img/menu_ru.jpg"
           },
           {
             "title": "Как сообщить об ошибке",
@@ -738,7 +738,7 @@
           },
           {
             "caption": "The Horned Staff on the altar of enchanting.",
-            "image": "docs/releases/media/0.4.5/staff_en.webp"
+            "image": "docs/guide/img/staff_en.jpg"
           },
           {
             "caption": "How the altars and the soul gems work: the strength of an enchantment, the limit of a spell, the fee and the wear of a gem.",
@@ -916,7 +916,7 @@
             "title": "Where to find the Feedback button",
             "body": "The “Feedback” button opens the window for feedback to the pack's author. You will find it in the launcher window and in the game's main menu, below the pack logo.",
             "caption": "The Feedback button in the main menu of the Full edition.",
-            "image": "docs/guide/img/menu_en.webp"
+            "image": "docs/guide/img/menu_en.jpg"
           },
           {
             "title": "How to report a bug",
