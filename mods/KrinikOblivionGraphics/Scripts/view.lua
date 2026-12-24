@@ -4,6 +4,7 @@
 local View = {
     fade = 0.3,      -- seconds of one fade
     hold = 3000,     -- milliseconds the menu stays away after the last step
+    plate = 0.72,    -- how dense the dark plate behind a row is over the living world, 1 = as in the game
     log = function(s) print("[KrinikOblivionGraphics] " .. s .. "\n") end,
 }
 local GRAPHICS = 3   -- the number of the page in the window of the player: saves, game, sound, graphics
@@ -19,6 +20,12 @@ local function window()
 end
 local function stopHolding() if holding then CancelDelayedAction(holding) end end
 
+local function scroll(settings)
+    local panel = settings.PageSwitcher:GetSwitcher():GetActiveWidget()
+    local list = valid(panel) and panel:GetScrollBox()
+    return valid(list) and list
+end
+
 -- Everything that gives way: w = widget, id = address, base = its own opacity, mouse = its own visibility, k = how much of it shows, 0 to 1.
 local function collect(settings)
     local found = {}
@@ -30,9 +37,8 @@ local function collect(settings)
     local player = window()
     if player then add(player.modern_header) add(player.modern_footer) end
     for _, name in ipairs({"Header", "PageIcon", "PageTitle", "SSDWarning", "DetailsSwitcher", "Footer", "Version"}) do add(settings[name]) end
-    local panel = settings.PageSwitcher:GetSwitcher():GetActiveWidget()
-    local list = valid(panel) and panel:GetScrollBox()
-    if valid(list) then
+    local list = scroll(settings)
+    if list then
         for i = 0, list:GetChildrenCount() - 1 do add(list:GetChildAt(i)) end
         found.list, found.bar = list, list.ScrollBarVisibility
     end
@@ -164,6 +170,16 @@ local function blur(strength)
     local layout = valid(ui) and ui:GetPrimaryGameLayout()
     if valid(layout) and valid(layout.Blur) then layout.Blur:SetBlurStrength(strength) end
 end
+-- The plate is the first picture in every kind of row. A heading of a group has none.
+local function plates(s, density)
+    s.list = s.list or (valid(s.menu) and scroll(s.menu))
+    local list = s.list
+    if not valid(list) then return end
+    for i = 0, list:GetChildrenCount() - 1 do
+        local ok, plate = pcall(function() return list:GetChildAt(i).WidgetTree.RootWidget:GetChildAt(0):GetChildAt(0) end)
+        if ok and valid(plate) and plate:GetFName():ToString() == "Background" then plate:SetRenderOpacity(density) end
+    end
+end
 local function live(s)
     local freeze, camera = FindFirstOf("VFreezeInMenuSubsystem"), box()
     if not valid(freeze) or not camera then return end
@@ -172,11 +188,13 @@ local function live(s)
     for i = #s.layers, 1, -1 do freeze:UnFreeze(FName(s.layers[i]), true) end
     camera:EnableInventoryCamera(false)
     blur(0)
+    plates(s, View.plate)
 end
 -- Another page of the same window: the world stands behind it as the game had it. When the window itself closes, the game wants the world to run
 -- and its own camera, both are there already. Only the strength of the blur has to be the one of the game again, after the window is gone.
 local function still(s)
     if not s.layers then return end
+    plates(s, 1)
     local w, camera = window(), box()
     if not w or not w:IsActivated() or w.IsPlayerMenuClosing then
         ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) end end)
