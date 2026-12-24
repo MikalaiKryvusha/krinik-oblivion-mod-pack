@@ -200,7 +200,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | Player homes, shrines, standing stones and Ayleid wells appear on the map. |
 | 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | Every new map marker has its own name, so similar places are easy to tell apart. |
 | 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian text only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
-| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | A gold world map labeled in Russian. In this version, the map from Anna Segnet's translation opens instead, also labeled in Russian. |
 | 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | The map page of your journal gets a new layout. |
 | 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | In a town or indoors, the map opens on a local plan centered on your character. |
 | 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Press M again to close the map and get back to the game. |
@@ -599,7 +599,7 @@ Thank you, and enjoy the game!
 | 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | На карте отмечены дома героя, святилища, особые камни и айлейдские колодцы. |
 | 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | У каждой новой отметки на карте своё название, и похожие места легко различить. |
 | 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским текстом | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
-| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира с русскими подписями. В этой версии вместо неё открывается карта из перевода Анны Сегнет, тоже с русскими подписями. |
 | 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | Страница карты в журнале героя получает новое оформление. |
 | 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
 | 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
