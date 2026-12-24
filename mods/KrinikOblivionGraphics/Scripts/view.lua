@@ -6,13 +6,17 @@ local View = {
     hold = 3000,     -- milliseconds the menu stays away after the last step
     log = function(s) print("[KrinikOblivionGraphics] " .. s .. "\n") end,
 }
-local GRAPHICS = 1   -- the number of the page in the settings of the game
+local GRAPHICS = 3   -- the number of the page in the window of the player: saves, game, sound, graphics
 local COLLAPSED, HIDDEN, NO_MOUSE = 1, 2, 3 -- ESlateVisibility: Collapsed, Hidden, HitTestInvisible
 
 local session        -- the open view: menu, parts, row in use, loop. nil while the page is closed
 local holding        -- the one delayed call that brings the menu back
 
 local function valid(o) return o and o:IsValid() end
+local function window()
+    local w = FindFirstOf("WBP_ModernMenu_Player_C")
+    return valid(w) and w
+end
 local function stopHolding() if holding then CancelDelayedAction(holding) end end
 
 -- Everything that gives way: w = widget, id = address, base = its own opacity, mouse = its own visibility, k = how much of it shows, 0 to 1.
@@ -23,8 +27,8 @@ local function collect(settings)
             found[#found + 1] = {w = w, id = w:GetAddress(), base = w:GetRenderOpacity(), mouse = w:GetVisibility(), k = 1}
         end
     end
-    local player = FindFirstOf("WBP_ModernMenu_Player_C")
-    if valid(player) then add(player.modern_header) add(player.modern_footer) end
+    local player = window()
+    if player then add(player.modern_header) add(player.modern_footer) end
     for _, name in ipairs({"Header", "PageIcon", "PageTitle", "SSDWarning", "DetailsSwitcher", "Footer", "Version"}) do add(settings[name]) end
     local panel = settings.PageSwitcher:GetSwitcher():GetActiveWidget()
     local list = valid(panel) and panel:GetScrollBox()
@@ -147,7 +151,46 @@ function View.key()
     if session and not session.held then View.back() end
 end
 
-function View.open(menu) session = {menu = menu} end
+-- The world behind the window. The game has laid layers over it that hold it still, and looks into the box with the figure of the hero; what one sees
+-- behind the menu is a blurred picture of the world. The box itself gives the camera, the fog and the water back, EnableInventoryCamera.
+-- Seen in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, P1 to P6.
+local function box()
+    local w = window()
+    local b = w and valid(w.player_render) and w.player_render.BoxBP
+    return valid(b) and b
+end
+local function blur(strength)
+    local ui = FindFirstOf("VAltarUISubsystem")
+    local layout = valid(ui) and ui:GetPrimaryGameLayout()
+    if valid(layout) and valid(layout.Blur) then layout.Blur:SetBlurStrength(strength) end
+end
+local function live(s)
+    local freeze, camera = FindFirstOf("VFreezeInMenuSubsystem"), box()
+    if not valid(freeze) or not camera then return end
+    s.layers = {}
+    freeze.FreezeStack:ForEach(function(_, layer) s.layers[#s.layers + 1] = layer:get().Name:ToString() end)
+    for i = #s.layers, 1, -1 do freeze:UnFreeze(FName(s.layers[i]), true) end
+    camera:EnableInventoryCamera(false)
+    blur(0)
+end
+-- Another page of the same window: the world stands behind it as the game had it. When the window itself closes, the game wants the world to run
+-- and its own camera, both are there already. Only the strength of the blur has to be the one of the game again, after the window is gone.
+local function still(s)
+    if not s.layers then return end
+    local w, camera = window(), box()
+    if not w or not w:IsActivated() or w.IsPlayerMenuClosing then
+        ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) end end)
+        return
+    end
+    local freeze = FindFirstOf("VFreezeInMenuSubsystem")
+    for _, name in ipairs(s.layers) do freeze:Freeze(FName(name), true) end
+    if camera then camera:EnableInventoryCamera(true) end
+end
+
+function View.open(menu)
+    session = {menu = menu}
+    live(session)
+end
 
 -- The page leaves: everything gets its own look back at once, whatever was going on.
 function View.close()
@@ -156,6 +199,8 @@ function View.close()
     session = nil
     stopHolding()
     if s.loop then CancelDelayedAction(s.loop) end
+    local ok, err = pcall(still, s)
+    if not ok then View.log("world: " .. tostring(err)) end
     if not s.parts then return end
     if s.row then shut(s) end
     for _, p in ipairs(s.parts) do
