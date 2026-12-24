@@ -1,6 +1,7 @@
 -- The page of graphics over the living world. [NOT-TESTED in the game]
 -- The page of the game stays what it is, nothing is built beside it. While a row is in use its neighbours fade, afterwards they come back.
--- Events of the game start and stop everything. A loop runs only while something fades, at rest nothing of this file works.
+-- Events of the game start and stop everything. A fade runs only while something fades. As long as the page is open, ten looks a second ask whether the
+-- hero is safe and whether the world is free, `watch` below. With the page closed nothing of this file works.
 local View = {
     fade = 0.3,      -- seconds of one fade
     hold = 3000,     -- milliseconds the menu stays away after the last step
@@ -11,7 +12,7 @@ local View = {
 local GRAPHICS = 3   -- the number of the page in the window of the player: saves, game, sound, graphics
 local COLLAPSED, HIDDEN, NO_MOUSE = 1, 2, 3 -- ESlateVisibility: Collapsed, Hidden, HitTestInvisible
 
-local session        -- the open view: menu, parts, row in use, loop. nil while the page is closed
+local session        -- the open view: menu, hands of the player, parts, row in use, loop. nil while the page is closed
 local holding        -- the one delayed call that brings the menu back
 
 local function valid(o) return o and o:IsValid() end
@@ -169,12 +170,16 @@ function View.key()
     if session and not session.held then View.back() end
 end
 
--- The world behind the window. The game has laid layers over it that hold it still, and looks into the box with the figure of the hero; what one sees
--- behind the menu is a blurred picture of the world. The box itself gives the camera, the fog and the water back, EnableInventoryCamera.
--- Seen in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, P1 to P6.
+-- The world behind the window. The game has laid layers over it that hold it still, and the camera stands in a box far below the map, before the figure
+-- of the hero and a blurred picture of the world. `EnableInventoryCamera(false)` of the box gives the camera, the colours, the fog and the water back.
+-- The way INTO the box takes time: its flag says yes at once, the camera goes in when the picture is made, the water is switched off a frame later. Who
+-- calls the camera out in between gets the flag «no», and the rest of the way in happens all the same: one sees the world from below, without water.
+-- So the camera is asked and not the flag, and it is fetched when it was in the box at three looks in a row, then the way in is over.
+-- Seen in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, P1 to P6 and V17.
+local LOOKS = 3
 local function box(w)
     local b = w and valid(w.player_render) and w.player_render.BoxBP
-    return valid(b) and b
+    return valid(b) and b or nil
 end
 local function blur(strength)
     local layer = under()
@@ -195,20 +200,28 @@ local function plates(s, density)
         if ok and valid(plate) and plate:GetFName():ToString() == "Background" then plate:SetRenderOpacity(density) end
     end
 end
--- Everything the game has put over the world by now. May be called again: what came later is added.
+-- One look: is there anything of the game over the world? The layers come one by one, and a slow machine makes the picture late, so this is asked for as
+-- long as the page is open.
 local function live(s)
-    local freeze, camera = FindFirstOf("VFreezeInMenuSubsystem"), box(window(s.menu))
-    if not valid(freeze) or not camera then return end
+    s.box = valid(s.box) and s.box or box(window(s.menu))
+    if not s.box or not valid(s.hands) then return end
+    local target = s.hands:GetViewTarget()
+    s.inside = valid(target) and target:GetAddress() == s.box:GetAddress() and (s.inside or 0) + 1 or 0
+    if s.inside >= LOOKS then
+        s.inside, s.layers = 0, s.layers or {}
+        s.box.bIsInventoryCameraActive = true -- without it the call below does nothing
+        s.box:EnableInventoryCamera(false)
+        blur(0)
+        shade(View.shade)
+        plates(s, View.plate)
+    end
+    if not s.layers then return end -- the camera is still the one of the game, so the world stands as well
     local names = {}
-    freeze.FreezeStack:ForEach(function(_, layer) names[#names + 1] = layer:get().Name:ToString() end)
-    if #names == 0 and not camera.bIsInventoryCameraActive and s.layers then return end
-    s.layers = s.layers or {}
-    for i = #names, 1, -1 do freeze:UnFreeze(FName(names[i]), true) end
-    for _, name in ipairs(names) do s.layers[#s.layers + 1] = name end
-    camera:EnableInventoryCamera(false)
-    blur(0)
-    shade(View.shade)
-    plates(s, View.plate)
+    s.freeze.FreezeStack:ForEach(function(_, layer) names[#names + 1] = layer:get().Name:ToString() end)
+    for _, name in ipairs(names) do
+        s.freeze:UnFreeze(FName(name), true)
+        s.layers[#s.layers + 1] = name
+    end
 end
 -- Another page of the same window: the world stands behind it as the game had it. When the window itself closes, the game wants the world to run
 -- and its own camera, both are there already. Only the strength of the blur has to be the one of the game again, after the window is gone.
@@ -217,32 +230,48 @@ local function still(s)
     plates(s, 1)
     shade(0)
     local w = window(s.menu)
-    local camera = box(w)
     if not w or not w:IsActivated() or w.IsPlayerMenuClosing then
         ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) end end)
         return
     end
-    local freeze = FindFirstOf("VFreezeInMenuSubsystem")
-    for _, name in ipairs(s.layers) do freeze:Freeze(FName(name), true) end
-    if camera then camera:EnableInventoryCamera(true) end
+    for _, name in ipairs(s.layers) do s.freeze:Freeze(FName(name), true) end
+    if valid(s.box) then s.box:EnableInventoryCamera(true) end
 end
 
--- The game opens the window at the page of the last visit, and only afterwards come the layers, one by one, and the camera of the box. So for the
--- first moments of a visit the world is asked for again, ten times a second, then never more.
-local SETTLED = 1.5
-local function settle(s)
-    local till = os.clock() + SETTLED
-    s.settling = LoopInGameThreadWithDelay(100, function()
-        local ok, err = pcall(function() if session == s and valid(s.menu) then live(s) end end)
-        if not ok then View.log("world: " .. tostring(err)) end
-        if not ok or session ~= s or os.clock() >= till then CancelDelayedAction(s.settling) end
+-- The hero stands there and nobody steers him. So the page becomes the still one of the game as soon as somebody takes him for his target, or when he
+-- loses health by anything else: poison, fire, no air. The set is kept by the old core, no event of the game comes with it, KUMM game map, «Who fights
+-- the hero». A world that stands still changes neither number, so the page stays still until the next visit.
+local HEALTH = 8 -- the number of the actor value
+local function danger(s)
+    if not valid(s.hands) then return false end
+    if #s.hands.HostileAIs > 0 then return true end
+    local pawn = s.hands.Pawn
+    local values = valid(pawn) and pawn.ActorValuesPairingComponent
+    if not valid(values) then return false end
+    local before = s.health
+    s.health = values:GetIntModifiedActorValue(HEALTH)
+    return before ~= nil and s.health < before
+end
+
+-- Ten looks a second while the page is open: at the hero, then at the world.
+local function watch(s)
+    s.watch = LoopInGameThreadWithDelay(100, function()
+        if session ~= s then return CancelDelayedAction(s.watch) end
+        local ok, err = pcall(function()
+            if not valid(s.menu) or danger(s) then View.close() else live(s) end
+        end)
+        if not ok then
+            View.log("world: " .. tostring(err))
+            View.close()
+        end
     end)
 end
 
 function View.open(menu)
-    session = {menu = menu}
-    live(session)
-    settle(session)
+    local s = {menu = menu, hands = FindFirstOf("VAltarPlayerController"), freeze = FindFirstOf("VFreezeInMenuSubsystem")}
+    if not valid(s.freeze) or danger(s) then return end
+    session = s
+    watch(s)
 end
 
 -- The page leaves: everything gets its own look back at once, whatever was going on.
@@ -252,7 +281,7 @@ function View.close()
     session = nil
     stopHolding()
     if s.loop then CancelDelayedAction(s.loop) end
-    CancelDelayedAction(s.settling)
+    CancelDelayedAction(s.watch)
     local ok, err = pcall(still, s)
     if not ok then View.log("world: " .. tostring(err)) end
     if not s.parts then return end
@@ -269,8 +298,6 @@ function View.page(menu, number)
         if not session or session.menu:GetAddress() ~= menu:GetAddress() then
             View.close()
             View.open(menu)
-        else
-            live(session)
         end
     else
         View.close()
