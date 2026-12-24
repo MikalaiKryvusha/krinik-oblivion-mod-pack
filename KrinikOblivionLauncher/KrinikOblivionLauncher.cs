@@ -24,6 +24,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -50,7 +51,6 @@ static class KrinikOblivionLauncher
         if (instance == null) return;
         // После самообновления: «--after-update <pid>» и счётчик незавершённых запусков (KrinikOblivionUpdates, SelfUpdate.Begin) — до окна.
         if (SelfUpdate.Begin(args)) return;
-        for (int i = 0; i + 1 < args.Length; i++) if (args[i] == OLD_BUNDLE_ARG) oldBundle = args[i + 1];
         try { SetProcessDpiAwarenessContext(PER_MONITOR_AWARE_V2); } catch (EntryPointNotFoundException) { /* Windows старше 10 1703 */ }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -133,49 +133,6 @@ static class KrinikOblivionLauncher
         if (Dry) return true;
         try { Process.Start(new ProcessStartInfo(exe, args) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false }); return true; }
         catch (Exception ex) { MetalWindow.Log("программа не запустилась: " + exe + ": " + ex.Message); return false; }
-    }
-
-    // Папка прежней сборки после «Обновить сборку» — отработанная поставка (≈ 13 ГБ; правило четырёх вещей владельца 2026-11-17, epic 55 B5): новый
-    // лаунчер, запущенный прежним с «--old-bundle <папка>», предлагает её удалить — только папку с именем архива сборки (Krinik_…) и без признаков игры
-    // внутри; кнопка по умолчанию — «Нет» (судья 2026-11-17, epic 55 B7 п. 4). [TESTED: 2026-11-18 · stand L9 · KUMM testcases/reports/2026-11-18_conan-launcher-b7-verification.md]
-    internal const string OLD_BUNDLE_ARG = "--old-bundle";
-    static readonly System.Text.RegularExpressions.Regex BUNDLE_NAME = new System.Text.RegularExpressions.Regex(@"^Krinik_[A-Za-z0-9_]+$");
-    // Признаки игры внутри папки: у Oblivion Remastered — папка OblivionRemastered (так начинается каждый путь карты catalog.json). [NOT-TESTED]
-    static readonly string[] GAME_SIGNS = { "Saved", "Content", "Binaries", "OblivionRemastered" };
-    static string oldBundle;
-
-    internal static void OfferOldBundle(Form form)
-    {
-        if (string.IsNullOrEmpty(oldBundle)) return;
-        string dir, here = Path.GetFullPath(Here).TrimEnd('\\');
-        try { dir = Path.GetFullPath(oldBundle).TrimEnd('\\'); } catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException) { return; }
-        if (string.Equals(dir, here, StringComparison.OrdinalIgnoreCase) || here.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase)) return;
-        if (!BUNDLE_NAME.IsMatch(Path.GetFileName(dir)) || Array.Exists(GAME_SIGNS, n => Directory.Exists(Path.Combine(dir, n))))
-        { MetalWindow.Log("папку прежней сборки не предлагаю удалить — не похожа на распакованный архив: " + dir); return; }
-        if (!File.Exists(Path.Combine(dir, "pack", "modpack.json")) || File.Exists(Path.Combine(dir, Games.GAME_EXE))) return;
-        // Сборка, собранная по списку файлов, делит с прежней неизменные файлы жёсткими ссылками: удаление папки освобождает только байты файлов с одним
-        // именем, и окно называет именно их (судья 2026-11-21, круг 2: окно называло 13,7 ГБ, а освободилось бы 37 МБ). [NOT-TESTED]
-        long freed = 0;
-        bool shared = false;
-        try
-        {
-            foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories))
-                if (Delta.Links(f.FullName) > 1) shared = true; else freed += f.Length;
-        }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
-        var ask = MessageBox.Show(form, Ui.F("box.oldbundle", dir, Ui.Size(freed), shared ? Ui.T("box.oldbundle.shared") : ""), Ui.T("box.oldbundle.title"),
-                                  MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
-        if (ask != DialogResult.Yes) { MetalWindow.Log("папку прежней сборки оставили: " + dir); return; }
-        ThreadPool.QueueUserWorkItem(_ =>
-        {
-            for (int i = 0; i < 20; i++)
-            {
-                // Delta.DeleteDir снимает «только для чтения» с файлов папки (архиватор с атрибутами DOS): Directory.Delete на таком файле отказывал все 20 раз.
-                try { Delta.DeleteDir(dir); MetalWindow.Log("папка прежней сборки удалена: " + dir); return; }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { Thread.Sleep(500); }
-            }
-            MetalWindow.Log("папка прежней сборки не удалилась целиком: " + dir);
-        });
     }
 
     // Игра в прошлый раз упала — лаунчер на следующем запуске сам предлагает собрать отчёт (KUMM plans/55 B8, `[OWNER]` 2026-11-17 21:58 «было бы хорошо»).
@@ -386,7 +343,7 @@ sealed class Launcher
         // Через 3 с после показа окна — «жив»: сигнал ждущему прежнему лаунчеру или коммит самообновления (SelfUpdate.Settled); закрытое раньше — тоже «жив».
         Form.Shown += (s, e) => SelfUpdate.Settled();
         Form.FormClosed += (s, e) => SelfUpdate.Closed(e.CloseReason);
-        Form.Shown += (s, e) => Form.BeginInvoke((Action)(() => { KrinikOblivionLauncher.OfferOldBundle(Form); OfferCrash(); }));
+        Form.Shown += (s, e) => Form.BeginInvoke((Action)OfferCrash);
 
         // A cold fingerprint can require reading the complete game executable.
         // Show the window first and do discovery on the worker, even for remembered copies.
@@ -899,6 +856,12 @@ sealed class Launcher
                 rows.Add(new StatePanel.Row(Ui.T("st.elapsed"), elapsedText));
                 rows.Add(new StatePanel.Row(null, Ui.T(job.Update ? "v.keep.open" : "v.keep.open.remove")));
                 return job.Update ? "updating-remove" : "remove";
+            case Job.Stage.Clean:
+                what = Ui.T("p.clean");
+                percent = job.ModsTotal > 0 ? Math.Min(100, job.ModsDone * 100 / job.ModsTotal) : 0;
+                rows.Add(new StatePanel.Row(Ui.T("st.elapsed"), elapsedText));
+                rows.Add(new StatePanel.Row(null, Ui.T("v.keep.open.remove")));
+                return "clean";
             default:
                 what = job.Update ? Ui.F("p.update", v) : Ui.F("p.install", v);
                 percent = job.ModsTotal > 0 ? Math.Min(100, job.ModsDone * 100 / job.ModsTotal) : 0;
@@ -1247,6 +1210,7 @@ sealed class Launcher
         ThreadPool.QueueUserWorkItem(_ =>
         {
             string error = null;
+            var saved = new string[0];
             try
             {
                 var planner = KompPlanner.Load(map);
@@ -1254,20 +1218,75 @@ sealed class Launcher
                 var state = planner.Inspect(gameDir);
                 if (state.Status == "interrupted") throw new InvalidOperationException(Ui.T("i.recover.first"));
                 var plan = planner.Plan(state, "remove", "clean", null);
-                if (!plan.Applicable) { var c = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict", c.Path, c.Reason); }
+                if (!plan.Applicable) { var c = Array.Find(plan.Operations, o => o.Kind == "conflict"); error = Ui.F("u.conflict.remove", c.Path, c.Reason); }
                 else
                 {
                     var clock = Stopwatch.StartNew();
                     install.Apply(state, "remove", plan, (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
+                    saved = plan.Operations.Where(o => o.Seen != null).Select(o => o.Path).ToArray();
                     MetalWindow.Log($"сборка удалена по карте {map} за {clock.ElapsedMilliseconds} мс: операций {plan.Operations.Length}");
                 }
             }
-            catch (Exception ex) { MetalWindow.Log("удаление сборки упало: " + ex); error = Ui.F("u.failed", ex.Message); }
+            catch (Exception ex) { MetalWindow.Log("удаление сборки упало: " + ex); error = Ui.F("u.failed.remove", ex.Message); }
             OnUi(() =>
             {
                 job = null; Form.Busy = false; tick.Stop();
                 RefreshGame();
-                if (error != null) MessageBox.Show(Form, error, Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string said = error ?? (saved.Length > 0 ? Ui.F("settings.saved", FileNames(saved), Komp.At(gameDir, RepairAudit.BackupDir)) : null);
+                if (said != null) MessageBox.Show(Form, said, Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (error == null) OfferOldPacks("old.ask.removed");
+            });
+        });
+    }
+
+    static string FileNames(IEnumerable<string> paths) => string.Join(", ", paths.Select(Path.GetFileName));
+
+    // After an update and after a removal: the folders of versions the game does not need any more (KrinikOblivionOldPacks.cs). They are looked at
+    // on a worker, the player is asked once and in the window he knows. Another open window wins, then the question waits for the next time.
+    // [TESTED: 2026-12-24 · KUMM komp056_window.py, N1 and N2]
+    void OfferOldPacks(string question)
+    {
+        if (game == null) return;
+        string root = game.Dir;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            OldPacks found;
+            try { found = OldPacks.Find(root, here); }
+            catch (Exception ex) { MetalWindow.Log("old pack folders: " + ex.Message); return; }
+            if (found == null) return;
+            OnUi(() =>
+            {
+                if (job != null || game == null || !SameFolder(root, game.Dir) || setup.IsOpen || ask.IsOpen || aboutBox.IsOpen || chooser.Visible) return;
+                found.Remember();
+                ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("old.title"), Ui.F(question, string.Join("\n", found.Names), Ui.Size(found.Bytes)),
+                        Ui.T("setup.yes"), Ui.T("setup.no"), () => DeleteOldPacks(root, found));
+            });
+        });
+    }
+
+    void DeleteOldPacks(string root, OldPacks found)
+    {
+        if (job != null || !KrinikOblivionLauncher.UpdateAllowed(Form, Ui.T("old.title"))) return;
+        found.Forget();
+        job = new Job();
+        job.Enter(Job.Stage.Clean);
+        shownStage = job.Now; stageStart = 0; meter.Reset();
+        Form.Busy = true; tick.Start(); Refresh();
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            string said = null;
+            try
+            {
+                var left = OldPacks.Delete(root, here, found.Folders, (d, t) => { job.ModsTotal = t; job.ModsDone = d; });
+                if (left.Length > 0) said = Ui.F("old.left", string.Join("\n", left));
+            }
+            catch (Exception ex) { MetalWindow.Log("old pack folders: " + ex); said = Ui.F("old.failed", ex.Message); }
+            OnUi(() =>
+            {
+                Children.ReleaseUpdate();
+                job = null; Form.Busy = false; tick.Stop();
+                RefreshGame();
+                if (said != null) MessageBox.Show(Form, said, Ui.T("old.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             });
         });
     }
@@ -1636,6 +1655,8 @@ sealed class Launcher
                             if (audit.Changed != 0)
                                 text += "\n\n" + Ui.F("verify.backup", Komp.At(u.GameDir, RepairAudit.BackupDir));
                         }
+                        else if (u.PutAside.Length > 0)
+                            text += "\n\n" + Ui.F("settings.replaced", FileNames(u.PutAside), Komp.At(u.GameDir, RepairAudit.BackupDir));
                         var held = job;
                         job = null; tick.Stop(); Refresh();
                         yes = MessageBox.Show(Form, text, title,
@@ -1691,6 +1712,7 @@ sealed class Launcher
             if (u.Audit != null)
                 MessageBox.Show(Form, Ui.T(u.Audit.Clean ? "verify.clean" : "verify.done"), Ui.T("setup.verify"),
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
+            else OfferOldPacks("old.ask.updated");
             return;
         }
         // Ошибка с недокачанными частями: метка «error», окно за сообщением говорит об ошибке, а не об обрыве связи (судья 2026-11-18, находка 3). Отказ до

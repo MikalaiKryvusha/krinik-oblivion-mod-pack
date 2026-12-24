@@ -31,8 +31,7 @@ static class Delta
     // 1: everything lies in the release itself. 2: one base, the X.Y.0 of the series. 3: every piece names its earlier release.
     const int FORMAT = 1, ONE_BASE = 2, PIECES = 3;
     const int COPY_BUFFER = 1 << 20;
-    // Переименование и удаление папки Windows отказывает, пока в ней открыт файл (антивирус проверяет свежий exe, открыт проводник): 20 попыток за 10 с —
-    // как удаление прежней сборки в OfferOldBundle (судья 2026-11-21).
+    // Переименование и удаление папки Windows отказывает, пока в ней открыт файл (антивирус проверяет свежий exe, открыт проводник): 20 попыток за 10 с.
     const int MOVE_TRIES = 20, MOVE_PAUSE_MS = 500;
     // Корень сборки и папки прежних сборок — только наши имена: «Krinik_» и без точек (тот же образец, что у частей архива, судья 2026-11-17).
     static readonly Regex ROOT = new Regex(@"^Krinik_[A-Za-z0-9_]+$", RegexOptions.CultureInvariant);
@@ -51,12 +50,19 @@ static class Delta
     static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle file, out HandleInfo info);
     const uint FILE_READ_ATTRIBUTES = 0x80, SHARE_ALL = 7, OPEN_EXISTING = 3;
 
-    // Сколько имён у файла: 1 — удаление папки освобождает его байты; больше — байты остаются у другой сборки. Не узнать — 1: файл считается освобождаемым,
-    // и названный размер — верхняя граница (судья 2026-11-21, круг 3, NIT 2: прежняя приписка «с запасом» говорила обратное).
-    public static int Links(string file)
+    // Which body on the disk a name belongs to and how many names that body has: a deleted name frees the bytes only when it was the last one.
+    // false: the file cannot be asked. [TESTED: 2026-12-24 · KUMM komp056_settings.py, F1 and F9]
+    public static bool Body(string file, out (uint Volume, ulong Index) body, out int names)
     {
+        body = default;
+        names = 0;
         using (var h = CreateFile(file, FILE_READ_ATTRIBUTES, SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero))
-            return !h.IsInvalid && GetFileInformationByHandle(h, out var info) && info.Links > 0 ? (int)info.Links : 1;
+        {
+            if (h.IsInvalid || !GetFileInformationByHandle(h, out var info)) return false;
+            body = (info.Volume, (ulong)info.IndexHigh << 32 | info.IndexLow);
+            names = Math.Max(1, (int)info.Links);
+            return true;
+        }
     }
 
     // Выпуск не сходится со своим списком файлов: ассета нет или он другого размера, его байты дважды не совпали с хешем, файла нет в общем zip,
@@ -766,15 +772,6 @@ static class Delta
             MetalWindow.Log($"сборка {p.M.Version} собрана в {staging}: скачано {Ui.Size(total)}, взято из прежних сборок {p.Seed.Count} файлов (копий {p.Copies.Count})");
         }
         finally { cache.Save(); }
-    }
-
-    // Байты, которые освободит удаление папки: файлы с одним именем (копии; ссылки на прежнюю сборку не в счёт). Нечитаемый файл — 0. [NOT-TESTED]
-    public static long OwnBytes(string dir)
-    {
-        long sum = 0;
-        try { foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories)) if (Links(f.FullName) == 1) sum += f.Length; }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { MetalWindow.Log("размер папки " + dir + " не прочитан: " + ex.Message); }
-        return sum;
     }
 
     // После удачной сборки: папки .staging других версий (остановленные или отклонённые прежде обновления) больше не нужны; keep == null — уходят все
