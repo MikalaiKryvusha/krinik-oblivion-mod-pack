@@ -82,6 +82,11 @@ local function step()
     if not moving then
         CancelDelayedAction(s.loop)
         s.loop = nil
+        -- As long as the mouse holds the handle, what has gone is not drawn any more, it keeps its place. `shut` gives it back before it fades in.
+        -- After a step by a key it stays in the way of the arrows: they could not go to a hidden row.
+        for _, p in ipairs(s.held and s.parts or {}) do
+            if p.k == 0 and valid(p.w) and p.mouse ~= COLLAPSED then p.w:SetVisibility(HIDDEN) end
+        end
     end
 end
 local function run()
@@ -241,16 +246,14 @@ end
 -- The hero stands there and nobody steers him. So the page becomes the still one of the game as soon as somebody takes him for his target, or when he
 -- loses health by anything else: poison, fire, no air. The set is kept by the old core, no event of the game comes with it, KUMM game map, «Who fights
 -- the hero». A world that stands still changes neither number, so the page stays still until the next visit.
-local HEALTH = 8 -- the number of the actor value
+-- Both are properties of Unreal. GetIntModifiedActorValue asks the old core and waits for it, 12.7 ms on average and 47 at worst, run r9b.
 local function danger(s)
     if not valid(s.hands) then return false end
     if #s.hands.HostileAIs > 0 then return true end
-    local pawn = s.hands.Pawn
-    local values = valid(pawn) and pawn.ActorValuesPairingComponent
-    if not valid(values) then return false end
+    if not valid(s.hud) then return false end
     local before = s.health
-    s.health = values:GetIntModifiedActorValue(HEALTH)
-    return before ~= nil and s.health < before
+    s.health = s.hud.HealthBarValue -- the bar of the HUD, the share that is left
+    return before ~= nil and s.health < before - 0.001
 end
 
 -- Ten looks a second while the page is open: at the hero, then at the world.
@@ -268,7 +271,7 @@ local function watch(s)
 end
 
 function View.open(menu)
-    local s = {menu = menu, hands = FindFirstOf("VAltarPlayerController"), freeze = FindFirstOf("VFreezeInMenuSubsystem")}
+    local s = {menu = menu, hands = FindFirstOf("VAltarPlayerController"), hud = FindFirstOf("VHUDMainViewModel"), freeze = FindFirstOf("VFreezeInMenuSubsystem")}
     if not valid(s.freeze) or danger(s) then return end
     session = s
     watch(s)
