@@ -15,9 +15,12 @@ local session        -- the open view: menu, parts, row in use, loop. nil while 
 local holding        -- the one delayed call that brings the menu back
 
 local function valid(o) return o and o:IsValid() end
-local function window()
-    local w = FindFirstOf("WBP_ModernMenu_Player_C")
-    return valid(w) and w
+-- The window this page of settings stands in. Windows of earlier visits stay in memory for a while, without the box and the camera.
+local function window(menu)
+    if not valid(menu) then return end
+    for _, w in ipairs(FindAllOf("WBP_ModernMenu_Player_C") or {}) do
+        if valid(w) and valid(w.SettingsMenu) and w.SettingsMenu:GetAddress() == menu:GetAddress() then return w end
+    end
 end
 local function stopHolding() if holding then CancelDelayedAction(holding) end end
 
@@ -41,7 +44,7 @@ local function collect(settings)
             found[#found + 1] = {w = w, id = w:GetAddress(), base = w:GetRenderOpacity(), mouse = w:GetVisibility(), k = 1}
         end
     end
-    local player = window()
+    local player = window(settings)
     if player then add(player.modern_header) add(player.modern_footer) end
     local layer = under()
     if layer then add(layer.Blur) add(layer.WBP_BackgroundWidget) end
@@ -169,8 +172,7 @@ end
 -- The world behind the window. The game has laid layers over it that hold it still, and looks into the box with the figure of the hero; what one sees
 -- behind the menu is a blurred picture of the world. The box itself gives the camera, the fog and the water back, EnableInventoryCamera.
 -- Seen in the game on 24 December 2026, KUMM testcases/TC_komp_transparent166.md, P1 to P6.
-local function box()
-    local w = window()
+local function box(w)
     local b = w and valid(w.player_render) and w.player_render.BoxBP
     return valid(b) and b
 end
@@ -194,7 +196,7 @@ local function plates(s, density)
     end
 end
 local function live(s)
-    local freeze, camera = FindFirstOf("VFreezeInMenuSubsystem"), box()
+    local freeze, camera = FindFirstOf("VFreezeInMenuSubsystem"), box(window(s.menu))
     if not valid(freeze) or not camera then return end
     s.layers = {}
     freeze.FreezeStack:ForEach(function(_, layer) s.layers[#s.layers + 1] = layer:get().Name:ToString() end)
@@ -210,7 +212,8 @@ local function still(s)
     if not s.layers then return end
     plates(s, 1)
     shade(0)
-    local w, camera = window(), box()
+    local w = window(s.menu)
+    local camera = box(w)
     if not w or not w:IsActivated() or w.IsPlayerMenuClosing then
         ExecuteInGameThreadWithDelay(1000, function() if not session then blur(10) end end)
         return
