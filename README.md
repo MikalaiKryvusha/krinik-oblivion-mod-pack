@@ -45,7 +45,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.4.6
 
-**The graphics settings open over the living world.** Grab a slider with the mouse, and everything else fades away, so you can watch the place around you change. Let go, and the menu comes back.
+**Adjust the graphics in the game itself.** On the Graphics tab, select “Open” in the Adjust in game row, and the game leaves its pause. Grab a slider with the mouse, and everything else fades away, so you can watch the place around you change. Let go, and the menu comes back.
 
 > **Before you install**
 >
@@ -91,11 +91,11 @@ The full pack radically expands and enriches the original game, from the road at
 
 <p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_en.webp" width="760" alt="The altars and the soul gems: the strength of an enchantment, the limit of a spell, the fee, the wear of a gem"></p>
 
-**Growth and gathering.** Skills and attributes climb past 100, and every point beyond that still makes your character stronger. Each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
+**Growth and gathering.** Skills and attributes climb past 100 and go on making your character stronger. Alchemy and Armorer grow with practice up to 100. On the way to 100, each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
 
 **Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, and Nirnroot glows in the dark.
 
-**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory. The graphics settings open over the living world: grab a slider, and everything else fades away.
+**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Equipped items appear in purple in your inventory. You can adjust the graphics in the game itself: grab a slider, and everything else fades away.
 
 ## Install and play
 
@@ -141,14 +141,14 @@ Minsk time, 2026. Build numbers are in parentheses.
 
 | Name | What it does | Version | Built |
 |---|---|---|---|
-| KrinikOblivionManager | A Feedback button in the main menu lets you write to the pack's author straight from the game. | 1.0.0 (1) | 20 Dec, 17:43 |
+| KrinikOblivionManager | A Feedback button in the main menu lets you write to the pack's author straight from the game. | 1.0.0 (2) | 24 Dec, 03:37 |
 | KrinikOblivionHideUI | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. | 1.0.0 (1) | 22 Dec, 21:01 |
 | KrinikOblivionTweaks | The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. | 1.0.0 (13) | 24 Dec, 00:59 |
-| KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (1) | 20 Dec, 17:43 |
+| KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (3) | 24 Dec, 08:40 |
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
-| KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (2) | 24 Dec, 00:40 |
-| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change. | 1.0.0 (11) | 22 Dec, 21:29 |
+| KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (3) | 24 Dec, 04:40 |
+| KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. | 1.0.0 (28) | 24 Dec, 14:10 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. | 1.0.0 (1) | 21 Dec, 18:33 |
@@ -216,7 +216,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. The page opens over the living world: move a slider and watch the world change. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. |
 | 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
 | 41 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 42 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
@@ -276,7 +276,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 81 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
 | 82 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
 | 83 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
-| 84 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Lets you ease a drawn bow with the sheathe key, but the animation it needs is missing from the pack. |
+| 84 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | The key that sheathes your weapon lowers a drawn bow. The arrow stays in the quiver. |
 | 85 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
 | 86 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
 | 87 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
@@ -296,7 +296,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. |
+| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. Alchemy and Armorer grow with practice up to 100. |
 | 100 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Your attributes can rise above 100. |
 | 101 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Skill levels above 100 still raise your damage and lower the magicka cost of spells. |
 | 102 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Attributes above 100 keep adding to the damage you deal. |
@@ -416,8 +416,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.4.5](https://img.shields.io/badge/Версия_сборки-0.4.5-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 18 + 133](https://img.shields.io/badge/Русский_текст_и_озвучка-18_%2B_133-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 17 + 125](https://img.shields.io/badge/Английский_текст_и_озвучка-17_%2B_125-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 18 + 138](https://img.shields.io/badge/Русский_текст_и_озвучка-18_%2B_138-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 17 + 130](https://img.shields.io/badge/Английский_текст_и_озвучка-17_%2B_130-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -447,7 +447,7 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.4.6
 
-**Настройки графики открываются поверх живого мира.** Возьмите шкалу мышью, и на экране останется только она: видно, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся.
+**Графику можно настраивать прямо в игре.** На вкладке «Графика» в строке «Настроить в игре» нажмите «Открыть», и игра снимется с паузы. Возьмите шкалу мышью, и на экране останется только она: видно, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся.
 
 > **Перед установкой**
 >
@@ -493,11 +493,11 @@ Thank you, and enjoy the game!
 
 <p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_ru.webp" width="760" alt="Алтари и камни душ: сила чар, предел заклинания, цена работы, износ камня"></p>
 
-**Рост героя и добыча.** Навыки и характеристики растут выше 100, и каждое очко сверх сотни делает героя сильнее. Новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
+**Рост героя и добыча.** Навыки и характеристики растут выше 100 и продолжают усиливать героя. «Алхимия» и «Оружейник» растут от практики до 100. На пути к сотне каждое новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
 
 **Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, а корень Нирна светится в темноте.
 
-**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым. Настройки графики открываются поверх живого мира: возьмите шкалу, и на экране останется только она.
+**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. Надетые вещи выделены в инвентаре фиолетовым. Графику можно настраивать прямо в игре: возьмите шкалу, и на экране останется только она.
 
 ## Как установить
 
@@ -543,14 +543,14 @@ Thank you, and enjoy the game!
 
 | Название | Что делает | Версия | Дата сборки |
 |---|---|---|---|
-| KrinikOblivionManager | Кнопка «Отзыв» в главном меню помогает быстро написать автору сборки. | 1.0.0 (1) | 20 дек, 17:43 |
+| KrinikOblivionManager | Кнопка «Отзыв» в главном меню помогает быстро написать автору сборки. | 1.0.0 (2) | 24 дек, 03:37 |
 | KrinikOblivionHideUI | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. | 1.0.0 (1) | 22 дек, 21:01 |
 | KrinikOblivionTweaks | Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. | 1.0.0 (13) | 24 дек, 00:59 |
-| KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (1) | 20 дек, 17:43 |
+| KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (3) | 24 дек, 08:40 |
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
-| KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (2) | 24 дек, 00:40 |
-| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется. | 1.0.0 (11) | 22 дек, 21:29 |
+| KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (3) | 24 дек, 04:40 |
+| KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. | 1.0.0 (28) | 24 дек, 14:10 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
 | KrinikOblivionAutoConfirmPoison | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. | 1.0.0 (1) | 21 дек, 18:33 |
@@ -618,7 +618,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Страница открывается поверх живого мира: двигайте шкалу и смотрите, как он меняется. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/) | Krinik | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. |
 | 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/) | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
 | 41 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 42 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
@@ -678,7 +678,7 @@ Thank you, and enjoy the game!
 | 81 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
 | 82 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
 | 83 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
-| 84 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Мод позволяет ослабить натянутый лук клавишей, которой герой убирает оружие, но нужной анимации в сборке нет. |
+| 84 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Клавиша, которой герой убирает оружие, опускает натянутый лук. Стрела остаётся в колчане. |
 | 85 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
 | 86 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
 | 87 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
@@ -698,7 +698,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. |
+| 99 | [Simple Uncapped Skills](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. «Алхимия» и «Оружейник» растут от практики до 100. |
 | 100 | [Simple Uncapped Attributes](https://www.nexusmods.com/oblivionremastered/mods/2323) | Swampfox | Характеристики героя можно поднимать выше 100. |
 | 101 | [Skill and Magicka Cost Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/1846) | Baestus | Навык выше 100 усиливает удар и снижает расход магии на заклинания. |
 | 102 | [Attributes Damage Scaling Uncapper](https://www.nexusmods.com/oblivionremastered/mods/2068) | Baestus | Характеристики выше 100 продолжают увеличивать урон героя. |
