@@ -37,15 +37,15 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 **SHUT THE GATES OF OBLIVION!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.5/KrinikOblivionLauncher_0.5.5.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe"><img src="art/storefront/download-en.webp" width="420" alt="Download the Windows launcher"></a></p>
 
-`KrinikOblivionLauncher_0.5.5.exe` · SHA-256 `f40bdc15e0cba9df2af09ef2041bc8c1deef029749401280f0c8ec12047b1667`
+`KrinikOblivionLauncher_0.5.6.exe` · SHA-256 `SHA256_OF_0_5_6`
 
-[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.5/docs/releases/KrinikOblivionLauncher_0.5.5_Defender.txt)
+[Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.6/docs/releases/KrinikOblivionLauncher_0.5.6_Defender.txt)
 
 ## What’s new in 0.4.5
 
-**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less.
+**This release is about magic.** Soul gems save up their charge: a trapped soul tops up a partly filled gem until it is full. The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less gold they cost. You can enchant staves too, and thirteen blank ones wait at Rindir’s shop and in the chests of dungeons. The map marks every quest you are on, the game’s time of day stands above the compass, and leaves in the wind flicker less.
 
 <p align="center"><img src="docs/releases/media/0.4.5/staves_en.webp" width="860" alt="The thirteen blank staves, each in the hero’s hand"></p>
 
@@ -53,9 +53,9 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.5.
 >
-> To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.5 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. The Full edition of 0.4.4 downloads about 380 MB, Fixed Vanilla 0.4.4 about 1 MB. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
+> To go straight from 0.4.0 or any later version to 0.4.5, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. The Full edition of 0.4.4 downloads about 388 MB, Fixed Vanilla 0.4.4 about 9 MB. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.5.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.5](docs/releases/launcher-0.5.5.md#english)
+[Release notes](docs/releases/0.4.5.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
 
 ## Two editions
 
@@ -99,11 +99,11 @@ The full pack radically expands and enriches the original game, from the road at
 
 ## Install and play
 
-We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.5 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
+We tested the pack on Oblivion Remastered 1.512.105.0 (build 237883) on 64-bit Windows. Close the game before installing the pack. Launcher 0.5.6 lets you install on other versions and shows a warning if your version differs or cannot be identified. If Steam is still installing the game, the launcher lets you know. Once Steam finishes, you can click **Check again**.
 
 If a file is already present at a path used by the mod pack, the launcher backs it up in `.komp/originals` inside the game folder and installs the copy from the pack. Removing the pack restores the previous file.
 
-1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.5.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
+1. Click “Download” at the top of this page and run `KrinikOblivionLauncher_0.5.6.exe`. You can run it from any folder. The launcher searches for Oblivion Remastered automatically.
 2. Click “Install mod pack”. Check the game folder. You can type or paste the path or click “Browse…”. Choose the edition, text language and voices.
 3. Check the download size and required disk space. Confirm the installation and wait for it to finish.
 4. Click “Play”.
@@ -116,13 +116,15 @@ Close the game and open “Mod pack settings”. To change just the voices, leav
 
 You can skip releases. The launcher checks local files and downloads what is missing. If a file is part of a shared archive, the launcher downloads the entire archive.
 
+If you have changed the settings file of a mod and the new version of the pack has the same file, your settings stay in the game. If the file has been updated, the launcher tells you before the download, installs the new file and saves yours in `.komp/repair-backups` inside the game folder. After an update, the launcher can delete the setup files of earlier versions. It shows how much disk space you would get back and asks for your consent.
+
 ### Verify and repair
 
 Close the game. Open “Mod pack settings”, check the game folder and click “Verify”. If files are missing or have changed, the launcher shows the results and asks whether to repair the pack. Before replacing modified files, it backs them up in `.komp/repair-backups` inside the game folder.
 
 ## Removal
 
-Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves.
+Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves. If you have changed the settings files of any mods, it saves them in `.komp/repair-backups` inside the game folder. The launcher then shows how much disk space the setup files of the pack take up and asks whether to delete them.
 
 ## Feedback
 
@@ -145,7 +147,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
-| KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (1) | 23 Dec, 21:21 |
+| KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (2) | 24 Dec, 00:40 |
 | KrinikOblivionGraphics | The Graphics tab has eleven new sliders for grass, shrubs, shadows, light and detail. | 1.0.0 (11) | 22 Dec, 21:29 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% for 0.7 seconds when you kill or knock out an enemy. | 1.0.0 (2) | 20 Dec, 14:37 |
@@ -153,8 +155,8 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionCombat | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. | 1.0.0 (4) | 23 Dec, 15:07 |
 | KrinikOblivionStealth | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. | 1.0.0 (1) | 23 Dec, 15:07 |
 | KrinikOblivionDifficultySettings | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. | 1.0.0 (4) | 22 Dec, 21:49 |
-| KrinikOblivionSmartSoulGems | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. | 0.5.0 | 23 Dec, 19:45 |
-| KrinikOblivionMagicAltars | The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too. | 0.3.0 | 23 Dec, 23:11 |
+| KrinikOblivionSmartSoulGems | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. | 0.5.0 | 24 Dec, 02:28 |
+| KrinikOblivionMagicAltars | The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too. | 0.3.0 | 24 Dec, 02:28 |
 | KrinikOblivionChameleon | Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person. | 1.0.0 (2) | 22 Dec, 16:31 |
 | KrinikOblivionRussianLocalisation (Russian text only) | Translates quests, dialogue, items and notices of ten mods into Russian. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikCast | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
@@ -206,7 +208,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 33 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Quest companions can run, so you spend less time waiting for them. |
 | 34 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | Ten minutes pass in Cyrodiil for every minute you play, so the days last longer. |
 | 35 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | The hours go by faster while you sleep or wait. |
-| 36 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | The map marks every quest you are on. Point at a marker to see the quest. |
+| 36 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | The map marks every quest you are on. Point at a marker to see the quest and its goal, and click it to track that quest. The ] and [ keys switch quests while you play. |
 
 ### Light and weather
 
@@ -309,7 +311,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 111 | [Unlimited Shop Investments · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3200) | TheDaveNexus | At Mercantile 75 you can invest 500 gold in the same shop more than once. Investments remain in your save if you remove the mod. |
 | 112 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/) | Krinik | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. |
 | 113 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/) | Krinik | The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too. |
-| 114 | [ReAjusted-Unenchanted Staves · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5842) | RobertX13forNexus | Thirteen blank staves await your enchantments. Look for them in dungeon chests and on dead mages. |
+| 114 | [ReAjusted-Unenchanted Staves · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5842) | RobertX13forNexus | Thirteen blank staves await your enchantments. Rindir sells them in the Imperial City, and lucky heroes find them in dungeon chests and on dead mages. |
 
 ### Characters and armor
 
@@ -432,15 +434,15 @@ Thank you, and enjoy the game!
 
 **ЗАХЛОПНИ ПАСТЬ ОБЛИВИОНА!**
 
-<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.5/KrinikOblivionLauncher_0.5.5.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
+<p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe"><img src="art/storefront/download-ru.webp" width="420" alt="Скачать лаунчер для Windows"></a></p>
 
-`KrinikOblivionLauncher_0.5.5.exe` · SHA-256 `f40bdc15e0cba9df2af09ef2041bc8c1deef029749401280f0c8ec12047b1667`
+`KrinikOblivionLauncher_0.5.6.exe` · SHA-256 `SHA256_OF_0_5_6`
 
-[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.5/docs/releases/KrinikOblivionLauncher_0.5.5_Defender.txt)
+[Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.5.6/docs/releases/KrinikOblivionLauncher_0.5.6_Defender.txt)
 
 ## Что нового в 0.4.5
 
-**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает.
+**Этот выпуск посвящён магии.** Камни душ копят заряд: пойманная душа доливается в неполный камень, пока он не заполнится. Чем выше интеллект героя, тем сильнее чары и заклинания, которые он создаёт на алтарях, и тем меньше золота они стоят. Посохи теперь тоже можно зачаровать, а тринадцать пустых посохов ждут героя в лавке Риндира и в сундуках подземелий. На карте отмечены все взятые задания, над компасом написан час игры, листва на ветру меньше мерцает.
 
 <p align="center"><img src="docs/releases/media/0.4.5/staves_ru.webp" width="860" alt="Тринадцать пустых посохов, каждый в руке героя"></p>
 
@@ -448,9 +450,9 @@ Thank you, and enjoy the game!
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.4.5 не проверена.
 >
-> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.5 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Полной сборке 0.4.4 лаунчер скачает около 380 МБ, «Исправленной ванили» 0.4.4 около 1 МБ. Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
+> Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.5, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». Полной сборке 0.4.4 лаунчер скачает около 388 МБ, «Исправленной ванили» 0.4.4 около 9 МБ. Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.5.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.5](docs/releases/launcher-0.5.5.md#русский)
+[Заметки к выпуску](docs/releases/0.4.5.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.5_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
 
 ## Два варианта сборки
 
@@ -494,11 +496,11 @@ Thank you, and enjoy the game!
 
 ## Как установить
 
-Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.5 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
+Мы проверили сборку на Oblivion Remastered версии 1.512.105.0 (билд 237883) в 64-разрядной Windows. Перед установкой сборки закройте игру. Если версия игры отличается или её не удалось определить, лаунчер 0.5.6 покажет предупреждение. Вы всё равно сможете установить сборку. Если Steam ещё устанавливает игру, лаунчер сообщит об этом. Когда установка завершится, можно нажать «Проверить ещё раз».
 
 Если на месте файла сборки уже есть другой файл, лаунчер сохранит его в папке `.komp/originals` внутри папки игры и установит файл из сборки. При удалении сборки лаунчер вернёт прежний файл.
 
-1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.5.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
+1. Нажмите «Скачать» в начале страницы и запустите `KrinikOblivionLauncher_0.5.6.exe`. Лаунчер работает из любой папки и сам ищет установленную игру.
 2. Нажмите «Установить сборку». Проверьте папку игры. Можно ввести путь, вставить его из буфера обмена или нажать «Обзор…». Выберите редакцию, язык текста и озвучку.
 3. Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.
 4. Нажмите «Играть».
@@ -511,13 +513,15 @@ Thank you, and enjoy the game!
 
 Можно пропустить несколько выпусков. Лаунчер проверит местные файлы и скачает недостающие. Если файл входит в общий архив, лаунчер скачает этот архив целиком.
 
+Если вы изменили файл настроек мода, а в новой версии сборки этот файл такой же, ваши настройки останутся в игре. Если файл обновился, лаунчер предупредит об этом до скачивания, поставит новый файл и сохранит ваш в папке `.komp/repair-backups` внутри папки игры. После обновления лаунчер может удалить установочные файлы прежних версий. Он покажет, сколько места освободится на диске, и спросит вашего согласия.
+
 ### Как проверить и восстановить сборку
 
 Закройте игру. Откройте «Настройки сборки», проверьте папку игры и нажмите «Проверить». Если какие-то файлы изменились или пропали, лаунчер покажет результат проверки и предложит восстановить сборку. Перед заменой изменённых файлов лаунчер сохранит их копии в папке `.komp/repair-backups` внутри папки игры.
 
 ## Удаление
 
-Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте.
+Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте. Если вы меняли файлы настроек модов, лаунчер сохранит их в папке `.komp/repair-backups` внутри папки игры. Затем он покажет, сколько места занимают установочные файлы сборки, и спросит, удалить ли их.
 
 ## Отзыв
 
@@ -540,7 +544,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
-| KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (1) | 23 дек, 21:21 |
+| KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (2) | 24 дек, 00:40 |
 | KrinikOblivionGraphics | На вкладке «Графика» есть одиннадцать новых шкал для травы, кустов, теней, света и детализации. | 1.0.0 (11) | 22 дек, 21:29 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | При убийстве или нокауте время замедляется в десять раз на 0,7 секунды. | 1.0.0 (2) | 20 дек, 14:37 |
@@ -548,8 +552,8 @@ Thank you, and enjoy the game!
 | KrinikOblivionCombat | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. | 1.0.0 (4) | 23 дек, 15:07 |
 | KrinikOblivionStealth | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. | 1.0.0 (1) | 23 дек, 15:07 |
 | KrinikOblivionDifficultySettings | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. | 1.0.0 (4) | 22 дек, 21:49 |
-| KrinikOblivionSmartSoulGems | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. | 0.5.0 | 23 дек, 19:45 |
-| KrinikOblivionMagicAltars | Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать. | 0.3.0 | 23 дек, 23:11 |
+| KrinikOblivionSmartSoulGems | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. | 0.5.0 | 24 дек, 02:28 |
+| KrinikOblivionMagicAltars | Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать. | 0.3.0 | 24 дек, 02:28 |
 | KrinikOblivionChameleon | «Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица. | 1.0.0 (2) | 22 дек, 16:31 |
 | KrinikOblivionRussianLocalisation (только русский текст) | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikCast | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. | 1.0.0 (1) | 20 дек, 17:43 |
@@ -601,7 +605,7 @@ Thank you, and enjoy the game!
 | 33 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
 | 34 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
 | 35 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
-| 36 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название. |
+| 36 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название и цель, и щёлкните по ней, чтобы выбрать задание. Клавиши ] и [ переключают задания во время игры. |
 
 ### Свет и погода
 
@@ -704,7 +708,7 @@ Thank you, and enjoy the game!
 | 111 | [Unlimited Shop Investments · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3200) | TheDaveNexus | При навыке торговли 75 можно несколько раз вложить по 500 золотых в одну лавку. Вложения останутся в сохранении после удаления мода. |
 | 112 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/) | Krinik | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. |
 | 113 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/) | Krinik | Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать. |
-| 114 | [ReAjusted-Unenchanted Staves · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5842) | RobertX13forNexus | Тринадцать пустых посохов ждут ваших чар. Ищите их в сундуках подземелий и у погибших магов. |
+| 114 | [ReAjusted-Unenchanted Staves · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5842) | RobertX13forNexus | Тринадцать пустых посохов ждут ваших чар. Их продаёт Риндир в Имперском городе, а самые удачливые находят их в сундуках подземелий и у погибших магов. |
 
 ### Персонажи и доспехи
 

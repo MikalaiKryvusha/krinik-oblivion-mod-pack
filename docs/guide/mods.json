@@ -353,8 +353,8 @@
     "id": "5886",
     "name": "Show All Active Quest Markers on Map · Krinik Modified",
     "category": "Maps and travel",
-    "ru": "На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название.",
-    "en": "The map marks every quest you are on. Point at a marker to see the quest.",
+    "ru": "На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название и цель, и щёлкните по ней, чтобы выбрать задание. Клавиши ] и [ переключают задания во время игры.",
+    "en": "The map marks every quest you are on. Point at a marker to see the quest and its goal, and click it to track that quest. The ] and [ keys switch quests while you play.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5886",
     "ruOnly": false,
     "author": "SmcBoyardee"
@@ -1133,8 +1133,8 @@
     "id": "5842",
     "name": "ReAjusted-Unenchanted Staves · Krinik Modified",
     "category": "Skills and gathering",
-    "ru": "Тринадцать пустых посохов ждут ваших чар. Ищите их в сундуках подземелий и у погибших магов.",
-    "en": "Thirteen blank staves await your enchantments. Look for them in dungeon chests and on dead mages.",
+    "ru": "Тринадцать пустых посохов ждут ваших чар. Их продаёт Риндир в Имперском городе, а самые удачливые находят их в сундуках подземелий и у погибших магов.",
+    "en": "Thirteen blank staves await your enchantments. Rindir sells them in the Imperial City, and lucky heroes find them in dungeon chests and on dead mages.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5842",
     "ruOnly": false,
     "author": "RobertX13forNexus"
