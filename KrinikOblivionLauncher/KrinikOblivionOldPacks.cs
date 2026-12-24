@@ -6,7 +6,7 @@
 // player and is never looked at. Of an offered folder go the files its catalogue names and the launcher's own two marks, never a file of others.
 //
 // Work: one look after a finished update or removal, on a background thread. It reads the catalogues and the names of the files, no contents.
-// [NOT-TESTED]
+// [TESTED: 2026-12-24 · KUMM komp056_settings.py, F1 to F9, komp056_window.py, N1 and N2]
 using System;
 using System.Collections.Generic;
 using System.IO;

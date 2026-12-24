@@ -39,7 +39,7 @@ sealed class KompArtifact
     public bool Shared => MayShare(Path, Original, Size);
     // A settings file of a mod belongs to the player as soon as it is installed, some of them invite him to change them. A file that stands in the
     // place of a file of the game is never one. Everything else that differs from the pack is damage and is refused.
-    // [NOT-TESTED]
+    // [TESTED: 2026-12-24 · KUMM komp056_settings.py, S1 to S13]
     public static bool IsSettings(string path, string original) => original == null &&
         (path.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".toml", StringComparison.OrdinalIgnoreCase));
 }
@@ -714,7 +714,7 @@ sealed class KompPlanner
     // The look before a download: what would the installer refuse, and which settings of the player would it put aside. A full pack holds 14 GB, so a
     // file with the size and time of the receipt counts as unchanged and only the others are read, by `read`. A receipt without sizes tells nothing,
     // then the settings alone are read. The installer reads every byte again under its lock and has the last word.
-    // [NOT-TESTED]
+    // [TESTED: 2026-12-24 · KUMM komp056_settings.py S10 and S11, komp_updates_install.py U20 to U24]
     internal KompOperation[] Foresee(string root, KompInstalled receipt, string target, string language, string voice, Func<string, string> read)
     {
         var profile = Profile(target, language, voice) ?? throw new InvalidOperationException(Ui.T("i.no.profile"));

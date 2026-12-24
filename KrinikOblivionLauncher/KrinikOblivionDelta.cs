@@ -51,7 +51,7 @@ static class Delta
     const uint FILE_READ_ATTRIBUTES = 0x80, SHARE_ALL = 7, OPEN_EXISTING = 3;
 
     // Which body on the disk a name belongs to and how many names that body has: a deleted name frees the bytes only when it was the last one.
-    // false: the file cannot be asked. [NOT-TESTED]
+    // false: the file cannot be asked. [TESTED: 2026-12-24 · KUMM komp056_settings.py, F1 and F9]
     public static bool Body(string file, out (uint Volume, ulong Index) body, out int names)
     {
         body = default;

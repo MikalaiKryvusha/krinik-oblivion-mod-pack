@@ -1281,7 +1281,7 @@ sealed class BuildUpdate
 
     // Said before the question and before the first byte: a file the installer would refuse, by its name and with the way out. It also learns which
     // settings of the player will be put aside. null: nothing stands in the way as far as sizes and times tell.
-    // [NOT-TESTED]
+    // [TESTED: 2026-12-24 · KUMM komp_updates_install.py, U20 to U24, komp056_window.py, N1 and N3]
     string Refusal(KompPlanner planner, KompInstalled saved, Job job, Func<bool> cancelled)
     {
         int read = 0;

@@ -1243,7 +1243,7 @@ sealed class Launcher
 
     // After an update and after a removal: the folders of versions the game does not need any more (KrinikOblivionOldPacks.cs). They are looked at
     // on a worker, the player is asked once and in the window he knows. Another open window wins, then the question waits for the next time.
-    // [NOT-TESTED]
+    // [TESTED: 2026-12-24 · KUMM komp056_window.py, N1 and N2]
     void OfferOldPacks(string question)
     {
         if (game == null) return;

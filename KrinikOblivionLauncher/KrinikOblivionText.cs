@@ -246,8 +246,8 @@ static class Ui
         S("u.conflict", "Файл {0} нельзя заменить: {1}\n\nИгра осталась прежней.", "The file {0} cannot be replaced: {1}\n\nThe game is unchanged.");
         S("u.conflict.remove", "Лаунчер не удалил сборку. Файл {0}: {1}\n\nИгра осталась прежней.",
                                "The launcher did not remove the mod pack. The file {0}: {1}\n\nThe game is unchanged.");
-        S("settings.replaced", "После установки изменились файлы настроек: {0}. Лаунчер сохранит ваши файлы в папке\n{1}\nи поставит файлы сборки.",
-                               "These settings files have changed since the installation: {0}. The launcher will keep your files in\n{1}\nand install the ones of the mod pack.");
+        S("settings.replaced", "После установки изменились файлы настроек: {0}. Лаунчер поставит файлы сборки и сохранит ваши в папке\n{1}",
+                               "These settings files have changed since the installation: {0}. The launcher installs the files of the mod pack and keeps yours in\n{1}");
         S("settings.saved", "Сборка удалена. После установки изменились файлы настроек: {0}. Лаунчер сохранил ваши файлы в папке\n{1}",
                             "The mod pack has been removed. These settings files had changed since the installation: {0}. The launcher saved your files in\n{1}");
         S("i.pick.supported", "Сначала выберите поддерживаемую копию игры.", "Choose a supported copy of the game first.");
