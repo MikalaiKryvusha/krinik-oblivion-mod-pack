@@ -13,8 +13,6 @@ local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
 -- The distance of the fog is no number of the engine. The game keeps it with the saved settings, the script of Dynamic Fog Control reads it here.
 local fog = "KrinikOblivionGraphics.FogDistance"
--- How strong the blur of a movement is. The game holds its quality at 0, and then the strength has nothing to work on. So the first number above 0 switches it on.
-local blur, blurQuality = "r.MotionBlur.Scale", "r.MotionBlurQuality"
 local settings = {
     ["grass.DensityScale"]=true, ["foliage.DensityScale"]=true,
     ["grass.CullDistanceScale"]=true, ["r.ViewDistanceScale"]=true,
@@ -22,7 +20,7 @@ local settings = {
     ["r.Shadow.DistanceScale"]=true, ["r.Shadow.Virtual.SMRT.RayCountDirectional"]=true,
     ["r.SkylightIntensityMultiplier"]=true, ["r.Color.Mid"]=true,
     ["r.EyeAdaptation.LensAttenuation"]=true,
-    ["r.Shadow.Virtual.SMRT.RayCountLocal"]=true, ["r.VolumetricCloud.ViewRaySampleMaxCount"]=true, [blur]=true, [fog]=true,
+    ["r.Shadow.Virtual.SMRT.RayCountLocal"]=true, ["r.VolumetricCloud.ViewRaySampleMaxCount"]=true, ["r.MotionBlur.Scale"]=true, [fog]=true,
     [limit]=true,
 }
 local function engine(k,name)
@@ -312,16 +310,11 @@ local function guarded(fn)
     end
 end
 
--- Two numbers need a hand of ours beside the game's: the fog, which no engine knows, and the switch of the blur.
-local function blurOn(n)
-    local k,wanted=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"),n>0.001 and 4 or 0
-    if k:GetConsoleVariableFloatValue(blurQuality)~=wanted then k:ExecuteConsoleCommand(FindFirstOf("Engine"),blurQuality.." "..wanted,nil,true) end
-end
+-- One number needs a hand of ours beside the game's: the fog, which no engine knows. The blur has its switch in the game, a row of its own, and we never touch that one.
 local function own(w,n)
     if w:GetClass():GetFName():ToString()~="WBP_Modern_Settings_SliderWidget_C" then return end
     local _,name=spec(w.Slider)
     if name==fog then ModRef:SetSharedVariable(fog,n) end
-    if name==blur then blurOn(n) end
 end
 -- The native mouse path ignores the step when dragging. Quantize at the
 -- existing input event and let the game apply and save the value itself.
@@ -344,7 +337,7 @@ RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(init
 -- A reset empties the record of the row, its slider hands on the lower end of the track for that, then the default comes, all of it through the door above.
 -- Read line by line in run g1. So nothing is kept back meanwhile: kept back, the row of the grass ended at 0.20. A number that still waits for the hand is dropped.
 RegisterHook("/Script/Altar.VModernSettingWidget:RevertSettingToDefault",guarded(function() resetting,waiting=true,nil end),guarded(function() resetting=false end))
--- The game gives a number back to the engine when the player leaves without «Применить». The fog and the switch of the blur have to hear of it from us.
+-- The game gives a number back to the engine when the player leaves without «Применить». The fog has to hear of it from us.
 for _,name in ipairs({"RevertSettingToDefault","RevertSettingToLastChange","RevertSettingToSavedState"}) do
     RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(function(w) own(w,w:GetCurrentWidgetValue()) end))
 end
@@ -392,15 +385,14 @@ local function adoptLevels()
     adopted=true
     print("[KrinikOblivionGraphics] sliders set from the quality levels: "..#changes.."\n")
 end
--- The numbers of the last game, once, as soon as the saved settings are known.
+-- The fog of the last game, once, as soon as the saved settings are known.
 local started = false
 local function startOwn()
     if started then return end
     local s=FindFirstOf("AltarGameUserSetting")
-    if not s or not s:IsValid() or not s.SavedSettings:Contains(fog) or not s.SavedSettings:Contains(blur) then return end
+    if not s or not s:IsValid() or not s.SavedSettings:Contains(fog) then return end
     started=true
     ModRef:SetSharedVariable(fog,tonumber(s.SavedSettings:Find(fog):get():ToString()) or 1)
-    blurOn(tonumber(s.SavedSettings:Find(blur):get():ToString()) or 0)
 end
 local function adopt()
     local ok,err=pcall(function() adoptLevels() startOwn() end)
