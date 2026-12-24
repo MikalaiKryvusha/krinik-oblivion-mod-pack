@@ -195,12 +195,16 @@ local function plates(s, density)
         if ok and valid(plate) and plate:GetFName():ToString() == "Background" then plate:SetRenderOpacity(density) end
     end
 end
+-- Everything the game has put over the world by now. May be called again: what came later is added.
 local function live(s)
     local freeze, camera = FindFirstOf("VFreezeInMenuSubsystem"), box(window(s.menu))
     if not valid(freeze) or not camera then return end
-    s.layers = {}
-    freeze.FreezeStack:ForEach(function(_, layer) s.layers[#s.layers + 1] = layer:get().Name:ToString() end)
-    for i = #s.layers, 1, -1 do freeze:UnFreeze(FName(s.layers[i]), true) end
+    local names = {}
+    freeze.FreezeStack:ForEach(function(_, layer) names[#names + 1] = layer:get().Name:ToString() end)
+    if #names == 0 and not camera.bIsInventoryCameraActive and s.layers then return end
+    s.layers = s.layers or {}
+    for i = #names, 1, -1 do freeze:UnFreeze(FName(names[i]), true) end
+    for _, name in ipairs(names) do s.layers[#s.layers + 1] = name end
     camera:EnableInventoryCamera(false)
     blur(0)
     shade(View.shade)
@@ -223,9 +227,22 @@ local function still(s)
     if camera then camera:EnableInventoryCamera(true) end
 end
 
+-- The game opens the window at the page of the last visit, and only afterwards come the layers, one by one, and the camera of the box. So for the
+-- first moments of a visit the world is asked for again, ten times a second, then never more.
+local SETTLED = 1.5
+local function settle(s)
+    local till = os.clock() + SETTLED
+    s.settling = LoopInGameThreadWithDelay(100, function()
+        local ok, err = pcall(function() if session == s and valid(s.menu) then live(s) end end)
+        if not ok then View.log("world: " .. tostring(err)) end
+        if not ok or session ~= s or os.clock() >= till then CancelDelayedAction(s.settling) end
+    end)
+end
+
 function View.open(menu)
     session = {menu = menu}
     live(session)
+    settle(session)
 end
 
 -- The page leaves: everything gets its own look back at once, whatever was going on.
@@ -235,6 +252,7 @@ function View.close()
     session = nil
     stopHolding()
     if s.loop then CancelDelayedAction(s.loop) end
+    CancelDelayedAction(s.settling)
     local ok, err = pcall(still, s)
     if not ok then View.log("world: " .. tostring(err)) end
     if not s.parts then return end
@@ -251,8 +269,8 @@ function View.page(menu, number)
         if not session or session.menu:GetAddress() ~= menu:GetAddress() then
             View.close()
             View.open(menu)
-        elseif not session.layers or #session.layers == 0 then
-            live(session) -- the window was still on its way when the view opened
+        else
+            live(session)
         end
     else
         View.close()
