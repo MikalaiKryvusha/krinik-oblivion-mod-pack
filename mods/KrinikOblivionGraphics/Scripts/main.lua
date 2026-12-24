@@ -478,13 +478,18 @@ local function queue()
     queued=true
     ExecuteInGameThreadAfterFrames(2,function()
         queued=false
+        local ok,err
         bind()
         -- The first construction can precede Blueprint hook registration.
         for _,row in ipairs(rows()) do
-            local ok,err=pcall(layout,row.Slider)
+            ok,err=pcall(layout,row.Slider)
             if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         end
-        local ok,err=pcall(ourButton)
+        -- Building the page the game applies the quality levels once more, and after them no slider that stands on the default of its table. Its row kept the number
+        -- and the engine had the one of the level, 4 and 8 for the lamps on Ultra, until the next start. So the engine gets the numbers of the rows. KUMM bug 301.
+        ok,err=pcall(follow,false)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        ok,err=pcall(ourButton)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         ok,err=pcall(titleMenu)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
