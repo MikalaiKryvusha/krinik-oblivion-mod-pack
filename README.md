@@ -47,6 +47,8 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 **Adjust the graphics in the game itself.** On the Graphics tab, select “Open” in the Adjust in game row, and the game leaves its pause. Grab a slider with the mouse, and everything else fades away, so you can watch the place around you change. Let go, and the menu comes back.
 
+<p align="center"><img src="docs/releases/media/0.4.6/menu.webp" width="760" alt="The Graphics menu over the world: the grass slider stays alone on the screen, the meadow fills up, the menu comes back"></p>
+
 > **Before you install**
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.4.6.
@@ -448,6 +450,8 @@ Thank you, and enjoy the game!
 ## Что нового в 0.4.6
 
 **Графику можно настраивать прямо в игре.** На вкладке «Графика» в строке «Настроить в игре» нажмите «Открыть», и игра снимется с паузы. Возьмите шкалу мышью, и на экране останется только она: видно, как меняется место, где стоит герой. Отпустите шкалу, и меню вернётся.
+
+<p align="center"><img src="docs/releases/media/0.4.6/menu.webp" width="760" alt="Меню «Графика» поверх мира: шкала травы остаётся на экране одна, луг густеет, меню возвращается"></p>
 
 > **Перед установкой**
 >
