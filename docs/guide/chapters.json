@@ -344,7 +344,7 @@
         "sections": [
           {
             "title": "Обновление",
-            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nПромежуточные выпуски можно пропускать. Лаунчер сравнит ваши файлы с новой версией, скачает недостающие и до начала загрузки покажет её объём."
+            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nПромежуточные выпуски можно пропускать. Лаунчер сравнит ваши файлы с новой версией, скачает недостающие и до начала загрузки покажет её объём.\nЕсли вы изменили файл настроек мода, а в новой версии сборки этот файл такой же, ваши настройки останутся в игре. Если файл обновился, лаунчер предупредит вас до скачивания и сохранит ваш файл в папке .komp\\repair-backups внутри папки игры."
           },
           {
             "title": "Как сменить редакцию, текст или озвучку",
@@ -362,7 +362,7 @@
           },
           {
             "title": "Папка .komp",
-            "body": "Пока сборка установлена, не удаляйте папку .komp в папке игры: без неё лаунчер не сможет вернуть игру к оригинальному состоянию."
+            "body": "Пока сборка установлена, не удаляйте папку .komp в папке игры: без неё лаунчер не сможет вернуть игру к оригинальному состоянию. Файлы настроек, которые вы меняли, лаунчер при удалении сборки сохранит в папке .komp\\repair-backups."
           }
         ]
       },
@@ -753,6 +753,10 @@
             "body": "The map shows a marker for every quest you are on. Point at a marker to read the quest and its goal, and click it to track that quest. On the road, switch quests with the ] and [ keys."
           },
           {
+            "caption": "The quest and its goal under the cursor.",
+            "image": "docs/guide/img/quests_en.jpg"
+          },
+          {
             "title": "Chameleon",
             "body": "The spell covers your character along with armor, weapon and shield. Look at your hands while Chameleon is active, then switch to third person. When the spell wears off, your gear looks the way it did before."
           },
@@ -837,7 +841,7 @@
         "sections": [
           {
             "title": "Updates",
-            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares your files with the new version, downloads what is missing and shows the size before the download starts."
+            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares your files with the new version, downloads what is missing and shows the size before the download starts.\nIf you have changed the settings file of a mod and the new version of the pack has the same file, your settings stay in the game. If the file has been updated, the launcher tells you before the download and saves your file in the .komp\\repair-backups folder inside the game folder."
           },
           {
             "title": "Changing edition, text or voices",
@@ -855,7 +859,7 @@
           },
           {
             "title": "The .komp folder",
-            "body": "While the pack is installed, do not delete the .komp folder in your game folder: without it the launcher cannot return the game to its original state."
+            "body": "While the pack is installed, do not delete the .komp folder in your game folder: without it the launcher cannot return the game to its original state. When you remove the pack, the launcher saves the settings files you have changed in .komp\\repair-backups."
           }
         ]
       },

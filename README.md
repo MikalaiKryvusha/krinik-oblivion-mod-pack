@@ -91,6 +91,8 @@ The full pack radically expands and enriches the original game, from the road at
 
 **Magic and enchanting.** Soul gems save up their charge from one trapped soul to the next. At the altars, the strength of your spells and enchantments grows with your Intelligence, and from 100 on any of them costs 10 gold. A blank staff takes the enchantment you choose: it strikes from afar, works by touch or helps you yourself.
 
+<p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_en.webp" width="760" alt="The altars and the soul gems: the strength of an enchantment, the limit of a spell, the fee, the wear of a gem"></p>
+
 **Growth and gathering.** Skills and attributes climb past 100, and every point beyond that still makes your character stronger. Each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
 
 **Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, and Nirnroot glows in the dark.
@@ -487,6 +489,8 @@ Thank you, and enjoy the game!
 <p align="center"><img src="docs/releases/media/0.4.3/difficulty_scale_ru.webp" width="640" alt="Каждые 50 делений шкалы меняют вдвое урон героя и урон по герою"></p>
 
 **Магия и чары.** Камни душ копят заряд от одной пойманной души к другой. На алтарях сила заклинаний и чар растёт вместе с интеллектом героя, а при интеллекте 100 и выше любая такая работа стоит 10 золотых. Пустой посох можно зачаровать своими руками: он бьёт издалека, действует касанием или помогает самому герою.
+
+<p align="center"><img src="docs/releases/media/0.4.5/magic_sheet_ru.webp" width="760" alt="Алтари и камни душ: сила чар, предел заклинания, цена работы, износ камня"></p>
 
 **Рост героя и добыча.** Навыки и характеристики растут выше 100, и каждое очко сверх сотни делает героя сильнее. Новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
 
