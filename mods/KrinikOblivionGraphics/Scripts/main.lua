@@ -381,7 +381,6 @@ local events = {
     [asset..captured:format("HorizontalSlider","1_OnMouseCaptureEndEvent")]=function() sow() menu.release() end,
     [page..":ProcessBackAction"]=function() sow() menu.escape() end,
     [page..":InpActEvt_IA_UI_Specific_SettingMenu_ResetAll_K2Node_EnhancedInputActionEvent_3"]=keepOthers,
-    [page..":NavigateToPage"]=function() sow() menu.drop() end,
     [page..":BP_OnDeactivated"]=function() waiting=nil menu.drop() end,
 }
 for _,kind in ipairs({"Slider","Steps","Presets"}) do
@@ -400,6 +399,23 @@ local function titleMenu()
         if row:IsValid() and row:GetParent():IsValid() and opens(row) then row:SetVisibility(1) end
     end
 end
+
+-- There the game has chosen our row before it was hidden, and the panel at the right explains a button nobody sees. The next row takes the light.
+local GRAPHICS=2    -- its number in the title menu, which has no page of saves
+local function titleRow(m,number)
+    if m.IsInPlayerMenu or number:get()~=GRAPHICS then return end
+    ExecuteInGameThreadAfterFrames(3,function()
+        local ok,err=pcall(function()
+            local panel=m:IsValid() and m.PageSwitcher:GetCurrentWidget()
+            local row=panel and panel:GetFocusedElement()
+            if not row or not row:IsValid() or not opens(row) then return end
+            local list=row:GetParent()
+            panel:OnChildHovered(list:GetChildAt(list:GetChildIndex(row)+1))
+        end)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+    end)
+end
+events[page..":NavigateToPage"]=function(m,number) sow() menu.drop() titleRow(m,number) end
 
 local installed={}
 local function bind()
