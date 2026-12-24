@@ -1,0 +1,185 @@
+-- One camera distance for every way the hero moves, set with the mouse wheel.
+--
+-- The game has two third-person views and about twenty camera states (standing, sneaking, aiming, riding).
+-- Each state brings its own near and far arm length, so the camera pulls in and out when the hero draws a
+-- bow or starts to sneak. Here the player's distance is written into both lengths of every state. The game
+-- keeps doing the rest: the smooth move, the walls behind the hero, the shoulder offset.
+--
+-- Facts read in the running game, Steam 1.512.105.0, OblivionRemastered researches/NEW_camera_wheel.md:
+-- MouseWheelUpInput runs once per notch, in both directions, and not while the inventory is open. The game
+-- switches its views inside it unless the view is locked. The middle button and the right stick arrive as
+-- TogglePOVInput_Released. A state copies its lengths from its parameter
+-- object when it is entered. The arm itself cannot be written, the game sets it again every frame.
+-- Read in the game file on 24 December 2026: the wheel changes the view and nothing else, no held thing and no
+-- telekinesis (0x488a9c0). On a horse neither the wheel nor the button leads into the first person.
+--
+-- Work: one notch walks the states of the local camera once. Nothing runs between notches.
+-- [NOT-TESTED] in the game. Without it: KUMM testcases/tools/komp_camera_distance.lua, 16 cases.
+local MIN, MAX = 100, 1000      -- units behind the hero; the game's far view is 310
+local FACTOR = 1.15             -- one notch changes the distance by 15 %, so near and far feel alike
+local MOVE_S = 0.3              -- how long the camera travels after a notch
+local RIDING_MIN = 320          -- closer than this the game never shows a rider
+local REST_MS = 2000            -- the distance is stored after the wheel has rested
+local FILE = "ue4ss/Mods/KrinikOblivionTweaks/camera_distance.txt"
+local FIRST, FAR = 0, 2         -- EVPlayerPOVType
+local NOTCH = 120               -- one notch of the wheel in the input value
+
+local function valid(o) return o and o:IsValid() end
+local function log(s) print("[KrinikCameraDistance] " .. s .. "\n") end
+local library = StaticFindObject("/Script/EnhancedInput.Default__EnhancedInputLibrary")
+
+local function stored()
+    local f = io.open(FILE, "rb")
+    if not f then return end
+    local n = tonumber(f:read(16) or "")
+    f:close()
+    -- A comparison with NaN is false, so a damaged file falls back to the game's distance too.
+    if n and n >= MIN and n <= MAX then return n end
+end
+local distance = stored() or 310
+
+local cost = {n = 0, sum = 0, worst = 0}
+local function timed(label, fn, ...)
+    local t = os.clock()
+    local ok, err = pcall(fn, ...)
+    local ms = (os.clock() - t) * 1000
+    cost.n, cost.sum, cost.worst = cost.n + 1, cost.sum + ms, math.max(cost.worst, ms)
+    if not ok then log(label .. " error " .. tostring(err)) end
+end
+
+local function write(settings, length)
+    for _, side in ipairs({"ThirdPersonCameraSettingDataClose", "ThirdPersonCameraSettingDataFar"}) do
+        local data = settings[side]
+        local now = data.DesiredArmLength
+        -- Zero means that the state has no distance of its own: dialogue, persuasion, a state not entered yet.
+        if now > 0 and now ~= length then data.DesiredArmLength = length end
+    end
+end
+
+-- Every state of this camera, so that the next one the hero enters already holds the same distance.
+local function writeAll(machine)
+    machine.StateInstances:ForEach(function(_, entry)
+        local state = entry:get()
+        if not valid(state) then return end
+        local name = state:GetFName():ToString()
+        if name:sub(1, 4) ~= "AST_" then return end
+        local length = name:find("OnHorse", 1, true) and math.max(distance, RIDING_MIN) or distance
+        local list = state.StateParametersList
+        for i = 1, #list do
+            local parameters = list[i]
+            if valid(parameters) and parameters:GetFName():ToString():find("^ASP_CameraSettings_C") then
+                write(parameters.CameraSettings, length)
+            end
+        end
+        write(state.CameraSettings, length)
+    end)
+end
+
+local function currentState(machine)
+    local state = machine.StateMachineInstance
+    -- Machines are nested: camera, action, horse or bow, then the state itself.
+    for _ = 1, 5 do
+        if not valid(state) then return end
+        if state:GetFName():ToString():sub(1, 4) == "AST_" then return state end
+        state = state.CurrentState
+    end
+end
+
+-- The game takes the lengths only when settings are sent. Sent twice for the same state they jump. The
+-- override of the time gives the game's own smooth move, also from the middle of a running one.
+local function apply(controller, seconds)
+    local manager = controller.PlayerCameraManager
+    local machine = valid(manager) and manager.StateMachineComponent
+    if not valid(machine) then return end
+    writeAll(machine)
+    local state = currentState(machine)
+    if not state then return end
+    if seconds then manager:OverrideTransitionDuration(seconds) end
+    manager:SetCurrentCameraSetting(state.CameraSettings)
+end
+
+-- One timer of the game thread, every notch sets it back. The timers of the other thread of UE4SS damage the memory of Lua,
+-- KUMM bug 281. So the frame that writes these few bytes waits for the disk, once after a turn: its time is logged.
+local resting
+local function store()
+    local t = os.clock()
+    local f = io.open(FILE, "wb")
+    if f then f:write(("%.0f"):format(distance)) f:close() end
+    log(("distance %.0f%s, %d calls, %.0f ms, worst %.0f ms, file %.0f ms"):format(distance, f and "" or " not stored",
+        cost.n, cost.sum, cost.worst, (os.clock() - t) * 1000))
+    cost.n, cost.sum, cost.worst = 0, 0, 0
+end
+local function storeAfterRest()
+    resting = resting or MakeActionHandle()
+    RetriggerableExecuteInGameThreadWithDelay(resting, REST_MS, store)
+end
+
+-- A notch forward is positive and brings the camera closer.
+local function turn(controller, notches)
+    local pov = controller.POV
+    if pov > FAR then return end
+    if pov == FIRST then
+        if notches < 0 then controller:SwitchPOV(FAR, true) end
+        return
+    end
+    -- A notch starts from what the player sees. A rider is shown farther away than a near distance kept from the road.
+    local nearest = controller:IsHorseRiding() and RIDING_MIN or MIN
+    local now = math.max(distance, nearest)
+    if notches > 0 and now <= nearest then
+        if nearest == MIN then controller:SwitchPOV(FIRST, true) end
+        return
+    end
+    local wanted = math.min(MAX, math.max(nearest, now / FACTOR ^ notches))
+    if wanted == distance then return end
+    distance = wanted
+    apply(controller, MOVE_S)
+    storeAfterRest()
+end
+
+-- The game's button goes from first person to the near view, to the far view and back. Both views behind the hero have
+-- one distance here, so one press of three would show nothing. A rider has no first person, his press stays without an answer.
+local function toggle(controller)
+    if controller.POV > FAR or controller:IsHorseRiding() then return end
+    controller:SwitchPOV(controller.POV == FIRST and FAR or FIRST, true)
+end
+
+-- The view stays locked only while the game handles this one input. A lock of the game's own, in a
+-- dialogue or a scene, means that the input is not ours.
+local function take(name, label, act, read)
+    local ours, value
+    RegisterHook("/Script/Altar.VEnhancedAltarPlayerController:" .. name, function(context, input)
+        ours = nil
+        local controller = context:get()
+        if not controller:IsLocalPlayerController() or controller.bIsPOVChangeLocked then return end
+        if read then value = read(input) end
+        ours = true
+        controller.bIsPOVChangeLocked = true
+    end, function(context)
+        if not ours then return end
+        ours = nil
+        local controller = context:get()
+        controller.bIsPOVChangeLocked = false
+        timed(label, act, controller, value)
+    end)
+end
+take("MouseWheelUpInput", "wheel", turn, function(v) return library:Conv_InputActionValueToAxis1D(v:get()) / NOTCH end)
+-- TogglePOVInput_Pressed is an empty function, the game changes the view when the button is let go.
+take("TogglePOVInput_Released", "button", toggle)
+
+-- A load, a death and a new game bring a new camera with the game's own lengths.
+local queued = false
+local function adopt()
+    if queued then return end
+    queued = true
+    ExecuteInGameThreadAfterFrames(3, function()
+        queued = false
+        timed("new camera", function()
+            local controller = FindFirstOf("BP_AltarPlayerController_C")
+            if valid(controller) and controller:IsLocalPlayerController() then apply(controller) end
+        end)
+    end)
+end
+RegisterHook("/Script/Engine.PlayerController:ClientRestart", adopt)
+adopt()
+log(("build 4, distance %.0f"):format(distance))
+return true
