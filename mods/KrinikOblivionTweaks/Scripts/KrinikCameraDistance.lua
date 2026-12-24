@@ -2,7 +2,7 @@
 --
 -- The game has two third-person views and about twenty camera states (standing, sneaking, aiming, riding).
 -- Each state brings its own near and far arm length, so the camera pulls in and out when the hero draws a
--- bow or starts to sneak. Here the player's distance is written into both lengths of every state. The game
+-- bow or starts to sneak. Apply the player's distance when a state sends its settings. The game
 -- keeps doing the rest: the smooth move, the walls behind the hero, the shoulder offset.
 --
 -- Facts read in the running game, Steam 1.512.105.0, OblivionRemastered researches/NEW_camera_wheel.md:
@@ -13,15 +13,16 @@
 -- Read in the game file on 24 December 2026: the wheel changes the view and nothing else, no held thing and no
 -- telekinesis (0x488a9c0). On a horse neither the wheel nor the button leads into the first person.
 --
--- Work: one notch walks the states of the local camera once. Nothing runs between notches.
--- [NOT-TESTED] in the game. Without it: KUMM testcases/tools/komp_camera_distance.lua, 16 cases.
+-- Work: one state per notch or native settings change. No polling and no retained state pointers.
+-- [TESTED: 2026-12-25, KUMM testcases/reports/2026-12-25_camera_wheel.md, w0044: motion, menu and mapped action]
+-- [NOT-TESTED] physical button, gamepad, foreground frame time and live reload. Offline: 22 cases.
 local MIN, MAX = 100, 1000      -- units behind the hero; the game's far view is 310
 local FACTOR = 1.15             -- one notch changes the distance by 15 %, so near and far feel alike
 local MOVE_S = 0.3              -- how long the camera travels after a notch
 local RIDING_MIN = 320          -- closer than this the game never shows a rider
 local REST_MS = 2000            -- the distance is stored after the wheel has rested
 local FILE = "ue4ss/Mods/KrinikOblivionTweaks/camera_distance.txt"
-local FIRST, FAR = 0, 2         -- EVPlayerPOVType
+local FIRST, CLOSE, FAR = 0, 1, 2         -- EVPlayerPOVType
 local NOTCH = 120               -- one notch of the wheel in the input value
 
 local function valid(o) return o and o:IsValid() end
@@ -38,41 +39,28 @@ local function stored()
 end
 local distance = stored() or 310
 
-local cost = {n = 0, sum = 0, worst = 0}
+local cost = {n = 0, sum = 0, worst = 0, events = 0, other = 0, native = 0, switches = 0}
 local function timed(label, fn, ...)
     local t = os.clock()
     local ok, err = pcall(fn, ...)
     local ms = (os.clock() - t) * 1000
-    cost.n, cost.sum, cost.worst = cost.n + 1, cost.sum + ms, math.max(cost.worst, ms)
+    if label == "wheel" then
+        cost.n, cost.sum, cost.worst = cost.n + 1, cost.sum + ms, math.max(cost.worst, ms)
+    else
+        cost.events, cost.other = cost.events + 1, math.max(cost.other, ms)
+    end
     if not ok then log(label .. " error " .. tostring(err)) end
 end
 
-local function write(settings, length)
-    for _, side in ipairs({"ThirdPersonCameraSettingDataClose", "ThirdPersonCameraSettingDataFar"}) do
-        local data = settings[side]
-        local now = data.DesiredArmLength
-        -- Zero means that the state has no distance of its own: dialogue, persuasion, a state not entered yet.
-        if now > 0 and now ~= length then data.DesiredArmLength = length end
-    end
+local function write(data, length)
+    local now = data.DesiredArmLength
+    -- Zero means a dialogue, persuasion or a state not entered yet.
+    if now > 0 and now ~= length then data.DesiredArmLength = length end
 end
 
--- Every state of this camera, so that the next one the hero enters already holds the same distance.
-local function writeAll(machine)
-    machine.StateInstances:ForEach(function(_, entry)
-        local state = entry:get()
-        if not valid(state) then return end
-        local name = state:GetFName():ToString()
-        if name:sub(1, 4) ~= "AST_" then return end
-        local length = name:find("OnHorse", 1, true) and math.max(distance, RIDING_MIN) or distance
-        local list = state.StateParametersList
-        for i = 1, #list do
-            local parameters = list[i]
-            if valid(parameters) and parameters:GetFName():ToString():find("^ASP_CameraSettings_C") then
-                write(parameters.CameraSettings, length)
-            end
-        end
-        write(state.CameraSettings, length)
-    end)
+local function setLength(settings, length)
+    write(settings.ThirdPersonCameraSettingDataClose, length)
+    write(settings.ThirdPersonCameraSettingDataFar, length)
 end
 
 local function currentState(machine)
@@ -85,17 +73,56 @@ local function currentState(machine)
     end
 end
 
+local function lengthFor(state, requested)
+    local value = requested or distance
+    return state:GetFName():ToString():find("OnHorse", 1, true) and math.max(value, RIDING_MIN) or value
+end
+
+-- OnEntered sends a copy to the manager. Update the incoming row as well
+-- as the active state, without changing inactive parameters or a dialogue.
+local player, sending
+local function incoming(context, row)
+    local manager = context:get()
+    local controller = player
+    if not valid(manager) or not valid(controller) or not controller:IsLocalPlayerController() then return end
+    local owned = controller.PlayerCameraManager
+    if not valid(owned) or manager:GetAddress() ~= owned:GetAddress() then return end
+    local machine = manager.StateMachineComponent
+    if not valid(machine) then return end
+    local state = currentState(machine)
+    if not state then return end
+    local length = lengthFor(state)
+    setLength(state.CameraSettings, length)
+    setLength(row:get(), length)
+end
+RegisterHook("/Script/Altar.VAltarPlayerCameraManager:SetCurrentCameraSetting", function(context, row)
+    if not sending then timed("settings", incoming, context, row) end
+end)
+
 -- The game takes the lengths only when settings are sent. Sent twice for the same state they jump. The
 -- override of the time gives the game's own smooth move, also from the middle of a running one.
-local function apply(controller, seconds)
+local function send(manager, row)
+    manager:SetCurrentCameraSetting(row)
+end
+local function apply(controller, seconds, requested)
+    player = controller
     local manager = controller.PlayerCameraManager
     local machine = valid(manager) and manager.StateMachineComponent
     if not valid(machine) then return end
-    writeAll(machine)
     local state = currentState(machine)
     if not state then return end
     if seconds then manager:OverrideTransitionDuration(seconds) end
-    manager:SetCurrentCameraSetting(state.CameraSettings)
+    setLength(state.CameraSettings, lengthFor(state, requested))
+    -- Our own row already holds the chosen length. Skip the synchronous
+    -- notification and clear the guard even if the native call fails.
+    sending = true
+    local ok, err = pcall(send, manager, state.CameraSettings)
+    sending = false
+    if not ok then
+        if valid(state) then setLength(state.CameraSettings, lengthFor(state)) end
+        error(err)
+    end
+    return true
 end
 
 -- One timer of the game thread, every notch sets it back. The timers of the other thread of UE4SS damage the memory of Lua,
@@ -105,9 +132,10 @@ local function store()
     local t = os.clock()
     local f = io.open(FILE, "wb")
     if f then f:write(("%.0f"):format(distance)) f:close() end
-    log(("distance %.0f%s, %d calls, %.0f ms, worst %.0f ms, file %.0f ms"):format(distance, f and "" or " not stored",
-        cost.n, cost.sum, cost.worst, (os.clock() - t) * 1000))
-    cost.n, cost.sum, cost.worst = 0, 0, 0
+    log(("distance %.0f%s, %d wheel calls, %.0f ms, worst %.0f ms, file %.0f ms, %d other calls max %.0f ms, %d native max %.0f ms"):format(distance, f and "" or " not stored",
+        cost.n, cost.sum, cost.worst, (os.clock() - t) * 1000, cost.events, cost.other, cost.switches, cost.native))
+    cost.n, cost.sum, cost.worst, cost.events, cost.other = 0, 0, 0, 0, 0
+    cost.switches, cost.native = 0, 0
 end
 local function storeAfterRest()
     resting = resting or MakeActionHandle()
@@ -118,10 +146,7 @@ end
 local function turn(controller, notches)
     local pov = controller.POV
     if pov > FAR then return end
-    if pov == FIRST then
-        if notches < 0 then controller:SwitchPOV(FAR, true) end
-        return
-    end
+    if pov == FIRST then return end
     -- A notch starts from what the player sees. A rider is shown farther away than a near distance kept from the road.
     local nearest = controller:IsHorseRiding() and RIDING_MIN or MIN
     local now = math.max(distance, nearest)
@@ -131,30 +156,48 @@ local function turn(controller, notches)
     end
     local wanted = math.min(MAX, math.max(nearest, now / FACTOR ^ notches))
     if wanted == distance then return end
-    distance = wanted
-    apply(controller, MOVE_S)
-    storeAfterRest()
+    -- Commit only once the engine has accepted the request. A rejected
+    -- endpoint must remain reachable by repeating that notch.
+    if apply(controller, MOVE_S, wanted) then
+        distance = wanted
+        storeAfterRest()
+    end
 end
 
 -- The game's button goes from first person to the near view, to the far view and back. Both views behind the hero have
 -- one distance here, so one press of three would show nothing. A rider has no first person, his press stays without an answer.
 local function toggle(controller)
     if controller.POV > FAR or controller:IsHorseRiding() then return end
-    controller:SwitchPOV(controller.POV == FIRST and FAR or FIRST, true)
+    controller:SwitchPOV(controller.POV == FIRST and CLOSE or FIRST, true)
 end
 
 -- The view stays locked only while the game handles this one input. A lock of the game's own, in a
 -- dialogue or a scene, means that the input is not ours.
 local function take(name, label, act, read)
-    local ours, value
+    local ours, value, nativeStart
     RegisterHook("/Script/Altar.VEnhancedAltarPlayerController:" .. name, function(context, input)
-        ours = nil
+        ours, nativeStart = nil, nil
         local controller = context:get()
         if not controller:IsLocalPlayerController() or controller.bIsPOVChangeLocked then return end
-        if read then value = read(input) end
+        if read then
+            value = read(input)
+            -- The original wheel already knows how to exit first person and
+            -- enter it from Close. Both third-person views have our length.
+            if controller.POV == FIRST or
+               (controller.POV == CLOSE and value > 0 and distance <= MIN and not controller:IsHorseRiding()) then
+                nativeStart = os.clock()
+                return
+            end
+        end
         ours = true
         controller.bIsPOVChangeLocked = true
     end, function(context)
+        if nativeStart then
+            cost.switches = cost.switches + 1
+            cost.native = math.max(cost.native, (os.clock() - nativeStart) * 1000)
+            nativeStart = nil
+            return
+        end
         if not ours then return end
         ours = nil
         local controller = context:get()
@@ -168,18 +211,30 @@ take("TogglePOVInput_Released", "button", toggle)
 
 -- A load, a death and a new game bring a new camera with the game's own lengths.
 local queued = false
-local function adopt()
+local function adopt(context)
+    -- Accept the restart's local controller immediately. The next state may
+    -- arrive before the deferred settings pass can see the new manager.
+    local nextPlayer = context and context:get()
+    if valid(nextPlayer) and nextPlayer:IsLocalPlayerController() then player = nextPlayer end
     if queued then return end
     queued = true
-    ExecuteInGameThreadAfterFrames(3, function()
-        queued = false
+    local attempts = 0
+    local function refresh()
+        attempts = attempts + 1
+        local applied
         timed("new camera", function()
-            local controller = FindFirstOf("BP_AltarPlayerController_C")
-            if valid(controller) and controller:IsLocalPlayerController() then apply(controller) end
+            local controller = valid(player) and player or FindFirstOf("BP_AltarPlayerController_C")
+            if valid(controller) and controller:IsLocalPlayerController() then applied = apply(controller) end
         end)
-    end)
+        if not applied and attempts < 3 then
+            ExecuteInGameThreadAfterFrames(3, refresh)
+        else
+            queued = false
+        end
+    end
+    ExecuteInGameThreadAfterFrames(3, refresh)
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", adopt)
 adopt()
-log(("build 4, distance %.0f"):format(distance))
+log(("build 9, distance %.0f"):format(distance))
 return true
