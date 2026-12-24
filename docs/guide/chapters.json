@@ -344,7 +344,7 @@
         "sections": [
           {
             "title": "Обновление",
-            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nПромежуточные выпуски можно пропускать. Лаунчер сравнит ваши файлы с новой версией, скачает недостающие и до начала загрузки покажет её объём.\nЕсли вы изменили файл настроек мода, а в новой версии сборки этот файл такой же, ваши настройки останутся в игре. Если файл обновился, лаунчер предупредит вас до скачивания и сохранит ваш файл в папке .komp\\repair-backups внутри папки игры."
+            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nПромежуточные выпуски можно пропускать. Лаунчер сравнит ваши файлы с новой версией, скачает недостающие и до начала загрузки покажет её объём.\nЕсли вы изменили файл настроек мода, а в новой версии сборки этот файл такой же, ваши настройки останутся в игре. Если файл обновился, лаунчер предупредит вас до скачивания и сохранит ваш файл в папке .komp\\repair-backups внутри папки игры.\nПосле обновления лаунчер предложит удалить установочные файлы прежних версий и покажет, сколько места освободится на диске."
           },
           {
             "title": "Как сменить редакцию, текст или озвучку",
@@ -841,7 +841,7 @@
         "sections": [
           {
             "title": "Updates",
-            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares your files with the new version, downloads what is missing and shows the size before the download starts.\nIf you have changed the settings file of a mod and the new version of the pack has the same file, your settings stay in the game. If the file has been updated, the launcher tells you before the download and saves your file in the .komp\\repair-backups folder inside the game folder."
+            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares your files with the new version, downloads what is missing and shows the size before the download starts.\nIf you have changed the settings file of a mod and the new version of the pack has the same file, your settings stay in the game. If the file has been updated, the launcher tells you before the download and saves your file in the .komp\\repair-backups folder inside the game folder.\nAfter an update, the launcher offers to delete the setup files of earlier versions and shows how much disk space you would get back."
           },
           {
             "title": "Changing edition, text or voices",
