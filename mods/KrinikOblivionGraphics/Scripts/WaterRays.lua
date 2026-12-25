@@ -64,15 +64,29 @@ local function try(fn, ...)
     if not ok then log(tostring(err)) end
     return ok
 end
+-- The rays have to stand still when their world changes, that hung the video driver twice. Within the pause the player may give the light
+-- of the game over to rays, its page writes the variable at once. Then they go off again and the pause begins anew.
+-- KUMM testcases/reports/2026-12-25_komp050_review3.md, finding 2.
+local function quiet(frames, fn)
+    ExecuteInGameThreadAfterFrames(frames,function()
+        local asked,run=pcall(get,rays)
+        if asked and run==0 then return fn() end
+        try(function()
+            if get(own)~=0 then was=1 end
+            set(rays,0)
+        end)
+        quiet(pause,fn)
+    end)
+end
 -- A way that breaks off in the middle has written a part of its values. They go back as with «off», between two pauses without rays.
 -- KUMM testcases/reports/2026-12-25_komp050_review2.md, finding 1.
-local function after(frames, fn)
-    ExecuteInGameThreadAfterFrames(frames,function()
+local function after(wait, fn)
+    wait(pause,function()
         if try(fn) then return end
         local failed=goal
         busy=true
         try(set,rays,0)
-        ExecuteInGameThreadAfterFrames(pause,function()
+        quiet(pause,function()
             torn=not try(restore)
             if not torn then on,mine=false,false end
             ExecuteInGameThreadAfterFrames(pause,function()
@@ -134,7 +148,7 @@ function step()
     was=mine and (get(own)~=0 and 1 or 0) or get(rays)
     set(rays,0)
     busy=true
-    after(pause,function()
+    after(quiet,function()
         light=get(own)
         if want then
             if not ready then
@@ -147,7 +161,7 @@ function step()
         else
             restore()
         end
-        after(pause,function()
+        after(ExecuteInGameThreadAfterFrames,function()
             if want or light~=0 then set(rays,1) end
             on,busy,mine,torn=want,false,want and light==0,false
             log(("%s, reflection level %d, light by rays %d, %.2f s of work and waiting"):format(want and "on" or "off",get(level),light,os.clock()-began))

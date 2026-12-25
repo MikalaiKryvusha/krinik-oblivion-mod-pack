@@ -9,7 +9,7 @@ Packs up to 0.4.6 had [Unlimited Rings Redux](https://www.nexusmods.com/oblivion
 Use the Mainspring SDK API 39 headers, Visual Studio 2022 x64 with C++ tools and Python 3.11 or later. Run this command from the pack source root, passing the build number and timestamp assigned to this version.
 
 ```powershell
-python -B -I -X utf8 github/mods/KrinikOblivionFourRings/build.py <sdk-include-directory> _work/fourrings --build 3 --stamp 2026-12-25T18:37:16+03:00
+python -B -I -X utf8 github/mods/KrinikOblivionFourRings/build.py <sdk-include-directory> _work/fourrings --build 4 --stamp 2026-12-25T18:37:16+03:00
 ```
 
 The Full recipe installs the library under `OblivionRemastered/Binaries/Win64/MSPR/mods` and its version file under `KrinikOblivionFourRings/` in that directory. Oblivion Remastered 1.512.105.0 from Steam only: on another build of the game the mod steps aside, and the game keeps its two rings.
