@@ -85,8 +85,8 @@
     "category": "Interface and camera",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
-    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а в колодцах видна вода. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
-    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and there is water in the wells. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
+    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
+    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
     "author": "Krinik"
   },
   {
@@ -393,8 +393,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир.",
-    "en": "The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change.",
+    "ru": "На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Включите «Трассировку лучей в воде», и лук или край экрана больше не испортят отражения. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает.",
+    "en": "The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and a raised bow or the screen edge no longer spoils the reflections. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
@@ -913,8 +913,8 @@
     "id": "2792",
     "name": "Responsive Combat AI · Krinik Modified",
     "category": "Combat and equipment",
-    "ru": "Звери, гоблины, нежить и даэдра почти не медлят между ударами и чаще закрываются, а с ними разбойничьи лучники и маги. Разбойники с мечами и булавами дерутся как прежде.",
-    "en": "Beasts, goblins, the undead and daedra hardly pause between blows and block more often, and so do the archers and mages among bandits. Bandits with swords and maces fight as before.",
+    "ru": "Звери, гоблины, нежить и даэдра почти не медлят между ударами, а многие ещё и чаще ставят блок. Так же дерутся лучники и маги среди разбойников. Разбойники с мечами и булавами дерутся как прежде.",
+    "en": "Beasts, goblins, the undead and daedra hardly pause between blows, and many of them block more often. The archers and mages among bandits fight the same way. Bandits with swords and maces fight as before.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2792",
     "ruOnly": false,
     "author": "Maddensterror02"
