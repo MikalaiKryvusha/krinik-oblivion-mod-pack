@@ -276,6 +276,10 @@
             "body": "Включите счётчик в настройках игры, и в углу экрана появится одно число: средняя частота кадров за последние полсекунды. Число обновляется дважды в секунду и не отвлекает от игры."
           },
           {
+            "title": "Как рассмотреть предмет крупнее",
+            "body": "Откройте [галерею значков инвентаря](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/). Введите название вещи или выберите раздел. Нажмите на рисунок, чтобы увеличить его. Стрелками можно листать предметы."
+          },
+          {
             "title": "Как сменить кольцо",
             "body": "Герой носит до четырёх колец сразу. Чтобы надеть пятое, сначала снимите одно из них: откройте «Инвентарь», перейдите в «Снаряжение» и выберите кольцо, с которым готовы расстаться. Пока вы этого не сделали, прежние четыре останутся на герое."
           },
@@ -586,6 +590,10 @@
             "1.0.0 (1)",
             "20 дек, 17:43"
           ],
+          "KrinikOblivionIcons": [
+            "0.5.0",
+            "25 дек, 19:56"
+          ],
           "KrinikOblivionFourRings": [
             "1.0.0 (3)",
             "25 дек, 18:37"
@@ -774,6 +782,10 @@
           {
             "title": "FPS counter",
             "body": "Turn the counter on in the game settings, and a single number appears in the corner of the screen: the average frame rate over the last half second. It updates twice a second and stays out of your way."
+          },
+          {
+            "title": "Inspect an inventory icon",
+            "body": "Open the [inventory icon gallery](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/en.html). Search for an item by name or choose a category. Select an icon to enlarge it, then use the arrows to browse."
           },
           {
             "title": "Swap a ring",
@@ -1085,6 +1097,10 @@
           "KrinikCast": [
             "1.0.0 (1)",
             "20 Dec, 17:43"
+          ],
+          "KrinikOblivionIcons": [
+            "0.5.0",
+            "25 Dec, 19:56"
           ],
           "KrinikOblivionFourRings": [
             "1.0.0 (3)",

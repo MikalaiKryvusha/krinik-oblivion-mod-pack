@@ -55,7 +55,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 >
 > To go straight from 0.4.0 or any later version to 0.4.6, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. Updating from 0.4.5 downloads about 35 MB for the Full edition and about 10 MB for Fixed Vanilla. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.6.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
+[Release notes](docs/releases/0.4.6.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Inventory icons in 0.5.0](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/en.html) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
 
 ## Two editions
 
@@ -163,6 +163,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionChameleon | Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person. | 1.0.0 (2) | 22 Dec, 16:31 |
 | KrinikOblivionRussianLocalisation (Russian text only) | Translates quests, dialogue, items and notices of ten mods into Russian. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikCast | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
+| KrinikOblivionIcons | Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion. | 0.5.0 | 25 Dec, 19:56 |
 | KrinikOblivionFourRings | Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first. | 1.0.0 (3) | 25 Dec, 18:37 |
 | KrinikQuestCompatibility | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. | 1.0.0 (1) | 20 Dec, 17:43 |
 <!-- /krinik-builds-en -->
@@ -472,7 +473,7 @@ Thank you, and enjoy the game!
 >
 > Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.6, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». При обновлении с версии 0.4.5 лаунчер скачает около 35 МБ для полной сборки и около 10 МБ для «Исправленной ванили». Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.6.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
+[Заметки к выпуску](docs/releases/0.4.6.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Значки инвентаря в 0.5.0](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
 
 ## Два варианта сборки
 
@@ -580,6 +581,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionChameleon | «Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица. | 1.0.0 (2) | 22 дек, 16:31 |
 | KrinikOblivionRussianLocalisation (только русский текст) | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikCast | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. | 1.0.0 (1) | 20 дек, 17:43 |
+| KrinikOblivionIcons | В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья. | 0.5.0 | 25 дек, 19:56 |
 | KrinikOblivionFourRings | Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх. | 1.0.0 (3) | 25 дек, 18:37 |
 | KrinikQuestCompatibility | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. | 1.0.0 (1) | 20 дек, 17:43 |
 <!-- /krinik-builds-ru -->
