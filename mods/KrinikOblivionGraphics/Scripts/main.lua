@@ -12,6 +12,7 @@ menu.inputs = {
 }
 local nanite = "r.Nanite.MaxPixelsPerEdge"
 local lights = "r.LightMaxDrawDistanceScale"
+local water = require("WaterRays")
 -- The distance of the fog is no number of the engine, the script of Dynamic Fog Control reads it from a shared variable.
 local fog = "KrinikOblivionGraphics.FogDistance"
 -- Two more names of our own. foliage.CullDistanceScale is asked while plants are loaded and belongs to a quality level, with plants.lua it would count twice. The bias
@@ -278,6 +279,17 @@ local function follow(chosen)
         end
     end
 end
+-- The switch of the water among the rows with fixed choices, known by the command of its first choice.
+local unread=false -- one line in the log is enough
+local function isWater(w)
+    -- The elements of an array inside a returned struct come wrapped, without get() every field is nil.
+    local ok,command=pcall(function() return w:GetSettingRow().StepProperties.Steps[1]:get().Command.ConsoleCommand:ToString() end)
+    if not ok and not unread then
+        unread=true
+        print("[KrinikOblivionGraphics] a row of the page cannot be read: "..tostring(command).."\n")
+    end
+    return ok and command:sub(1,#water.key)==water.key
+end
 -- One pass, two frames later, serves all groups that a preset changes. nil: no pass is waiting.
 local pending
 local function followSoon(other)
@@ -286,7 +298,7 @@ local function followSoon(other)
     ExecuteInGameThreadAfterFrames(2,function()
         local chosen=pending
         pending=nil
-        local ok,err=pcall(follow,chosen)
+        local ok,err=pcall(function() follow(chosen) water.follow() end)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         again()
     end)
@@ -294,6 +306,15 @@ end
 local function levelChanged(w,v)
     local class=w:GetClass():GetFName():ToString()
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
+    if class=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then
+        if not water.choose(v:get()>=0.5) then
+            -- No rays in this card: the row goes back to «off» through the game's own way, which saves it too.
+            ExecuteInGameThreadAfterFrames(2,function()
+                if w:IsValid() then w.StepsBox:SelectSteps(0,false) end
+            end)
+        end
+        return
+    end
     followSoon(math.abs(w:GetCurrentWidgetValue()-v:get())>=0.5)
 end
 local function syncLabel(s)
@@ -386,9 +407,14 @@ RegisterHook("/Script/Altar.VAltarNavigableSlider:InitializeSlider",guarded(init
 -- A reset empties the record of the row, its slider hands on the lower end of the track for that, then the default comes, all of it through the door above.
 -- Read line by line in run g1. So nothing is kept back meanwhile: kept back, the row of the grass ended at 0.20. A number that still waits for the hand is dropped.
 RegisterHook("/Script/Altar.VModernSettingWidget:RevertSettingToDefault",guarded(function() resetting,waiting=true,nil end),guarded(function() resetting=false end))
--- The game gives a number back to the engine when the player leaves without «Применить». A number the engine does not know has to hear of it from us.
+-- A choice works at once and is kept by «Apply Changes». The game takes it back through these three when the player leaves without it or resets. The switch of the water
+-- and a number the engine does not know have to hear of it from us.
+local function takenBack(w)
+    if w:GetClass():GetFName():ToString()=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then water.choose(w:GetCurrentWidgetValue()>=0.5) end
+    own(w,w:GetCurrentWidgetValue())
+end
 for _,name in ipairs({"RevertSettingToDefault","RevertSettingToLastChange","RevertSettingToSavedState"}) do
-    RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(function(w) own(w,w:GetCurrentWidgetValue()) end))
+    RegisterHook("/Script/Altar.VModernSettingWidget:"..name,function() end,guarded(takenBack))
 end
 
 -- The settings table of the game knows one default per slider, the number of the High level. A player who comes from a
@@ -475,6 +501,16 @@ local function adoptLevels()
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
     if #changes>0 or done<MARK then print("[KrinikOblivionGraphics] sliders set from the quality levels or the last game: "..#changes.."\n") end
 end
+-- The choice of the player from the last game. Once, as soon as the saved settings are known.
+local wet = false
+local function startWater()
+    if wet then return end
+    local s,saved=saves()
+    if not s or not saved:Contains(water.key) then return end
+    wet=true
+    if read(saved,water.key)~="1" then return end
+    if not water.choose(true) then s:AddOrUpdateSettingsToSave({ConsoleCommand=water.key.." 0"}) end
+end
 -- The numbers of the last game that no engine knows, each once, as soon as the saved settings have it.
 local unheard = {}
 for name in pairs(hands) do unheard[name]=true end
@@ -490,7 +526,7 @@ local function startOwn()
     end
 end
 local function adopt()
-    local ok,err=pcall(function() adoptLevels() startOwn() end)
+    local ok,err=pcall(function() adoptLevels() startOwn() startWater() end)
     if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
 end
 
@@ -587,6 +623,9 @@ local function queue()
         -- and the engine had the one of the level, 4 and 8 for the lamps on Ultra, until the next start. So the engine gets the numbers of the rows. KUMM bug 301.
         ok,err=pcall(follow,false)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
+        -- With the window of the settings the game writes all its saved settings into the engine once more, the trace of the screen among them, KUMM bug 298.
+        ok,err=pcall(water.follow)
+        if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
         again()
         ok,err=pcall(ourButton)
         if not ok then print("[KrinikOblivionGraphics] "..tostring(err).."\n") end
@@ -599,10 +638,11 @@ NotifyOnNewObject(asset,queue)
 NotifyOnNewObject("/Script/Foliage.InstancedFoliageActor",plants.coming)
 ExecuteInGameThread(function() adopt() bind() end)
 -- A world has been entered. For a player who starts the game for the first time the levels are known here at the latest, the plants of the world have the distances
--- of the game, and the blueprint that holds them is there to be heard.
+-- of the game, and the blueprint that holds them is there to be heard. The rays need the far land of every new world, WaterRays.lua.
 RegisterHook("/Script/Altar.VLevelChangeData:OnFadeToGameBeginEventReceived",guarded(function()
     adopt()
     bind()
     plants.enter()
     again()
+    water.world()
 end))
