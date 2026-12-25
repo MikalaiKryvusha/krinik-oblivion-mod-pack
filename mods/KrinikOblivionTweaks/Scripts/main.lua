@@ -160,4 +160,5 @@ end)
 
 require("KrinikCameraDistance")
 require("KrinikStatus")
+require("KrinikArrows")
 log("loaded")
