@@ -287,7 +287,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 89 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
 | 90 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | The key that sheathes your weapon lowers a drawn bow. The arrow stays in the quiver. |
 | 91 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
-| 92 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Enemies strike more often and block more readily. |
+| 92 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Beasts, goblins, the undead and daedra hardly pause between blows and block more often, and so do the archers and mages among bandits. Bandits with swords and maces fight as before. |
 | 93 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
 | 94 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
 | 95 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
@@ -706,7 +706,7 @@ Thank you, and enjoy the game!
 | 89 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
 | 90 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Клавиша, которой герой убирает оружие, опускает натянутый лук. Стрела остаётся в колчане. |
 | 91 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
-| 92 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Противники бьют чаще и охотнее ставят блок. |
+| 92 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Звери, гоблины, нежить и даэдра почти не медлят между ударами и чаще закрываются, а с ними разбойничьи лучники и маги. Разбойники с мечами и булавами дерутся как прежде. |
 | 93 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
 | 94 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
 | 95 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
