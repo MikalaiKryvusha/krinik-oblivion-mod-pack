@@ -184,7 +184,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 11 | [Resource HUD MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers. For some players, this panel stays off. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Press E to confirm your choice in most menus. |
 | 13 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Whatever you wear or hold is highlighted in purple in your inventory. |
-| 14 | OblivionUI |  | New icons for weapons, armor, clothes, rings and amulets in your inventory. |
+| 14 | KrinikOblivionIcons | Krinik | Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion. |
 | 15 | [Display Date Time Location](https://www.nexusmods.com/oblivionremastered/mods/4370) | yakuzadeso | Adds the date, time and location to the menu. The panel may be missing in this version. |
 | 16 | [NL-Tag Remover](https://www.nexusmods.com/oblivionremastered/mods/473) | Meridiano | Item names lose the [NL] tag that some mods leave behind. |
 | 17 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/) | Krinik | The Presets tab lets you export a face and use it for another character. |
@@ -603,7 +603,7 @@ Thank you, and enjoy the game!
 | 11 | [Resource HUD MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается. |
 | 12 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Выбор в большинстве меню подтверждает клавиша E. |
 | 13 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Надетые вещи и оружие в руках выделены в инвентаре фиолетовым. |
-| 14 | OblivionUI |  | Новые значки оружия, доспехов, одежды, колец и амулетов в инвентаре. |
+| 14 | KrinikOblivionIcons | Krinik | В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья. |
 | 15 | [Display Date Time Location](https://www.nexusmods.com/oblivionremastered/mods/4370) | yakuzadeso | Мод добавляет в меню дату, время и название места. В этой версии панель может не появиться. |
 | 16 | [NL-Tag Remover](https://www.nexusmods.com/oblivionremastered/mods/473) | Meridiano | Из названий вещей пропадает служебная пометка [NL], которую оставляют некоторые моды. |
 | 17 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/) | Krinik | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. |

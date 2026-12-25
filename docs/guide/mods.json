@@ -130,14 +130,14 @@
     "author": "Misberave"
   },
   {
-    "id": "oblivion-ui",
-    "name": "OblivionUI",
+    "id": "krinikoblivionicons",
+    "name": "KrinikOblivionIcons",
     "category": "Interface and camera",
-    "ru": "Новые значки оружия, доспехов, одежды, колец и амулетов в инвентаре.",
-    "en": "New icons for weapons, armor, clothes, rings and amulets in your inventory.",
+    "ru": "В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья.",
+    "en": "Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion.",
     "url": "",
     "ruOnly": false,
-    "author": ""
+    "author": "Krinik"
   },
   {
     "id": "4370",
