@@ -1613,16 +1613,6 @@
     "author": "VibrantLGBT"
   },
   {
-    "id": "1272",
-    "name": "UE4SS TesSyncMapInjector",
-    "category": "Fixes and mod support",
-    "ru": "Связывает новые предметы и персонажей модов с их моделями в игре.",
-    "en": "Links new items and characters to their in-game models.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/1272",
-    "ruOnly": false,
-    "author": "GodschildGaming"
-  },
-  {
     "id": "5720",
     "name": "IC Arboretum Echo Fix",
     "category": "Fixes and mod support",

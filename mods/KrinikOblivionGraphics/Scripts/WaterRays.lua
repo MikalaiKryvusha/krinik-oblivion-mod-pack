@@ -55,20 +55,32 @@ local function write(list)
         set(row[1],row[2])
     end
 end
-local step
-local was = 0       -- the rays before the way began. A way that fails gives them back: they may be the player's own light
+local step, restore
+local was = 0       -- the rays as they are without the water: they may be the player's own light. A way that fails gives them back
+local mine = false  -- the rays run for the water alone
+local torn = false  -- a way failed and its writes could not be taken back either, so «off» has to try once more
+local function try(fn, ...)
+    local ok,err=pcall(fn,...)
+    if not ok then log(tostring(err)) end
+    return ok
+end
+-- A way that breaks off in the middle has written a part of its values. They go back as with «off», between two pauses without rays.
+-- KUMM testcases/reports/2026-12-25_komp050_review2.md, finding 1.
 local function after(frames, fn)
     ExecuteInGameThreadAfterFrames(frames,function()
-        local ok,err=pcall(fn)
-        if ok then return end
-        log(tostring(err))
+        if try(fn) then return end
         local failed=goal
+        busy=true
+        try(set,rays,0)
         ExecuteInGameThreadAfterFrames(pause,function()
-            busy=false
-            ok,err=pcall(set,rays,was)
-            if not ok then log(tostring(err)) end
-            -- Another choice came meanwhile. The same one is not tried again by itself.
-            if goal~=failed then step() end
+            torn=not try(restore)
+            if not torn then on,mine=false,false end
+            ExecuteInGameThreadAfterFrames(pause,function()
+                busy=false
+                try(set,rays,was)
+                -- Another choice came meanwhile. The same one is not tried again by itself.
+                if goal~=failed then step() end
+            end)
         end)
     end)
 end
@@ -81,7 +93,7 @@ local function capable()
     local asked,answer=pcall(function()
         return StaticFindObject("/Script/Altar.Default__VDebugGraphicsSettingWidget"):IsHardwareRayTracingSupportedByHardware()
     end)
-    if was==0 then set(rays,0) end
+    if was==0 and not try(set,rays,0) then set(rays,0) end      -- left at 1 it would pass for the light of the player
     able=asked and answer==true
     log("the video card "..(able and "traces rays" or "does not trace rays").." ("..tostring(answer)..")")
     return able
@@ -109,7 +121,7 @@ local function land(near, count)
     return changed
 end
 
-local function restore()
+function restore()
     for name,value in pairs(before) do set(name,value) end
     land(false)
     -- The level may have changed since then.
@@ -117,9 +129,9 @@ local function restore()
 end
 
 function step()
-    if busy or on==goal then return end
+    if busy or on==goal and not torn then return end
     local want,began=goal,os.clock()
-    was=get(rays)
+    was=mine and (get(own)~=0 and 1 or 0) or get(rays)
     set(rays,0)
     busy=true
     after(pause,function()
@@ -137,7 +149,7 @@ function step()
         end
         after(pause,function()
             if want or light~=0 then set(rays,1) end
-            on,busy=want,false
+            on,busy,mine,torn=want,false,want and light==0,false
             log(("%s, reflection level %d, light by rays %d, %.2f s of work and waiting"):format(want and "on" or "off",get(level),light,os.clock()-began))
             if late then late=false M.follow() M.world() end
             step()

@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "170",
+        "number": "169",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -478,7 +478,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 170 модов, а с английским текстом и оригинальными голосами их 161. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 169 модов, а с английским текстом и оригинальными голосами их 160. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -539,8 +539,8 @@
             "24 дек, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.1.0 (36)",
-            "25 дек, 15:24"
+            "1.1.0 (37)",
+            "25 дек, 20:24"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -595,8 +595,8 @@
             "25 дек, 19:56"
           ],
           "KrinikOblivionFourRings": [
-            "1.0.0 (3)",
-            "25 дек, 18:37"
+            "1.0.0 (4)",
+            "25 дек, 19:47"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",
@@ -986,7 +986,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 170 mods with Russian text and voices, or 161 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 169 mods with Russian text and voices, or 160 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -1047,8 +1047,8 @@
             "24 Dec, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.1.0 (36)",
-            "25 Dec, 15:24"
+            "1.1.0 (37)",
+            "25 Dec, 20:24"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -1103,8 +1103,8 @@
             "25 Dec, 19:56"
           ],
           "KrinikOblivionFourRings": [
-            "1.0.0 (3)",
-            "25 Dec, 18:37"
+            "1.0.0 (4)",
+            "25 Dec, 19:47"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",

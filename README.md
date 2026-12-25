@@ -14,8 +14,8 @@
 
 [![Pack version 0.4.6](https://img.shields.io/badge/Pack_version-0.4.6-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 21 + 149](https://img.shields.io/badge/Russian_text_and_voices-21_%2B_149-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 20 + 141](https://img.shields.io/badge/English_text_and_voices-20_%2B_141-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 21 + 148](https://img.shields.io/badge/Russian_text_and_voices-21_%2B_148-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 20 + 140](https://img.shields.io/badge/English_text_and_voices-20_%2B_140-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -134,7 +134,7 @@ Click “Feedback” in the launcher window. In both editions, the same button s
 
 ## Krinik Oblivion Mod Pack contents
 
-The tables list 170 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 161 mods. The badges count entries credited to Krinik first and the other authors’ entries second. The build table also includes KrinikCast, KrinikFourRings and KrinikQuestCompatibility, which ship as part of other features.
+The tables list 169 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 160 mods. The badges count entries credited to Krinik first and the other authors’ entries second. The build table also includes KrinikCast, KrinikFourRings and KrinikQuestCompatibility, which ship as part of other features.
 
 <!-- krinik-builds-en -->
 ### Krinik mods and adaptations in the Full pack
@@ -150,7 +150,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
 | KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (3) | 24 Dec, 04:40 |
-| KrinikOblivionGraphics | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and a raised bow or the screen edge no longer spoils the reflections. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. | 1.1.0 (36) | 25 Dec, 15:24 |
+| KrinikOblivionGraphics | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and a raised bow or the screen edge no longer spoils the reflections. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. | 1.1.0 (37) | 25 Dec, 20:24 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% while the shortcut wheel is open and for 0.7 seconds after you kill or knock out an enemy. Builds on the idea of Slow Motion Shortcut Wheel by Xorberax. | 1.1.0 (3) | 24 Dec, 22:58 |
 | KrinikOblivionAutoConfirmPoison | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. | 1.0.0 (1) | 21 Dec, 18:33 |
@@ -164,7 +164,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionRussianLocalisation (Russian text only) | Translates quests, dialogue, items and notices of ten mods into Russian. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikCast | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionIcons | Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion. | 0.5.0 | 25 Dec, 19:56 |
-| KrinikOblivionFourRings | Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first. | 1.0.0 (3) | 25 Dec, 18:37 |
+| KrinikOblivionFourRings | Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first. | 1.0.0 (4) | 25 Dec, 19:47 |
 | KrinikQuestCompatibility | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. | 1.0.0 (1) | 20 Dec, 17:43 |
 <!-- /krinik-builds-en -->
 
@@ -378,15 +378,14 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 159 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
 | 160 | [Mainspring Loader MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Loads Mainspring modules and opens their settings in the game. |
 | 161 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Merges mod changes into files the game can read. |
-| 162 | [UE4SS TesSyncMapInjector](https://www.nexusmods.com/oblivionremastered/mods/1272) | GodschildGaming | Links new items and characters to their in-game models. |
-| 163 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Fixes the echo of voices in the Arboretum of the Imperial City. |
-| 164 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Fixes Umbacano's muffled voice in the finale of “Secrets of the Ayleids”. |
-| 165 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Turns the roar of the fire on the Anvil lighthouse down by 20 dB. |
-| 166 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | In Ayleid ruins, gas hurts you only while you are within nine meters of the trap. |
-| 167 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | Chests and the inventory show every item, even with several stacks of repaired gear or filled soul gems inside. |
-| 168 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Gives chests, barrels and sacks sounds of their own when you open and close them. |
-| 169 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Guards the game against several known crashes and against a freeze after loading a save. |
-| 170 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Gives Welkynd and Varla stones their sound back when you use their power. |
+| 162 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Fixes the echo of voices in the Arboretum of the Imperial City. |
+| 163 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Fixes Umbacano's muffled voice in the finale of “Secrets of the Ayleids”. |
+| 164 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Turns the roar of the fire on the Anvil lighthouse down by 20 dB. |
+| 165 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | In Ayleid ruins, gas hurts you only while you are within nine meters of the trap. |
+| 166 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | Chests and the inventory show every item, even with several stacks of repaired gear or filled soul gems inside. |
+| 167 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Gives chests, barrels and sacks sounds of their own when you open and close them. |
+| 168 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Guards the game against several known crashes and against a freeze after loading a save. |
+| 169 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Gives Welkynd and Varla stones their sound back when you use their power. |
 
 ## The author and links
 
@@ -432,8 +431,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.4.6](https://img.shields.io/badge/Версия_сборки-0.4.6-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 21 + 149](https://img.shields.io/badge/Русский_текст_и_озвучка-21_%2B_149-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 20 + 141](https://img.shields.io/badge/Английский_текст_и_озвучка-20_%2B_141-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 21 + 148](https://img.shields.io/badge/Русский_текст_и_озвучка-21_%2B_148-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 20 + 140](https://img.shields.io/badge/Английский_текст_и_озвучка-20_%2B_140-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -552,7 +551,7 @@ Thank you, and enjoy the game!
 
 ## Состав сборки Krinik Oblivion Mod Pack
 
-В таблицах перечислены 170 модов полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 161 мод. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
+В таблицах перечислены 169 модов полной сборки. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 160 модов. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. В таблицу версий также входят KrinikCast, KrinikFourRings и KrinikQuestCompatibility. Они работают в составе других модов и не увеличивают число строк в общем списке.
 
 <!-- krinik-builds-ru -->
 ### Моды и доработки Krinik в полной сборке
@@ -568,7 +567,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
 | KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (3) | 24 дек, 04:40 |
-| KrinikOblivionGraphics | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Включите «Трассировку лучей в воде», и лук или край экрана больше не испортят отражения. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. | 1.1.0 (36) | 25 дек, 15:24 |
+| KrinikOblivionGraphics | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Включите «Трассировку лучей в воде», и лук или край экрана больше не испортят отражения. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. | 1.1.0 (37) | 25 дек, 20:24 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | Время идёт в десять раз медленнее, пока открыто колесо быстрого доступа, и 0,7 секунды после убийства или нокаута. Мод развивает идею Slow Motion Shortcut Wheel автора Xorberax. | 1.1.0 (3) | 24 дек, 22:58 |
 | KrinikOblivionAutoConfirmPoison | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. | 1.0.0 (1) | 21 дек, 18:33 |
@@ -582,7 +581,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionRussianLocalisation (только русский текст) | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikCast | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionIcons | В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья. | 0.5.0 | 25 дек, 19:56 |
-| KrinikOblivionFourRings | Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх. | 1.0.0 (3) | 25 дек, 18:37 |
+| KrinikOblivionFourRings | Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх. | 1.0.0 (4) | 25 дек, 19:47 |
 | KrinikQuestCompatibility | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. | 1.0.0 (1) | 20 дек, 17:43 |
 <!-- /krinik-builds-ru -->
 
@@ -796,15 +795,14 @@ Thank you, and enjoy the game!
 | 159 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
 | 160 | [Mainspring Loader MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Подключает модули Mainspring и открывает их настройки в игре. |
 | 161 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Собирает изменения модов в файлы, которые читает игра. |
-| 162 | [UE4SS TesSyncMapInjector](https://www.nexusmods.com/oblivionremastered/mods/1272) | GodschildGaming | Связывает новые предметы и персонажей модов с их моделями в игре. |
-| 163 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Исправляет эхо голосов в Дендрарии Имперского города. |
-| 164 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Исправляет приглушённый голос Умбакано в финале задания «Тайны айлейдов». |
-| 165 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Убавляет гул огня на маяке Анвила на 20 дБ. |
-| 166 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | В айлейдских руинах газ ранит героя, только пока герой ближе девяти метров к ловушке. |
-| 167 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | В сундуках и в инвентаре видны все вещи, даже если там лежит несколько стопок починенных предметов или заполненных камней душ. |
-| 168 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Добавляет сундукам, бочкам и мешкам собственные звуки, когда герой их открывает и закрывает. |
-| 169 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Защищает игру от нескольких известных вылетов и от зависания после загрузки сохранения. |
-| 170 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Возвращает звук камням Велкинд и Варла, когда герой использует их силу. |
+| 162 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Исправляет эхо голосов в Дендрарии Имперского города. |
+| 163 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Исправляет приглушённый голос Умбакано в финале задания «Тайны айлейдов». |
+| 164 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Убавляет гул огня на маяке Анвила на 20 дБ. |
+| 165 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | В айлейдских руинах газ ранит героя, только пока герой ближе девяти метров к ловушке. |
+| 166 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | В сундуках и в инвентаре видны все вещи, даже если там лежит несколько стопок починенных предметов или заполненных камней душ. |
+| 167 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Добавляет сундукам, бочкам и мешкам собственные звуки, когда герой их открывает и закрывает. |
+| 168 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Защищает игру от нескольких известных вылетов и от зависания после загрузки сохранения. |
+| 169 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Возвращает звук камням Велкинд и Варла, когда герой использует их силу. |
 
 ## Автор сборки и ссылки
 

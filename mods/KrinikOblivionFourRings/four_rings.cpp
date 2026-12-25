@@ -104,6 +104,15 @@ void equipForGame(Byte* actor, void* form, int count, void* data, bool now, bool
     equip(actor, form, count, data, now, force);
 }
 
+// 6726E60, what the screen says about a quick key: the form, whether the key was used or only assigned, whether the thing goes on. The game says «equipped» before it
+// puts the thing on, so for a fifth ring that sentence would stand on the screen beside the refusal, seen on 25 December 2026, KUMM bug 310.
+using SayKey = void (*)(void*, bool, bool);
+SayKey sayKey;
+void sayKeyForGame(void* form, bool used, bool on) {
+    if (used && on && isRing(form) && wornIn(bagOfHero()).count >= rings::most) return;
+    sayKey(form, used, on);
+}
+
 // What is worn travels to the game thread in four messages of the game's own queue, so it stays in order with everything else about the hero.
 template <int place> void arrived(void* entry, U form, bool whole);
 void tellBody(Byte* actor, bool whole) {
@@ -418,6 +427,8 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
          {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57}, {5, 5, 5, 1}},
         {"equip", 0x65aa960, &equipForGame, &equip,
          {0x48, 0x8b, 0xc4, 0x48, 0x89, 0x58, 0x08, 0x48, 0x89, 0x68, 0x18, 0x48, 0x89, 0x70, 0x20, 0x57}, {3, 4, 4, 4, 1}},
+        {"the word about a quick key", 0x6726e60, &sayKeyForGame, &sayKey,
+         {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x55, 0x57, 0x41, 0x54, 0x41, 0x56}, {5, 5, 1, 1, 2, 2}},
         {"a part of the body", 0x680cb50, &tellForGame, &tellPart,
          {0x40, 0x55, 0x53, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8b, 0xec, 0x48, 0x83, 0xec, 0x60}, {2, 1, 2, 2, 2, 3, 4}},
         {"the whole body", 0x680bbd0, &tellAllForGame, &tellAll,
