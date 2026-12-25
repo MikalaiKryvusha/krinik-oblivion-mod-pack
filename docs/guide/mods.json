@@ -85,8 +85,8 @@
     "category": "Interface and camera",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
-    "ru": "Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097.",
-    "en": "The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders.",
+    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а в колодцах видна вода. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
+    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and there is water in the wells. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
     "author": "Krinik"
   },
   {
@@ -133,8 +133,8 @@
     "id": "oblivion-ui",
     "name": "OblivionUI",
     "category": "Interface and camera",
-    "ru": "Новые значки оружия и доспехов в инвентаре.",
-    "en": "New icons for weapons and armor in your inventory.",
+    "ru": "Новые значки оружия, доспехов, одежды, колец и амулетов в инвентаре.",
+    "en": "New icons for weapons, armor, clothes, rings and amulets in your inventory.",
     "url": "",
     "ruOnly": false,
     "author": ""
@@ -300,6 +300,26 @@
     "author": "Cosmin G"
   },
   {
+    "id": "259",
+    "name": "No Starting Map Markers · Krinik Modified",
+    "category": "Maps and travel",
+    "ru": "Города видны на карте сразу. Быстрое перемещение к городу открывается после первого посещения.",
+    "en": "Towns are on the map from the start. Fast travel to a town opens after your first visit.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/259",
+    "ruOnly": false,
+    "author": "PushTheWinButton"
+  },
+  {
+    "id": "1496",
+    "name": "Better Cyrodiil Travel · Krinik Modified",
+    "category": "Maps and travel",
+    "ru": "За золото героя отвезёт в другой город кучер у конюшен или перенесёт проводник в отделении Гильдии магов.",
+    "en": "For gold, a coachman at the stables or a guide in a Mages Guild hall takes you to another town.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1496",
+    "ruOnly": false,
+    "author": "MarinBestGirl"
+  },
+  {
     "id": "153",
     "name": "Horse Whistle",
     "category": "Maps and travel",
@@ -373,8 +393,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть пятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир.",
-    "en": "The Graphics tab has fifteen new sliders for grass, shrubs, shadows, light, fog, clouds, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change.",
+    "ru": "На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир.",
+    "en": "The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
@@ -490,6 +510,16 @@
     "author": "Tewix"
   },
   {
+    "id": "3433",
+    "name": "Lanterns of Cyrodiil · Krinik Modified",
+    "category": "Light and weather",
+    "ru": "Вдоль дорог Сиродила добавлено больше двухсот фонарей.",
+    "en": "More than two hundred lanterns have been added along the roads of Cyrodiil.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3433",
+    "ruOnly": false,
+    "author": "Skullzy"
+  },
+  {
     "id": "3689",
     "name": "Traveling NPCs Carry Torches",
     "category": "Light and weather",
@@ -538,6 +568,36 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/855",
     "ruOnly": false,
     "author": "Gerald"
+  },
+  {
+    "id": "1834",
+    "name": "County Gates",
+    "category": "World visuals",
+    "ru": "Границы графств отмечают каменные столбы, ворота и указатели городов.",
+    "en": "Stone posts, gates and city signs mark the borders of the counties.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1834",
+    "ruOnly": false,
+    "author": "Enodoc and Gerald"
+  },
+  {
+    "id": "4171",
+    "name": "Inns – Quaint addon · Krinik Modified",
+    "category": "World visuals",
+    "ru": "Возле трактиров появились огороды, сено, плющ и подвесные фонари. Овец и лошадей из исходного мода в сборке нет.",
+    "en": "Vegetable beds, hay, ivy and hanging lamps surround the inns. The pack leaves out the sheep and horses of the original mod.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4171",
+    "ruOnly": false,
+    "author": "monkeyangie"
+  },
+  {
+    "id": "3967",
+    "name": "Wayshrines – Quaint addon, side statue variant · Krinik Modified",
+    "category": "World visuals",
+    "ru": "У придорожных святилищ стоят статуи богов, горят свечи, вьётся плющ и летают светлячки. Дорогих подношений из исходного мода в сборке нет.",
+    "en": "Statues of the gods, candles, ivy and fireflies surround the wayshrines. The pack leaves out the valuable offerings of the original mod.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3967",
+    "ruOnly": false,
+    "author": "monkeyangie"
   },
   {
     "id": "5532",
@@ -638,6 +698,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/3529",
     "ruOnly": false,
     "author": "ColdTyrant"
+  },
+  {
+    "id": "732",
+    "name": "Higher Thieves' Guild Fence Amounts · Krinik Modified",
+    "category": "Adventures",
+    "ru": "Гильдия воров ждёт, что герой сбудет впятеро больше краденого: на 250 золотых перед первым особым поручением и на 5000 перед последним.",
+    "en": "The Thieves Guild wants five times as much loot fenced: 250 gold before the first special job and 5,000 before the last.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/732",
+    "ruOnly": false,
+    "author": "LameJames"
   },
   {
     "id": "3734",
@@ -840,6 +910,16 @@
     "author": "Xorberax"
   },
   {
+    "id": "2792",
+    "name": "Responsive Combat AI · Krinik Modified",
+    "category": "Combat and equipment",
+    "ru": "Противники бьют чаще и охотнее ставят блок.",
+    "en": "Enemies strike more often and block more readily.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2792",
+    "ruOnly": false,
+    "author": "Maddensterror02"
+  },
+  {
     "id": "glorious-holes-of-oblivion-gho-",
     "name": "Glorious Holes of Oblivion (GHO)",
     "category": "Combat and equipment",
@@ -970,14 +1050,54 @@
     "author": "PolishNoble"
   },
   {
+    "id": "1701",
+    "name": "Not so deadly trap – campfire damage · Krinik Modified",
+    "category": "Combat and equipment",
+    "ru": "Открытый огонь обжигает вчетверо сильнее: шаг в костёр отнимает 64 здоровья за четыре секунды.",
+    "en": "Open flames burn four times as hard: stepping into a campfire costs 64 health over four seconds.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1701",
+    "ruOnly": false,
+    "author": "hexaae"
+  },
+  {
+    "id": "3944",
+    "name": "Vicious Trolls Sound Replacer Remastered",
+    "category": "Combat and equipment",
+    "ru": "Тролли рычат новыми, более злобными голосами.",
+    "en": "Trolls growl in new, more vicious voices.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3944",
+    "ruOnly": false,
+    "author": "Nenina"
+  },
+  {
+    "id": "3950",
+    "name": "Playful Flame Atronach Sound Replacer Remastered – Quieter Attack variant",
+    "category": "Combat and equipment",
+    "ru": "У огненных атронахов новые голоса. В сборке стоит вариант с тихой атакой.",
+    "en": "Flame atronachs have new voices. The pack uses the variant with quieter attacks.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3950",
+    "ruOnly": false,
+    "author": "Nenina"
+  },
+  {
     "id": "2445",
-    "name": "Simple Uncapped Skills",
+    "name": "Simple Uncapped Skills · Krinik Modified",
     "category": "Skills and gathering",
-    "ru": "Навыки можно развивать выше 100. «Алхимия» и «Оружейник» растут от практики до 100.",
-    "en": "Skills can rise above 100. Alchemy and Armorer grow with practice up to 100.",
+    "ru": "Навыки можно развивать выше 100. «Оружейник» растёт от практики до 100.",
+    "en": "Skills can rise above 100. Armorer grows with practice up to 100.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2445",
     "ruOnly": false,
     "author": "Swampfox"
+  },
+  {
+    "id": "krinikoblivionheroleveling",
+    "name": "KrinikOblivionHeroLeveling",
+    "category": "Skills and gathering",
+    "ru": "«Алхимия» растёт выше 100, и с каждым очком зелья становятся сильнее и действуют дольше. С навыка 25 из одной варки может выйти несколько бутылок. Вещи, которые повышают алхимию, учитываются в варке полностью.",
+    "en": "Alchemy keeps growing past 100, and every point makes your potions stronger and longer lasting. From 25 on, one brew can fill several bottles. Gear that raises your Alchemy counts in full when you brew.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHeroLeveling",
+    "ruOnly": false,
+    "author": "Krinik"
   },
   {
     "id": "2323",
@@ -1138,6 +1258,36 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/281",
     "ruOnly": false,
     "author": "SamFisher338"
+  },
+  {
+    "id": "2967",
+    "name": "Valuable Clothing and Jewelry · Krinik Modified",
+    "category": "Skills and gathering",
+    "ru": "Одежда и украшения стоят дороже.",
+    "en": "Clothes and jewelry are worth more.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2967",
+    "ruOnly": false,
+    "author": "SamFisher338"
+  },
+  {
+    "id": "2716",
+    "name": "More expensive books · Krinik Modified",
+    "category": "Skills and gathering",
+    "ru": "Обычные книги стоят дороже. Цена книг, которые учат навыкам, прежняя.",
+    "en": "Ordinary books are worth more. Skill books keep their price.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2716",
+    "ruOnly": false,
+    "author": "ContextMaker"
+  },
+  {
+    "id": "4428",
+    "name": "Blessings Rework · Krinik Modified",
+    "category": "Skills and gathering",
+    "ru": "Благословения алтарей стали сильнее и держатся полчаса. Пять рунных камней, которые призывают оружие и доспехи, повышают ещё и навык на 25.",
+    "en": "Blessings from altars are stronger and last half an hour. The five rune stones that conjure weapons and armor also raise a skill by 25.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4428",
+    "ruOnly": false,
+    "author": "Bob (Oblivion882)"
   },
   {
     "id": "3200",
@@ -1403,10 +1553,10 @@
   },
   {
     "id": "5709",
-    "name": "OblivionPerfFix",
+    "name": "OblivionPerfFix · Krinik Modified",
     "category": "Fixes and mod support",
-    "ru": "Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше.",
-    "en": "Reworks the game's engine in depth: higher FPS and far fewer lags and freezes.",
+    "ru": "Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. К версии 2.0.2 мы добавили исправление вылета при медленном запуске игры.",
+    "en": "Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. On top of version 2.0.2 the pack carries our repair of a crash when the game starts slowly.",
     "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2",
     "ruOnly": false,
     "author": "LTSharpe and contributors",
