@@ -1,4 +1,4 @@
-// KrinikOblivionFourRings. Two rings on each hand, each one seen on a finger of its own. Mainspring, Steam 1.512.105.0. [NOT-TESTED] in the game
+// KrinikOblivionFourRings. Two rings on each hand, each one seen on a finger of its own. Mainspring, Steam 1.512.105.0. [TESTED in part: 2026-12-25, builds 2 and 3, KUMM testcases/reports/2026-12-25_komp050_four_rings.md]
 //
 // Nikolai, 21 and 25 December 2026: as native as the game itself does it, the two places of the game stay, two more are added, all four are seen on the
 // fingers, a fifth ring is refused and the four stay. How the game wears a ring: KUMM researches/82_native_four_rings.md, the cases: TC_komp_rings.md.
@@ -171,6 +171,7 @@ constexpr Byte handsSlot = 4, stockSlot[rings::hands]{7, 8}, newSlot[rings::hand
 constexpr U bodyParts = 0xf40, bodyMesh = 0x748, handsPart = 0xf18, figureOfBag = 0xfe0;      // of the hero and the figure
 constexpr U eyesActive = 0x1120, eyesMesh = 0x1128, eyesHands = 0x1140;                       // of the hero alone
 constexpr U raceOf = 0xe90, sexOf = 0xe98, looksOf = 0xef0;
+constexpr U eyesRing[rings::hands]{0x1148, 0x1150}, eyesSocket[rings::hands]{0x350, 0x358};  // the two rings of the game in the first person, the sockets stand in the ring
 constexpr U childOf = 0x2c8, rootMesh = 0x330, hidesRings = 0x340, attached = 0xd8;
 constexpr U wear = 0x48b6b30, bare = 0x48ceee0, addSlot = 0x48c8830;
 constexpr U followLeader = 0x46ab360, followLooks = 0x46ab3e0, inFirstPerson = 0x46ab3a0;
@@ -254,27 +255,47 @@ void cover(Object* gloves, Object* ring) {
     struct { bool hidden; } parms{worn_ && sdk->ue->isA(worn_, glovesClass) && in<bool>(worn_, hidesRings)};
     run(ring, "SetActorHiddenInGame", parms);
 }
-// As the game does it for its own two: the model leaves the actor of the ring and hangs on the mesh of the body, here on a bone instead of a socket.
-void putOnFinger(Object* ring, Object* mesh, int hand, const bool* seen = nullptr) {
+// As the game does it for its own two: the model leaves the actor of the ring and hangs on the mesh of the body. where: the place on a bone, a socket has its own.
+void hang(Object* ring, Object* mesh, MsprFName bone, const Transform* where, const bool* seen = nullptr) {
     auto* root = in<Object*>(ring, rootMesh);
     if (!root || !mesh) return;
     Object* models[8];
     const auto list = in<Object**>(root, attached);
     const int count = std::min(in<int>(root, attached + 8), static_cast<int>(std::size(models)));
     std::copy_n(list, std::max(count, 0), models);
-    MsprFName bone{};
-    if (sdk->ue->nameFind(newFinger[hand].bone, 0, &bone) != MSPR_OK) return sdk->logf(owner, "no bone %s", newFinger[hand].bone);
     for (int i = 0; i < count; ++i) {
         struct { Object* parent; MsprFName socket; Byte place, turn, scale; bool weld, done; } hang{mesh, bone, 0, 0, 0, false, false};
         run(models[i], "K2_AttachToComponent", hang);
-        struct alignas(16) { Transform where; bool sweep; alignas(8) Byte hit[0xe8]; bool teleport; } move{newFinger[hand].where, false, {}, true};
-        static_assert(offsetof(decltype(move), hit) == 0x68 && offsetof(decltype(move), teleport) == 0x150);
-        run(models[i], "K2_SetRelativeTransform", move);
+        if (where) {
+            struct alignas(16) { Transform where; bool sweep; alignas(8) Byte hit[0xe8]; bool teleport; } move{*where, false, {}, true};
+            static_assert(offsetof(decltype(move), hit) == 0x68 && offsetof(decltype(move), teleport) == 0x150);
+            run(models[i], "K2_SetRelativeTransform", move);
+        }
         if (seen) {
             struct { bool visible, children; } show{*seen, true};
             run(models[i], "SetVisibility", show);
         }
     }
+}
+
+void putOnFinger(Object* ring, Object* mesh, int hand, const bool* seen = nullptr) {
+    MsprFName bone{};
+    if (sdk->ue->nameFind(newFinger[hand].bone, 0, &bone) != MSPR_OK) return sdk->logf(owner, "no bone %s", newFinger[hand].bone);
+    hang(ring, mesh, bone, &newFinger[hand].where, seen);
+}
+
+// 4830170 makes the ring of a slot anew for the eyes of the hero, when it changes and at every change of the view. Only in the first case the game hangs the model on
+// the arm, after a change of the view its own two rings are gone from the hands. So the model is hung right here, the game finds nothing left to hang then.
+using RenewEyes = void (*)(Object*, Byte);
+RenewEyes renewEyes;
+void renewForGame(Object* actor, Byte slot) {
+    renewEyes(actor, slot);
+    for (int hand = 0; hand < rings::hands; ++hand)
+        if (slot == stockSlot[hand])
+            if (auto* ring = ringIn(in<Object*>(actor, eyesRing[hand]))) {
+                Measure measure{bodyCost};
+                hang(ring, in<Object*>(actor, eyesMesh), in<MsprFName>(ring, eyesSocket[hand]), nullptr, &in<bool>(actor, eyesActive));
+            }
 }
 
 // 485CB20, a part of the body has changed, for everybody. The class of the model is in its component by now, for the new slots too.
@@ -390,26 +411,38 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
         api->logf(self, "another build of the game, it keeps its two rings");
         return 1;
     }
-    const MsprHookSpec specs[]{
-        place("the ring of a hand", 0x6649b80, &handForGame, &ringOfHand,
-              {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57}, {5, 5, 5, 1}),
-        place("equip", 0x65aa960, &equipForGame, &equip,
-              {0x48, 0x8b, 0xc4, 0x48, 0x89, 0x58, 0x08, 0x48, 0x89, 0x68, 0x18, 0x48, 0x89, 0x70, 0x20, 0x57}, {3, 4, 4, 4, 1}),
-        place("a part of the body", 0x680cb50, &tellForGame, &tellPart,
-              {0x40, 0x55, 0x53, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8b, 0xec, 0x48, 0x83, 0xec, 0x60}, {2, 1, 2, 2, 2, 3, 4}),
-        place("the whole body", 0x680bbd0, &tellAllForGame, &tellAll,
-              {0x41, 0x57, 0x48, 0x81, 0xec, 0xb0, 0x00, 0x00, 0x00, 0x48, 0x8b, 0x05, 0xd8, 0xa3, 0x7c, 0x02}, {2, 7, 7}),
-        place("the component of a slot", 0x4856980, &componentForGame, &componentOfSlot,
-              {0x0f, 0xb6, 0xc2, 0x83, 0xf8, 0x09, 0x77, 0x54, 0x4c, 0x8d, 0x05, 0x71, 0x96, 0x7a, 0xfb}, {3, 3, 2, 7}),
-        place("the body changes", 0x485cb20, &bodyForGame, &bodyChanged,
-              {0x4c, 0x8b, 0xdc, 0x55, 0x49, 0x8d, 0x6b, 0xe8, 0x48, 0x81, 0xec, 0x10, 0x01, 0x00, 0x00}, {3, 1, 4, 7}),
-        place("the first person changes", 0x4833e30, &eyesForGame, &eyesChanged,
-              {0x40, 0x53, 0x55, 0x41, 0x55, 0x48, 0x83, 0xec, 0x40, 0x0f, 0xb6, 0xea, 0x4d, 0x8b, 0xe8}, {2, 1, 2, 4, 3, 3}),
+    // The loader reads the bytes and the lengths at hookCreate, so they stay for good. As lists inside of a call they were gone by then, first run, 25 December 2026.
+    struct Place { const char* name; U at; void *detour, *original; std::uint8_t stock[16], lengths[8]; };
+    static const Place places[]{
+        {"the ring of a hand", 0x6649b80, &handForGame, &ringOfHand,
+         {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57}, {5, 5, 5, 1}},
+        {"equip", 0x65aa960, &equipForGame, &equip,
+         {0x48, 0x8b, 0xc4, 0x48, 0x89, 0x58, 0x08, 0x48, 0x89, 0x68, 0x18, 0x48, 0x89, 0x70, 0x20, 0x57}, {3, 4, 4, 4, 1}},
+        {"a part of the body", 0x680cb50, &tellForGame, &tellPart,
+         {0x40, 0x55, 0x53, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8b, 0xec, 0x48, 0x83, 0xec, 0x60}, {2, 1, 2, 2, 2, 3, 4}},
+        {"the whole body", 0x680bbd0, &tellAllForGame, &tellAll,
+         {0x41, 0x57, 0x48, 0x81, 0xec, 0xb0, 0x00, 0x00, 0x00, 0x48, 0x8b, 0x05, 0xd8, 0xa3, 0x7c, 0x02}, {2, 7, 7}},
+        {"the component of a slot", 0x4856980, &componentForGame, &componentOfSlot,
+         {0x0f, 0xb6, 0xc2, 0x83, 0xf8, 0x09, 0x77, 0x54, 0x4c, 0x8d, 0x05, 0x71, 0x96, 0x7a, 0xfb}, {3, 3, 2, 7}},
+        {"the body changes", 0x485cb20, &bodyForGame, &bodyChanged,
+         {0x4c, 0x8b, 0xdc, 0x55, 0x49, 0x8d, 0x6b, 0xe8, 0x48, 0x81, 0xec, 0x10, 0x01, 0x00, 0x00}, {3, 1, 4, 7}},
+        {"the first person changes", 0x4833e30, &eyesForGame, &eyesChanged,
+         {0x40, 0x53, 0x55, 0x41, 0x55, 0x48, 0x83, 0xec, 0x40, 0x0f, 0xb6, 0xea, 0x4d, 0x8b, 0xe8}, {2, 1, 2, 4, 3, 3}},
+        {"a ring for the eyes", 0x4830170, &renewForGame, &renewEyes,
+         {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x74, 0x24, 0x10, 0x57, 0x48, 0x83, 0xec, 0x60}, {5, 5, 1, 4}},
     };
-    MsprHook* hooks[std::size(specs)]{};
+    MsprHook* hooks[std::size(places)]{};
     MsprStatus status = MSPR_OK;
-    for (std::size_t i = 0; i < std::size(specs) && status == MSPR_OK; ++i) {
-        auto spec = specs[i];
+    for (std::size_t i = 0; i < std::size(places) && status == MSPR_OK; ++i) {
+        const Place& one = places[i];
+        MsprHookSpec spec{sizeof spec};
+        spec.name = one.name;
+        spec.target = reinterpret_cast<void*>(api->gameBase + one.at);
+        spec.detour = one.detour;
+        spec.original = static_cast<void**>(one.original);
+        spec.expected = one.stock;
+        spec.lengths = one.lengths;
+        for (const auto length : one.lengths) spec.expectedSize += length, spec.lengthCount += length != 0;     // whole instructions, together the bytes to compare
         spec.flags = MSPR_HOOK_RELOCATE | MSPR_HOOK_CHAIN;
         if (status = api->hookCreate(&spec, &hooks[i]); status != MSPR_OK) api->logf(self, "%s: %s", spec.name, api->statusName(status));
     }
