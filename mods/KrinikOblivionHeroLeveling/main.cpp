@@ -80,7 +80,7 @@ template <class Dice> int chain(int skill, Dice dice) {
 constexpr int alchemy = 0x13, luck = 7, alchemyOfRecord = 7;         // the number of the skill, its place among the 21 records
 constexpr U hero = 0x941f708, records = 0x9480018;                   // the pointer to the player, the records of the skills
 constexpr U luckMult = 0x8fb49d8, luckBase = 0x8fb49c8;              // fActorLuckSkillMult, iActorLuckSkillBase
-constexpr U ownSkill = 0x65aef60, rankOf = 0x687ea20, recordOf = 0x662c1f0, roll = 0x681b570;
+constexpr U ownSkill = 0x65aef60, rankOf = 0x687ea20, recordOf = 0x662c1f0, roll = 0x681b570, countNeed = 0x65f21d0;
 constexpr U bothRoutine = 0x68a2050, timeRoutine = 0x68a1f10, strengthRoutine = 0x68a22e0;
 constexpr U living = 0x578, form = 0x310, base = 0x278, setBase = 0x290, addBeyond = 0x5b0, practise = 0x7b8;
 constexpr U beyond = 0x594, useValue = 0x64, herbs = 0x170;
@@ -114,15 +114,22 @@ template <U routine> void oneByLaw(float* result, float cost, float x, int a, bo
     *result *= law(brew.skill);
 }
 
-// «Create» has been pressed. The game gives the experience first and asks for the bottles behind it, so the dice are thrown here, once.
-void brewed(Byte* menu) {
-    const auto actor = at<Byte*>(hero);
-    // What the script of the uncapped skills does twice a second. A brew in between would find the own skill at 100, where the game gives no point.
+// What the script of the uncapped skills does twice a second, and the need of the next level behind it. A brew that finds the own skill at 100
+// gets no point from the game. And the script itself leaves the need one level behind: the game counts it when the own skill goes back to 99,
+// before the rest has come to the part beyond.
+void settle(Byte* actor) {
     if (const int over = own(actor, alchemy) - last; over > 0) {
         const auto record = slot<Byte* (*)(Byte*)>(actor, form)(actor);
         slot<void (*)(Byte*, int, int)>(record, setBase)(record, alchemy, last);
         slot<void (*)(Byte*, int, int, void*)>(actor, addBeyond)(actor, alchemy, over, nullptr);
     }
+    function<void (*)(Byte*, int)>(countNeed)(actor, alchemy);
+}
+
+// «Create» has been pressed. The game gives the experience first and asks for the bottles behind it, so the dice are thrown here, once.
+void brewed(Byte* menu) {
+    const auto actor = at<Byte*>(hero);
+    settle(actor);
     int used = 0;
     for (U i = 0; i < 4; ++i) used += in<Byte*>(menu, herbs + 8 * i) != nullptr;
     const int skill = livingSkill(actor, alchemy);
@@ -132,6 +139,7 @@ void brewed(Byte* menu) {
     const float unit = record ? in<float>(record, useValue) : 0;
     const float scale = unit > 0 ? points[used] * brew.bottles / unit : 0;
     slot<void (*)(Byte*, int, int, float)>(actor, practise)(actor, alchemy, 0, scale);
+    settle(actor);
     line("brew: Alchemy %d, trained %d, herbs %d, bottles %d, points %.0f", skill, trained(actor), used, brew.bottles, points[used] * brew.bottles);
 }
 int bottlesOfBrew(int) { return brew.bottles; }
