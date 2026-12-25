@@ -55,10 +55,21 @@ local function write(list)
         set(row[1],row[2])
     end
 end
+local step
+local was = 0       -- the rays before the way began. A way that fails gives them back: they may be the player's own light
 local function after(frames, fn)
     ExecuteInGameThreadAfterFrames(frames,function()
         local ok,err=pcall(fn)
-        if not ok then busy=false log(tostring(err)) end
+        if ok then return end
+        log(tostring(err))
+        local failed=goal
+        ExecuteInGameThreadAfterFrames(pause,function()
+            busy=false
+            ok,err=pcall(set,rays,was)
+            if not ok then log(tostring(err)) end
+            -- Another choice came meanwhile. The same one is not tried again by itself.
+            if goal~=failed then step() end
+        end)
     end)
 end
 
@@ -105,11 +116,12 @@ local function restore()
     for _,row in ipairs(levels[math.floor(get(level)+0.5)] or {}) do set(row[1],row[2]) end
 end
 
-local function step()
+function step()
     if busy or on==goal then return end
-    busy=true
     local want,began=goal,os.clock()
+    was=get(rays)
     set(rays,0)
+    busy=true
     after(pause,function()
         light=get(own)
         if want then
