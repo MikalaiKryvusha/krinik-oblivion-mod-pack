@@ -180,8 +180,8 @@ constexpr U followLeader = 0x46ab360, followLooks = 0x46ab3e0, inFirstPerson = 0
 struct alignas(16) Transform { double turn[4]{0, 0, 0, 1}, place[4]{}, scale[4]{1, 1, 1, 0}; };
 static_assert(sizeof(Transform) == 0x60);
 struct Finger { const char* bone; Transform where; };
-// The new finger of each hand. The game hangs its own rings on index_01 at ±2.6 with 0.94 of their size. Which finger it is, is Nikolai's choice, the middle
-// one stands here until he has seen the pictures of plan 83.
+// The new finger of each hand, the middle one, Nikolai's choice by pictures on 25 December 2026. The game hangs its own rings on index_01 at 2.6 with 0.94 of their
+// size, on the left hand along the bone and on the right one against it.
 constexpr Finger newFinger[rings::hands]{
     {"middle_01_r", {{1, 0, 0, 0}, {-2.6, .04, -.06, 0}, {.96, .96, .96, 0}}},
     {"middle_01_l", {{0, 0, 0, 1}, {2.6, -.04, .06, 0}, {.96, .96, .96, 0}}},

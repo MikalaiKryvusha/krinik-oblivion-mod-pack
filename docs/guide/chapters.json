@@ -515,8 +515,8 @@
             "22 дек, 21:01"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (15)",
-            "25 дек, 14:08"
+            "1.0.0 (16)",
+            "25 дек, 15:06"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (3)",
@@ -535,8 +535,8 @@
             "24 дек, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.0.0 (33)",
-            "24 дек, 22:58"
+            "1.1.0 (36)",
+            "25 дек, 15:24"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -586,9 +586,9 @@
             "1.0.0 (1)",
             "20 дек, 17:43"
           ],
-          "KrinikFourRings": [
-            "1.0.0 (1)",
-            "20 дек, 17:43"
+          "KrinikOblivionFourRings": [
+            "1.0.0 (3)",
+            "25 дек, 18:37"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",
@@ -1015,8 +1015,8 @@
             "22 Dec, 21:01"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (15)",
-            "25 Dec, 14:08"
+            "1.0.0 (16)",
+            "25 Dec, 15:06"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (3)",
@@ -1035,8 +1035,8 @@
             "24 Dec, 04:40"
           ],
           "KrinikOblivionGraphics": [
-            "1.0.0 (33)",
-            "24 Dec, 22:58"
+            "1.1.0 (36)",
+            "25 Dec, 15:24"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -1086,9 +1086,9 @@
             "1.0.0 (1)",
             "20 Dec, 17:43"
           ],
-          "KrinikFourRings": [
-            "1.0.0 (1)",
-            "20 Dec, 17:43"
+          "KrinikOblivionFourRings": [
+            "1.0.0 (3)",
+            "25 Dec, 18:37"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",
@@ -1103,11 +1103,6 @@
       "name": "KrinikCast",
       "ru": "Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе.",
       "en": "An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss."
-    },
-    {
-      "name": "KrinikFourRings",
-      "ru": "Доработка Unlimited Rings Redux автора Mandrasath. Герой может носить четыре кольца. Чтобы надеть пятое, сначала снимите одно из четырёх.",
-      "en": "An adaptation of Unlimited Rings Redux by Mandrasath. You can wear four rings. Take one off before equipping a fifth."
     },
     {
       "name": "KrinikQuestCompatibility",

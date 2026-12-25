@@ -14,8 +14,8 @@
 
 [![Pack version 0.4.6](https://img.shields.io/badge/Pack_version-0.4.6-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 19 + 151](https://img.shields.io/badge/Russian_text_and_voices-19_%2B_151-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 18 + 143](https://img.shields.io/badge/English_text_and_voices-18_%2B_143-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 20 + 150](https://img.shields.io/badge/Russian_text_and_voices-20_%2B_150-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 19 + 142](https://img.shields.io/badge/English_text_and_voices-19_%2B_142-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -145,12 +145,12 @@ Minsk time, 2026. Build numbers are in parentheses.
 |---|---|---|---|
 | KrinikOblivionManager | A Feedback button in the main menu lets you write to the pack's author straight from the game. | 1.0.0 (2) | 24 Dec, 03:37 |
 | KrinikOblivionHideUI | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. | 1.0.0 (1) | 22 Dec, 21:01 |
-| KrinikOblivionTweaks | The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis. | 1.0.0 (15) | 25 Dec, 14:08 |
+| KrinikOblivionTweaks | The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis. | 1.0.0 (16) | 25 Dec, 15:06 |
 | KrinikOblivionCharacterSaver | The Presets tab lets you export a face and use it for another character. | 0.9.0 (3) | 24 Dec, 08:40 |
 | KrinikOblivionRussianNames | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. | 1.0.0 (5) | 23 Dec, 22:54 |
 | KrinikOblivionDialogueNames | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. | 1.0.0 (1) | 23 Dec, 16:06 |
 | KrinikOblivionHUD | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. | 1.0.0 (3) | 24 Dec, 04:40 |
-| KrinikOblivionGraphics | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and a raised bow or the screen edge no longer spoils the reflections. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. | 1.0.0 (33) | 24 Dec, 22:58 |
+| KrinikOblivionGraphics | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and a raised bow or the screen edge no longer spoils the reflections. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. | 1.1.0 (36) | 25 Dec, 15:24 |
 | KrinikOblivionMagicLight | Spells light up your hand, nearby surfaces along the flight path and the point of impact. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikOblivionSlowMotion | Time slows to 10% while the shortcut wheel is open and for 0.7 seconds after you kill or knock out an enemy. Builds on the idea of Slow Motion Shortcut Wheel by Xorberax. | 1.1.0 (3) | 24 Dec, 22:58 |
 | KrinikOblivionAutoConfirmPoison | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. | 1.0.0 (1) | 21 Dec, 18:33 |
@@ -163,7 +163,7 @@ Minsk time, 2026. Build numbers are in parentheses.
 | KrinikOblivionChameleon | Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person. | 1.0.0 (2) | 22 Dec, 16:31 |
 | KrinikOblivionRussianLocalisation (Russian text only) | Translates quests, dialogue, items and notices of ten mods into Russian. | 1.0.0 (1) | 20 Dec, 17:43 |
 | KrinikCast | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. | 1.0.0 (1) | 20 Dec, 17:43 |
-| KrinikFourRings | An adaptation of Unlimited Rings Redux by Mandrasath. You can wear four rings. Take one off before equipping a fifth. | 1.0.0 (1) | 20 Dec, 17:43 |
+| KrinikOblivionFourRings | Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first. | 1.0.0 (3) | 25 Dec, 18:37 |
 | KrinikQuestCompatibility | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. | 1.0.0 (1) | 20 Dec, 17:43 |
 <!-- /krinik-builds-en -->
 
@@ -282,22 +282,22 @@ Minsk time, 2026. Build numbers are in parentheses.
 | 84 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. |
 | 85 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. |
 | 86 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. |
-| 87 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
-| 88 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
-| 89 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
-| 90 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | The key that sheathes your weapon lowers a drawn bow. The arrow stays in the quiver. |
-| 91 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
-| 92 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Beasts, goblins, the undead and daedra hardly pause between blows, and many of them block more often. The archers and mages among bandits fight the same way. Bandits with swords and maces fight as before. |
-| 93 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
-| 94 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
-| 95 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
-| 96 | [Robe Unlocker · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | Robes can be worn with greaves, gloves and boots. |
-| 97 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Fixes gloves and amulets showing through robes after a camera switch or a change of location. |
-| 98 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Enchanted weapons and staves hold twice as much charge. |
-| 99 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Your enchanted weapons slowly regain their charge on their own, no soul gems needed. |
-| 100 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Leveled quest rewards grow along with your character. |
-| 101 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Weaker creatures and basic gear keep turning up in the world as you level up. |
-| 102 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | You can wear four rings. Take one off before putting on a different one. |
+| 87 | [KrinikOblivionFourRings](mods/KrinikOblivionFourRings/) | Krinik | Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first. |
+| 88 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
+| 89 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
+| 90 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
+| 91 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | The key that sheathes your weapon lowers a drawn bow. The arrow stays in the quiver. |
+| 92 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | You can interrupt an attack to block an incoming blow. |
+| 93 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Beasts, goblins, the undead and daedra hardly pause between blows, and many of them block more often. The archers and mages among bandits fight the same way. Bandits with swords and maces fight as before. |
+| 94 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | You can strike, shoot and cast spells through the bars of gates, doors and cages, but enemies can reach you through them too. |
+| 95 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | You can take a fallen enemy's weapon from the body. |
+| 96 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | More bodies stay on the field after a large battle. |
+| 97 | [Robe Unlocker · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | Robes can be worn with greaves, gloves and boots. |
+| 98 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Fixes gloves and amulets showing through robes after a camera switch or a change of location. |
+| 99 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Enchanted weapons and staves hold twice as much charge. |
+| 100 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Your enchanted weapons slowly regain their charge on their own, no soul gems needed. |
+| 101 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Leveled quest rewards grow along with your character. |
+| 102 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Weaker creatures and basic gear keep turning up in the world as you level up. |
 | 103 | [Stop combat guard fix](https://www.nexusmods.com/oblivionremastered/mods/4433) | hexaae | A guard who has agreed to stop fighting goes back to his duties, as long as your bounty is under 500 gold. |
 | 104 | [Shield Spell Durability Bug Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5759) | ArcaneUniversityDropout | Your armor wears at its normal rate while a Shield effect is active. |
 | 105 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | The noise of a fight used to call enemies from 57 meters away. Now it carries 14 meters, and so does the noise of a crime. |
@@ -399,8 +399,6 @@ Krinik Oblivion Mod Pack is made by Krinik.
 
 ## Thanks
 
-The four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.4.6.
-
 Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#krinik-oblivion-mod-pack-contents).
 
 ## Rights holders and disclaimer
@@ -433,8 +431,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.4.6](https://img.shields.io/badge/Версия_сборки-0.4.6-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 19 + 151](https://img.shields.io/badge/Русский_текст_и_озвучка-19_%2B_151-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 18 + 143](https://img.shields.io/badge/Английский_текст_и_озвучка-18_%2B_143-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 20 + 150](https://img.shields.io/badge/Русский_текст_и_озвучка-20_%2B_150-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 19 + 142](https://img.shields.io/badge/Английский_текст_и_озвучка-19_%2B_142-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -564,12 +562,12 @@ Thank you, and enjoy the game!
 |---|---|---|---|
 | KrinikOblivionManager | Кнопка «Отзыв» в главном меню помогает быстро написать автору сборки. | 1.0.0 (2) | 24 дек, 03:37 |
 | KrinikOblivionHideUI | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. | 1.0.0 (1) | 22 дек, 21:01 |
-| KrinikOblivionTweaks | Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis. | 1.0.0 (15) | 25 дек, 14:08 |
+| KrinikOblivionTweaks | Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis. | 1.0.0 (16) | 25 дек, 15:06 |
 | KrinikOblivionCharacterSaver | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. | 0.9.0 (3) | 24 дек, 08:40 |
 | KrinikOblivionRussianNames | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. | 1.0.0 (5) | 23 дек, 22:54 |
 | KrinikOblivionDialogueNames | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. | 1.0.0 (1) | 23 дек, 16:06 |
 | KrinikOblivionHUD | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. | 1.0.0 (3) | 24 дек, 04:40 |
-| KrinikOblivionGraphics | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Включите «Трассировку лучей в воде», и лук или край экрана больше не испортят отражения. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. | 1.0.0 (33) | 24 дек, 22:58 |
+| KrinikOblivionGraphics | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Включите «Трассировку лучей в воде», и лук или край экрана больше не испортят отражения. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. | 1.1.0 (36) | 25 дек, 15:24 |
 | KrinikOblivionMagicLight | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikOblivionSlowMotion | Время идёт в десять раз медленнее, пока открыто колесо быстрого доступа, и 0,7 секунды после убийства или нокаута. Мод развивает идею Slow Motion Shortcut Wheel автора Xorberax. | 1.1.0 (3) | 24 дек, 22:58 |
 | KrinikOblivionAutoConfirmPoison | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. | 1.0.0 (1) | 21 дек, 18:33 |
@@ -582,7 +580,7 @@ Thank you, and enjoy the game!
 | KrinikOblivionChameleon | «Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица. | 1.0.0 (2) | 22 дек, 16:31 |
 | KrinikOblivionRussianLocalisation (только русский текст) | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. | 1.0.0 (1) | 20 дек, 17:43 |
 | KrinikCast | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. | 1.0.0 (1) | 20 дек, 17:43 |
-| KrinikFourRings | Доработка Unlimited Rings Redux автора Mandrasath. Герой может носить четыре кольца. Чтобы надеть пятое, сначала снимите одно из четырёх. | 1.0.0 (1) | 20 дек, 17:43 |
+| KrinikOblivionFourRings | Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх. | 1.0.0 (3) | 25 дек, 18:37 |
 | KrinikQuestCompatibility | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. | 1.0.0 (1) | 20 дек, 17:43 |
 <!-- /krinik-builds-ru -->
 
@@ -701,22 +699,22 @@ Thank you, and enjoy the game!
 | 84 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/) | Krinik | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. |
 | 85 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/) | Krinik | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. |
 | 86 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/) | Krinik | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. |
-| 87 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
-| 88 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
-| 89 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
-| 90 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Клавиша, которой герой убирает оружие, опускает натянутый лук. Стрела остаётся в колчане. |
-| 91 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
-| 92 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Звери, гоблины, нежить и даэдра почти не медлят между ударами, а многие ещё и чаще ставят блок. Так же дерутся лучники и маги среди разбойников. Разбойники с мечами и булавами дерутся как прежде. |
-| 93 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
-| 94 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
-| 95 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
-| 96 | [Robe Unlocker · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |
-| 97 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь. |
-| 98 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Заряда чар на оружии и посохах хватает вдвое дольше. |
-| 99 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Зачарованное оружие героя понемногу восстанавливает заряд само, без камней душ. |
-| 100 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Уровневые награды за задания растут вместе с героем. |
-| 101 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Слабые существа и простое снаряжение не исчезают из мира, когда герой растёт в уровнях. |
-| 102 | [Unlimited Rings Redux · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2457) | Mandrasath | Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх. |
+| 87 | [KrinikOblivionFourRings](mods/KrinikOblivionFourRings/) | Krinik | Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх. |
+| 88 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
+| 89 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
+| 90 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
+| 91 | [Bow Undraw MSPR](https://www.nexusmods.com/oblivionremastered/mods/5801) | Galreonis team | Клавиша, которой герой убирает оружие, опускает натянутый лук. Стрела остаётся в колчане. |
+| 92 | [Xorberax’s Attack-Cancelling](https://www.nexusmods.com/oblivionremastered/mods/1228) | Xorberax | Во время замаха можно прервать атаку и поставить блок. |
+| 93 | [Responsive Combat AI · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2792) | Maddensterror02 | Звери, гоблины, нежить и даэдра почти не медлят между ударами, а многие ещё и чаще ставят блок. Так же дерутся лучники и маги среди разбойников. Разбойники с мечами и булавами дерутся как прежде. |
+| 94 | [Glorious Holes of Oblivion (GHO)](https://www.nexusmods.com/oblivionremastered/mods/4010) | electionis | Сквозь решётки ворот, дверей и клеток можно бить, стрелять и колдовать, но и противник может достать героя. |
+| 95 | [Enemy's Weapon Stays on Corpse](https://www.nexusmods.com/oblivionremastered/mods/321) | Dispensation | Оружие поверженного врага можно забрать с тела. |
+| 96 | [Actor Limit and Corpse Fix](https://www.nexusmods.com/oblivionremastered/mods/1536) | chevalierdeon | После большой схватки на поле боя остаётся больше тел. |
+| 97 | [Robe Unlocker · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/836) | Regret | К мантии можно надеть поножи, перчатки и сапоги. |
+| 98 | [Robe Clipping Fixes](https://www.nexusmods.com/oblivionremastered/mods/5862) | mrfliptoy | Исправляет отображение перчаток и амулетов под мантией при смене камеры и переходе через дверь. |
+| 99 | [Double Weapon and Staff Charges](https://www.nexusmods.com/oblivionremastered/mods/256) | SausageSatan | Заряда чар на оружии и посохах хватает вдвое дольше. |
+| 100 | [Passive Weapon Enchantment Recharging](https://www.nexusmods.com/oblivionremastered/mods/4452) | Zebrina | Зачарованное оружие героя понемногу восстанавливает заряд само, без камней душ. |
+| 101 | [Auto Upgrade Leveled Items](https://www.nexusmods.com/oblivionremastered/mods/567) | TheOneTrueRy | Уровневые награды за задания растут вместе с героем. |
+| 102 | [Leveled Creature and Item Diversity](https://www.nexusmods.com/oblivionremastered/mods/221) | PushTheWinButton | Слабые существа и простое снаряжение не исчезают из мира, когда герой растёт в уровнях. |
 | 103 | [Stop combat guard fix](https://www.nexusmods.com/oblivionremastered/mods/4433) | hexaae | Стражник, который согласился прекратить бой, возвращается к своим делам, если штраф героя меньше 500 золотых. |
 | 104 | [Shield Spell Durability Bug Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5759) | ArcaneUniversityDropout | Доспехи изнашиваются с обычной скоростью, когда на герое действует эффект «Щит». |
 | 105 | [Dungeon Detection Fix · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2195) | PolishNoble | Раньше шум боя созывал врагов с 57 метров, теперь его слышно в 14 метрах от героя. С того же расстояния слышат и о преступлении. |
@@ -817,8 +815,6 @@ Thank you, and enjoy the game!
 - Оформление сборки: [design](design/)
 
 ## Благодарности
-
-Для работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.4.6 не входят.
 
 Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#состав-сборки-krinik-oblivion-mod-pack).
 

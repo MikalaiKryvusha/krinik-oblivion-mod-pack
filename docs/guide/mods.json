@@ -860,6 +860,16 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikoblivionfourrings",
+    "name": "KrinikOblivionFourRings",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionFourRings",
+    "ru": "Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх.",
+    "en": "Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first.",
+    "author": "Krinik"
+  },
+  {
     "id": "164",
     "name": "Better Reticle",
     "category": "Combat and equipment",
@@ -1008,16 +1018,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/221",
     "ruOnly": false,
     "author": "PushTheWinButton"
-  },
-  {
-    "id": "2457",
-    "name": "Unlimited Rings Redux · Krinik Modified",
-    "category": "Combat and equipment",
-    "ru": "Герой может носить четыре кольца. Чтобы надеть другое, сначала снимите одно из четырёх.",
-    "en": "You can wear four rings. Take one off before putting on a different one.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/2457",
-    "ruOnly": false,
-    "author": "Mandrasath"
   },
   {
     "id": "4433",
