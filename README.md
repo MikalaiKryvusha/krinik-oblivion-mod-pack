@@ -55,7 +55,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 >
 > To go straight from 0.4.0 or any later version to 0.4.6, open Launcher 0.5.6 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. Updating from 0.4.5 downloads about 35 MB for the Full edition and about 10 MB for Fixed Vanilla. If you do not have the new Russian voices yet, the update downloads about 11.5 GB and needs about 15 GB of free space.
 
-[Release notes](docs/releases/0.4.6.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
+[Release notes](docs/releases/0.4.6.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Inventory icons in 0.5.0](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/en.html) · [Plans for 0.5.0](docs/releases/roadmap-0.5.0.en.md) · [What’s new in Launcher 0.5.6](docs/releases/launcher-0.5.6.md#english)
 
 ## Two editions
 
@@ -459,7 +459,7 @@ Thank you, and enjoy the game!
 >
 > Чтобы перейти с 0.4.0 или более поздней версии сразу на 0.4.6, откройте лаунчер 0.5.6 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». При обновлении с версии 0.4.5 лаунчер скачает около 35 МБ для полной сборки и около 10 МБ для «Исправленной ванили». Если новой русской озвучки у вас ещё нет, загрузка займёт около 11,5 ГБ, свободного места на диске нужно около 15 ГБ.
 
-[Заметки к выпуску](docs/releases/0.4.6.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
+[Заметки к выпуску](docs/releases/0.4.6.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.4.6_guide.pdf) · [Значки инвентаря в 0.5.0](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/) · [Планы на 0.5.0](docs/releases/roadmap-0.5.0.ru.md) · [Что нового в лаунчере 0.5.6](docs/releases/launcher-0.5.6.md#русский)
 
 ## Два варианта сборки
 
