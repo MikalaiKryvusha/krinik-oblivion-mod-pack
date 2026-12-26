@@ -350,7 +350,7 @@ The tables list 171 mods across all Full configurations. Seven entries require R
 | 156 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 Dec, 17:43 · Russian text only | Krinik | Translates quests, dialogue, items and notices of ten mods into Russian. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. |
 | 157 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
-| 158 | [OblivionPerfFix · Krinik Modified](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. On top of version 2.0.2 the pack carries our repair of a crash when the game starts slowly. |
+| 158 | [OblivionPerfFix · Krinik Modified](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. Our own addition to version 2.0.2: the mod sets to work once the game has loaded its data. |
 | 159 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
 | 160 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
 | 161 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
@@ -362,7 +362,7 @@ The tables list 171 mods across all Full configurations. Seven entries require R
 | 167 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | In Ayleid ruins, gas hurts you only while you are within nine meters of the trap. |
 | 168 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | Chests and the inventory show every item, even with several stacks of repaired gear or filled soul gems inside. |
 | 169 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Gives chests, barrels and sacks sounds of their own when you open and close them. |
-| 170 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Guards the game against several known crashes and against a freeze after loading a save. |
+| 170 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Makes the game steadier, also right after you load a save. |
 | 171 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Gives Welkynd and Varla stones their sound back when you use their power. |
 
 ## The author and links
@@ -745,7 +745,7 @@ Thank you, and enjoy the game!
 | 156 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 дек, 17:43 · только с русским текстом | Krinik | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. |
 | 157 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
-| 158 | [OblivionPerfFix · Krinik Modified](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. К версии 2.0.2 мы добавили исправление вылета при медленном запуске игры. |
+| 158 | [OblivionPerfFix · Krinik Modified](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. К версии 2.0.2 мы добавили свою доработку: мод берётся за дело, когда игра уже загрузила свои данные. |
 | 159 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
 | 160 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
 | 161 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
@@ -757,7 +757,7 @@ Thank you, and enjoy the game!
 | 167 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | В айлейдских руинах газ ранит героя, только пока герой ближе девяти метров к ловушке. |
 | 168 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | В сундуках и в инвентаре видны все вещи, даже если там лежит несколько стопок починенных предметов или заполненных камней душ. |
 | 169 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Добавляет сундукам, бочкам и мешкам собственные звуки, когда герой их открывает и закрывает. |
-| 170 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Защищает игру от нескольких известных вылетов и от зависания после загрузки сохранения. |
+| 170 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Делает игру устойчивее, в том числе сразу после загрузки сохранения. |
 | 171 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Возвращает звук камням Велкинд и Варла, когда герой использует их силу. |
 
 ## Автор сборки и ссылки

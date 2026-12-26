@@ -289,7 +289,7 @@
           },
           {
             "title": "Как включить трассировку лучей в воде",
-            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите строку «Трассировка лучей в воде» и нажмите «Применить изменения». Вода отразит сам мир Сиродила, поэтому поднятый лук и край экрана больше не испортят отражения. Настройке нужна видеокарта с трассировкой лучей. Частота кадров при этом заметно падает, поэтому сначала настройка выключена."
+            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите строку «Трассировка лучей в воде» и нажмите «Применить изменения». Вода отразит весь мир вокруг героя, и с поднятым луком тоже. Настройке нужна видеокарта с трассировкой лучей. Частота кадров при этом заметно падает, поэтому сначала настройка выключена."
           },
           {
             "title": "Как доехать до другого города",
@@ -424,8 +424,8 @@
                 "Освободите место на диске, где установлена игра, и повторите установку."
               ],
               [
-                "Игра повела себя не так, как вы ждали, или вылетела",
-                "Нажмите «Отзыв» в лаунчере и сообщите об ошибке или сбое."
+                "Игра повела себя не так, как вы ждали",
+                "Нажмите «Отзыв» в лаунчере и расскажите нам об этом."
               ]
             ]
           },
@@ -440,7 +440,7 @@
       },
       {
         "title": "Отзыв",
-        "intro": "Нам важно получить вашу обратную связь: в окне отзыва можно оставить отзыв, поделиться идеями и сообщить об ошибке или сбое.",
+        "intro": "Нам важно получить вашу обратную связь: в окне отзыва можно оставить отзыв, поделиться идеями и сообщить об ошибке.",
         "sections": [
           {
             "title": "Где найти кнопку «Отзыв»",
@@ -450,7 +450,7 @@
           },
           {
             "title": "Как сообщить об ошибке",
-            "body": "Если что-то сломалось, игра вылетела на рабочий стол, зависла или начала тормозить, очень важно запомнить, что вы делали перед этим, собрать отчёт с вашей копии игры и выслать отчёт об ошибке Кринику. Нажмите «Написать письмо». Программа сохранит архив с журналами игры на рабочем столе и откроет письмо Кринику. Если почтовая программа не прикрепит архив, приложите его к письму сами. В письме указано имя файла. Об ошибке можно также сообщить публично в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). В отчёте назовите редакцию, язык текста и озвучку и опишите по порядку, где был герой и что вы делали перед ошибкой. По такому отчёту ошибку легче воспроизвести и исправить."
+            "body": "Если игра повела себя не так, как вы ждали, вспомните, что вы делали перед этим, соберите отчёт со своей копии игры и вышлите его Кринику. Нажмите «Написать письмо». Программа сохранит архив с журналами игры на рабочем столе и откроет письмо Кринику. Если почтовая программа не прикрепит архив, приложите его к письму сами. В письме указано имя файла. Об ошибке можно также сообщить публично в разделе [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). В отчёте назовите редакцию, язык текста и озвучку и опишите по порядку, где был герой и что вы делали перед ошибкой. По такому отчёту ошибку легче воспроизвести и исправить."
           },
           {
             "title": "Раздел Issues открыт для всех",
@@ -809,7 +809,7 @@
           },
           {
             "title": "Turn on ray-traced water",
-            "body": "Open Settings, select Graphics, turn on Ray-traced water and click “Apply Changes”. The water then reflects the world itself, so a raised bow and the edge of the screen no longer spoil the reflections. This setting needs a graphics card with ray tracing. It noticeably lowers the frame rate, so it is off at first."
+            "body": "Open Settings, select Graphics, turn on Ray-traced water and click “Apply Changes”. The water then mirrors the whole world around you, even with your bow raised. This setting needs a graphics card with ray tracing. It noticeably lowers the frame rate, so it is off at first."
           },
           {
             "title": "Travel to another town",
@@ -944,8 +944,8 @@
                 "Free up space on the drive where the game is installed and start the installation again."
               ],
               [
-                "The game behaved in a way you did not expect, or crashed",
-                "Click “Feedback” in the launcher and report the bug or the crash."
+                "The game behaved in a way you did not expect",
+                "Click “Feedback” in the launcher and tell us about it."
               ]
             ]
           },
@@ -960,7 +960,7 @@
       },
       {
         "title": "Feedback",
-        "intro": "We would love to hear from you: in the feedback window you can leave a review, share ideas or report a bug or a crash.",
+        "intro": "We would love to hear from you: in the feedback window you can leave a review, share ideas or report a bug.",
         "sections": [
           {
             "title": "Where to find the Feedback button",
@@ -970,7 +970,7 @@
           },
           {
             "title": "How to report a bug",
-            "body": "If something breaks, or the game crashes to the desktop, freezes or starts to lag, it is very important to remember what you were doing just before, collect a report from your copy of the game and send the bug report to Krinik. Click “Write an email”. The feedback tool saves the game logs to a ZIP file on your desktop and opens a draft addressed to Krinik. If your mail app cannot attach the archive, attach the file named in the draft yourself. You can also report a bug publicly in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). In the report, name the edition and the language of the pack, and describe step by step where your character was and what you were doing before the bug. A report like this makes the bug easier to reproduce and fix."
+            "body": "If the game behaves in a way you did not expect, remember what you were doing just before, collect a report from your copy of the game and send it to Krinik. Click “Write an email”. The feedback tool saves the game logs to a ZIP file on your desktop and opens a draft addressed to Krinik. If your mail app cannot attach the archive, attach the file named in the draft yourself. You can also report a bug publicly in [Issues](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/issues). In the report, name the edition and the language of the pack, and describe step by step where your character was and what you were doing before the bug. A report like this makes the bug easier to reproduce and fix."
           },
           {
             "title": "Issues are public",
