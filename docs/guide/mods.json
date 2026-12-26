@@ -1573,11 +1573,11 @@
   },
   {
     "id": "5709",
-    "name": "OblivionPerfFix · Krinik Modified",
+    "name": "OblivionPerfFix",
     "category": "Fixes and mod support",
-    "ru": "Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. К версии 2.0.2 мы добавили свою доработку: мод берётся за дело, когда игра уже загрузила свои данные.",
-    "en": "Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. Our own addition to version 2.0.2: the mod sets to work once the game has loaded its data.",
-    "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2",
+    "ru": "Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше.",
+    "en": "Reworks the game's engine in depth: higher FPS and far fewer lags and freezes.",
+    "url": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.1.0",
     "ruOnly": false,
     "author": "LTSharpe and contributors",
     "authorSource": "https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/blob/v2.0.1/LICENSE"

@@ -350,7 +350,7 @@ The tables list 171 mods across all Full configurations. Seven entries require R
 | 156 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 Dec, 17:43 · Russian text only | Krinik | Translates quests, dialogue, items and notices of ten mods into Russian. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. |
 | 157 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
-| 158 | [OblivionPerfFix · Krinik Modified](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. Our own addition to version 2.0.2: the mod sets to work once the game has loaded its data. |
+| 158 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.1.0) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
 | 159 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
 | 160 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
 | 161 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
@@ -745,7 +745,7 @@ Thank you, and enjoy the game!
 | 156 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 дек, 17:43 · только с русским текстом | Krinik | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. |
 | 157 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
-| 158 | [OblivionPerfFix · Krinik Modified](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.0.2) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. К версии 2.0.2 мы добавили свою доработку: мод берётся за дело, когда игра уже загрузила свои данные. |
+| 158 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.1.0) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
 | 159 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
 | 160 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
 | 161 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
