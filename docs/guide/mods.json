@@ -10,6 +10,76 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikoblivionhideui",
+    "name": "KrinikOblivionHideUI",
+    "category": "Interface and camera",
+    "ru": "Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix.",
+    "en": "Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHideUI",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikobliviontweaks",
+    "name": "KrinikOblivionTweaks",
+    "category": "Interface and camera",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
+    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Стекло перегонных кубов, реторт, песочных часов и хрустальных шаров стало заметным: у него есть край и блики. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
+    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The glass of alembics, retorts, hourglasses and crystal balls can be seen now, with an edge and highlights. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionicons",
+    "name": "KrinikOblivionIcons",
+    "category": "Interface and camera",
+    "ru": "В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья.",
+    "en": "Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion.",
+    "url": "",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivioncharactersaver",
+    "name": "KrinikOblivionCharacterSaver",
+    "category": "Interface and camera",
+    "ru": "На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа.",
+    "en": "The Presets tab lets you export a face and use it for another character.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCharacterSaver",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionrussiannames",
+    "name": "KrinikOblivionRussianNames",
+    "category": "Interface and camera",
+    "ru": "В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии.",
+    "en": "In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianNames",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikobliviondialoguenames",
+    "name": "KrinikOblivionDialogueNames",
+    "category": "Interface and camera",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDialogueNames",
+    "ru": "В разговоре имя собеседника написано прямо на картинке, без тёмной подложки.",
+    "en": "In conversations, the speaker's name is written right on the picture, with no dark plate behind it.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionhud",
+    "name": "KrinikOblivionHUD",
+    "category": "Interface and camera",
+    "ru": "Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре.",
+    "en": "The compass is smaller, and you can see the world through its paper. The game's time of day stands above it.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHUD",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
     "id": "13",
     "name": "Better HUD Default Size (16:9)",
     "category": "Interface and camera",
@@ -70,26 +140,6 @@
     "author": "igroshev1990"
   },
   {
-    "id": "krinikoblivionhideui",
-    "name": "KrinikOblivionHideUI",
-    "category": "Interface and camera",
-    "ru": "Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix.",
-    "en": "Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix.",
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHideUI",
-    "ruOnly": false,
-    "author": "Krinik"
-  },
-  {
-    "id": "krinikobliviontweaks",
-    "name": "KrinikOblivionTweaks",
-    "category": "Interface and camera",
-    "ruOnly": false,
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
-    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Стекло перегонных кубов, реторт, песочных часов и хрустальных шаров стало заметным: у него есть край и блики. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
-    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The glass of alembics, retorts, hourglasses and crystal balls can be seen now, with an edge and highlights. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
-    "author": "Krinik"
-  },
-  {
     "id": "5803",
     "name": "Quickbar MSPR",
     "category": "Interface and camera",
@@ -130,16 +180,6 @@
     "author": "Misberave"
   },
   {
-    "id": "krinikoblivionicons",
-    "name": "KrinikOblivionIcons",
-    "category": "Interface and camera",
-    "ru": "В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья.",
-    "en": "Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion.",
-    "url": "",
-    "ruOnly": false,
-    "author": "Krinik"
-  },
-  {
     "id": "4370",
     "name": "Display Date Time Location",
     "category": "Interface and camera",
@@ -160,36 +200,6 @@
     "author": "Meridiano"
   },
   {
-    "id": "krinikoblivioncharactersaver",
-    "name": "KrinikOblivionCharacterSaver",
-    "category": "Interface and camera",
-    "ru": "На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа.",
-    "en": "The Presets tab lets you export a face and use it for another character.",
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCharacterSaver",
-    "ruOnly": false,
-    "author": "Krinik"
-  },
-  {
-    "id": "krinikoblivionrussiannames",
-    "name": "KrinikOblivionRussianNames",
-    "category": "Interface and camera",
-    "ru": "В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии.",
-    "en": "In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions.",
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianNames",
-    "ruOnly": false,
-    "author": "Krinik"
-  },
-  {
-    "id": "krinikobliviondialoguenames",
-    "name": "KrinikOblivionDialogueNames",
-    "category": "Interface and camera",
-    "ruOnly": false,
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDialogueNames",
-    "ru": "В разговоре имя собеседника написано прямо на картинке, без тёмной подложки.",
-    "en": "In conversations, the speaker's name is written right on the picture, with no dark plate behind it.",
-    "author": "Krinik"
-  },
-  {
     "id": "4994",
     "name": "Active Effects HUD Icons Fix",
     "category": "Interface and camera",
@@ -208,16 +218,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5767",
     "ruOnly": false,
     "author": "DerHeimataerde"
-  },
-  {
-    "id": "krinikoblivionhud",
-    "name": "KrinikOblivionHUD",
-    "category": "Interface and camera",
-    "ru": "Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре.",
-    "en": "The compass is smaller, and you can see the world through its paper. The game's time of day stands above it.",
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHUD",
-    "ruOnly": false,
-    "author": "Krinik"
   },
   {
     "id": "2440",
@@ -588,6 +588,16 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4171",
     "ruOnly": false,
     "author": "monkeyangie"
+  },
+  {
+    "id": "2727",
+    "name": "Cluttered Bruma · Krinik Modified",
+    "category": "World visuals",
+    "ru": "У домов Брумы появились скамейки, цветы в кадках и коврики у дверей.",
+    "en": "Benches, flower planters and doormats line the streets of Bruma.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2727",
+    "ruOnly": false,
+    "author": "Modr9k"
   },
   {
     "id": "3967",
@@ -1080,16 +1090,6 @@
     "author": "Nenina"
   },
   {
-    "id": "2445",
-    "name": "Simple Uncapped Skills · Krinik Modified",
-    "category": "Skills and gathering",
-    "ru": "Навыки можно развивать выше 100. «Оружейник» растёт от практики до 100.",
-    "en": "Skills can rise above 100. Armorer grows with practice up to 100.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/2445",
-    "ruOnly": false,
-    "author": "Swampfox"
-  },
-  {
     "id": "krinikoblivionheroleveling",
     "name": "KrinikOblivionHeroLeveling",
     "category": "Skills and gathering",
@@ -1098,6 +1098,36 @@
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHeroLeveling",
     "ruOnly": false,
     "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionsmartsoulgems",
+    "name": "KrinikOblivionSmartSoulGems",
+    "category": "Skills and gathering",
+    "ru": "Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает.",
+    "en": "A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionSmartSoulGems",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionmagicaltars",
+    "name": "KrinikOblivionMagicAltars",
+    "category": "Skills and gathering",
+    "ru": "Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать.",
+    "en": "The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too.",
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionMagicAltars",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "2445",
+    "name": "Simple Uncapped Skills · Krinik Modified",
+    "category": "Skills and gathering",
+    "ru": "Навыки можно развивать выше 100. «Оружейник» растёт от практики до 100.",
+    "en": "Skills can rise above 100. Armorer grows with practice up to 100.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2445",
+    "ruOnly": false,
+    "author": "Swampfox"
   },
   {
     "id": "2323",
@@ -1300,26 +1330,6 @@
     "author": "TheDaveNexus"
   },
   {
-    "id": "krinikoblivionsmartsoulgems",
-    "name": "KrinikOblivionSmartSoulGems",
-    "category": "Skills and gathering",
-    "ru": "Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает.",
-    "en": "A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away.",
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionSmartSoulGems",
-    "ruOnly": false,
-    "author": "Krinik"
-  },
-  {
-    "id": "krinikoblivionmagicaltars",
-    "name": "KrinikOblivionMagicAltars",
-    "category": "Skills and gathering",
-    "ru": "Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать.",
-    "en": "The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too.",
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionMagicAltars",
-    "ruOnly": false,
-    "author": "Krinik"
-  },
-  {
     "id": "5842",
     "name": "ReAjusted-Unenchanted Staves · Krinik Modified",
     "category": "Skills and gathering",
@@ -1338,6 +1348,16 @@
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
     "ruOnly": false,
     "author": "Krinik"
+  },
+  {
+    "id": "384",
+    "name": "Alternative Sprint – Closed Palms",
+    "category": "Characters and armor",
+    "ru": "При спринте герой держит спину прямее. Новый бег виден от третьего лица, когда руки пусты или в них одноручное либо двуручное оружие.",
+    "en": "In third person, your character sprints more upright and moves their arms differently depending on the weapon they carry.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/384",
+    "ruOnly": false,
+    "author": "miken1ke"
   },
   {
     "id": "445",

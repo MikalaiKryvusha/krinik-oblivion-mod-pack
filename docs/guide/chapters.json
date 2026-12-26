@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "169",
+        "number": "171",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -478,7 +478,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 169 модов, а с английским текстом и оригинальными голосами их 160. Сначала идут моды и доработки Криника. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 171 мод, а с английским текстом и оригинальными голосами их 162. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -499,16 +499,8 @@
         "Исправления и загрузчики модов"
       ],
       "russianVoice": "только с русской озвучкой",
-      "krinik": "Моды и доработки Криника",
       "bundled": "Встроенный компонент",
       "builds": {
-        "columns": [
-          "Название",
-          "Что делает",
-          "Версия",
-          "Дата сборки"
-        ],
-        "caption": "Минское время, 2026 год. В скобках указан номер билда.",
         "values": {
           "KrinikOblivionManager": [
             "1.0.0 (2)",
@@ -986,7 +978,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 169 mods with Russian text and voices, or 160 with English text and the original voices. Krinik mods and adaptations come first. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 171 mods with Russian text and voices, or 162 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -1007,16 +999,8 @@
         "Fixes and mod loaders"
       ],
       "russianVoice": "Russian voices only",
-      "krinik": "Krinik mods and adaptations",
       "bundled": "Bundled component",
       "builds": {
-        "columns": [
-          "Name",
-          "What it does",
-          "Version",
-          "Built"
-        ],
-        "caption": "Minsk time, 2026. Build numbers are in parentheses.",
         "values": {
           "KrinikOblivionManager": [
             "1.0.0 (2)",
@@ -1118,12 +1102,14 @@
     {
       "name": "KrinikCast",
       "ru": "Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе.",
-      "en": "An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss."
+      "en": "An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss.",
+      "category": "Skills and gathering"
     },
     {
       "name": "KrinikQuestCompatibility",
       "ru": "Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations.",
-      "en": "A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch."
+      "en": "A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch.",
+      "category": "Fixes and mod support"
     }
   ]
 }

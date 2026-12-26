@@ -177,13 +177,8 @@ figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: cente
 .key.accent {background: #a77b35; border-color: #7a5520; color: #fff8e8;}
 .key.wide {width: 17mm;} .gap {width: 4mm;}
 
-/* Keep the author group at the beginning of each language's catalogue. */
-.catalog .builds col.name {width: 54mm;}
-.catalog .builds col.version {width: 20mm;}
-.catalog .builds col.date {width: 29mm;}
-.catalog .builds td:nth-child(n+3) {white-space: nowrap; font-variant-numeric: tabular-nums;}
-.catalog .builds td.name {font-size: 8.3pt;}
-.catalog .builds caption {text-align: left; color: #665748; padding-bottom: 1.5mm;}
+/* The version of our own mods below the name. */
+.catalog .build {display: block; color: #665748; font-size: 7.6pt; white-space: nowrap; font-variant-numeric: tabular-nums;}
 .categories {margin: 2.5mm 0 3mm; line-height: 1.65; font-size: 9.6pt;}
 .catlink {display: inline;}
 table.mods {font-size: 8.9pt; table-layout: fixed;}
@@ -223,29 +218,22 @@ function coverHtml(doc) {
 
 function catalogHtml(part, mods, lang) {
   const c = part.catalog
-  const titles = [c.krinik, ...c.categories]
-  const groups = [part.krinik, ...CATEGORY_KEYS.map(key => mods.filter(m => m.author !== 'Krinik' && m.category === key))]
+  const titles = c.categories
+  // Ours first in every section, the parts of other mods behind them, then the other authors (owner 2026-12-26 21:10).
+  const rank = m => m.author !== 'Krinik' ? 2 : m.bundled ? 1 : 0
+  const groups = CATEGORY_KEYS.map(key => [...mods, ...part.components].filter(m => m.category === key).sort((a, b) => rank(a) - rank(b)))
   const tables = groups.map((group, i) => {
     const rows = group.map(m => {
       const number = m.number || ''
-      const name = m.url ? '<a href="' + escapeHtml(m.url) + '">' + escapeHtml(m.name) + '</a>' : escapeHtml(m.name)
+      // A long name of ours breaks between its words and not inside of one.
+      const title = escapeHtml(m.name).replace(/^Krinik\w+$/, s => s.replace(/([a-z])(?=[A-Z])/g, '$1<wbr>'))
+      const name = m.url ? '<a href="' + escapeHtml(m.url) + '">' + title + '</a>' : title
       const label = m.bundled ? c.bundled : m.voiceOnly ? c.russianVoice : m.ruOnly ? c.russianOnly : ''
       const mark = label ? '<span class="locale">' + escapeHtml(label) + '</span>' : ''
-      if (i === 0) {
-        const [version, date] = c.builds.values[m.name]
-        return '<tr><td class="name">' + name + mark + '</td><td>' + inline(m[lang]) +
-          '</td><td>' + escapeHtml(version) + '</td><td>' + escapeHtml(date) + '</td></tr>'
-      }
-      return '<tr><td class="n">' + number + '</td><td class="name">' + name + mark + '</td><td>' + escapeHtml(m.author || '') +
+      const build = m.author === 'Krinik' ? '<span class="build">' + escapeHtml(c.builds.values[m.name].join(' · ')) + '</span>' : ''
+      return '<tr><td class="n">' + number + '</td><td class="name">' + name + build + mark + '</td><td>' + escapeHtml(m.author || '') +
         '</td><td>' + inline(m[lang]) + '</td></tr>'
     }).join('')
-    if (i === 0) {
-      const columns = c.builds.columns.map(s => '<th>' + escapeHtml(s) + '</th>').join('')
-      return '<section><h3 id="' + lang + '-cat-0">' + escapeHtml(titles[0]) +
-        '</h3><table class="mods builds"><caption>' + escapeHtml(c.builds.caption) +
-        '</caption><colgroup><col class="name"><col><col class="version"><col class="date"></colgroup>' +
-        '<thead><tr>' + columns + '</tr></thead><tbody>' + rows + '</tbody></table></section>'
-    }
     const head = '<colgroup><col class="n"><col class="name"><col class="author"><col></colgroup><thead><tr>' +
       c.columns.map((s, k) => '<th' + (k === 0 ? ' class="n"' : '') + '>' + escapeHtml(s) + '</th>').join('') + '</tr></thead>'
     return '<section><h3 id="' + lang + '-cat-' + i + '">' + escapeHtml(titles[i]) + '</h3><table class="mods">' + head + '<tbody>' + rows + '</tbody></table></section>'
@@ -285,13 +273,12 @@ function partHtml(part, mods, lang) {
 
 function renderHtml(doc, mods) {
   const numbered = mods.map((m, i) => ({ ...m, number: i + 1 }))
-  const krinik = numbered.filter(m => m.author === 'Krinik')
-  for (const component of doc.krinikComponents) {
-    if (krinik.some(m => m.name === component.name) || LANGS.some(lang => !component[lang]))
+  const components = doc.krinikComponents.map(component => {
+    if (mods.some(m => m.name === component.name) || LANGS.some(lang => !component[lang]) || !CATEGORY_KEYS.includes(component.category))
       throw new Error('Duplicate or incomplete component: ' + component.name)
-    krinik.push({ ...component, author: 'Krinik', bundled: true })
-  }
-  const parts = LANGS.map(lang => partHtml({ ...doc[lang], krinik }, numbered, lang)).join('')
+    return { ...component, author: 'Krinik', bundled: true }
+  })
+  const parts = LANGS.map(lang => partHtml({ ...doc[lang], components }, numbered, lang)).join('')
   const pageCss = css.replace('var(--version)', JSON.stringify(doc.version))
   return `<!doctype html><html lang="ru">
     <head><meta charset="utf-8"><title>Krinik Oblivion Mod Pack ${escapeHtml(doc.version)}</title><style>${pageCss}</style></head>
