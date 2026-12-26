@@ -24,19 +24,16 @@ static class GameStart
         Nothing,    // no process of the folder: the start is over without a game, or the next process has not come yet
         Loading,    // something runs, the player sees nothing of it
         Failed,     // the loader has given up and waits behind its box
-        Shown       // the window of the game is on the screen
+        Shown       // the game has its window. Minimised or on another virtual desktop it is a window too: the player has put it there
     }
 
     delegate bool Visit(IntPtr window, IntPtr data);
     [DllImport("user32.dll")] static extern bool EnumWindows(Visit visit, IntPtr data);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
-    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out int process);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder name, int max);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
-    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int what, out int value, int size);
-    const int DWMWA_CLOAKED = 14;
 
     // The class every game window of Unreal Engine has. A splash, a console of a mod and a box of Windows have others.
     const string GameWindow = "UnrealWindow";
@@ -52,20 +49,18 @@ static class GameStart
             if (loader) failed |= FailedStart.Box(process.Id) != IntPtr.Zero;
             else games.Add(process.Id);
         });
-        if (failed) return Seen.Failed;
         if (!any) return Seen.Nothing;
         var found = IntPtr.Zero;
         if (games.Count > 0)
             EnumWindows((w, _) =>
             {
                 GetWindowThreadProcessId(w, out int owner);
-                if (!games.Contains(owner) || !IsWindowVisible(w) || IsIconic(w) || Class(w) != GameWindow) return true;
-                if (DwmGetWindowAttribute(w, DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0 && cloaked != 0) return true;
+                if (!games.Contains(owner) || !IsWindowVisible(w) || Class(w) != GameWindow) return true;
                 found = w;
                 return false;
             }, IntPtr.Zero);
         window = found;
-        return found == IntPtr.Zero ? Seen.Loading : Seen.Shown;
+        return found != IntPtr.Zero ? Seen.Shown : failed ? Seen.Failed : Seen.Loading;
     }
 
     // The game may take the front only from the program that made it, and that was the loader. So the launcher hands the front over itself, but only

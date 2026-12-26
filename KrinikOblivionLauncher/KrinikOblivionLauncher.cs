@@ -887,6 +887,7 @@ sealed class Launcher
     void Tick()
     {
         if (job?.Now == Job.Stage.Start) { WatchStart(); return; }
+        if (job == null && lateRoot != null) { WatchLate(); return; }
         if (job != null)
         {
             if (job.Now != shownStage) { shownStage = job.Now; stageStart = job.Clock.Elapsed.TotalSeconds; meter.Reset(); Refresh(); return; }
@@ -1167,7 +1168,7 @@ sealed class Launcher
 
     // Every button that starts the game or changes its folder asks here first. False: the way is free. True: the game of this folder runs and the player
     // has been told. A failed start is cleared away in passing. A start that has not ended is his to judge: he is asked, and after his yes the press goes on.
-    // Event: a press. N: the processes of one folder. Cost: komp060_failed_start.py prints it. [NOT-TESTED]
+    // Event: a press. N: the processes of one folder. Cost: komp060_failed_start.py prints it. [TESTED: 2026-12-26 · KUMM komp060_window.py]
     bool GameBusy(string said, string title, Action again)
     {
         string root = game.Dir;
@@ -1209,8 +1210,10 @@ sealed class Launcher
     // --- the start of the game, KrinikOblivionStart.cs. The game goes on by itself when the player closes or minimises the launcher meanwhile.
 
     // A program that ends so that another one takes over, as Steam does it, leaves the folder without a process for a moment.
-    const double LOOK_SECONDS = .5, GONE_SECONDS = 10, SLOW_SECONDS = 120, READY_SECONDS = 1;
-    string startRoot;
+    // «Отмена» comes up under the right part of «Играть»: for the first second it does not hear the second half of a double click.
+    const double LOOK_SECONDS = .5, GONE_SECONDS = 10, SLOW_SECONDS = 120, READY_SECONDS = 1, DEAF_SECONDS = 1;
+    string startRoot, lateRoot;
+    readonly Stopwatch late = new Stopwatch();
     string[] startLine;
     double lookedAt, aliveAt, readyAt = -1;
     bool looking, ending, slowStart;
@@ -1218,6 +1221,7 @@ sealed class Launcher
     void BeginStart(string root)
     {
         startRoot = root;
+        lateRoot = null;
         startLine = Cyrodiil.Any();
         lookedAt = aliveAt = 0; readyAt = -1;
         looking = ending = slowStart = false;
@@ -1266,7 +1270,7 @@ sealed class Launcher
 
     void CancelStart()
     {
-        if (job?.Now != Job.Stage.Start || ending || readyAt >= 0) return;
+        if (job?.Now != Job.Stage.Start || ending || readyAt >= 0 || job.Clock.Elapsed.TotalSeconds < DEAF_SECONDS) return;
         ending = true;
         starting.Cancel.Enabled = false;
         MetalWindow.Log("запуск игры отменяет игрок");
@@ -1290,7 +1294,8 @@ sealed class Launcher
         MetalWindow.Log("игра не запустилась: " + (seen == GameStart.Seen.Failed ? "загрузчик показал ошибку" : "процессов игры больше нет"));
         ThreadPool.QueueUserWorkItem(_ =>
         {
-            try { Komp.CloseFailedStart(startRoot); }
+            string words = null;
+            try { words = Komp.CloseFailedStart(startRoot); }
             catch (Exception ex) { MetalWindow.Log("окно загрузчика не закрыто: " + ex.Message); }
             OnUi(() =>
             {
@@ -1298,8 +1303,49 @@ sealed class Launcher
                 EndStart();
                 // The player hears of this crash here, the next start of the launcher does not ask about it again.
                 KrinikOblivionLauncher.OfferCrashReport(Form, startRoot, () => { });
-                ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("start.failed.title"), Ui.T("start.failed"), Ui.T("start.again"), Ui.T("caps.close"), Play,
-                        yesIsDefault: true, otherText: Ui.T("btn.feedback"), whenOther: () => feedback.PerformClick());
+                ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("start.failed.title"), SlowStart(words) ? Ui.T("start.failed") : Ui.F("start.failed.words", Brief(words)),
+                        Ui.T("start.again"), Ui.T("caps.close"), () => { lateRoot = null; Play(); },
+                        yesIsDefault: true, otherText: Ui.T("btn.feedback"), whenOther: () => { lateRoot = null; feedback.PerformClick(); });
+                Form.CallBack();
+                if (seen != GameStart.Seen.Nothing) return;
+                lateRoot = startRoot;
+                late.Restart();
+                tick.Start();
+            });
+        });
+    }
+
+    // The loader has said nothing, or that a module did not come in time: a second start finds the files in memory and is quicker. Everything else it
+    // says needs the player, an update of the game or an antivirus for instance, so he reads it.
+    static bool SlowStart(string words) => string.IsNullOrEmpty(words) || words.StartsWith("Couldn't inject DLL", StringComparison.Ordinal);
+
+    // The first thought of the loader. What follows after an empty line are numbers for its authors, they stand in the log.
+    static string Brief(string words)
+    {
+        string first = string.Join(" ", words.Replace("\r", "").Split(new[] { "\n\n" }, StringSplitOptions.None)[0].Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries));
+        return first.Length > 300 ? first.Substring(0, 300).TrimEnd() + "…" : first;
+    }
+
+    // «Игра не запустилась» is open and the game comes after all: Steam may need longer to take a start over. The sheet goes, the launcher waits again.
+    void WatchLate()
+    {
+        if (!ask.IsOpen) { lateRoot = null; tick.Stop(); return; }
+        if (looking || late.Elapsed.TotalSeconds < LOOK_SECONDS) return;
+        looking = true;
+        late.Restart();
+        string root = lateRoot;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var seen = GameStart.Seen.Nothing;
+            try { seen = GameStart.Look(root, out var window); }
+            catch (Exception ex) { MetalWindow.Log("запуск игры: " + ex.Message); }
+            OnUi(() =>
+            {
+                looking = false;
+                if (seen == GameStart.Seen.Nothing || job != null || lateRoot != root || !ask.IsOpen) return;
+                MetalWindow.Log("игра всё же запускается, лист закрыт");
+                ask.Close();
+                BeginStart(root);
             });
         });
     }
@@ -2809,6 +2855,10 @@ sealed class MetalWindow : Form
     Rectangle logoGameRect, logoPackRect;
     int dpi = 96, hoverLink = -1;
     bool placed, layingOut;
+
+    [DllImport("user32.dll")] static extern bool FlashWindow(IntPtr window, bool invert);
+    // Something waits for the player and he looks elsewhere: the button on the taskbar lights up. The window never pushes itself to the front.
+    public void CallBack() { if (WindowState == FormWindowState.Minimized || ActiveForm != this) FlashWindow(Handle, true); }
 
     StartPlate starting;
     public StartPlate Starting { set { starting = value; Controls.Add(value); } }

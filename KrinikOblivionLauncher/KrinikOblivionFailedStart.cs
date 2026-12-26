@@ -57,6 +57,21 @@ static class FailedStart
         return found;
     }
 
+    // The text of the box, the one child of the class Static that has words. The other one holds the sign.
+    public static string Words(IntPtr box)
+    {
+        for (var part = IntPtr.Zero; (part = FindWindowEx(box, part, "Static", null)) != IntPtr.Zero;)
+        {
+            var text = new StringBuilder(2048);
+            SendMessageTimeout(part, 0x000D, new IntPtr(text.Capacity), text, 2, 1000, IntPtr.Zero);   // WM_GETTEXT, SMTO_ABORTIFHUNG
+            if (text.Length > 0) return text.ToString().Trim();
+        }
+        return "";
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string name, string title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr w, StringBuilder l, uint how, uint ms, IntPtr answer);
+
     // A box with the one button OK takes the closing as that button.
     public static void Answer(IntPtr box) => PostMessage(box, Close, IntPtr.Zero, IntPtr.Zero);
 

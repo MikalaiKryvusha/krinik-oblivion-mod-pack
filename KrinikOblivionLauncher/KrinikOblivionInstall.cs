@@ -196,7 +196,7 @@ static class Komp
 
     static void CheckPlainPath(string path)
     {
-        try { if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException("Путь проходит через ссылку Windows: " + path); }
+        try { if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException(Ui.F("i.link", path)); }
         catch (FileNotFoundException) { }
         catch (DirectoryNotFoundException) { }
     }
@@ -247,13 +247,20 @@ static class Komp
     // Only a loader out of this game folder, only a box of that title. What does not go in time still counts as a running game.
     // Event: a press of the player. N: the windows of one process. Cost: a few milliseconds without such a loader.
     // [TESTED: 2026-12-26 · KUMM komp060_failed_start.py]
-    public static void CloseFailedStart(string root) => Loaders(root, loader =>
+    // Returns what the box said, null without a box.
+    public static string CloseFailedStart(string root)
     {
-        var box = FailedStart.Box(loader.Id);
-        if (box == IntPtr.Zero) return;
-        FailedStart.Answer(box);
-        MetalWindow.Log("прошлый запуск не удался, окно загрузчика OBSE закрыто: " + loader.WaitForExit(FailedStart.Patience));
-    });
+        string words = null;
+        Loaders(root, loader =>
+        {
+            var box = FailedStart.Box(loader.Id);
+            if (box == IntPtr.Zero) return;
+            words = FailedStart.Words(box);
+            FailedStart.Answer(box);
+            MetalWindow.Log("запуск не удался, окно загрузчика OBSE закрыто: " + loader.WaitForExit(FailedStart.Patience) + ", в нём было: " + words);
+        });
+        return words;
+    }
 
     // With -notimeout the loader waits for the modules without an end and shows no box. A module that never comes back leaves two processes without a
     // window, and only the player can tell a hang from a slow start. True: a loader of this folder still holds its game, so the player may be asked.
@@ -360,9 +367,9 @@ static class Komp
         foreach (var process in Process.GetProcesses())
             using (process)
             {
-                if (Array.IndexOf(GameProcesses, process.ProcessName) < 0) continue;
+                if (!GameProcesses.Contains(process.ProcessName, StringComparer.OrdinalIgnoreCase)) continue;
                 var exe = ProgramOf(process);
-                if ((exe == null || Within(real ?? (real = Real(root)), exe)) && !Ended(process)) act(process, process.ProcessName == Loader);
+                if ((exe == null || Within(real ?? (real = Real(root)), exe)) && !Ended(process)) act(process, Matches(process.ProcessName, Loader));
             }
     }
 
@@ -1154,7 +1161,7 @@ sealed class KompInstall
 
     // The player's version of a file, once by its digest. A retry finds the copy of the first attempt. A copy the player has changed since is his: never
     // overwrite it, the next one stands beside it with a number.
-    static void KeepCopy(string root, string work, KompOperation op)
+    static void KeepCopy(string root, string work, KompOperation op, string source = null)
     {
         string first = RepairAudit.BackupPath(root, op.Path, op.Seen), copy = first;
         for (int number = 2; File.Exists(copy); number++)
@@ -1165,7 +1172,7 @@ sealed class KompInstall
         // A failed copy stays in the transaction workspace, the next attempt writes it anew.
         var temporary = Path.Combine(work, "repair.tmp");
         File.Delete(temporary);
-        CopyVerified(Komp.At(root, op.Path), temporary, op.Seen);
+        CopyVerified(source ?? Komp.At(root, op.Path), temporary, op.Seen);
         Directory.CreateDirectory(Path.GetDirectoryName(copy));
         File.Move(temporary, copy);
     }
@@ -1238,12 +1245,22 @@ sealed class KompInstall
             var exe = Games.PlayStart(root);
             if (exe == null) return false;
             if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("box.play.running"));
-            // An installation by 0.5.6 or older has no copy of its receipt, an update by it leaves the copy of the version before. This one has just been
-            // read as sound.
+            // An installation by 0.5.6 or older has no copy of its receipt, an update by it leaves the copy of the version before. A damaged receipt is no
+            // reason to touch the copy: the game starts by that copy then, it is the last whole one.
             string journal = Komp.At(root, Komp.Journal), copy = Komp.At(root, Komp.JournalCopy);
-            if (File.Exists(journal) && !Komp.Matches(Komp.TryHash(copy), Komp.Hash(journal))) KompPlanner.CopyJournal(root, File.ReadAllText(journal, Encoding.UTF8));
+            if (File.Exists(journal) && !Komp.Matches(Komp.TryHash(copy), Komp.Hash(journal)))
+            {
+                string text = File.ReadAllText(journal, Encoding.UTF8);
+                if (Sound(text)) KompPlanner.CopyJournal(root, text);
+            }
             return start(exe);
         }
+    }
+
+    static bool Sound(string journal)
+    {
+        try { return Komp.ReadInstalled(journal).Launch != null; }
+        catch (Exception ex) when (ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException) { return false; }
     }
 
     static FileStream Lock(string root)
@@ -1286,7 +1303,7 @@ sealed class KompInstall
             var previous = Path.Combine(work, index + ".previous");
             var staged = Path.Combine(work, index + ".new");
             if (change.Before == null && (change.After == null || File.Exists(staged))) continue;
-            if (change.Before != null && !File.Exists(previous)) TakeSavedOriginal(root, change, destination, staged, previous);
+            if (change.Before != null && !File.Exists(previous)) TakeSavedOriginal(root, work, changes, change, destination, staged, previous);
             if (change.Before != null && !File.Exists(previous))
             {
                 // Not moved yet or already back. Whatever has happened to the file since, nothing of it lies here, and it must not close the way back for
@@ -1330,12 +1347,24 @@ sealed class KompInstall
     }
 
     // An installation saves the original of a file before it takes its place. When the workspace has lost the old file, that second copy brings it back.
-    // A file that is only waiting for its turn and has got another body since, by Steam or by the player, stays as it is.
-    static void TakeSavedOriginal(string root, Change change, string destination, string staged, string previous)
+    // Cut off early, the second copy itself still waits in the workspace under its own number. A file that is only waiting for its turn and has got
+    // another body since, by Steam or by the player, stays as it is, and the copy goes into repair-backups before the workspace is deleted.
+    // The other way round in a removal: the saved original is lost, and the file that waits to go back into the game is its last copy.
+    static void TakeSavedOriginal(string root, string work, Change[] changes, Change change, string destination, string staged, string previous)
     {
-        if (change.Path.StartsWith(Komp.Originals, StringComparison.Ordinal) || Directory.Exists(destination)) return;
-        string now = Komp.TryHash(destination), saved = Komp.At(root, Komp.Originals + change.Path);
-        if (Komp.Matches(now, change.Before) || now != null && File.Exists(staged) || !Komp.Matches(Komp.TryHash(saved), change.Before)) return;
+        if (Directory.Exists(destination)) return;
+        bool isCopy = change.Path.StartsWith(Komp.Originals, StringComparison.Ordinal);
+        string now = Komp.TryHash(destination), half = isCopy ? change.Path.Substring(Komp.Originals.Length) : Komp.Originals + change.Path;
+        string saved = isCopy ? null : Komp.At(root, half);
+        if (Komp.Matches(now, change.Before)) return;
+        if (saved == null || !Komp.Matches(Komp.TryHash(saved), change.Before))
+        {
+            int twin = Array.FindIndex(changes, other => Komp.Matches(other.Path, half));
+            saved = twin < 0 ? null : Path.Combine(work, twin + ".new");
+            if (saved == null || !Komp.Matches(Komp.TryHash(saved), change.Before)) return;
+            if (now != null && File.Exists(staged)) KeepCopy(root, work, new KompOperation { Path = change.Path, Seen = change.Before }, saved);
+        }
+        if (now != null && File.Exists(staged)) return;
         string temporary = previous + ".tmp";
         File.Delete(temporary);
         CopyVerified(saved, temporary, change.Before);
