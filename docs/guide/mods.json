@@ -85,8 +85,8 @@
     "category": "Interface and camera",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
-    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
-    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
+    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Стекло перегонных кубов, реторт, песочных часов и хрустальных шаров стало заметным: у него есть край и блики. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
+    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The glass of alembics, retorts, hourglasses and crystal balls can be seen now, with an edge and highlights. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
     "author": "Krinik"
   },
   {
@@ -613,8 +613,8 @@
     "id": "5577",
     "name": "Clutter Glare Fix",
     "category": "World visuals",
-    "ru": "Оловянная и серебряная посуда, бутылки, хрустальные шары и перегонные кубы выглядят естественно даже в тёмной комнате.",
-    "en": "Pewter and silver dishes, bottles, crystal balls and alembics look natural even in a dark room.",
+    "ru": "Оловянная и серебряная посуда и бутылки выглядят естественно даже в тёмной комнате.",
+    "en": "Pewter and silver dishes and bottles look natural even in a dark room.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5577",
     "ruOnly": false,
     "author": "electionis"
