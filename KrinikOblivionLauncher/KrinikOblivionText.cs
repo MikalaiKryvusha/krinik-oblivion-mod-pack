@@ -46,6 +46,21 @@ static class Ui
         S("btn.pick", "Указать папку игры", "Choose game folder");
         S("btn.resume", "Продолжить скачивание", "Resume download");
         S("btn.recover", "Восстановить", "Restore");
+        S("held.title", "Игра ещё запускается", "The game is still starting");
+        S("held.ask", "Прошлый запуск Oblivion Remastered ещё не закончился. С модами он может длиться больше минуты, окно игры появится само.\nЕсли окна нет уже несколько минут, завершите этот запуск. Сохранения останутся на месте.",
+          "The last start of Oblivion Remastered has not finished yet. With mods it can take more than a minute, the game window opens by itself.\nIf there has been no window for several minutes, end this start. Your saves stay in place.");
+        S("held.end", "Завершить", "End it");
+        S("held.wait", "Подождать", "Wait");
+        S("i.link", "Путь проходит через ссылку Windows: {0}", "The path goes through a Windows link: {0}");
+        S("start.title", "Запуск игры", "Starting the game");
+        S("start.ready", "Сиродил ждёт вас…", "Cyrodiil awaits you…");
+        S("start.slow", "Сиродилу нужно ещё немного времени. Можно подождать или отменить запуск.", "Cyrodiil needs a little more time. You can wait or cancel the start.");
+        S("start.failed.title", "Игра не запустилась", "The game did not start");
+        S("start.failed", "Попробуйте запустить её ещё раз: повторный запуск обычно идёт быстрее. Если ошибка повторится, отправьте отзыв, лаунчер приложит отчёт о ней.",
+          "Try starting it again: a second start is usually faster. If it fails again, send feedback and the launcher will attach a report.");
+        S("start.failed.words", "Загрузчик OBSE сообщил об ошибке:\n«{0}»\nЗапустите игру ещё раз. Если ошибка повторится, отправьте отзыв, лаунчер приложит отчёт о ней.",
+          "The OBSE loader has reported an error:\n“{0}”\nStart the game again. If it fails again, send feedback and the launcher will attach a report.");
+        S("start.again", "Запустить снова", "Start again");
         S("v.interrupted", "Установка прервалась", "Installation interrupted");
         S("p.recover", "Восстанавливаем файлы игры", "Restoring game files");
         S("v.recover", "Верните игру в прежнее состояние.", "Restore the previous game files.");
@@ -62,7 +77,10 @@ static class Ui
         S("feedback.error", "Не удалось открыть окно отзыва.", "Could not open the feedback window.");
         S("btn.feedback", "Отзыв", "Feedback");
         S("btn.uninstall", "Удалить сборку", "Remove mod pack");
-        S("i.settings.invalid", "Проверьте правила обновления и файл настроек Quickbar. Изменения не применены.", "Check the update rules and the Quickbar settings file. No changes were applied.");
+        S("i.settings.file", "Лаунчер не может изменить файл настроек мода: раздел или строка повторяется либо непонятно значение. Исправьте или переименуйте файл и повторите. Сборка и игра остались прежними.\n{0}",
+          "The launcher cannot change a mod settings file: a section or a line appears twice, or a value is unclear. Correct or rename the file and try again. The mod pack and the game are unchanged.\n{0}");
+        S("i.settings.invalid", "Проверьте правила обновления и файлы настроек модов. Изменения не применены.", "Check the update rules and mod settings files. No changes were applied.");
+        S("i.switches.invalid", "В сборке указаны недопустимые параметры запуска.", "Invalid launch switches in the pack.");
         S("btn.update", "Обновить сборку", "Update mod pack");
         S("btn.update.launcher", "Обновить лаунчер", "Update launcher");
         // --- список состояния: подписи (макеты design/mockups.html, коммит пака 95f8b52 — русский переписан по методичкам ядра, 2026-11-18 15:15)

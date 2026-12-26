@@ -37,7 +37,7 @@ sealed class OldPacks
         if (File.Exists(Komp.At(game, Komp.Pending))) return list;
         ReleaseNumber installed = null;
         string map = null;
-        if (File.Exists(Komp.At(game, Komp.Journal)))
+        if (Games.HasInstallation(game))
         {
             // Without the folder that belongs to the receipt nobody can say which one the installed pack still needs.
             map = KompPlanner.InstalledMap(game, here);

@@ -65,6 +65,15 @@ static class Delta
         }
     }
 
+    // What tells one state of a body from another, for Digests.
+    public static bool Mark(Microsoft.Win32.SafeHandles.SafeFileHandle open, out (uint Volume, ulong Index, long Size, long Written) mark)
+    {
+        mark = default;
+        if (!GetFileInformationByHandle(open, out var info)) return false;
+        mark = (info.Volume, (ulong)info.IndexHigh << 32 | info.IndexLow, (long)info.SizeHigh << 32 | info.SizeLow, info.Written);
+        return mark.Index != 0;
+    }
+
     // Выпуск не сходится со своим списком файлов: ассета нет или он другого размера, его байты дважды не совпали с хешем, файла нет в общем zip,
     // разложенный файл не совпал с хешем списка. BuildUpdate переходит на части архива, если они есть в выпуске; иначе Message — текст игроку
     // (судья 2026-11-21, круг 2, R2: такой сбой кончался ошибкой и при частях архива в выпуске). [NOT-TESTED]
@@ -83,9 +92,14 @@ static class Delta
         public Dictionary<string, string> VoiceAuthors;
         public void CheckRecipe(KompPlanner catalog)
         {
-            if (Required == null) return; // Standalone releases predating declarations.
+            if (Required == null)
+            {
+                if (catalog.SettingsChanges.Any(e => !e.Legacy)) throw new UnsupportedOperations();
+                return; // Standalone releases predating declarations.
+            }
             if (Required.Contains("voiceVariants") != (catalog.Profiles.Length == 8) ||
-                Required.Contains("mspr.quickbar.setBooleanOnce") != catalog.SettingsChanges.Any())
+                Required.Contains("mspr.quickbar.setBooleanOnce") != catalog.SettingsChanges.Any(e => e.Legacy) ||
+                Required.Contains("ini.v1") != catalog.SettingsChanges.Any(e => !e.Legacy))
                 throw new UnsupportedOperations();
         }
         public long Total;
@@ -122,7 +136,7 @@ static class Delta
             if (!(raw is object[] operations)) throw new UnsupportedOperations();
             m.Required = new HashSet<string>(StringComparer.Ordinal);
             foreach (var op in operations)
-                if (!(op is string code) || (code != "voiceVariants" && code != "mspr.quickbar.setBooleanOnce") || !m.Required.Add(code))
+                if (!(op is string code) || (code != "voiceVariants" && code != "mspr.quickbar.setBooleanOnce" && code != "ini.v1") || !m.Required.Add(code))
                     throw new UnsupportedOperations();
             if (format != FORMAT && !m.Required.Contains("voiceVariants")) throw new UnsupportedOperations();
         }

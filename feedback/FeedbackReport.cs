@@ -90,6 +90,17 @@ namespace Krinik.Feedback
             return output.ToString();
         }
 
+        // Older crashes say nothing about the pack of today.
+        static bool Recent(FileSystemInfo item) { return item.LastWriteTimeUtc>DateTime.UtcNow.AddDays(-7); }
+
+        static IEnumerable<string> Newest(string folder,string pattern)
+        {
+            try { return new DirectoryInfo(folder).GetFiles(pattern).Where(f => f.Length > 0 && Recent(f))
+                    .OrderByDescending(f => f.LastWriteTimeUtc).Take(3).Select(f => f.FullName).ToArray(); }
+            catch (IOException) { return new string[0]; }
+            catch (UnauthorizedAccessException) { return new string[0]; }
+        }
+
         internal static FeedbackReport Collect(string game,string saved,string launcherLog,string version)
         {
             var report = new FeedbackReport();
@@ -108,14 +119,18 @@ namespace Krinik.Feedback
                 add("mods/ue4ss.log",Path.Combine(win,@"ue4ss\UE4SS.log"));
                 add("mods/mainspring.log",Path.Combine(win,@"MSPR\logs\MSPR.log"));
                 add("mods/perffix.log",Path.Combine(win,"OblivionPerfFix.log"));
+                // A crash leaves its stack here and nowhere else, the logs above end before it (KUMM bug 307). The newest three of each writer.
+                foreach (var crash in Newest(win,"OblivionPerfFix-crash*.txt").Concat(Newest(Path.Combine(win,@"MSPR\logs"),"crash-*.txt")))
+                    add("crash/"+Path.GetFileName(crash),crash);
                 add("mods/magicloader.log",Path.Combine(game,@"MagicLoader\Log.txt"));
                 add("mods/nl-tag-remover.log",Path.Combine(win,@"OBSE\Plugins\NLTagRemover.log"));
                 add("mods/faster-sleep-wait.log",Path.Combine(win,@"OBSE\Plugins\FasterSleepWait.log"));
                 add("pack/launcher-game.log",Path.Combine(game,@".komp\launcher.log"));
                 add("pack/plugins.txt",Path.Combine(game,@"OblivionRemastered\Content\Dev\ObvData\Data\Plugins.txt"));
-                var receipt=Path.Combine(game,@".komp\installation.json");
-                if (File.Exists(receipt))
+                // A lost or damaged receipt has a copy beside it since launcher 0.6.0.
+                foreach (var receipt in new[]{"installation.json","installation.copy.json"}.Select(name=>Path.Combine(game,".komp",name)))
                 {
+                    if (report.PackVersion!=null || !File.Exists(receipt)) continue;
                     report.HasReceipt = true;
                     // This journal can be large. Only three constrained scalar values enter the report.
                     try {
@@ -151,7 +166,7 @@ namespace Krinik.Feedback
                         CheckPlain(crashes);
                         int index=0;
                         foreach(var d in new DirectoryInfo(crashes).EnumerateDirectories("UECC-*")
-                            .Where(x=>(x.Attributes & FileAttributes.ReparsePoint)==0 && x.LastWriteTimeUtc>DateTime.UtcNow.AddDays(-7)).OrderByDescending(x=>x.LastWriteTimeUtc)){
+                            .Where(x=>(x.Attributes & FileAttributes.ReparsePoint)==0 && Recent(x)).OrderByDescending(x=>x.LastWriteTimeUtc)){
                             if(index==3)break;
                             var file=Path.Combine(d.FullName,"CrashContext.runtime-xml");
                             try {

@@ -153,11 +153,11 @@
           {
             "title": "Как установить сборку",
             "steps": [
-              "Скачайте лаунчер [KrinikOblivionLauncher_0.5.6.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
+              "Скачайте лаунчер [KrinikOblivionLauncher_0.6.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.6.0/KrinikOblivionLauncher_0.6.0.exe). Файл лучше положить в папку с игрой, но он запустится и из любой другой папки.",
               "Запустите файл, и лаунчер сам найдёт Oblivion Remastered на компьютере.",
               "Нажмите «Установить сборку». Выберите редакцию, язык текста и озвучку.",
               "Проверьте объём загрузки и свободное место на диске. Подтвердите установку и дождитесь её завершения.",
-              "Нажмите «Играть» в правом нижнем углу окна лаунчера."
+              "Нажмите «Играть» в правом нижнем углу окна лаунчера. Лаунчер остаётся открытым, пока игра запускается, и закрывается, когда появляется её окно."
             ]
           },
           {
@@ -428,13 +428,6 @@
                 "Нажмите «Отзыв» в лаунчере и расскажите нам об этом."
               ]
             ]
-          },
-          {
-            "title": "Известные проблемы и планы на будущее",
-            "items": [
-              "В русской озвучке 358 реплик звучат на английском языке.",
-              "Мод Resource HUD MSPR показывает здоровье, магию и запас сил числами. У части игроков его панель не включается."
-            ]
           }
         ]
       },
@@ -673,11 +666,11 @@
           {
             "title": "How to install the pack",
             "steps": [
-              "Download the launcher, [KrinikOblivionLauncher_0.5.6.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.5.6/KrinikOblivionLauncher_0.5.6.exe). It is best to put it in the game folder, but it runs from any other folder too.",
+              "Download the launcher, [KrinikOblivionLauncher_0.6.0.exe](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.6.0/KrinikOblivionLauncher_0.6.0.exe). It is best to put it in the game folder, but it runs from any other folder too.",
               "Run the file, and the launcher finds Oblivion Remastered on your computer by itself.",
               "Click “Install mod pack”. Choose the edition, text language and voices.",
               "Check the download size and required disk space. Confirm the installation and wait for it to finish.",
-              "Click “Play” in the lower-right corner of the launcher window."
+              "Click “Play” in the lower-right corner of the launcher window. The launcher stays open while the game starts and closes when the game window appears."
             ]
           },
           {
@@ -947,13 +940,6 @@
                 "The game behaved in a way you did not expect",
                 "Click “Feedback” in the launcher and tell us about it."
               ]
-            ]
-          },
-          {
-            "title": "Known issues and future plans",
-            "items": [
-              "With the Russian voices, 358 lines are still spoken in English.",
-              "Resource HUD MSPR shows health, magicka and fatigue as numbers. For some players, its panel stays off."
             ]
           }
         ]

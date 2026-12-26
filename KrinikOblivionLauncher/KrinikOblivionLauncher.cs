@@ -244,6 +244,7 @@ sealed class Launcher
     readonly SetupDialog setup = new SetupDialog();
     readonly QuestionDialog ask = new QuestionDialog();
     readonly AboutDialog aboutBox = new AboutDialog();
+    readonly StartPlate starting = new StartPlate();
     readonly LangSwitch lang = new LangSwitch();
     readonly ReportPlaque report;
     readonly List<(OutlinedLabel label, Func<string> text)> reportTexts = new List<(OutlinedLabel, Func<string>)>();
@@ -277,6 +278,8 @@ sealed class Launcher
         Form.LauncherVersion = BuildInfo.LauncherVersion;
         main.Gold = true;
         plate.FrameH = Form.FrameH; plate.FrameV = Form.FrameV;
+        Form.Starting = starting;
+        starting.Cancel.Click += (s, e) => CancelStart();
         Form.SetParts(new[] { main, cancel, guide, feedback, uninstall, settings, about, retry }, panel, plate, lang, chooser, gameNotes, packNotes);
         if (MetalWindow.ReportSnapshot)
         {
@@ -594,7 +597,13 @@ sealed class Launcher
         mainAction = null;
         Feed.Release plateBuild = null, plateLauncher = null;
 
-        if (job != null) id = JobScreen(rows, out what, out percent, mid);
+        if (job?.Now == Job.Stage.Start)
+        {
+            id = "start";
+            low.Clear();
+            starting.Say(Ui.T("start.title"), readyAt >= 0 ? Ui.T("start.ready") : slowStart ? Ui.T("start.slow") : startLine[Ui.Current == Ui.Lang.En ? 1 : 0], Ui.T("m.cancel"));
+        }
+        else if (job != null) id = JobScreen(rows, out what, out percent, mid);
         else if (searching)
         {
             id = "search";
@@ -682,13 +691,14 @@ sealed class Launcher
         }
         panel.Set(what, percent, rows);
         bool modal = chooser.Visible;
+        starting.Visible = id == "start";
         guide.Enabled = !modal;
         feedback.Enabled = uninstall.Enabled = settings.Enabled = about.Enabled = !modal;
         Form.SetColumn(gold, goldOn, panel, mid, low);
         if (id != screen)
         {
             screen = id;
-            MetalWindow.Log($"экран: {id} · {panel.TextForLog()}");
+            MetalWindow.Log($"экран: {id} · {(starting.Visible ? starting.TextForLog : panel.TextForLog())}");
             SaveFrame(id);
         }
     }
@@ -876,6 +886,8 @@ sealed class Launcher
     // Таймер окна: пока идёт дело или поиск — числа полосы; новый этап — весь экран заново (другие строки, другие кнопки).
     void Tick()
     {
+        if (job?.Now == Job.Stage.Start) { WatchStart(); return; }
+        if (job == null && lateRoot != null) { WatchLate(); return; }
         if (job != null)
         {
             if (job.Now != shownStage) { shownStage = job.Now; stageStart = job.Clock.Elapsed.TotalSeconds; meter.Reset(); Refresh(); return; }
@@ -1135,7 +1147,7 @@ sealed class Launcher
     // нажатие; входы — журнал в папке игры; N — один файл; постоянного нет; бюджет — нажатие в один кадр; замер — строка журнала лаунчера. [NOT-TESTED]
     void RecoverInstall()
     {
-        if (job != null || game == null) return;
+        if (job != null || game == null || GameBusy(Ui.T("i.close.game"), Ui.T("btn.recover"), RecoverInstall)) return;
         string root = game.Dir;
         job = new Job();
         job.Enter(Job.Stage.Recover);
@@ -1154,24 +1166,35 @@ sealed class Launcher
         });
     }
 
+    // Every button that starts the game or changes its folder asks here first. False: the way is free. True: the game of this folder runs and the player
+    // has been told. A failed start is cleared away in passing. A start that has not ended is his to judge: he is asked, and after his yes the press goes on.
+    // Event: a press. N: the processes of one folder. Cost: komp060_failed_start.py prints it. [TESTED: 2026-12-26 · KUMM komp060_window.py]
+    bool GameBusy(string said, string title, Action again)
+    {
+        string root = game.Dir;
+        Komp.CloseFailedStart(root);
+        if (!Komp.GameRunningFrom(root)) return false;
+        if (Komp.StartHeld(root))
+            ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("held.title"), Ui.T("held.ask"), Ui.T("held.end"), Ui.T("held.wait"),
+                    () => { Komp.EndHeldStart(root); again(); });
+        else MessageBox.Show(Form, said, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        return true;
+    }
+
     void Play()
     {
-        if (job != null || game == null) return;
-        if (BuildUpdate.GameRunning())
-        {
-            MessageBox.Show(Form, Ui.T("box.play.running"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
+        if (job != null || game == null || GameBusy(Ui.T("box.play.running"), Ui.T("btn.play"), Play)) return;
         try
         {
-            bool started = KompInstall.Launch(game.Dir, exe =>
+            bool started = KompInstall.Launch(game.Dir, start =>
             {
+                var exe = start.FileName + (start.Arguments.Length == 0 ? "" : " " + start.Arguments);
                 if (KrinikOblivionLauncher.Dry) { MetalWindow.Log("dry: play " + exe); return true; }
                 MetalWindow.Log("запуск игры: " + exe);
-                using (var child = Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false, CreateNoWindow = true }))
+                using (var child = Process.Start(start))
                     return child != null;
             });
-            if (started) { Form.Close(); return; }
+            if (started) { if (KrinikOblivionLauncher.Dry) Form.Close(); else BeginStart(game.Dir); return; }
             RefreshGame();
             if (game.Kind == CopyKind.Krinik)
                 MessageBox.Show(Form, Ui.T("u.incomplete"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1182,6 +1205,156 @@ sealed class Launcher
             MetalWindow.Log("ошибка запуска: " + ex);
             MessageBox.Show(Form, Ui.F("play.failed", ex.Message), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+    }
+
+    // --- the start of the game, KrinikOblivionStart.cs. The game goes on by itself when the player closes or minimises the launcher meanwhile.
+
+    // A program that ends so that another one takes over, as Steam does it, leaves the folder without a process for a moment.
+    // «Отмена» comes up under the right part of «Играть»: for the first second it does not hear the second half of a double click.
+    const double LOOK_SECONDS = .5, GONE_SECONDS = 10, SLOW_SECONDS = 120, READY_SECONDS = 1, DEAF_SECONDS = 1;
+    string startRoot, lateRoot;
+    readonly Stopwatch late = new Stopwatch();
+    string[] startLine;
+    double lookedAt, aliveAt, readyAt = -1;
+    bool looking, ending, slowStart;
+
+    void BeginStart(string root)
+    {
+        startRoot = root;
+        lateRoot = null;
+        startLine = Cyrodiil.Any();
+        lookedAt = aliveAt = 0; readyAt = -1;
+        looking = ending = slowStart = false;
+        starting.Cancel.Enabled = true;
+        job = new Job();
+        job.Enter(Job.Stage.Start);
+        shownStage = job.Now;
+        tick.Start();
+        Refresh();
+    }
+
+    // Twice a second a worker looks at the processes and the windows of the folder. Cost: komp060_start.py prints it.
+    void WatchStart()
+    {
+        double now = job.Clock.Elapsed.TotalSeconds;
+        if (readyAt >= 0) { if (now - readyAt >= READY_SECONDS) Form.Close(); return; }
+        if (looking || ending || now - lookedAt < LOOK_SECONDS) return;
+        looking = true;
+        lookedAt = now;
+        var mine = job;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var seen = GameStart.Seen.Loading;
+            var window = IntPtr.Zero;
+            try { seen = GameStart.Look(startRoot, out window); }
+            catch (Exception ex) { MetalWindow.Log("запуск игры: " + ex.Message); }
+            OnUi(() => { looking = false; if (job == mine && !ending) StartSeen(seen, window); });
+        });
+    }
+
+    void StartSeen(GameStart.Seen seen, IntPtr window)
+    {
+        double now = job.Clock.Elapsed.TotalSeconds;
+        if (seen != GameStart.Seen.Nothing) aliveAt = now;
+        if (seen == GameStart.Seen.Shown)
+        {
+            MetalWindow.Log($"окно игры появилось через {now:0.0} с");
+            readyAt = now;
+            starting.Cancel.Enabled = false;
+            GameStart.HandOver(Form.Handle, window);
+            Refresh();
+        }
+        else if (seen == GameStart.Seen.Failed || now - aliveAt >= GONE_SECONDS) StartFailed(seen);
+        else if (!slowStart && now >= SLOW_SECONDS) { slowStart = true; Refresh(); }
+    }
+
+    void CancelStart()
+    {
+        if (job?.Now != Job.Stage.Start || ending || readyAt >= 0 || job.Clock.Elapsed.TotalSeconds < DEAF_SECONDS) return;
+        ending = true;
+        starting.Cancel.Enabled = false;
+        MetalWindow.Log("запуск игры отменяет игрок");
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            bool gone = false;
+            try { gone = Komp.CancelStart(startRoot); }
+            catch (Exception ex) { MetalWindow.Log("запуск не отменён: " + ex.Message); }
+            OnUi(() =>
+            {
+                ending = false;
+                if (gone) EndStart();
+                else starting.Cancel.Enabled = true;   // The window of the game has come meanwhile: the next look sees it and the launcher closes.
+            });
+        });
+    }
+
+    void StartFailed(GameStart.Seen seen)
+    {
+        ending = true;
+        MetalWindow.Log("игра не запустилась: " + (seen == GameStart.Seen.Failed ? "загрузчик показал ошибку" : "процессов игры больше нет"));
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            string words = null;
+            try { words = Komp.CloseFailedStart(startRoot); }
+            catch (Exception ex) { MetalWindow.Log("окно загрузчика не закрыто: " + ex.Message); }
+            OnUi(() =>
+            {
+                ending = false;
+                EndStart();
+                // The player hears of this crash here, the next start of the launcher does not ask about it again.
+                KrinikOblivionLauncher.OfferCrashReport(Form, startRoot, () => { });
+                ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("start.failed.title"), SlowStart(words) ? Ui.T("start.failed") : Ui.F("start.failed.words", Brief(words)),
+                        Ui.T("start.again"), Ui.T("caps.close"), () => { lateRoot = null; Play(); },
+                        yesIsDefault: true, otherText: Ui.T("btn.feedback"), whenOther: () => { lateRoot = null; feedback.PerformClick(); });
+                Form.CallBack();
+                if (seen != GameStart.Seen.Nothing) return;
+                lateRoot = startRoot;
+                late.Restart();
+                tick.Start();
+            });
+        });
+    }
+
+    // The loader has said nothing, or that a module did not come in time: a second start finds the files in memory and is quicker. Everything else it
+    // says needs the player, an update of the game or an antivirus for instance, so he reads it.
+    static bool SlowStart(string words) => string.IsNullOrEmpty(words) || words.StartsWith("Couldn't inject DLL", StringComparison.Ordinal);
+
+    // The first thought of the loader. What follows after an empty line are numbers for its authors, they stand in the log.
+    static string Brief(string words)
+    {
+        string first = string.Join(" ", words.Replace("\r", "").Split(new[] { "\n\n" }, StringSplitOptions.None)[0].Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries));
+        return first.Length > 300 ? first.Substring(0, 300).TrimEnd() + "…" : first;
+    }
+
+    // «Игра не запустилась» is open and the game comes after all: Steam may need longer to take a start over. The sheet goes, the launcher waits again.
+    void WatchLate()
+    {
+        if (!ask.IsOpen) { lateRoot = null; tick.Stop(); return; }
+        if (looking || late.Elapsed.TotalSeconds < LOOK_SECONDS) return;
+        looking = true;
+        late.Restart();
+        string root = lateRoot;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var seen = GameStart.Seen.Nothing;
+            try { seen = GameStart.Look(root, out var window); }
+            catch (Exception ex) { MetalWindow.Log("запуск игры: " + ex.Message); }
+            OnUi(() =>
+            {
+                looking = false;
+                if (seen == GameStart.Seen.Nothing || job != null || lateRoot != root || !ask.IsOpen) return;
+                MetalWindow.Log("игра всё же запускается, лист закрыт");
+                ask.Close();
+                BeginStart(root);
+            });
+        });
+    }
+
+    void EndStart()
+    {
+        job = null;
+        tick.Stop();
+        RefreshGame();
     }
 
     void Uninstall(string selected = null)
@@ -1200,7 +1373,7 @@ sealed class Launcher
     {
         if (job != null || game == null || !SameFolder(gameDir, game.Dir)) return;
         if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { RefreshGame(); return; }
-        if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        if (GameBusy(Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), () => RemovePack(gameDir))) return;
         string map = KompPlanner.InstalledMap(gameDir, here);
         if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         job = new Job { Version = game.BuildVersion ?? "" };
@@ -1528,7 +1701,6 @@ sealed class Launcher
     {
         string title = Ui.T("setup.title.settings"), map = BundleMap();
         MetalWindow.Log($"настройки сборки: {now?.Profile ?? "?"} {now?.Language ?? "?"} → {c.Target} {c.Language}, карта {map ?? "не найдена"}");
-        if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("setup.apply")), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         try
         {
             var change = BuildUpdate.PrepareChoice(feed, game.Fingerprint, game.Dir, map, here, c.Target, c.Language, c.Voice, true);
@@ -1595,6 +1767,9 @@ sealed class Launcher
     void RunJob(BuildUpdate u, bool update)
     {
         string title = Ui.T(u.Settings ? "setup.title.settings" : update ? "box.update" : "box.install");
+        // The button the player is asked to press again.
+        string press = Ui.T(u.VerifyInstalled ? "setup.verify" : u.Settings ? "setup.apply" : update ? "btn.update" : "btn.install");
+        if (GameBusy(Ui.F("u.game.running", press), title, () => RunJob(u, update))) return;
         if (!u.VerifyInstalled && u.FreeKnown && u.Free < u.Need)
         {
             MessageBox.Show(Form, Ui.F("box.space", Path.GetPathRoot(u.GameDir).TrimEnd('\\'), Ui.Size(u.Need), Ui.Size(u.Free)), title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1615,7 +1790,6 @@ sealed class Launcher
         Form.Busy = true;
         tick.Start();
         Refresh();
-        string press = Ui.T(update ? "btn.update" : "btn.install");
         // Вопрос с настоящим размером скачивания — из фона в окно, после сверки файлов прежних сборок (обновление по списку файлов). [NOT-TESTED]
         Func<long, int, bool, bool> confirm = null;
         // И первая установка по списку: её экран не знает размера («лаунчер назовёт после проверки файлов»), вопрос с настоящим размером — после
@@ -2682,6 +2856,13 @@ sealed class MetalWindow : Form
     int dpi = 96, hoverLink = -1;
     bool placed, layingOut;
 
+    [DllImport("user32.dll")] static extern bool FlashWindow(IntPtr window, bool invert);
+    // Something waits for the player and he looks elsewhere: the button on the taskbar lights up. The window never pushes itself to the front.
+    public void CallBack() { if (WindowState == FormWindowState.Minimized || ActiveForm != this) FlashWindow(Handle, true); }
+
+    StartPlate starting;
+    public StartPlate Starting { set { starting = value; Controls.Add(value); } }
+
     public string Title { get; set; } = "";
     // Идёт установка или обновление (KUMM plan 54): окно не закрывается.
     public bool Busy { get; set; }
@@ -3165,6 +3346,7 @@ sealed class MetalWindow : Form
                 panel.Visible = !panel.Empty;
                 bool taskBelow = gold == null && !panel.Empty && panel.What != null;
                 int right = gx + gw;
+                if (starting != null && starting.Visible) starting.Arrange(s, right, h - Px(40 * K));
                 if (taskBelow)
                 {
                     int pw = Px(480 * K), ph = panel.Measure(pw, s);

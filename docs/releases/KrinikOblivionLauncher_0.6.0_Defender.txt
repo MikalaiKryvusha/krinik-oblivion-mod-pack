@@ -1,0 +1,25 @@
+﻿Krinik Oblivion Mod Pack Launcher 0.6.0
+Local Microsoft Defender Antivirus scan / Локальная проверка Защитником Windows
+
+File / Файл              KrinikOblivionLauncher_0.6.0.exe
+Bytes / Байт             22548992
+SHA-256                  d81083c0b9c33f13a0dda4a8bd2ff2ceb9ba503fa7c7bb5c0e87bdc994e1baf6
+Start / Начало (UTC)     2026-12-26 20:55:32Z
+End / Конец (UTC)        2026-12-26 20:55:33Z
+Platform / Платформа     4.18.26110.10
+Engine / Движок          1.1.26110.10
+Signatures / Базы        1.467.178.0
+Updated / Обновлены UTC  2026-12-25 23:28:33Z
+
+MpCmdRun.exe -Scan -ScanType 3 -File "KrinikOblivionLauncher_0.6.0.exe" -DisableRemediation
+Exit code / Код выхода   0
+
+Scanner output with the local path shortened to the filename
+Вывод сканера с именем файла вместо полного пути
+
+Scan starting...
+Scan finished.
+Scanning KrinikOblivionLauncher_0.6.0.exe found no threats.
+
+The publisher recorded this local scan. Microsoft has not certified this release.
+Протокол составил автор выпуска. Сертификацию Microsoft файл не проходил.

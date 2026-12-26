@@ -26,8 +26,8 @@ using System.Windows.Forms;
 sealed class Job
 {
     // Copy — лаунчер копирует файлы прежней сборки в новую там, где жёсткая ссылка невозможна (FAT32, exFAT, другой том; KrinikOblivionDelta.cs).
-    // Clean: the setup files of earlier versions go (KrinikOblivionOldPacks.cs).
-    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover, Clean }
+    // Clean: the setup files of earlier versions go (KrinikOblivionOldPacks.cs). Start: the game is starting (KrinikOblivionStart.cs).
+    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover, Clean, Start }
     public volatile Stage Now;
     public volatile bool Update;            // обновление поставленной сборки (полоса «Обновление сборки до …»), а не первая установка
     public string Version = "";             // версия сборки или лаунчера, о которой идёт речь
@@ -436,7 +436,9 @@ static class Feed
             sha.TransformFinalBlock(buf, 0, 0);
             var hex = new StringBuilder(64);
             foreach (var b in sha.Hash) hex.Append(b.ToString("x2"));
-            return hex.ToString();
+            string digest = hex.ToString();
+            Digests.Keep(fs, digest);
+            return digest;
         }
     }
 
@@ -831,7 +833,6 @@ sealed class BuildUpdate
     // Только наши архивы: имя с «Krinik_» и без точек — «.» или «..» вместо имени увели бы распаковку в саму папку игры или выше (судья 2026-11-17).
     static readonly Regex PART = new Regex(@"^(?<stem>Krinik_[A-Za-z0-9_]+)\.zip\.(?<n>\d{3})$", RegexOptions.CultureInvariant);
     static readonly Regex MOD_LINE = new Regex(@"^\s+\[(ok|warn|FAIL)\]\s+(?<rest>.+)$", RegexOptions.CultureInvariant);
-    static readonly string[] GAME_PROCESSES = Komp.GameProcesses;
     const long FREE_UNKNOWN = -1;
 
     public Feed.Release Release;            // null — ставится распакованная рядом сборка (Local)
@@ -844,7 +845,7 @@ sealed class BuildUpdate
     // обновление по нему считало сборку стоящей: путь по списку без старой сборки, место без модов (судья 2026-11-21, круг 4, находка 1). [NOT-TESTED]
     // Сборка стоит, пока в игре журнал раскладки KOMP (.komp\installation.json). Вариант и язык, которые выбрал игрок (окно установки); при обновлении
     // null — берутся из журнала поставленной сборки. [NOT-TESTED]
-    public bool Installed => File.Exists(Games.JournalOf(GameDir));
+    public bool Installed => Games.HasInstallation(GameDir);
     public string Target, Language, Voice;
     // Чем кончилась остановка: «net» — оборвалась связь (окно предлагает «Продолжить скачивание»), «user» — игрок нажал «Отменить».
     public string Stop;
@@ -1030,18 +1031,6 @@ sealed class BuildUpdate
         return null;
     }
 
-    public static bool GameRunning()
-    {
-        foreach (var name in GAME_PROCESSES)
-        {
-            var ps = Process.GetProcessesByName(name);
-            bool any = ps.Length > 0;
-            foreach (var p in ps) p.Dispose();
-            if (any) return true;
-        }
-        return false;
-    }
-
     // Обрыв связи — не ошибка сборки: части сохраняются, окно предлагает «Продолжить скачивание». Переполненный диск — ошибка, о нём говорится.
     // Ответ сервера с кодом 4xx (403 — предел запросов, 404 — файла нет) — не обрыв: докачка его не исправит, и цикл «Продолжить скачивание» шёл бы
     // без конца (судья 2026-11-18, риск 11). 5xx — сбой на стороне сервера, его переживает повтор, как обрыв; так же 408 (сервер не дождался запроса)
@@ -1070,7 +1059,7 @@ sealed class BuildUpdate
             // До первой скачанной части: игра или окно установки, открытое этим лаунчером, — обновление не начинается (epic 55 B4, кейсы B8′, B9′).
             // Запретная папка (never.txt) сборку не получает ни из ленты, ни из архива рядом (судья 2026-11-18, находка 1).
             if (Games.Never(GameDir)) return Ui.T("u.never");
-            if (GameRunning()) return Ui.F("u.game.running", press);
+            if (Komp.GameRunningFrom(GameDir)) return Ui.F("u.game.running", press);
             if (Children.AnyAlive) return Ui.F("u.console", press);
             using var transfer = Local == null || ByManifest ? LockTransfer(GameDir) : null;
             if (File.Exists(Komp.At(GameDir, Komp.Pending))) return Ui.T("i.recover.first");
@@ -1198,7 +1187,7 @@ sealed class BuildUpdate
             if (Release != null && Feed.ParseVersion(inside) != Release.Number) return Ui.F("u.wrong.version", Release.Number, inside);
             // Последние отказы — ДО удаления частей: отказ «игра запущена» или «Отменить» после стёртых частей лгал бы «скачанное сохранено» (судья
             // 2026-11-17, epic 55 B7 п. 2). Синхронно и с последней проверкой: нажатое в этот миг «Отменить» не пропадает перед снятием сборки (судья, круг 2).
-            if (GameRunning()) return Release != null ? Ui.F("u.game.running.ready", press, Release.Number) : Ui.F("u.game.running", press);
+            if (Komp.GameRunningFrom(GameDir)) return Release != null ? Ui.F("u.game.running.ready", press, Release.Number) : Ui.F("u.game.running", press);
             stoppable(false);
             if (cancelled()) throw new OperationCanceledException();
             // Распакованная и узнанная сборка — скачанные части больше не нужны: удаляем до установки (пик места меньше на весь архив; план 54
