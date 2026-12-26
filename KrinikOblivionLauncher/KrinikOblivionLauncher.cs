@@ -244,6 +244,7 @@ sealed class Launcher
     readonly SetupDialog setup = new SetupDialog();
     readonly QuestionDialog ask = new QuestionDialog();
     readonly AboutDialog aboutBox = new AboutDialog();
+    readonly StartPlate starting = new StartPlate();
     readonly LangSwitch lang = new LangSwitch();
     readonly ReportPlaque report;
     readonly List<(OutlinedLabel label, Func<string> text)> reportTexts = new List<(OutlinedLabel, Func<string>)>();
@@ -277,6 +278,8 @@ sealed class Launcher
         Form.LauncherVersion = BuildInfo.LauncherVersion;
         main.Gold = true;
         plate.FrameH = Form.FrameH; plate.FrameV = Form.FrameV;
+        Form.Starting = starting;
+        starting.Cancel.Click += (s, e) => CancelStart();
         Form.SetParts(new[] { main, cancel, guide, feedback, uninstall, settings, about, retry }, panel, plate, lang, chooser, gameNotes, packNotes);
         if (MetalWindow.ReportSnapshot)
         {
@@ -594,7 +597,13 @@ sealed class Launcher
         mainAction = null;
         Feed.Release plateBuild = null, plateLauncher = null;
 
-        if (job != null) id = JobScreen(rows, out what, out percent, mid);
+        if (job?.Now == Job.Stage.Start)
+        {
+            id = "start";
+            low.Clear();
+            starting.Say(Ui.T("start.title"), readyAt >= 0 ? Ui.T("start.ready") : slowStart ? Ui.T("start.slow") : startLine[Ui.Current == Ui.Lang.En ? 1 : 0], Ui.T("m.cancel"));
+        }
+        else if (job != null) id = JobScreen(rows, out what, out percent, mid);
         else if (searching)
         {
             id = "search";
@@ -682,13 +691,14 @@ sealed class Launcher
         }
         panel.Set(what, percent, rows);
         bool modal = chooser.Visible;
+        starting.Visible = id == "start";
         guide.Enabled = !modal;
         feedback.Enabled = uninstall.Enabled = settings.Enabled = about.Enabled = !modal;
         Form.SetColumn(gold, goldOn, panel, mid, low);
         if (id != screen)
         {
             screen = id;
-            MetalWindow.Log($"экран: {id} · {panel.TextForLog()}");
+            MetalWindow.Log($"экран: {id} · {(starting.Visible ? starting.TextForLog : panel.TextForLog())}");
             SaveFrame(id);
         }
     }
@@ -876,6 +886,7 @@ sealed class Launcher
     // Таймер окна: пока идёт дело или поиск — числа полосы; новый этап — весь экран заново (другие строки, другие кнопки).
     void Tick()
     {
+        if (job?.Now == Job.Stage.Start) { WatchStart(); return; }
         if (job != null)
         {
             if (job.Now != shownStage) { shownStage = job.Now; stageStart = job.Clock.Elapsed.TotalSeconds; meter.Reset(); Refresh(); return; }
@@ -1182,7 +1193,7 @@ sealed class Launcher
                 using (var child = Process.Start(start))
                     return child != null;
             });
-            if (started) { Form.Close(); return; }
+            if (started) { if (KrinikOblivionLauncher.Dry) Form.Close(); else BeginStart(game.Dir); return; }
             RefreshGame();
             if (game.Kind == CopyKind.Krinik)
                 MessageBox.Show(Form, Ui.T("u.incomplete"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1193,6 +1204,111 @@ sealed class Launcher
             MetalWindow.Log("ошибка запуска: " + ex);
             MessageBox.Show(Form, Ui.F("play.failed", ex.Message), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+    }
+
+    // --- the start of the game, KrinikOblivionStart.cs. The game goes on by itself when the player closes or minimises the launcher meanwhile.
+
+    // A program that ends so that another one takes over, as Steam does it, leaves the folder without a process for a moment.
+    const double LOOK_SECONDS = .5, GONE_SECONDS = 10, SLOW_SECONDS = 120, READY_SECONDS = 1;
+    string startRoot;
+    string[] startLine;
+    double lookedAt, aliveAt, readyAt = -1;
+    bool looking, ending, slowStart;
+
+    void BeginStart(string root)
+    {
+        startRoot = root;
+        startLine = Cyrodiil.Any();
+        lookedAt = aliveAt = 0; readyAt = -1;
+        looking = ending = slowStart = false;
+        starting.Cancel.Enabled = true;
+        job = new Job();
+        job.Enter(Job.Stage.Start);
+        shownStage = job.Now;
+        tick.Start();
+        Refresh();
+    }
+
+    // Twice a second a worker looks at the processes and the windows of the folder. Cost: komp060_start.py prints it.
+    void WatchStart()
+    {
+        double now = job.Clock.Elapsed.TotalSeconds;
+        if (readyAt >= 0) { if (now - readyAt >= READY_SECONDS) Form.Close(); return; }
+        if (looking || ending || now - lookedAt < LOOK_SECONDS) return;
+        looking = true;
+        lookedAt = now;
+        var mine = job;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var seen = GameStart.Seen.Loading;
+            var window = IntPtr.Zero;
+            try { seen = GameStart.Look(startRoot, out window); }
+            catch (Exception ex) { MetalWindow.Log("запуск игры: " + ex.Message); }
+            OnUi(() => { looking = false; if (job == mine && !ending) StartSeen(seen, window); });
+        });
+    }
+
+    void StartSeen(GameStart.Seen seen, IntPtr window)
+    {
+        double now = job.Clock.Elapsed.TotalSeconds;
+        if (seen != GameStart.Seen.Nothing) aliveAt = now;
+        if (seen == GameStart.Seen.Shown)
+        {
+            MetalWindow.Log($"окно игры появилось через {now:0.0} с");
+            readyAt = now;
+            starting.Cancel.Enabled = false;
+            GameStart.HandOver(Form.Handle, window);
+            Refresh();
+        }
+        else if (seen == GameStart.Seen.Failed || now - aliveAt >= GONE_SECONDS) StartFailed(seen);
+        else if (!slowStart && now >= SLOW_SECONDS) { slowStart = true; Refresh(); }
+    }
+
+    void CancelStart()
+    {
+        if (job?.Now != Job.Stage.Start || ending || readyAt >= 0) return;
+        ending = true;
+        starting.Cancel.Enabled = false;
+        MetalWindow.Log("запуск игры отменяет игрок");
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            bool gone = false;
+            try { gone = Komp.CancelStart(startRoot); }
+            catch (Exception ex) { MetalWindow.Log("запуск не отменён: " + ex.Message); }
+            OnUi(() =>
+            {
+                ending = false;
+                if (gone) EndStart();
+                else starting.Cancel.Enabled = true;   // The window of the game has come meanwhile: the next look sees it and the launcher closes.
+            });
+        });
+    }
+
+    void StartFailed(GameStart.Seen seen)
+    {
+        ending = true;
+        MetalWindow.Log("игра не запустилась: " + (seen == GameStart.Seen.Failed ? "загрузчик показал ошибку" : "процессов игры больше нет"));
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            try { Komp.CloseFailedStart(startRoot); }
+            catch (Exception ex) { MetalWindow.Log("окно загрузчика не закрыто: " + ex.Message); }
+            OnUi(() =>
+            {
+                ending = false;
+                EndStart();
+                // The player hears of this crash here, the next start of the launcher does not ask about it again.
+                KrinikOblivionLauncher.OfferCrashReport(Form, startRoot, () => { });
+                ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("start.failed.title"), Ui.T("start.failed"), Ui.T("start.again"), Ui.T("caps.close"), Play,
+                        yesIsDefault: true, otherText: Ui.T("btn.feedback"), whenOther: () => feedback.PerformClick());
+            });
+        });
+    }
+
+    void EndStart()
+    {
+        job = null;
+        tick.Stop();
+        RefreshGame();
     }
 
     void Uninstall(string selected = null)
@@ -2694,6 +2810,9 @@ sealed class MetalWindow : Form
     int dpi = 96, hoverLink = -1;
     bool placed, layingOut;
 
+    StartPlate starting;
+    public StartPlate Starting { set { starting = value; Controls.Add(value); } }
+
     public string Title { get; set; } = "";
     // Идёт установка или обновление (KUMM plan 54): окно не закрывается.
     public bool Busy { get; set; }
@@ -3177,6 +3296,7 @@ sealed class MetalWindow : Form
                 panel.Visible = !panel.Empty;
                 bool taskBelow = gold == null && !panel.Empty && panel.What != null;
                 int right = gx + gw;
+                if (starting != null && starting.Visible) starting.Arrange(s, right, h - Px(40 * K));
                 if (taskBelow)
                 {
                     int pw = Px(480 * K), ph = panel.Measure(pw, s);

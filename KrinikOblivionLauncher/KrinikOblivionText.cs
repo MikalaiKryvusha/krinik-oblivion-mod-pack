@@ -51,6 +51,13 @@ static class Ui
           "The last start of Oblivion Remastered has not finished yet. With mods it can take more than a minute, the game window opens by itself.\nIf there has been no window for several minutes, end this start. Your saves stay in place.");
         S("held.end", "Завершить", "End it");
         S("held.wait", "Подождать", "Wait");
+        S("start.title", "Запуск игры", "Starting the game");
+        S("start.ready", "Сиродил ждёт вас…", "Cyrodiil awaits you…");
+        S("start.slow", "Сиродилу нужно ещё немного времени. Можно подождать или отменить запуск.", "Cyrodiil needs a little more time. You can wait or cancel the start.");
+        S("start.failed.title", "Игра не запустилась", "The game did not start");
+        S("start.failed", "Попробуйте запустить её ещё раз: повторный запуск обычно идёт быстрее. Если ошибка повторится, отправьте отзыв, лаунчер приложит отчёт о ней.",
+          "Try starting it again: a second start is usually faster. If it fails again, send feedback and the launcher will attach a report.");
+        S("start.again", "Запустить снова", "Start again");
         S("v.interrupted", "Установка прервалась", "Installation interrupted");
         S("p.recover", "Восстанавливаем файлы игры", "Restoring game files");
         S("v.recover", "Верните игру в прежнее состояние.", "Restore the previous game files.");

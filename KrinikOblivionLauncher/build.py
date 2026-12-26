@@ -87,6 +87,7 @@ def main():
     refs = [f"-r:{FRAMEWORK_DIR / d}" for d in REFERENCES]
     # Картинки и шрифты окна встраиваются в exe под именем «res.<файл>»: игроку — один файл.
     res = [f"-resource:{p},res.{p.name}" for p in sorted(RES_DIR.glob("*")) if p.is_file()]
+    res.append(f"-resource:{HERE / 'Cyrodiil.txt'},res.Cyrodiil.txt")
     # Offline copy for the installed pack.
     guide = HERE.parent / "docs" / "guide" / f"Krinik_Oblivion_Mod_Pack_{version('PackVersion')}_guide.pdf"
     if not guide.is_file():

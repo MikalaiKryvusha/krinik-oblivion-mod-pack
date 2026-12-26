@@ -1206,11 +1206,15 @@ class PaperDialog : Control
         if (Buttons.Count == 0) return y;
         y += ROW_TOP * u;
         float px = PLATE_PX * u, w = PLATE_W * u;
-        foreach (var b in Buttons) w = Math.Max(w, Lettering.Advance(b.Text, Serif, FontStyle.Bold, px) + 40f * u);
+        float Own(MetalButton b) => Lettering.Advance(b.Text, Serif, FontStyle.Bold, px) + 40f * u;
+        foreach (var b in Buttons) w = Math.Max(w, Own(b));
+        // Three equal plates are wider than the sheet: then each is as wide as its word, design/start.css, .failed-box.
+        bool equal = Buttons.Count * w + (Buttons.Count - 1) * PLATE_GAP * u <= width;
         float bx = x + width;
         for (int i = Buttons.Count - 1; i >= 0; i--)
         {
             var b = Buttons[i];
+            if (!equal) w = Own(b);
             b.Gold = false;
             MetalWindow.SetPixelFont(b, px);
             bx -= w;
@@ -1336,16 +1340,15 @@ class PaperDialog : Control
 sealed class QuestionDialog : PaperDialog
 {
     const float TEXT_TOP = 16f, TEXT_PX = 16f, TEXT_LINE = 1.5f;
-    readonly MetalButton yes = new MetalButton { Cursor = Metal.Hand }, no = new MetalButton { Cursor = Metal.Hand };
+    readonly MetalButton yes = new MetalButton { Cursor = Metal.Hand }, no = new MetalButton { Cursor = Metal.Hand }, other = new MetalButton { Cursor = Metal.Hand };
     string question = "";
-    Action onYes;
+    Action onYes, onOther;
     bool yesDefault;
 
     public QuestionDialog()
     {
-        Buttons.Add(yes);
-        Buttons.Add(no);
         Controls.Add(yes);
+        Controls.Add(other);
         Controls.Add(no);
         yes.Click += (s, e) =>
         {
@@ -1356,13 +1359,22 @@ sealed class QuestionDialog : PaperDialog
             act?.Invoke();
         };
         no.Click += (s, e) => { MetalWindow.Log($"окно «{Title}»: ответ «{no.Text}»"); Cancel(); };
-        Cancelled += () => onYes = null;
+        other.Click += (s, e) => { var act = onOther; MetalWindow.Log($"окно «{Title}»: ответ «{other.Text}»"); Cancel(); act?.Invoke(); };
+        Cancelled += () => onYes = onOther = null;
     }
 
     protected override Control FirstFocus => yesDefault ? yes : no;
 
-    public void Ask(Bitmap picture, float scale, string title, string text, string yesText, string noText, Action whenYes, bool yesIsDefault = false)
+    // otherText: a third answer between the two.
+    public void Ask(Bitmap picture, float scale, string title, string text, string yesText, string noText, Action whenYes, bool yesIsDefault = false,
+                    string otherText = null, Action whenOther = null)
     {
+        Buttons.Clear();
+        Buttons.Add(yes);
+        if (otherText != null) { other.Text = otherText; Buttons.Add(other); }
+        Buttons.Add(no);
+        other.Visible = otherText != null;
+        onOther = whenOther;
         Title = title;
         question = text;
         yes.Text = yesText;

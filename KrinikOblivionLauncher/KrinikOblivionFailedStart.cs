@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -25,12 +24,14 @@ static class FailedStart
     // The number of the process that made this one, 0 when Windows does not tell. The sixth field of PROCESS_BASIC_INFORMATION.
     public static int Parent(Process process)
     {
+        var handle = Komp.OpenProcess(Komp.LookOnly, false, process.Id);
+        if (handle == IntPtr.Zero) return 0;
         try
         {
             var basic = new IntPtr[6];
-            return NtQueryInformationProcess(process.Handle, 0, basic, basic.Length * IntPtr.Size, IntPtr.Zero) == 0 ? (int)basic[5].ToInt64() : 0;
+            return NtQueryInformationProcess(handle, 0, basic, basic.Length * IntPtr.Size, IntPtr.Zero) == 0 ? (int)basic[5].ToInt64() : 0;
         }
-        catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException) { return 0; }
+        finally { Komp.CloseHandle(handle); }
     }
 
     // The loader makes the game with its main thread suspended and lets it go as its last act (main.cpp of 0.2.2, CREATE_SUSPENDED and ResumeThread).

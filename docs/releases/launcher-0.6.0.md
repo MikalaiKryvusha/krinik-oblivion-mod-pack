@@ -10,7 +10,7 @@
 
 ## Русский
 
-**Если игра не запустилась, лаунчер поможет запустить её снова.** Чтобы получить новую версию, нажмите «Обновить лаунчер».
+**Лаунчер остаётся открытым, пока запускается игра, и помогает, если она не запустилась.** Чтобы получить новую версию, нажмите «Обновить лаунчер».
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.6.0/KrinikOblivionLauncher_0.6.0.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.6.0"></a></p>
 
@@ -20,10 +20,16 @@
 
 ### Что нового
 
-- **Неудачный запуск больше не мешает следующему.** Если загрузчик OBSE сообщил об ошибке, лаунчер сам закроет его окно и запустит игру заново. Если прошлый запуск завис, лаунчер спросит, подождать ещё или завершить его. Сохранения останутся на месте. Раньше лаунчер отвечал, что игра уже запущена, и зависший процесс приходилось закрывать в диспетчере задач.
+- **После нажатия «Играть» лаунчер ждёт вместе с вами.** Он закроется сам, когда появится окно игры. Если вы передумали, нажмите «Отмена». Пока игра запускается, лаунчер показывает, чем сейчас занят Сиродил: для этого написаны триста строк, при каждом запуске выбирается одна из них.
 
-  ![Кнопка «Играть» при зависшем запуске: лаунчер спрашивает, подождать или завершить его](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/question_ru.webp)
+  ![Кнопка «Играть»: лаунчер показывает, что игра запускается, и закрывается, когда появляется её окно](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/start_ru.webp)
 
+- **Если игра не запустилась, лаунчер сообщит об этом.** Он откроет окно «Игра не запустилась», где можно запустить игру ещё раз или отправить отзыв. Раньше после неудачного запуска лаунчер отвечал, что игра уже запущена, и зависший процесс приходилось закрывать в диспетчере задач. Сохранения остаются на месте.
+
+  ![Окно «Игра не запустилась» с кнопками «Запустить снова», «Отзыв» и «Закрыть»](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/failed_ru.webp)
+
+<!-- no picture: nothing new to see, the button works where it refused before -->
+- **Игра, запущенная из другой папки, больше не мешает.** Лаунчер проверяет только ту копию игры, с которой работает.
 <!-- no picture: a switch of a start cannot be seen, its effect comes with pack 0.5.0 -->
 - **Сборка сама сообщает лаунчеру, с какими параметрами запускать игру.** Первой это использует сборка 0.5.0: в полной редакции загрузчик OBSE будет ждать, пока загрузятся все моды, даже если им нужно больше минуты. Сборка 0.4.6 запускается как прежде.
 <!-- no picture: files inside an archive -->
@@ -41,7 +47,7 @@
 
 ## English
 
-**If the game does not start, the launcher helps you start it again.** To get the new version, click “Update launcher”.
+**The launcher stays open while the game starts, and helps if it does not.** To get the new version, click “Update launcher”.
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.6.0/KrinikOblivionLauncher_0.6.0.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.6.0"></a></p>
 
@@ -51,10 +57,16 @@
 
 ### What’s new
 
-- **A failed start no longer gets in the way of the next one.** If the OBSE loader has reported an error, the launcher closes its window and starts the game again. If the last start hangs, the launcher asks whether to wait or to end it. Your saves stay in place. Until now, the launcher said that the game was already running, and you had to close the stuck process in Task Manager.
+- **After you click “Play”, the launcher waits with you.** It closes by itself when the game window appears. If you change your mind, click “Cancel”. While the game starts, the launcher shows what Cyrodiil is up to: there are three hundred lines, and each start picks one of them.
 
-  ![The Play button after a start that hangs: the launcher asks whether to wait or to end it](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/question_en.webp)
+  ![The Play button: the launcher shows that the game is starting and closes when its window appears](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/start_en.webp)
 
+- **If the game does not start, the launcher tells you.** You can start it again or send feedback right there. Until now, after a failed start the launcher said that the game was already running, and you had to close the stuck process in Task Manager. Your saves stay in place.
+
+  ![The window “The game did not start” with the buttons “Start again”, “Feedback” and “Close”](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/failed_en.webp)
+
+<!-- no picture: nothing new to see, the button works where it refused before -->
+- **A game started from another folder no longer gets in the way.** The launcher checks only the copy of the game it works with.
 <!-- no picture: a switch of a start cannot be seen, its effect comes with pack 0.5.0 -->
 - **The mod pack itself tells the launcher how to start the game.** Mod pack 0.5.0 will be the first to use this: in the Full edition, the OBSE loader will wait until all mods are loaded, even if they need more than a minute. Mod pack 0.4.6 starts the way it did before.
 <!-- no picture: files inside an archive -->

@@ -286,12 +286,13 @@ static class Komp
     // Every loader out of this game folder. One of another user or one that ends right now is passed over, the check for a running game follows anyway.
     static void Loaders(string root, Action<Process> act)
     {
+        string real = Real(root);
         foreach (var loader in Process.GetProcessesByName(Loader))
             using (loader)
                 try
                 {
                     var exe = ProgramOf(loader);
-                    if (exe != null && Within(root, exe)) act(loader);
+                    if (exe != null && Within(real, exe)) act(loader);
                 }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) { }
     }
@@ -304,31 +305,89 @@ static class Komp
         finally { foreach (var game in all) game.Dispose(); }
     }
 
-    // The program of a process as it was started. A process that has just been made has no list of modules yet, .NET Framework answers the question for
-    // the first of them with a NullReferenceException. Null: Windows does not tell. [TESTED: 2026-12-26 · KUMM komp060_failed_start.py, just_made]
+    // The program of a process, asked with the one right Windows grants for a game run as administrator too, and known from the first moment of a process.
+    // It is the path of the file itself, behind a junction or a letter of subst, so a folder is compared by Real. Null: Windows does not tell.
     static string ProgramOf(Process process)
     {
-        try { return process.MainModule?.FileName; }
-        catch (NullReferenceException) { return null; }
+        var handle = OpenProcess(LookOnly, false, process.Id);
+        if (handle == IntPtr.Zero) return null;
+        try
+        {
+            var name = new StringBuilder(32768);
+            int size = name.Capacity;
+            return QueryFullProcessImageNameW(handle, 0, name, ref size) ? name.ToString() : null;
+        }
+        finally { CloseHandle(handle); }
+    }
+
+    // The folder by the name its files have in ProgramOf.
+    static string Real(string root)
+    {
+        using (var open = CreateFileW(root, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero))
+        {
+            if (open.IsInvalid) return root;
+            var name = new StringBuilder(32768);
+            int size = GetFinalPathNameByHandleW(open, name, name.Capacity, 0);
+            if (size <= 0 || size >= name.Capacity) return root;
+            string path = name.ToString();
+            return path.StartsWith(@"\\?\UNC\") ? @"\\" + path.Substring(8) : path.StartsWith(@"\\?\") ? path.Substring(4) : path;
+        }
+    }
+
+    internal const uint LookOnly = 0x1000;   // PROCESS_QUERY_LIMITED_INFORMATION
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] internal static extern IntPtr OpenProcess(uint access, bool inherit, int id);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] internal static extern bool CloseHandle(IntPtr handle);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, StringBuilder name, ref int size);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string file, uint access, uint share, IntPtr rights, uint how, uint flags, IntPtr like);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle file, StringBuilder name, int size, uint flags);
+
+    // A process somebody still holds open stays in the list after its end. Windows refuses the answer only for one above our rights, and that one lives.
+    static bool Ended(Process process)
+    {
+        try { return process.HasExited; }
+        catch (System.ComponentModel.Win32Exception) { return false; }
+        catch (InvalidOperationException) { return true; }
+    }
+
+    // Every living process of this game folder, act(process, is it the loader), by one look at the list of Windows. One whose folder Windows does not
+    // tell counts as one of ours: better a refusal too many than an update under a running game. [TESTED: 2026-12-26 · KUMM komp060_start.py]
+    internal static void Running(string root, Action<Process, bool> act)
+    {
+        string real = null;
+        foreach (var process in Process.GetProcesses())
+            using (process)
+            {
+                if (Array.IndexOf(GameProcesses, process.ProcessName) < 0) continue;
+                var exe = ProgramOf(process);
+                if ((exe == null || Within(real ?? (real = Real(root)), exe)) && !Ended(process)) act(process, process.ProcessName == Loader);
+            }
     }
 
     public static bool GameRunningFrom(string root)
     {
-        foreach (var name in GameProcesses)
+        bool any = false;
+        Running(root, (process, loader) => any = true);
+        return any;
+    }
+
+    // «Отмена» of a start that has no window yet. The loader goes first, without it nobody makes or lets go a game any more. Behind a window of the
+    // game a save may be open, then nothing is ended. True: nothing of this folder runs any more. [TESTED: 2026-12-26 · KUMM komp060_start.py, S2 and S8]
+    public static bool CancelStart(string root)
+    {
+        foreach (bool loaders in new[] { true, false })
         {
-            var list = Process.GetProcessesByName(name);
-            try
+            if (GameStart.Look(root, out _) == GameStart.Seen.Shown) return false;
+            Running(root, (process, loader) =>
             {
-                foreach (var p in list)
-                {
-                    try { if (p.HasExited) continue; var exe = ProgramOf(p); if (exe == null || Within(root, exe)) return true; }
-                    catch (System.ComponentModel.Win32Exception) { if (!p.HasExited) return true; }
-                    catch (InvalidOperationException) { }
-                }
-            }
-            finally { foreach (var p in list) p.Dispose(); }
+                if (loader != loaders || ProgramOf(process) == null) return;
+                try { process.Kill(); process.WaitForExit(FailedStart.Patience); }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) { MetalWindow.Log("запуск не отменён: " + ex.Message); }
+            });
         }
-        return false;
+        return !GameRunningFrom(root);
     }
 
     // --- JSON моделей
@@ -1179,9 +1238,10 @@ sealed class KompInstall
             var exe = Games.PlayStart(root);
             if (exe == null) return false;
             if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("box.play.running"));
-            // An installation by 0.5.6 or older has no copy of its receipt. This one has just been read as sound.
-            string journal = Komp.At(root, Komp.Journal);
-            if (File.Exists(journal) && !File.Exists(Komp.At(root, Komp.JournalCopy))) KompPlanner.CopyJournal(root, File.ReadAllText(journal, Encoding.UTF8));
+            // An installation by 0.5.6 or older has no copy of its receipt, an update by it leaves the copy of the version before. This one has just been
+            // read as sound.
+            string journal = Komp.At(root, Komp.Journal), copy = Komp.At(root, Komp.JournalCopy);
+            if (File.Exists(journal) && !Komp.Matches(Komp.TryHash(copy), Komp.Hash(journal))) KompPlanner.CopyJournal(root, File.ReadAllText(journal, Encoding.UTF8));
             return start(exe);
         }
     }
@@ -1213,6 +1273,8 @@ sealed class KompInstall
             c.Before != null && !Komp.IsDigest(c.Before) || c.After != null && !Komp.IsDigest(c.After)))
             throw new InvalidDataException(Ui.T("i.undo.bad"));
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // The other half of a file that was passed over, its saved original or the file in its place: it is the last copy of a file of the game or the player.
+        var alone = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var restore = new List<(string Path, string Destination, string Previous, string Before, string After, string Placed)>();
         for (int index = 0; index < changes.Length; index++)
         {
@@ -1224,6 +1286,7 @@ sealed class KompInstall
             var previous = Path.Combine(work, index + ".previous");
             var staged = Path.Combine(work, index + ".new");
             if (change.Before == null && (change.After == null || File.Exists(staged))) continue;
+            if (change.Before != null && !File.Exists(previous)) TakeSavedOriginal(root, change, destination, staged, previous);
             if (change.Before != null && !File.Exists(previous))
             {
                 // Not moved yet or already back. Whatever has happened to the file since, nothing of it lies here, and it must not close the way back for
@@ -1233,6 +1296,7 @@ sealed class KompInstall
                 // The new file stands and the old one is gone from the workspace. Going on could delete the last trace of an original of the game.
                 if (change.After != null && Komp.Matches(now, change.After) && !File.Exists(staged)) RequireHash(destination, change.Before);
                 MetalWindow.Log("The way back: " + change.Path + " is gone or changed and its old version does not lie here, it is left as it is");
+                alone.Add(change.Path.StartsWith(Komp.Originals, StringComparison.Ordinal) ? change.Path.Substring(Komp.Originals.Length) : Komp.Originals + change.Path);
                 continue;
             }
             if (!Directory.Exists(destination) && Komp.Matches(Komp.TryHash(destination), change.Before)) continue;
@@ -1252,9 +1316,9 @@ sealed class KompInstall
             RequireHash(change.Destination, change.Placed);
             if (change.Placed != null)
             {
-                if (!Komp.Matches(change.Placed, change.After))
+                if (!Komp.Matches(change.Placed, change.After) || alone.Contains(change.Path))
                 {
-                    MetalWindow.Log("The way back: " + change.Path + " was changed after it was placed, a copy goes into " + RepairAudit.BackupDir);
+                    MetalWindow.Log("The way back: " + change.Path + " was changed after it was placed or is the last copy, it goes into " + RepairAudit.BackupDir);
                     KeepCopy(root, work, new KompOperation { Path = change.Path, Seen = change.Placed });
                 }
                 Delta.Erase(change.Destination);
@@ -1263,6 +1327,20 @@ sealed class KompInstall
             RequireHash(change.Destination, change.Before);
         }
         File.Move(pending, Path.Combine(work, "done.json"));
+    }
+
+    // An installation saves the original of a file before it takes its place. When the workspace has lost the old file, that second copy brings it back.
+    // A file that is only waiting for its turn and has got another body since, by Steam or by the player, stays as it is.
+    static void TakeSavedOriginal(string root, Change change, string destination, string staged, string previous)
+    {
+        if (change.Path.StartsWith(Komp.Originals, StringComparison.Ordinal) || Directory.Exists(destination)) return;
+        string now = Komp.TryHash(destination), saved = Komp.At(root, Komp.Originals + change.Path);
+        if (Komp.Matches(now, change.Before) || now != null && File.Exists(staged) || !Komp.Matches(Komp.TryHash(saved), change.Before)) return;
+        string temporary = previous + ".tmp";
+        File.Delete(temporary);
+        CopyVerified(saved, temporary, change.Before);
+        File.Move(temporary, previous);
+        MetalWindow.Log("The way back: " + change.Path + " comes from its saved original");
     }
 
     static void CopyVerified(string source, string destination, string digest)

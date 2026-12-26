@@ -26,8 +26,8 @@ using System.Windows.Forms;
 sealed class Job
 {
     // Copy — лаунчер копирует файлы прежней сборки в новую там, где жёсткая ссылка невозможна (FAT32, exFAT, другой том; KrinikOblivionDelta.cs).
-    // Clean: the setup files of earlier versions go (KrinikOblivionOldPacks.cs).
-    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover, Clean }
+    // Clean: the setup files of earlier versions go (KrinikOblivionOldPacks.cs). Start: the game is starting (KrinikOblivionStart.cs).
+    public enum Stage { Search, Download, Verify, Unpack, Remove, Install, Launcher, Copy, Recover, Clean, Start }
     public volatile Stage Now;
     public volatile bool Update;            // обновление поставленной сборки (полоса «Обновление сборки до …»), а не первая установка
     public string Version = "";             // версия сборки или лаунчера, о которой идёт речь
