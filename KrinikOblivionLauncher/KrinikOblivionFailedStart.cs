@@ -1,8 +1,12 @@
 using System;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
-// The error box of the OBSE64 loader: found by its owner, its class and its title, answered as the player would. Used by Komp.CloseFailedStart. [NOT-TESTED]
+// What a start by the OBSE64 loader leaves behind. A failed one shows a box, found by its owner, its class and its title and answered as the player
+// would. One that hangs has no window at all, it is known by the game the loader still holds. Used by Komp.CloseFailedStart and Komp.StartHeld.
+// [TESTED: 2026-12-26 · KUMM komp060_failed_start.py]
 static class FailedStart
 {
     // The loader ends the game behind the box and itself at once, the time is for a machine under load.
@@ -16,6 +20,28 @@ static class FailedStart
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder name, int max);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int max);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
+    [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr process, int kind, [Out] IntPtr[] data, int size, IntPtr got);
+
+    // The number of the process that made this one, 0 when Windows does not tell. The sixth field of PROCESS_BASIC_INFORMATION.
+    public static int Parent(Process process)
+    {
+        try
+        {
+            var basic = new IntPtr[6];
+            return NtQueryInformationProcess(process.Handle, 0, basic, basic.Length * IntPtr.Size, IntPtr.Zero) == 0 ? (int)basic[5].ToInt64() : 0;
+        }
+        catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException) { return 0; }
+    }
+
+    // The loader makes the game with its main thread suspended and lets it go as its last act (main.cpp of 0.2.2, CREATE_SUSPENDED and ResumeThread).
+    // Windows lists the threads of a process in the order they were made. Until then not one line of the game has run, no save can be lost.
+    public static bool Held(Process game)
+    {
+        game.Refresh();
+        if (game.HasExited || game.Threads.Count == 0) return false;
+        var main = game.Threads[0];
+        return main.ThreadState == System.Diagnostics.ThreadState.Wait && main.WaitReason == ThreadWaitReason.Suspended;
+    }
 
     public static IntPtr Box(int process)
     {

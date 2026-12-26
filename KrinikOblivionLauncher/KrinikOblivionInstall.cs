@@ -245,21 +245,71 @@ static class Komp
     // could not start and then itself (main.cpp, lines 349 to 357). Until then it counts as a running game and locks the next start, the update and
     // the removal: KUMM bug 304, a player had to find the process himself. So a new wish of the player answers that box, the loader does the rest.
     // Only a loader out of this game folder, only a box of that title. What does not go in time still counts as a running game.
-    // Event: a press of the player. N: the windows of one process. Cost: a few milliseconds without such a loader. [NOT-TESTED]
-    public static void CloseFailedStart(string root)
+    // Event: a press of the player. N: the windows of one process. Cost: a few milliseconds without such a loader.
+    // [TESTED: 2026-12-26 · KUMM komp060_failed_start.py]
+    public static void CloseFailedStart(string root) => Loaders(root, loader =>
+    {
+        var box = FailedStart.Box(loader.Id);
+        if (box == IntPtr.Zero) return;
+        FailedStart.Answer(box);
+        MetalWindow.Log("прошлый запуск не удался, окно загрузчика OBSE закрыто: " + loader.WaitForExit(FailedStart.Patience));
+    });
+
+    // With -notimeout the loader waits for the modules without an end and shows no box. A module that never comes back leaves two processes without a
+    // window, and only the player can tell a hang from a slow start. True: a loader of this folder still holds its game, so the player may be asked.
+    // With -waitforclose the loader outlives the start, its game runs then and is not held.
+    // [TESTED: 2026-12-26 · KUMM komp060_failed_start.py, and
+    // the real loader that held the real game for 76 s, testcases/reports/2026-12-26_launcher060_repairs.md]
+    public static bool StartHeld(string root)
+    {
+        bool held = false;
+        Loaders(root, loader => Behind(loader, games => held |= Array.TrueForAll(games, FailedStart.Held)));
+        return held;
+    }
+
+    // The player has said yes. The loader goes first: without it nobody lets the game go any more. A game that has come through meanwhile is left alone.
+    // [TESTED: 2026-12-26 · KUMM komp060_failed_start.py]
+    public static void EndHeldStart(string root) => Loaders(root, loader => Behind(loader, games =>
+    {
+        if (!Array.TrueForAll(games, FailedStart.Held)) return;
+        loader.Kill();
+        loader.WaitForExit(FailedStart.Patience);
+        foreach (var game in games)
+        {
+            if (!FailedStart.Held(game)) continue;
+            game.Kill();
+            game.WaitForExit(FailedStart.Patience);
+        }
+        MetalWindow.Log("запуск не закончился, загрузчик OBSE завершён по слову игрока, игр за ним: " + games.Length);
+    }));
+
+    // Every loader out of this game folder. One of another user or one that ends right now is passed over, the check for a running game follows anyway.
+    static void Loaders(string root, Action<Process> act)
     {
         foreach (var loader in Process.GetProcessesByName(Loader))
             using (loader)
                 try
                 {
-                    var exe = loader.MainModule?.FileName;
-                    if (exe == null || !Within(root, exe)) continue;
-                    var box = FailedStart.Box(loader.Id);
-                    if (box == IntPtr.Zero) continue;
-                    FailedStart.Answer(box);
-                    MetalWindow.Log("прошлый запуск не удался, окно загрузчика OBSE закрыто: " + loader.WaitForExit(FailedStart.Patience));
+                    var exe = ProgramOf(loader);
+                    if (exe != null && Within(root, exe)) act(loader);
                 }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) { }
+    }
+
+    // The games this loader has made.
+    static void Behind(Process loader, Action<Process[]> act)
+    {
+        var all = GameProcesses.Where(name => name != Loader).SelectMany(Process.GetProcessesByName).ToArray();
+        try { act(Array.FindAll(all, game => FailedStart.Parent(game) == loader.Id)); }
+        finally { foreach (var game in all) game.Dispose(); }
+    }
+
+    // The program of a process as it was started. A process that has just been made has no list of modules yet, .NET Framework answers the question for
+    // the first of them with a NullReferenceException. Null: Windows does not tell. [TESTED: 2026-12-26 · KUMM komp060_failed_start.py, just_made]
+    static string ProgramOf(Process process)
+    {
+        try { return process.MainModule?.FileName; }
+        catch (NullReferenceException) { return null; }
     }
 
     public static bool GameRunningFrom(string root)
@@ -271,7 +321,7 @@ static class Komp
             {
                 foreach (var p in list)
                 {
-                    try { if (p.HasExited) continue; var exe = p.MainModule?.FileName; if (exe == null || Within(root, exe)) return true; }
+                    try { if (p.HasExited) continue; var exe = ProgramOf(p); if (exe == null || Within(root, exe)) return true; }
                     catch (System.ComponentModel.Win32Exception) { if (!p.HasExited) return true; }
                     catch (InvalidOperationException) { }
                 }
@@ -392,7 +442,7 @@ static class Komp
     }
 }
 
-// Разбор и расчёт ничего не пишут в игру.
+// Reading and planning change no file of the game or of the pack. The only thing written from here is the copy of the receipt, CopyJournal.
 sealed class KompPlanner
 {
     readonly KompCatalog catalog;
@@ -565,28 +615,30 @@ sealed class KompPlanner
         if (!File.Exists(copy)) return null;
         var saved = Komp.ReadInstalled(File.ReadAllText(copy, Encoding.UTF8));
         if (hasPrimary) return saved;
-        // A path alone can belong to another mod after a legacy removal. Try the
-        // small files first and stop at the first piece of byte evidence.
-        foreach (var file in saved.Files.OrderBy(f => f.Bytes ?? long.MaxValue))
+        // A path alone can belong to another mod after a legacy removal, and a file with the same bytes to another copy of the same mod, OBSE64 for
+        // instance. So half of the files have to stand, by name and size, and then one digest has to agree. The small files are tried first.
+        string Marker(KompInstalledFile file) => file.RestoreHash == null ? file.Path : Komp.Originals + file.Path;
+        var standing = saved.Files.Where(file =>
         {
             Komp.CheckArtifactPath(file.Path);
-            string marker = file.RestoreHash == null ? file.Path : Komp.Originals + file.Path;
-            var info = new FileInfo(Komp.At(root, marker));
-            if (!info.Exists || (file.RestoreHash == null && file.Bytes.HasValue && info.Length != file.Bytes.Value)) continue;
-            if (Komp.Matches(Komp.Hash(info.FullName), file.RestoreHash ?? file.Sha256)) return saved;
-        }
-        return null;
+            var info = new FileInfo(Komp.At(root, Marker(file)));
+            return info.Exists && (file.RestoreHash != null || !file.Bytes.HasValue || info.Length == file.Bytes.Value);
+        }).ToArray();
+        if (standing.Length * 2 < saved.Files.Length) return null;
+        return standing.OrderBy(f => f.Bytes ?? long.MaxValue)
+            .Any(f => Komp.Matches(Komp.Hash(Komp.At(root, Marker(f))), f.RestoreHash ?? f.Sha256)) ? saved : null;
     }
 
-    internal static void CopyJournal(string root, string work, string text)
+    // Written through to the disk like the receipt itself, a power cut is what the copy is for.
+    internal static void CopyJournal(string root, string text)
     {
         var copy = Komp.At(root, Komp.JournalCopy);
         try
         {
-            var temporary = Path.Combine(work, "copy.json");
-            File.WriteAllText(temporary, text, new UTF8Encoding(false));
-            if (File.Exists(copy)) File.Delete(copy);
-            File.Move(temporary, copy);
+            var temporary = copy + ".new";
+            File.Delete(temporary);
+            KompInstall.Save(temporary, text);
+            Komp.MoveOver(temporary, copy);
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
         { MetalWindow.Log("The copy of the receipt was not written: " + ex.Message); }   // the installation itself is whole
@@ -1024,7 +1076,7 @@ sealed class KompInstall
                 if (verified.Status != (next == null ? "ready" : "installed") || !Komp.Matches(verified.Fingerprint, game.Fingerprint))
                     throw new InvalidDataException(Ui.T("i.verify.failed"));
                 File.Move(Komp.At(root, Komp.Pending), Path.Combine(work, "done.json"));
-                if (next != null) KompPlanner.CopyJournal(root, work, Komp.WriteInstalled(next));
+                if (next != null) KompPlanner.CopyJournal(root, Komp.WriteInstalled(next));
                 RemoveEmptyFolders(root, changes);
                 progress?.Invoke(total, total);
                 return verified;
@@ -1078,11 +1130,13 @@ sealed class KompInstall
                 throw new InvalidDataException(Ui.T("i.settings.invalid"));
             string path = Komp.At(root, group.Key);
             if (Directory.Exists(path) || (File.Exists(path) && new FileInfo(path).Length > 1024 * 1024))
-                throw new InvalidDataException(Ui.T("i.settings.invalid"));
+                throw new InvalidDataException(Ui.F("i.settings.file", path));
             byte[] raw = File.Exists(path) ? File.ReadAllBytes(path) : null;
             bool preserve = next.PreserveQuickbar && group.Any(e => e.Legacy && e.Id == visible);
-            byte[] updated = SettingsEdit.ApplyGroup(raw ?? new byte[0], group, preserve);
-            if (updated.Length > 1024 * 1024) throw new InvalidDataException(Ui.T("i.settings.invalid"));
+            byte[] updated;
+            try { updated = SettingsEdit.ApplyGroup(raw ?? new byte[0], group, preserve); }
+            catch (InvalidDataException ex) { throw new InvalidDataException(Ui.F("i.settings.file", path), ex); }
+            if (updated.Length > 1024 * 1024) throw new InvalidDataException(Ui.F("i.settings.file", path));
             if (preserve) next.PreserveQuickbar = false;
             if (raw != null && raw.SequenceEqual(updated)) continue;
             string prepared = Path.Combine(work, "settings.bin");
@@ -1098,7 +1152,8 @@ sealed class KompInstall
         var destination = Komp.At(root, relative);
         RequireHash(destination, before);
         var staged = Path.Combine(work, changes.Count + ".new");
-        // A linked file is not read here: every staged file is checked once more right before it takes its place.
+        // A linked file is not read here. Its digest is asked right before it takes its place, KrinikOblivionDigests.cs answers from memory for a body
+        // whose size and time have not changed since it was read.
         if (after != null && !(shared && Delta.Share(source, staged))) CopyVerified(source, staged, after);
         changes.Add(new Change { Path = relative, Before = before, After = after });
     }
@@ -1124,6 +1179,9 @@ sealed class KompInstall
             var exe = Games.PlayStart(root);
             if (exe == null) return false;
             if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("box.play.running"));
+            // An installation by 0.5.6 or older has no copy of its receipt. This one has just been read as sound.
+            string journal = Komp.At(root, Komp.Journal);
+            if (File.Exists(journal) && !File.Exists(Komp.At(root, Komp.JournalCopy))) KompPlanner.CopyJournal(root, File.ReadAllText(journal, Encoding.UTF8));
             return start(exe);
         }
     }
@@ -1168,10 +1226,13 @@ sealed class KompInstall
             if (change.Before == null && (change.After == null || File.Exists(staged))) continue;
             if (change.Before != null && !File.Exists(previous))
             {
-                if (!Directory.Exists(destination) && Komp.Matches(Komp.TryHash(destination), change.Before)) continue;
-                if (change.After == null && File.Exists(destination)) continue;
-                if (File.Exists(staged)) { RequireHash(staged, change.After); continue; }
-                RequireHash(destination, change.Before);
+                // Not moved yet or already back. Whatever has happened to the file since, nothing of it lies here, and it must not close the way back for
+                // the others. With the old receipt in its place «Проверить» finds the file and brings it from the pack.
+                string now = Directory.Exists(destination) ? null : Komp.TryHash(destination);
+                if (Komp.Matches(now, change.Before)) continue;
+                // The new file stands and the old one is gone from the workspace. Going on could delete the last trace of an original of the game.
+                if (change.After != null && Komp.Matches(now, change.After) && !File.Exists(staged)) RequireHash(destination, change.Before);
+                MetalWindow.Log("The way back: " + change.Path + " is gone or changed and its old version does not lie here, it is left as it is");
                 continue;
             }
             if (!Directory.Exists(destination) && Komp.Matches(Komp.TryHash(destination), change.Before)) continue;
@@ -1261,7 +1322,7 @@ sealed class KompInstall
             throw new InvalidDataException(Ui.F("i.bad.hash", Path.GetFileName(path)));
     }
 
-    static void Save(string path, string json)
+    internal static void Save(string path, string json)
     {
         using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {

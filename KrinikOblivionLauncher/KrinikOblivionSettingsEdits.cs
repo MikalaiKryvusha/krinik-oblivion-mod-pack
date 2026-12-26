@@ -72,18 +72,20 @@ sealed class SettingsEdit
         return ids;
     }
 
-    // Retain original byte order mark, whitespace, comments, unknown keys and line endings.
-    // Malformed or ambiguous input aborts the transaction instead of rewriting a player's file.
+    // Retain original byte order mark, whitespace, comments, unknown keys, line endings and the bytes of any code page.
+    // Only what an edit touches has to be clear. A section or a key that stands twice, or a present value that is no plain word or number, aborts the
+    // transaction instead of rewriting a player's file.
     internal byte[] Apply(byte[] original, bool preserveExisting = false) =>
         ApplyGroup(original, new[] { this }, preserveExisting);
 
     // One scan per file, including the 256-edit boundary. Keep line endings, spacing and inline comments.
     internal static byte[] ApplyGroup(byte[] original, IEnumerable<SettingsEdit> group, bool preserveQuickbar)
     {
-        var utf8 = new UTF8Encoding(false, true);
-        string text = utf8.GetString(original);
+        // One byte is one character: the names and values of an edit are ASCII, everything else goes back as it came.
+        var bytes = Encoding.GetEncoding(28591);
+        string text = bytes.GetString(original);
         if (text.IndexOf('\0') >= 0) throw Bad();
-        string bom = text.StartsWith("\uFEFF", StringComparison.Ordinal) ? "\uFEFF" : "";
+        string bom = text.StartsWith("\u00EF\u00BB\u00BF", StringComparison.Ordinal) ? "\u00EF\u00BB\u00BF" : "";
         text = text.Substring(bom.Length);
         string nl = text.Contains("\r\n") || !text.Contains("\n") ? "\r\n" : "\n";
         if (group.First().Legacy && text.Length == 0) text = "[msprsdk]" + nl + "Schema=1" + nl + "[values]" + nl;
@@ -99,8 +101,10 @@ sealed class SettingsEdit
             if (trimmed.Length == 0 || trimmed.StartsWith(";") || trimmed.StartsWith("#")) continue;
             if (trimmed.StartsWith("["))
             {
-                if (!trimmed.EndsWith("]")) throw Bad();
-                var section = trimmed.Substring(1, trimmed.Length - 2).Trim();
+                active = null;
+                int close = trimmed.IndexOf(']');
+                if (close < 0) continue;
+                var section = trimmed.Substring(1, close - 1).Trim();
                 if (sections.TryGetValue(section, out active))
                 {
                     if (headers.ContainsKey(section)) throw Bad();
@@ -109,17 +113,17 @@ sealed class SettingsEdit
                 continue;
             }
             int eq = line.IndexOf('=');
-            if (eq < 1) throw Bad();
-            if (active == null || !active.TryGetValue(line.Substring(0, eq).Trim(), out var edit)) continue;
+            if (eq < 1 || active == null || !active.TryGetValue(line.Substring(0, eq).Trim(), out var edit)) continue;
             if (!found.Add(edit)) throw Bad();
+            // The key is there, more is not asked for.
+            if (edit.DefaultOnly || preserveQuickbar && edit.Id == LegacyVisible) continue;
             int start = eq + 1;
             while (start < line.Length && (line[start] == ' ' || line[start] == '\t')) start++;
             int end = line.IndexOfAny(new[] { ';', '#' }, start);
             if (end < 0) end = line.Length;
             while (end > start && char.IsWhiteSpace(line[end - 1])) end--;
             var previous = line.Substring(start, end - start);
-            if (edit.Legacy ? previous != "0" && previous != "1" : !Scalar(previous)) throw Bad();
-            if (edit.DefaultOnly || preserveQuickbar && edit.Id == LegacyVisible) continue;
+            if (previous.Length > 0 && !Scalar(previous)) throw Bad();
             lines[i] = line.Substring(0, start) + edit.Value + line.Substring(end);
         }
         var extra = new StringBuilder();
@@ -141,6 +145,6 @@ sealed class SettingsEdit
         }
         var result = string.Join("\n", lines);
         if (extra.Length > 0 && result.Length > 0 && !result.EndsWith("\n", StringComparison.Ordinal)) result += nl;
-        return utf8.GetBytes(bom + result + extra);
+        return bytes.GetBytes(bom + result + extra);
     }
 }

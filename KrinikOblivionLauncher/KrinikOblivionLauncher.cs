@@ -1135,7 +1135,7 @@ sealed class Launcher
     // нажатие; входы — журнал в папке игры; N — один файл; постоянного нет; бюджет — нажатие в один кадр; замер — строка журнала лаунчера. [NOT-TESTED]
     void RecoverInstall()
     {
-        if (job != null || game == null) return;
+        if (job != null || game == null || GameBusy(Ui.T("i.close.game"), Ui.T("btn.recover"), RecoverInstall)) return;
         string root = game.Dir;
         job = new Job();
         job.Enter(Job.Stage.Recover);
@@ -1154,15 +1154,24 @@ sealed class Launcher
         });
     }
 
+    // Every button that starts the game or changes its folder asks here first. False: the way is free. True: the game of this folder runs and the player
+    // has been told. A failed start is cleared away in passing. A start that has not ended is his to judge: he is asked, and after his yes the press goes on.
+    // Event: a press. N: the processes of one folder. Cost: komp060_failed_start.py prints it. [NOT-TESTED]
+    bool GameBusy(string said, string title, Action again)
+    {
+        string root = game.Dir;
+        Komp.CloseFailedStart(root);
+        if (!Komp.GameRunningFrom(root)) return false;
+        if (Komp.StartHeld(root))
+            ask.Ask(Form.Picture(ask), Form.Zoom, Ui.T("held.title"), Ui.T("held.ask"), Ui.T("held.end"), Ui.T("held.wait"),
+                    () => { Komp.EndHeldStart(root); again(); });
+        else MessageBox.Show(Form, said, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        return true;
+    }
+
     void Play()
     {
-        if (job != null || game == null) return;
-        Komp.CloseFailedStart(game.Dir);
-        if (BuildUpdate.GameRunning())
-        {
-            MessageBox.Show(Form, Ui.T("box.play.running"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
+        if (job != null || game == null || GameBusy(Ui.T("box.play.running"), Ui.T("btn.play"), Play)) return;
         try
         {
             bool started = KompInstall.Launch(game.Dir, start =>
@@ -1202,8 +1211,7 @@ sealed class Launcher
     {
         if (job != null || game == null || !SameFolder(gameDir, game.Dir)) return;
         if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { RefreshGame(); return; }
-        Komp.CloseFailedStart(game.Dir);
-        if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        if (GameBusy(Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), () => RemovePack(gameDir))) return;
         string map = KompPlanner.InstalledMap(gameDir, here);
         if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         job = new Job { Version = game.BuildVersion ?? "" };
@@ -1531,8 +1539,6 @@ sealed class Launcher
     {
         string title = Ui.T("setup.title.settings"), map = BundleMap();
         MetalWindow.Log($"настройки сборки: {now?.Profile ?? "?"} {now?.Language ?? "?"} → {c.Target} {c.Language}, карта {map ?? "не найдена"}");
-        Komp.CloseFailedStart(game.Dir);
-        if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("setup.apply")), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         try
         {
             var change = BuildUpdate.PrepareChoice(feed, game.Fingerprint, game.Dir, map, here, c.Target, c.Language, c.Voice, true);
@@ -1599,6 +1605,9 @@ sealed class Launcher
     void RunJob(BuildUpdate u, bool update)
     {
         string title = Ui.T(u.Settings ? "setup.title.settings" : update ? "box.update" : "box.install");
+        // The button the player is asked to press again.
+        string press = Ui.T(u.VerifyInstalled ? "setup.verify" : u.Settings ? "setup.apply" : update ? "btn.update" : "btn.install");
+        if (GameBusy(Ui.F("u.game.running", press), title, () => RunJob(u, update))) return;
         if (!u.VerifyInstalled && u.FreeKnown && u.Free < u.Need)
         {
             MessageBox.Show(Form, Ui.F("box.space", Path.GetPathRoot(u.GameDir).TrimEnd('\\'), Ui.Size(u.Need), Ui.Size(u.Free)), title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1619,7 +1628,6 @@ sealed class Launcher
         Form.Busy = true;
         tick.Start();
         Refresh();
-        string press = Ui.T(update ? "btn.update" : "btn.install");
         // Вопрос с настоящим размером скачивания — из фона в окно, после сверки файлов прежних сборок (обновление по списку файлов). [NOT-TESTED]
         Func<long, int, bool, bool> confirm = null;
         // И первая установка по списку: её экран не знает размера («лаунчер назовёт после проверки файлов»), вопрос с настоящим размером — после
