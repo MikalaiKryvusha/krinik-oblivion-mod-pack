@@ -45,7 +45,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.5.0
 
-**The Full edition gains sixteen mods by other authors and three Krinik mods at once.** Items in your inventory have almost a thousand new pictures, lanterns burn along the roads of Cyrodiil, a coachman takes you to another town, and beasts and the undead fight harder.
+**The Full edition gains sixteen mods by other authors and three Krinik mods at once.** Items in your inventory have more than a thousand new pictures, lanterns burn along the roads of Cyrodiil, a coachman takes you to another town, and beasts and the undead fight harder.
 
 <p align="center"><img src="docs/releases/media/0.5.0/items.webp" width="960" alt="Forty-eight of the new inventory pictures: helmets, blades, rings, gems, staves, clothes and food"></p>
 
@@ -103,7 +103,7 @@ The full pack radically expands and enriches the original game, from the road at
 
 **Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, moves closer or farther with the mouse wheel and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, many wells hold water, and Nirnroot glows in the dark. Gardens grow around the inns, candles burn at the wayshrines, and benches and planters stand by the houses of Bruma. Reflections on water can be ray traced.
 
-**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Your inventory has almost a thousand pictures, each showing the item from the game itself, and equipped items appear in purple. You can adjust the graphics in the game itself: grab a slider, and everything else fades away.
+**A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Your inventory has more than a thousand pictures, each showing the item from the game itself, and equipped items appear in purple. You can adjust the graphics in the game itself: grab a slider, and everything else fades away.
 
 ## Install and play
 
@@ -440,7 +440,7 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.5.0
 
-**В полной сборке прибавилось сразу шестнадцать модов других авторов и три мода Криника.** У вещей в инвентаре почти тысяча новых рисунков, вдоль дорог Сиродила горят фонари, в другой город героя везёт кучер, а звери и нежить дерутся злее.
+**В полной сборке прибавилось сразу шестнадцать модов других авторов и три мода Криника.** У вещей в инвентаре больше тысячи новых рисунков, вдоль дорог Сиродила горят фонари, в другой город героя везёт кучер, а звери и нежить дерутся злее.
 
 <p align="center"><img src="docs/releases/media/0.5.0/items.webp" width="960" alt="Сорок восемь новых рисунков инвентаря: шлемы, клинки, кольца, камни, посохи, одежда и еда"></p>
 
@@ -498,7 +498,7 @@ Thank you, and enjoy the game!
 
 **Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, колесо мыши приближает и отдаляет её, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, во многих колодцах видна вода, а корень Нирна светится в темноте. Возле трактиров разбиты огороды, у придорожных святилищ горят свечи, а у домов Брумы стоят скамейки и цветы в кадках. Отражения в воде можно строить трассировкой лучей.
 
-**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. У вещей в инвентаре почти тысяча рисунков, на каждом сама вещь из игры, а надетые вещи выделены фиолетовым. Графику можно настраивать прямо в игре: возьмите шкалу, и на экране останется только она.
+**Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. У вещей в инвентаре больше тысячи рисунков, на каждом сама вещь из игры, а надетые вещи выделены фиолетовым. Графику можно настраивать прямо в игре: возьмите шкалу, и на экране останется только она.
 
 ## Как установить
 

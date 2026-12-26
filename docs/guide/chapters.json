@@ -284,6 +284,22 @@
             "body": "Герой носит до четырёх колец сразу. Чтобы надеть пятое, сначала снимите одно из них: откройте «Инвентарь», перейдите в «Снаряжение» и выберите кольцо, с которым готовы расстаться. Пока вы этого не сделали, прежние четыре останутся на герое."
           },
           {
+            "title": "Как отодвинуть камеру",
+            "body": "Крутите колесо мыши, и камера отойдёт от героя или приблизится к нему. Подведите камеру вплотную, и игра покажет мир от первого лица. Выбранное расстояние сохранится до следующего запуска игры. Камера держит его и в том случае, когда герой крадётся, целится из лука или едет верхом."
+          },
+          {
+            "title": "Как включить трассировку лучей в воде",
+            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите строку «Трассировка лучей в воде» и нажмите «Применить изменения». Вода отразит сам мир Сиродила, поэтому поднятый лук и край экрана больше не испортят отражения. Настройке нужна видеокарта с трассировкой лучей. Частота кадров при этом заметно падает, поэтому сначала настройка выключена."
+          },
+          {
+            "title": "Как доехать до другого города",
+            "body": "Все города видны на карте с самого начала, а быстрое перемещение к городу открывается, когда герой побывает в нём.\nДо незнакомого города героя довезёт кучер Фастус Травелус. Он стоит у конюшен. Поговорите с ним, выберите «Отправиться в путь», а затем город. Рядом с названием города указана плата в золотых. Дорога занимает несколько часов игрового времени.\nЧлена Гильдии магов перенесёт проводник, который стоит в отделении гильдии. Он берёт 200 золотых, а с архимага 100. Сначала получите рекомендации двух отделений: того, где вы говорите с проводником, и того, куда хотите попасть."
+          },
+          {
+            "title": "Как растёт «Алхимия»",
+            "body": "С каждым очком «Алхимии» зелья становятся сильнее и действуют дольше, и после 100 этот рост продолжается. С навыка 25 одна варка может принести несколько бутылок, а на навыке 200 вторая бутылка выходит всегда. Кольца и другие вещи, которые повышают «Алхимию», учитываются полностью.\nКаждая бутылка приносит опыт: 5 очков за одну траву, 10 за две, 20 за три и 40 за четыре.\nЧтобы узнать, какие зелья можно сварить сейчас, откройте фильтры в меню алхимии. Если для эффекта хватает трав, то по обе стороны его названия стоят цветки."
+          },
+          {
             "title": "Как растёт навык магии",
             "body": "Каждое сотворённое заклинание приносит опыт один раз, даже если оно пролетело мимо цели. Если герою не хватило магии и заклинание не получилось, опыта не будет."
           },
@@ -323,6 +339,10 @@
               [
                 "Закрыть карту и вернуться в игру",
                 "Нажмите M ещё раз"
+              ],
+              [
+                "Приблизить камеру или отодвинуть её",
+                "Крутите колесо мыши"
               ],
               [
                 "Выбрать следующее или предыдущее задание",
@@ -455,7 +475,7 @@
       },
       {
         "title": "Благодарности",
-        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).\nДля работы четырёх колец мы адаптировали файл OBRConsole.lua из [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) автора GodschildGaming. Эта часть мода передаёт команды игре. Правила зачарования из Dynamic Magic Crafting в 0.5.0 не входят.",
+        "intro": "Отдельное спасибо LTSharpe и соавторам OblivionPerfFix за мод, который глубоко перерабатывает движок игры и делает её заметно плавнее. Спасибо команде The Unofficial Patch Project Team за Unofficial Oblivion Remastered Patch, который исправляет множество ошибок игры. Спасибо Анне Сегнет (Segnetofaza) и её команде за перевод игры на русский язык. Спасибо GarikGrea за русскую озвучку и команде SynthVoiceRu за русскую озвучку, которая звучала в прежних версиях. Спасибо всем авторам модов, из которых собрана эта сборка: без их труда её бы не было. Их имена и ссылки на моды собраны в разделе [«Состав сборки Krinik Oblivion Mod Pack»](#ru-catalog).",
         "sections": []
       },
       {
@@ -784,6 +804,22 @@
             "body": "Your character can wear four rings at once. To put on a fifth, take one off first: open Inventory, go to Apparel and select the ring you are ready to part with. Until you do, the current four stay on."
           },
           {
+            "title": "Move the camera back",
+            "body": "Turn the mouse wheel to move the camera away from your character or closer. Bring it all the way in, and the game switches to first person. The distance you choose is kept the next time you start the game. The camera also holds it while you sneak, draw a bow or ride."
+          },
+          {
+            "title": "Turn on ray-traced water",
+            "body": "Open Settings, select Graphics, turn on Ray-traced water and click “Apply Changes”. The water then reflects the world itself, so a raised bow and the edge of the screen no longer spoil the reflections. This setting needs a graphics card with ray tracing. It noticeably lowers the frame rate, so it is off at first."
+          },
+          {
+            "title": "Travel to another town",
+            "body": "Every town is on your map from the start, and fast travel to a town opens once you have been there.\nTo reach a town you have never visited, find Fastus Travelus, the coachman at the stables. Talk to him, choose Travel, then pick a town. The fare in gold stands beside its name. The ride takes several hours of game time.\nIf you belong to the Mages Guild, a guide in a guild hall can send you to another town for 200 gold. The Arch-Mage pays 100. You need the recommendations of both halls first: the one you are in and the one you want to reach."
+          },
+          {
+            "title": "How Alchemy grows",
+            "body": "Every point of Alchemy makes your potions stronger and longer lasting, and this goes on past 100. From skill 25 on, one brew can fill several bottles, and at 200 you always get a second one. Rings and other gear that raise your Alchemy count in full.\nEach bottle brings experience: 5 points for one ingredient, 10 for two, 20 for three and 40 for four.\nTo see what you can brew right now, open the filters in the alchemy menu. Flowers stand on both sides of an effect when you have the ingredients for it."
+          },
+          {
             "title": "Gain magic experience",
             "body": "Every spell you cast earns experience once, even if it misses. If you run short of magicka and the spell fails, you earn none."
           },
@@ -823,6 +859,10 @@
               [
                 "Close the map and return to the game",
                 "Press M again"
+              ],
+              [
+                "Move the camera closer or farther",
+                "Turn the mouse wheel"
               ],
               [
                 "Track the next or the previous quest",
@@ -955,7 +995,7 @@
       },
       {
         "title": "Thanks",
-        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).\nThe four-ring feature uses an adapted copy of OBRConsole.lua from [Dynamic Magic Crafting](https://www.nexusmods.com/oblivionremastered/mods/3484) by GodschildGaming. This helper sends commands to the game. The mod’s enchanting rules are not part of 0.5.0.",
+        "intro": "Special thanks to LTSharpe and the contributors of OblivionPerfFix for a mod that reworks the game's engine in depth and makes it run noticeably smoother. Thanks to The Unofficial Patch Project Team for the Unofficial Oblivion Remastered Patch, which fixes a great many of the game's bugs. Thanks to Anna Segnet (Segnetofaza) and her team for the Russian translation of the game. Thanks to GarikGrea for the Russian voices and to the SynthVoiceRu team for the Russian voices of earlier versions. Thank you to every author whose mods make up this pack: without their work it would not exist. Their names and links to their mods are in [Krinik Oblivion Mod Pack contents](#en-catalog).",
         "sections": []
       },
       {
