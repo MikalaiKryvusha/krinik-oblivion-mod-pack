@@ -1157,6 +1157,7 @@ sealed class Launcher
     void Play()
     {
         if (job != null || game == null) return;
+        Komp.CloseFailedStart(game.Dir);
         if (BuildUpdate.GameRunning())
         {
             MessageBox.Show(Form, Ui.T("box.play.running"), Ui.T("btn.play"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1201,6 +1202,7 @@ sealed class Launcher
     {
         if (job != null || game == null || !SameFolder(gameDir, game.Dir)) return;
         if (File.Exists(Path.Combine(gameDir, Komp.Pending))) { RefreshGame(); return; }
+        Komp.CloseFailedStart(game.Dir);
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("btn.uninstall")), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         string map = KompPlanner.InstalledMap(gameDir, here);
         if (map == null) { MessageBox.Show(Form, Ui.T("u.no.map"), Ui.T("box.uninstall"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -1529,6 +1531,7 @@ sealed class Launcher
     {
         string title = Ui.T("setup.title.settings"), map = BundleMap();
         MetalWindow.Log($"настройки сборки: {now?.Profile ?? "?"} {now?.Language ?? "?"} → {c.Target} {c.Language}, карта {map ?? "не найдена"}");
+        Komp.CloseFailedStart(game.Dir);
         if (BuildUpdate.GameRunning()) { MessageBox.Show(Form, Ui.F("u.game.running", Ui.T("setup.apply")), title, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         try
         {

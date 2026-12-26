@@ -156,7 +156,8 @@ static class Komp
     public const string Originals = ".komp/originals/";
     public const string Work = ".komp/transaction";
     public const string Pending = Work + "/undo.json";
-    public static readonly string[] GameProcesses = { "OblivionRemastered", "OblivionRemastered-Win64-Shipping", "obse64_loader" };
+    const string Loader = "obse64_loader";
+    public static readonly string[] GameProcesses = { "OblivionRemastered", "OblivionRemastered-Win64-Shipping", Loader };
 
     // --- хеши и пути
 
@@ -238,6 +239,27 @@ static class Komp
     {
         if (File.Exists(to)) File.Delete(to);
         File.Move(from, to);
+    }
+
+    // The loader of OBSE64 0.2.2 shows a box only when a start has failed, and waits for the answer (LoaderError.cpp). Answered, it ends the game it
+    // could not start and then itself (main.cpp, lines 349 to 357). Until then it counts as a running game and locks the next start, the update and
+    // the removal: KUMM bug 304, a player had to find the process himself. So a new wish of the player answers that box, the loader does the rest.
+    // Only a loader out of this game folder, only a box of that title. What does not go in time still counts as a running game.
+    // Event: a press of the player. N: the windows of one process. Cost: a few milliseconds without such a loader. [NOT-TESTED]
+    public static void CloseFailedStart(string root)
+    {
+        foreach (var loader in Process.GetProcessesByName(Loader))
+            using (loader)
+                try
+                {
+                    var exe = loader.MainModule?.FileName;
+                    if (exe == null || !Within(root, exe)) continue;
+                    var box = FailedStart.Box(loader.Id);
+                    if (box == IntPtr.Zero) continue;
+                    FailedStart.Answer(box);
+                    MetalWindow.Log("прошлый запуск не удался, окно загрузчика OBSE закрыто: " + loader.WaitForExit(FailedStart.Patience));
+                }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) { }
     }
 
     public static bool GameRunningFrom(string root)

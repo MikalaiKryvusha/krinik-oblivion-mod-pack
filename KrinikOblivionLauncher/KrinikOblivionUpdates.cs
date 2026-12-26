@@ -1072,6 +1072,7 @@ sealed class BuildUpdate
             // До первой скачанной части: игра или окно установки, открытое этим лаунчером, — обновление не начинается (epic 55 B4, кейсы B8′, B9′).
             // Запретная папка (never.txt) сборку не получает ни из ленты, ни из архива рядом (судья 2026-11-18, находка 1).
             if (Games.Never(GameDir)) return Ui.T("u.never");
+            Komp.CloseFailedStart(GameDir);
             if (GameRunning()) return Ui.F("u.game.running", press);
             if (Children.AnyAlive) return Ui.F("u.console", press);
             using var transfer = Local == null || ByManifest ? LockTransfer(GameDir) : null;
