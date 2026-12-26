@@ -51,7 +51,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 > **Before you install**
 >
-> Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.5.0.
+> Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.
 >
 > Upgrading the Full edition from 0.4.6? Towns stay on your map, and fast travel to a town opens once you have visited it again.
 >
@@ -195,7 +195,7 @@ The tables list 171 mods across all Full configurations. Seven entries require R
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (38) · 25 Dec, 23:58 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and a raised bow or the screen edge no longer spoils the reflections. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. |
+| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (38) · 25 Dec, 23:58 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and the water mirrors the whole world around you, even with your bow raised. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
 | 42 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 43 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
@@ -446,7 +446,7 @@ Thank you, and enjoy the game!
 
 > **Перед установкой**
 >
-> Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.5.0 не проверена.
+> Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.
 >
 > Если вы обновляете полную сборку с 0.4.6, города останутся на карте, а быстрое перемещение к городу откроется, когда герой побывает в нём ещё раз.
 >
@@ -590,7 +590,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (38) · 25 дек, 23:58 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Включите «Трассировку лучей в воде», и лук или край экрана больше не испортят отражения. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. |
+| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (38) · 25 дек, 23:58 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Если включить «Трассировку лучей в воде», вода отразит весь мир вокруг героя, даже когда он поднял лук. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
 | 42 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 43 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |

@@ -144,7 +144,7 @@
       },
       {
         "title": "Установка",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.5.0 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.",
         "sections": [
           {
             "title": "Что нужно для игры",
@@ -289,7 +289,7 @@
           },
           {
             "title": "Как включить трассировку лучей в воде",
-            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите строку «Трассировка лучей в воде» и нажмите «Применить изменения». Вода отразит весь мир вокруг героя, и с поднятым луком тоже. Настройке нужна видеокарта с трассировкой лучей. Частота кадров при этом заметно падает, поэтому сначала настройка выключена."
+            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите строку «Трассировка лучей в воде» и нажмите «Применить изменения». Вода отразит весь мир вокруг героя, даже когда он поднял лук. Настройке нужна видеокарта с трассировкой лучей. Частота кадров при этом заметно падает, поэтому сначала настройка выключена."
           },
           {
             "title": "Как доехать до другого города",
@@ -364,7 +364,7 @@
       },
       {
         "title": "Обновление и смена варианта",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается. Совместимость всех прежних сохранений с 0.5.0 не проверена.",
+        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.",
         "sections": [
           {
             "title": "Обновление",
@@ -664,7 +664,7 @@
       },
       {
         "title": "Installation",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.5.0.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.",
         "sections": [
           {
             "title": "What you need",
@@ -884,7 +884,7 @@
       },
       {
         "title": "Updates and changing the edition",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads. Compatibility with all earlier saves has not been verified for 0.5.0.",
+        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.",
         "sections": [
           {
             "title": "Updates",

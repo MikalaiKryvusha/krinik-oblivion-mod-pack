@@ -393,8 +393,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Включите «Трассировку лучей в воде», и лук или край экрана больше не испортят отражения. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает.",
-    "en": "The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and a raised bow or the screen edge no longer spoils the reflections. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate.",
+    "ru": "На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Если включить «Трассировку лучей в воде», вода отразит весь мир вокруг героя, даже когда он поднял лук. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает.",
+    "en": "The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and the water mirrors the whole world around you, even with your bow raised. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
