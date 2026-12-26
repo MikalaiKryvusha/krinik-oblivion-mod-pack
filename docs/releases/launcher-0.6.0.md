@@ -14,7 +14,7 @@
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.6.0/KrinikOblivionLauncher_0.6.0.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-ru.webp" width="320" alt="Скачать лаунчер 0.6.0"></a></p>
 
-`KrinikOblivionLauncher_0.6.0.exe` · SHA-256 `PENDING`
+`KrinikOblivionLauncher_0.6.0.exe` · SHA-256 `d81083c0b9c33f13a0dda4a8bd2ff2ceb9ba503fa7c7bb5c0e87bdc994e1baf6`
 
 [Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.6.0/docs/releases/KrinikOblivionLauncher_0.6.0_Defender.txt)
 
@@ -24,7 +24,7 @@
 
   ![Кнопка «Играть»: лаунчер показывает, что игра запускается, и закрывается, когда появляется её окно](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/start_ru.webp)
 
-- **Если игра не запустилась, лаунчер сообщит об этом.** Он откроет окно «Игра не запустилась», где можно запустить игру ещё раз или отправить отзыв. Раньше после неудачного запуска лаунчер отвечал, что игра уже запущена, и зависший процесс приходилось закрывать в диспетчере задач. Сохранения остаются на месте.
+- **Если игра не запустилась, лаунчер сообщит об этом.** Он откроет окно «Игра не запустилась», где можно запустить игру ещё раз или отправить отзыв. Если причину назвал загрузчик OBSE, лаунчер покажет его слова. Раньше после неудачного запуска лаунчер отвечал, что игра уже запущена, и зависший процесс приходилось закрывать в диспетчере задач. Сохранения остаются на месте.
 
   ![Окно «Игра не запустилась» с кнопками «Запустить снова», «Отзыв» и «Закрыть»](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/failed_ru.webp)
 
@@ -51,7 +51,7 @@
 
 <p align="center"><a href="https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases/download/launcher-v0.6.0/KrinikOblivionLauncher_0.6.0.exe"><img src="https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/art/storefront/download-en.webp" width="320" alt="Download Launcher 0.6.0"></a></p>
 
-`KrinikOblivionLauncher_0.6.0.exe` · SHA-256 `PENDING`
+`KrinikOblivionLauncher_0.6.0.exe` · SHA-256 `d81083c0b9c33f13a0dda4a8bd2ff2ceb9ba503fa7c7bb5c0e87bdc994e1baf6`
 
 [Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.6.0/docs/releases/KrinikOblivionLauncher_0.6.0_Defender.txt)
 
@@ -61,7 +61,7 @@
 
   ![The Play button: the launcher shows that the game is starting and closes when its window appears](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/start_en.webp)
 
-- **If the game does not start, the launcher tells you.** You can start it again or send feedback right there. Until now, after a failed start the launcher said that the game was already running, and you had to close the stuck process in Task Manager. Your saves stay in place.
+- **If the game does not start, the launcher tells you.** You can start it again or send feedback right there. If the OBSE loader has named the reason, the launcher shows its words. Until now, after a failed start the launcher said that the game was already running, and you had to close the stuck process in Task Manager. Your saves stay in place.
 
   ![The window “The game did not start” with the buttons “Start again”, “Feedback” and “Close”](https://raw.githubusercontent.com/MikalaiKryvusha/krinik-oblivion-mod-pack/main/docs/releases/media/launcher-0.6.0/failed_en.webp)
 
