@@ -5,6 +5,7 @@ the output after comparing the base with the retained public release inventory.
 """
 import argparse
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
@@ -251,6 +252,29 @@ def release_notes(body, manifest):
     return body
 
 
+def check_release_content(catalog, notes):
+    """Reject trial leftovers at delivery time, without restricting local composition."""
+    guide = f"KrinikOblivionModPack/Krinik_Oblivion_Mod_Pack_{catalog['release']}_guide.pdf"
+    problems = []
+    for profile in catalog["profiles"] + catalog.get("voiceVariants", []):
+        paths = [catalog["artifacts"][key]["path"] for key in profile["artifacts"]]
+        found = [path for path in paths if path.casefold().endswith("_guide.pdf")]
+        if found != [guide]:
+            variant = "/".join(profile[k] for k in ("id", "language", "voice"))
+            problems.append(f"{variant} expected {guide}, found {found}")
+    text = html.unescape(notes).casefold()
+    text = re.sub(r"<br\s*/?>", " ", text)
+    text = re.sub(r"<[^>]*>|[*_`~]", "", text)
+    if re.search(r"\b(?:тестов|пробн)\w*\s+сборк\w*\b|\bсборка\s+пока\s+не\s+вышла\b", text):
+        problems.append("RU test-build marker")
+    if re.search(r"\b(?:test|trial)[\s-]+build\b|\bthis build has not been released\b", text):
+        problems.append("EN test-build marker")
+    if re.search(r"<!--\s*draft\s*:", notes, re.I):
+        problems.append("draft release notes")
+    if problems:
+        raise ValueError("Release content: " + " | ".join(problems))
+
+
 def stage(full, base, out, notes=None):
     if out.exists() or any(out.resolve().is_relative_to(d.resolve()) for d in (full, base) if d):
         raise ValueError("Choose a fresh output directory outside both inputs")
@@ -266,10 +290,11 @@ def stage(full, base, out, notes=None):
         raise ValueError("The manifest and the catalog name other voices")
     final = dict(final, requiredOperations=required, **names)
     notes_out = out.with_name(out.name + ".notes.md")
+    body = notes.read_text("utf8") if notes else ""
+    check_release_content(catalog, body)
     if notes:
         if notes_out.exists():
             raise ValueError(f"Existing release notes: {notes_out}")
-        body = notes.read_text("utf8")
         text = release_notes(body, final)
         marker = f'<!-- krinik-game: {catalog["gameVersion"]} sha256:{catalog["executableSha256"]} -->'
         if not body.startswith(marker) or "<!-- krinik-voice: independent -->" not in body:

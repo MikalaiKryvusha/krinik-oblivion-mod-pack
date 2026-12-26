@@ -57,6 +57,8 @@ The existing full export remains the reference for a clean installation. Generat
 
 Run these examples from the public repository. Use a new output directory for each run. All paths are local. Neither command publishes anything.
 
+Before creating the delivery, cumulative.py checks that every edition, language and voice variant selects exactly one guide at KrinikOblivionModPack/Krinik_Oblivion_Mod_Pack_X.Y.Z_guide.pdf, with X.Y.Z matching the target release. Remove test-build notices from both languages and the draft marker from the final notes. Trial composition and transport manifest generation remain available before the guide is printed. The gate checks guide filenames, not PDF contents or translation quality.
+
 ```text
 python -B -I pack/cumulative.py staging/0.5.0 delivery/0.5.0 --notes notes/0.5.0.md
 python -B -I pack/cumulative.py staging/0.5.3 delivery/0.5.3 --base delivery/0.5.0 --notes notes/0.5.3.md
