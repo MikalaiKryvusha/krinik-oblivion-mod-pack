@@ -303,14 +303,19 @@ local function followSoon(other)
         again()
     end)
 end
+-- How often the row of the water has been answered. A step back that waits for its frames belongs to one click: the player may have clicked once more by then,
+-- and the card may have said yes to that.
+local wishes = 0
 local function levelChanged(w,v)
     local class=w:GetClass():GetFName():ToString()
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
     if class=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then
+        wishes=wishes+1
+        local mine=wishes
         if not water.choose(v:get()>=0.5) then
             -- No rays in this card, or no answer to this click: the row goes back to «off» through the game's own way, which saves it too.
             ExecuteInGameThreadAfterFrames(2,function()
-                if w:IsValid() then w.StepsBox:SelectSteps(0,false) end
+                if mine==wishes and w:IsValid() then w.StepsBox:SelectSteps(0,false) end
             end)
         end
         return
@@ -451,13 +456,28 @@ end
 local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
 local function same(a,b) return a==b or tonumber(a)~=nil and tonumber(a)==tonumber(b) end
 local function marked()
-    local f=io.open(mark,"rb")
+    local f=io.open(mark,"rb") or io.open(mark..".new","rb")      -- the game went down between the two steps of put(): the new file is whole
     if not f then return 0,{} end
     written=f:read("a") or ""
     f:close()
-    local kept={}
+    local done,kept=tonumber(written:sub(1,4)) or 0,{}
+    -- Since 3 there are lines behind the mark, and the last one is closed. The script up to build 40 wrote over the old file: one that broke off gives its whole lines, half a line has no third word, the
+    -- rows it lost take the quality levels as on a first start. GAP: a file cut exactly behind a line cannot be told from a whole one.
+    local whole=done<3 or #written>5 and written:sub(-1)=="\n"
     for name,number,level in written:gmatch("\n(%S+) (%S+) (%S+)") do kept[name]={number=number,level=level} end
-    return tonumber(written:sub(1,4)) or 0,kept
+    if not whole then print("[KrinikOblivionGraphics] the file of the sliders broke off, what it lost takes the quality levels\n") done=0 end
+    return done,kept
+end
+-- The whole file or the one before: a game that goes down while it writes leaves the old numbers standing.
+local function put(text)
+    local fresh=mark..".new"
+    local f=io.open(fresh,"wb")
+    if not f then return false end
+    local good=f:write(text)
+    good=f:close() and good
+    if not good then os.remove(fresh) return false end
+    os.remove(mark)
+    return os.rename(fresh,mark)
 end
 -- After the first start and whenever the page of settings has been left: the game has saved by then what it saves.
 local function remember()
@@ -471,10 +491,7 @@ local function remember()
     for i,name in ipairs(names) do names[i]=name.." "..read(saved,name).." "..(levels[name] and read(saved,"Altar.GraphicsOptions."..levels[name][1]) or "-") end
     local text=("%-4d\n"):format(MARK)..table.concat(names,"\n").."\n"     -- the blanks: the script of 0.4.6 reads a number in the first four bytes
     if text==written then return end
-    local f=io.open(mark,"wb")
-    if not f then print("[KrinikOblivionGraphics] the numbers of the sliders cannot be written\n") return end
-    f:write(text)
-    f:close()
+    if not put(text) then print("[KrinikOblivionGraphics] the numbers of the sliders cannot be written\n") return end
     written=text
 end
 local function adoptLevels()
