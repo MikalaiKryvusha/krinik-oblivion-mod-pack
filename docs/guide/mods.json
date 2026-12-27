@@ -80,6 +80,16 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikobliviondeletespells",
+    "name": "KrinikOblivionDeleteSpells",
+    "category": "Interface and camera",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDeleteSpells",
+    "ru": "В меню магии выберите ненужное заклинание и нажмите «Удалить» или клавишу Delete. Игра назовёт его и спросит, удалить ли. Мод развивает идею Delete Spells автора xConfused.",
+    "en": "In the Magic menu, select a spell you no longer need and press «Delete» or the Delete key. The game names it and asks before it goes. Builds on the idea of Delete Spells by xConfused.",
+    "author": "Krinik"
+  },
+  {
     "id": "13",
     "name": "Better HUD Default Size (16:9)",
     "category": "Interface and camera",
@@ -218,16 +228,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/5767",
     "ruOnly": false,
     "author": "DerHeimataerde"
-  },
-  {
-    "id": "2440",
-    "name": "Delete Spells",
-    "category": "Interface and camera",
-    "ru": "В меню магии удерживайте левый Shift и щёлкните ненужное заклинание. Игра спросит, удалить ли его.",
-    "en": "In the Magic menu, hold left Shift and click a spell you no longer need. The game asks whether to delete it.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/2440",
-    "ruOnly": false,
-    "author": "xConfused"
   },
   {
     "id": "479",
