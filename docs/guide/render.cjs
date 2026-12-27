@@ -176,6 +176,12 @@ figcaption {font-size: 9pt; color: #695b4a; margin-top: 1.2mm; text-align: cente
   color: #8a7d6b; font: 600 9pt/8.5mm "Segoe UI",sans-serif; text-align: center;}
 .key.accent {background: #a77b35; border-color: #7a5520; color: #fff8e8;}
 .key.wide {width: 17mm;} .gap {width: 4mm;}
+@media screen and (max-width: 600px) {
+  .keyboard {width: 100%; max-width: 575px;}
+  .krow {gap: .7vw;}
+  .key {width: 6vw; height: 7vw; line-height: 7vw; box-sizing: border-box;}
+  .key.wide {width: 12vw;} .gap {width: 2vw;}
+}
 
 /* The version of our own mods below the name. */
 .catalog .build {display: block; color: #665748; font-size: 7.6pt; white-space: nowrap; font-variant-numeric: tabular-nums;}
@@ -281,7 +287,7 @@ function renderHtml(doc, mods) {
   const parts = LANGS.map(lang => partHtml({ ...doc[lang], components }, numbered, lang)).join('')
   const pageCss = css.replace('var(--version)', JSON.stringify(doc.version))
   return `<!doctype html><html lang="ru">
-    <head><meta charset="utf-8"><title>Krinik Oblivion Mod Pack ${escapeHtml(doc.version)}</title><style>${pageCss}</style></head>
+    <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krinik Oblivion Mod Pack ${escapeHtml(doc.version)}</title><style>${pageCss}</style></head>
     <body>${coverHtml(doc)}${parts}</body></html>`
 }
 

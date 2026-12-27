@@ -43,19 +43,19 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 [Local Microsoft Defender scan report](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.6.0/docs/releases/KrinikOblivionLauncher_0.6.0_Defender.txt)
 
-## What’s new in 0.5.0
+## What’s new in 0.6.0
 
-**The Full edition gains sixteen mods by other authors and three Krinik mods at once.** Items in your inventory have more than a thousand new pictures, lanterns burn along the roads of Cyrodiil, a coachman takes you to another town, and beasts and the undead fight harder.
+**Pell’s Gate now has a farm and a dock.** Look for corn behind the fence and two boats by the jetty. In the Elven Gardens, candles burn among the flowers at a new shrine to Dibella.
 
-<p align="center"><img src="docs/releases/media/0.5.0/items.webp" width="960" alt="Forty-eight of the new inventory pictures: helmets, blades, rings, gems, staves, clothes and food"></p>
+<p align="center"><img src="docs/releases/media/0.6.0/pells_gate.webp" width="960" alt="Two boats at the new dock in Pell’s Gate"></p>
 
 > **Before you install**
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.
 >
-> Upgrading the Full edition from 0.4.6? Towns stay on your map, and fast travel to a town opens once you have visited it again.
+> Before switching to Fixed Vanilla or removing the pack, move your belongings out of the new homes and save in a base game location.
 >
-> To move to 0.5.0, open Launcher 0.6.0 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first. Updating from 0.4.6 downloads about 110 MB for the Full edition and about 20 MB for Fixed Vanilla. You need 2.2 GB of free space.
+> To install 0.6.0 over an earlier version, open Launcher 0.6.0 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first.
 
 [Release notes](docs/releases/0.5.0.md#english) · [PDF guide](docs/guide/Krinik_Oblivion_Mod_Pack_0.5.0_guide.pdf) · [Gallery of inventory pictures](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/en.html) · [Plans after 0.5.0](docs/releases/roadmap-0.6.0.en.md) · [What’s new in Launcher 0.6.0](docs/releases/launcher-0.6.0.md#english)
 
@@ -79,7 +79,7 @@ With Russian voices, the people of Cyrodiil speak with the 1C dub of the origina
 
 ## What the full Krinik Oblivion Mod Pack brings
 
-The full pack radically expands and enriches the original game, from the road at night to the way your character grows.
+**Wither’s Lodge near Bruma.** Climb the snowy slope northwest of Applewatch. A statue of Mara marks the steps to the lodge. Inside, the keeper stands behind a candlelit counter.
 
 **Roads by night, cities by lamplight.** Lanterns burn along the roads, at signposts and inns, travelers carry torches after dark, and the glow of campfires and Ayleid wells carries three times as far. Your own torch lights twice the area around you. In the evening the streets of the Imperial City, Cheydinhal and Bruma fill with new lights, light and shadow give the landscape a new look, and the weather follows a different rhythm.
 
@@ -99,9 +99,9 @@ The full pack radically expands and enriches the original game, from the road at
 
 <p align="center"><img src="docs/releases/media/0.5.0/alchemy_sheet_en.webp" width="760" alt="Alchemy from 0 to 400: potion strength, bottles from one brew, the chance of the next bottle and the healing of one potion"></p>
 
-**Skills and gathering.** In the alchemy menu, flowers mark what you can brew right now. Armorer grows with practice up to 100. On the way to 100, each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd stones return after a day of game time.
+**Skills and gathering.** In the alchemy menu, flowers mark what you can brew right now. Armorer grows with practice up to 100. On the way to 100, each new skill point takes more experience than the last. Ore and amber veins, clams and Nirnroot replenish over time, and Varla and Welkynd Stones return with enemies and loot after three consecutive in-game days away from the ruins.
 
-**Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, moves closer or farther with the mouse wheel and turns freely around you while your weapon is sheathed. Press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, roadside wells hold water, and Nirnroot glows in the dark. Gardens grow around the inns, candles burn at the wayshrines, and benches and planters stand by the houses of Bruma. Reflections on water can be ray traced.
+**Faces, armor and camera.** Faces, eyes and skin get new textures, Imperials and Khajiit are rendered in finer detail, and iron, leather and ebony armor take on a new look. The camera sits higher, directly behind your character, moves closer or farther with the mouse wheel and turns freely around you while your weapon is sheathed. Outside the Magic menu, press Delete to hide the interface for a clean screenshot. Real wood burns in the braziers, daylight and moonlight come in through the windows of ship cabins, roadside wells hold water, and Nirnroot glows in the dark. Gardens grow around the inns, candles burn at the wayshrines, and benches and planters stand by the houses of Bruma. Reflections on water can be ray traced.
 
 **A clearer screen.** The compass is smaller, and the game’s time of day stands above it. Health, magicka and fatigue bars sit in the lower-left corner, notifications can be read on the move, and the edges of the screen stay clear when you sneak or get hurt. Press E to confirm in most menus. Your inventory has more than a thousand pictures, each showing the item from the game itself, and equipped items appear in purple. You can adjust the graphics in the game itself: grab a slider, and everything else fades away.
 
@@ -131,6 +131,8 @@ If you have changed the settings file of a mod and the new version of the pack h
 Close the game. Open “Mod pack settings”, check the game folder and click “Verify”. If files are missing or have changed, the launcher shows the results and asks whether to repair the pack. Before replacing modified files, it backs them up in `.komp/repair-backups` inside the game folder.
 
 ## Removal
+
+Before removing the pack or switching to Fixed Vanilla, collect your belongings from the new homes and move to a location in the base game. Make a separate save and back up your SaveGames folder.
 
 Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves. If you have changed the settings files of any mods, it saves them in `.komp/repair-backups` inside the game folder. The launcher then shows how much disk space the setup files of the pack take up and asks whether to delete them.
 
@@ -438,19 +440,19 @@ Thank you, and enjoy the game!
 
 [Отчёт локальной проверки Защитником Windows](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/blob/launcher-v0.6.0/docs/releases/KrinikOblivionLauncher_0.6.0_Defender.txt)
 
-## Что нового в 0.5.0
+## Что нового в 0.6.0
 
-**В полной сборке прибавилось сразу шестнадцать модов других авторов и три мода Криника.** У вещей в инвентаре больше тысячи новых рисунков, вдоль дорог Сиродила горят фонари, в другой город героя везёт кучер, а звери и нежить дерутся злее.
+**В Пеллс-Гейте появились ферма и пристань.** За изгородью растёт кукуруза, у причала стоят две лодки. В Эльфийских садах среди цветов горят свечи у новой статуи Дибеллы.
 
-<p align="center"><img src="docs/releases/media/0.5.0/items.webp" width="960" alt="Сорок восемь новых рисунков инвентаря: шлемы, клинки, кольца, камни, посохи, одежда и еда"></p>
+<p align="center"><img src="docs/releases/media/0.6.0/pells_gate.webp" width="960" alt="Две лодки у новой пристани в Пеллс-Гейте"></p>
 
 > **Перед установкой**
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.
 >
-> Если вы обновляете полную сборку с 0.4.6, города останутся на карте, а быстрое перемещение к городу откроется, когда герой побывает в нём ещё раз.
+> Перед переходом на «Исправленную ваниль» или удалением сборки заберите вещи из новых домов. Перейдите в локацию основной игры и сделайте отдельное сохранение.
 >
-> Чтобы перейти на 0.5.0, откройте лаунчер 0.6.0 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер». При обновлении с версии 0.4.6 лаунчер скачает около 110 МБ для полной сборки и около 20 МБ для «Исправленной ванили». Понадобится 2,2 ГБ свободного места.
+> Чтобы перейти на 0.6.0, откройте лаунчер 0.6.0 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер».
 
 [Заметки к выпуску](docs/releases/0.5.0.md#русский) · [Руководство в PDF](docs/guide/Krinik_Oblivion_Mod_Pack_0.5.0_guide.pdf) · [Галерея рисунков инвентаря](https://mikalaikryvusha.github.io/krinik-oblivion-mod-pack/icons/) · [Планы после 0.5.0](docs/releases/roadmap-0.6.0.ru.md) · [Что нового в лаунчере 0.6.0](docs/releases/launcher-0.6.0.md#русский)
 
@@ -474,7 +476,7 @@ Thank you, and enjoy the game!
 
 ## Что даёт полная сборка Krinik Oblivion Mod Pack
 
-Полная сборка радикально расширяет и дополняет оригинальную игру, от ночной дороги до роста героя.
+**Домик Уизера под Брумой.** От Эпплвотча поднимайтесь на северо-запад по заснеженному склону. У лестницы в домик стоит статуя Мары. Внутри за стойкой при свечах вас ждёт смотритель.
 
 **Ночные дороги и огни городов.** Вдоль дорог, у указателей и трактиров горят фонари, ночью путники идут по дорогам с факелами, а свет костров и айлейдских колодцев виден втрое дальше. Факел героя освещает вдвое больше пространства. Вечером на улицах Имперского города, Чейдинхола и Брумы зажигаются новые огни, свет и тени по-новому рисуют пейзажи, а погода сменяется в ином ритме.
 
@@ -494,9 +496,9 @@ Thank you, and enjoy the game!
 
 <p align="center"><img src="docs/releases/media/0.5.0/alchemy_sheet_ru.webp" width="760" alt="Алхимия от 0 до 400: сила зелья, число бутылок, шанс следующей бутылки и лечение одним зельем"></p>
 
-**Навыки и добыча.** В меню алхимии цветки отмечают то, что можно сварить сейчас. «Оружейник» растёт от практики до 100. На пути к сотне каждое новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются за игровые сутки.
+**Навыки и добыча.** В меню алхимии цветки отмечают то, что можно сварить сейчас. «Оружейник» растёт от практики до 100. На пути к сотне каждое новое очко навыка требует больше опыта, чем предыдущее. Жилы руды и янтаря, раковины и корень Нирна со временем восстанавливаются, а камни Варла и Велкинд возвращаются вместе с врагами и добычей после трёх игровых дней отсутствия героя в руинах.
 
-**Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, колесо мыши приближает и отдаляет её, а с убранным оружием её можно свободно вращать вокруг героя. Клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, в придорожных колодцах видна вода, а корень Нирна светится в темноте. Возле трактиров разбиты огороды, у придорожных святилищ горят свечи, а у домов Брумы стоят скамейки и цветы в кадках. Отражения в воде можно строить трассировкой лучей.
+**Облик героев и мира.** Лица, глаза и кожа получили новые текстуры, имперцы и каджиты прорисованы подробнее, а железные, кожаные и эбонитовые доспехи выглядят по-новому. Камера поднята выше и стоит прямо за спиной, колесо мыши приближает и отдаляет её, а с убранным оружием её можно свободно вращать вокруг героя. Вне меню «Магия» клавиша Delete прячет интерфейс для красивого снимка. В жаровнях горят дрова, в окна корабельных кают проходит дневной и лунный свет, в придорожных колодцах видна вода, а корень Нирна светится в темноте. Возле трактиров разбиты огороды, у придорожных святилищ горят свечи, а у домов Брумы стоят скамейки и цветы в кадках. Отражения в воде можно строить трассировкой лучей.
 
 **Удобный экран.** Компас стал меньше, над ним написан час игры. Шкалы здоровья, магии и запаса сил стоят в левом нижнем углу, уведомления можно читать на ходу, а края экрана не темнеют, когда герой крадётся или ранен. В большинстве окон клавиша E подтверждает выбор. У вещей в инвентаре больше тысячи рисунков, на каждом сама вещь из игры, а надетые вещи выделены фиолетовым. Графику можно настраивать прямо в игре: возьмите шкалу, и на экране останется только она.
 
@@ -526,6 +528,8 @@ Thank you, and enjoy the game!
 Закройте игру. Откройте «Настройки сборки», проверьте папку игры и нажмите «Проверить». Если какие-то файлы изменились или пропали, лаунчер покажет результат проверки и предложит восстановить сборку. Перед заменой изменённых файлов лаунчер сохранит их копии в папке `.komp/repair-backups` внутри папки игры.
 
 ## Удаление
+
+Перед удалением сборки или переходом на «Исправленную ваниль» заберите вещи из новых домов и выйдите в место, которое есть в основной игре. Сделайте отдельное сохранение и скопируйте папку SaveGames в другое место.
 
 Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте. Если вы меняли файлы настроек модов, лаунчер сохранит их в папке `.komp/repair-backups` внутри папки игры. Затем он покажет, сколько места занимают установочные файлы сборки, и спросит, удалить ли их.
 
