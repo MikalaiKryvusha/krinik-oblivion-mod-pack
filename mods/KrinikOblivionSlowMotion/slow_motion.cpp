@@ -14,14 +14,11 @@
 #include "build_info.h"
 #include "speed_owner.hpp"
 
-MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
-    sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
-    {1,1,0,KOMP_BUILD}, "krinik.oblivion.slowmotion", "KrinikOblivionSlowMotion", "Krinik",
-    0,0,0,0,
+#include "krinik_manifest.hpp"
+KRINIK_MANIFEST("krinik.oblivion.slowmotion", "KrinikOblivionSlowMotion", 1, 1, 0, Gameplay,
     "Time slows to 10% while the shortcut wheel is open, and for 0.7 seconds when you kill a target or knock it unconscious.",
     "", "ue4ss:KillSlowMotion,ue4ss:SlowMotionShortcutWheel",
-    "Время замедляется в десять раз, пока открыто колесо быстрого доступа, и на 0,7 секунды, когда вы убиваете цель или лишаете её сознания."
-};
+    "Время замедляется в десять раз, пока открыто колесо быстрого доступа, и на 0,7 секунды, когда вы убиваете цель или лишаете её сознания.");
 
 namespace {
 using U = uint32_t;

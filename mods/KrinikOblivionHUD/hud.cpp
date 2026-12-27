@@ -13,14 +13,11 @@
 #include "krinik_mspr.hpp"
 #include "rules.hpp"
 
-MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
-    sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
-    {1,0,0,KOMP_BUILD}, "krinik.oblivion.hud", "KrinikOblivionHUD", "Krinik",
-    0,0,0,0,
+#include "krinik_manifest.hpp"
+KRINIK_MANIFEST("krinik.oblivion.hud", "KrinikOblivionHUD", 1, 0, 0, Interface,
     "The time of day above the compass.",
     "", "",
-    "Время суток над компасом."
-};
+    "Время суток над компасом.");
 
 namespace {
 constexpr uint32_t HOUR = 0x2c;

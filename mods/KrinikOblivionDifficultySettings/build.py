@@ -64,6 +64,7 @@ def build(sdk, exe, output, number, stamp, test=False):
     # A helper of the compiler can hold the folder for a moment after the build.
     with tempfile.TemporaryDirectory(dir=output, ignore_cleanup_errors=True) as temp:
         work = Path(temp)
+        (work / "krinik_manifest.hpp").write_bytes((HERE.parent / "common/krinik_manifest.hpp").read_bytes())
         (work / "difficulty.cpp").write_bytes((HERE / "difficulty.cpp").read_bytes())
         lines = [f"#define KOMP_BUILD {number}", f'#define KOMP_TIME "{tag}"', "#define KOMP_PARTS " + ",".join(f"{{{a:#x},{b:#x},{s:#x}u}}" for (a, b), s in PARTS.items())]
         (work / "build_info.h").write_text("\n".join(lines) + "\n", "ascii")

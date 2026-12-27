@@ -714,8 +714,8 @@
             "22 дек, 21:01"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (16)",
-            "25 дек, 15:06"
+            "1.0.0 (17)",
+            "27 дек, 15:36"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (3)",
@@ -730,43 +730,47 @@
             "23 дек, 16:06"
           ],
           "KrinikOblivionHUD": [
-            "1.0.0 (3)",
-            "24 дек, 04:40"
+            "1.0.0 (4)",
+            "27 дек, 16:06"
           ],
           "KrinikOblivionGraphics": [
-            "1.1.0 (38)",
-            "25 дек, 23:58"
+            "1.1.0 (40)",
+            "27 дек, 14:13"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
             "20 дек, 17:43"
           ],
+          "KrinikOblivionBreath": [
+            "1.0.0 (1)",
+            "27 дек, 16:21"
+          ],
           "KrinikOblivionSlowMotion": [
-            "1.1.0 (3)",
-            "24 дек, 22:58"
+            "1.1.0 (4)",
+            "27 дек, 16:06"
           ],
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 дек, 18:33"
           ],
           "KrinikOblivionCombat": [
-            "1.0.0 (4)",
-            "23 дек, 15:07"
+            "1.0.0 (7)",
+            "27 дек, 16:27"
           ],
           "KrinikOblivionStealth": [
-            "1.0.0 (1)",
-            "23 дек, 15:07"
+            "1.0.0 (2)",
+            "27 дек, 16:06"
           ],
           "KrinikOblivionDifficultySettings": [
-            "1.0.0 (4)",
-            "22 дек, 21:49"
+            "1.0.0 (5)",
+            "27 дек, 16:06"
           ],
           "KrinikOblivionHeroLeveling": [
             "0.1.0",
             "25 дек, 14:17"
           ],
           "KrinikOblivionSmartSoulGems": [
-            "0.5.0",
+            "0.5.1",
             "24 дек, 02:28"
           ],
           "KrinikOblivionMagicAltars": [
@@ -786,16 +790,20 @@
             "20 дек, 17:43"
           ],
           "KrinikOblivionIcons": [
-            "0.5.0",
+            "0.5.1",
             "25 дек, 19:56"
           ],
           "KrinikOblivionFourRings": [
-            "1.0.0 (4)",
-            "25 дек, 19:47"
+            "1.0.0 (5)",
+            "27 дек, 16:06"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",
             "20 дек, 17:43"
+          ],
+          "KrinikOblivionDeleteSpells": [
+            "1.0.0 (4)",
+            "27 дек, 16:27"
           ]
         }
       }
@@ -1417,8 +1425,8 @@
             "22 Dec, 21:01"
           ],
           "KrinikOblivionTweaks": [
-            "1.0.0 (16)",
-            "25 Dec, 15:06"
+            "1.0.0 (17)",
+            "27 Dec, 15:36"
           ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (3)",
@@ -1433,43 +1441,47 @@
             "23 Dec, 16:06"
           ],
           "KrinikOblivionHUD": [
-            "1.0.0 (3)",
-            "24 Dec, 04:40"
+            "1.0.0 (4)",
+            "27 Dec, 16:06"
           ],
           "KrinikOblivionGraphics": [
-            "1.1.0 (38)",
-            "25 Dec, 23:58"
+            "1.1.0 (40)",
+            "27 Dec, 14:13"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
             "20 Dec, 17:43"
           ],
+          "KrinikOblivionBreath": [
+            "1.0.0 (1)",
+            "27 Dec, 16:21"
+          ],
           "KrinikOblivionSlowMotion": [
-            "1.1.0 (3)",
-            "24 Dec, 22:58"
+            "1.1.0 (4)",
+            "27 Dec, 16:06"
           ],
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
             "21 Dec, 18:33"
           ],
           "KrinikOblivionCombat": [
-            "1.0.0 (4)",
-            "23 Dec, 15:07"
+            "1.0.0 (7)",
+            "27 Dec, 16:27"
           ],
           "KrinikOblivionStealth": [
-            "1.0.0 (1)",
-            "23 Dec, 15:07"
+            "1.0.0 (2)",
+            "27 Dec, 16:06"
           ],
           "KrinikOblivionDifficultySettings": [
-            "1.0.0 (4)",
-            "22 Dec, 21:49"
+            "1.0.0 (5)",
+            "27 Dec, 16:06"
           ],
           "KrinikOblivionHeroLeveling": [
             "0.1.0",
             "25 Dec, 14:17"
           ],
           "KrinikOblivionSmartSoulGems": [
-            "0.5.0",
+            "0.5.1",
             "24 Dec, 02:28"
           ],
           "KrinikOblivionMagicAltars": [
@@ -1489,16 +1501,20 @@
             "20 Dec, 17:43"
           ],
           "KrinikOblivionIcons": [
-            "0.5.0",
+            "0.5.1",
             "25 Dec, 19:56"
           ],
           "KrinikOblivionFourRings": [
-            "1.0.0 (4)",
-            "25 Dec, 19:47"
+            "1.0.0 (5)",
+            "27 Dec, 16:06"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",
             "20 Dec, 17:43"
+          ],
+          "KrinikOblivionDeleteSpells": [
+            "1.0.0 (4)",
+            "27 Dec, 16:27"
           ]
         }
       }

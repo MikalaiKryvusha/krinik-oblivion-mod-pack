@@ -4,16 +4,13 @@
 #include "krinik_mspr.hpp"
 #include "rules.hpp"
 
-MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
-    sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
-    {1,0,0,KOMP_BUILD}, "krinik.oblivion.stealth", "KrinikOblivionStealth", "Krinik",
-    0,0,0,0,
+#include "krinik_manifest.hpp"
+KRINIK_MANIFEST("krinik.oblivion.stealth", "KrinikOblivionStealth", 1, 0, 0, Gameplay,
     "Boots, light and pace decide how well you hide. Blows, shots and spells from hiding grow with your skill, "
     "and the skill has no ceiling.",
     "", "ue4ss:SpellSneak;ue4ss:BetterSneak",
     "Обувь, свет и шаг решают, насколько хорошо вы прячетесь. Навык усиливает удары, выстрелы и заклинания из укрытия, "
-    "и потолка у навыка нет."
-};
+    "и потолка у навыка нет.");
 
 namespace {
 constexpr uint32_t DESTRUCTION = 22, SNEAK = 31;   // skills as the game numbers its actor values

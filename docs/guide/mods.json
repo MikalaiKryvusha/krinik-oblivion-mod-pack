@@ -190,16 +190,6 @@
     "author": "Misberave"
   },
   {
-    "id": "4370",
-    "name": "Display Date Time Location",
-    "category": "Interface and camera",
-    "ru": "Мод добавляет в меню дату, время и название места. В этой версии панель может не появиться.",
-    "en": "Adds the date, time and location to the menu. The panel may be missing in this version.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/4370",
-    "ruOnly": false,
-    "author": "yakuzadeso"
-  },
-  {
     "id": "473",
     "name": "NL-Tag Remover",
     "category": "Interface and camera",
@@ -407,6 +397,16 @@
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionMagicLight",
     "ru": "Заклинания освещают руку, стены вдоль пути снаряда и место попадания.",
     "en": "Spells light up your hand, nearby surfaces along the flight path and the point of impact.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionbreath",
+    "name": "KrinikOblivionBreath",
+    "category": "Light and weather",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionBreath",
+    "ru": "На морозе у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли.",
+    "en": "Your breath shows in the cold, and so does that of people and horses nearby. Water drips off you after rain or a swim.",
     "author": "Krinik"
   },
   {

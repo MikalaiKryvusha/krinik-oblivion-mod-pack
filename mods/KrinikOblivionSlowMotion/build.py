@@ -27,6 +27,7 @@ def build(sdk, output, number, stamp):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
         work = Path(temp)
+        (work / "krinik_manifest.hpp").write_bytes((HERE.parent / "common/krinik_manifest.hpp").read_bytes())
         for name in ('slow_motion.cpp', 'speed_owner.hpp'):
             (work/name).write_bytes((HERE/name).read_bytes())
         (work/'build_info.h').write_text(f'#define KOMP_BUILD {number}\n#define KOMP_TIME "{tag}"\n', 'ascii')

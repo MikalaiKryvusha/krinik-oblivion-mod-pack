@@ -6,14 +6,11 @@
 #include "msprsdk_scene.h"
 #include "rules.hpp"
 
-MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
-    sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
-    {1,0,0,KOMP_BUILD}, "krinik.oblivion.combat", "KrinikOblivionCombat", "Krinik",
-    0,0,0,0,
+#include "krinik_manifest.hpp"
+KRINIK_MANIFEST("krinik.oblivion.combat", "KrinikOblivionCombat", 1, 0, 0, Gameplay,
     "An arrow in the head deals double damage and stays in it. Pressing the quick key of your weapon again puts it away and draws it.",
     "", "ue4ss:BowHeadshotDamage",
-    "Стрела в голову наносит двойной урон и остаётся в ней торчать. Повторное нажатие быстрой клавиши убирает оружие на место и снова достаёт его."
-};
+    "Стрела в голову наносит двойной урон и остаётся в ней торчать. Повторное нажатие быстрой клавиши убирает оружие на место и снова достаёт его.");
 
 namespace {
 Costs hitCost{"hits"}, screenCost{"screen"}, arrowCost{"arrows"};
@@ -214,14 +211,25 @@ bool watchArrows() {
         place("an arrow's hit sent", SEND_ARROW_HIT, reinterpret_cast<void*>(&onArrowSent), &sendArrowHit, STOCK, LENGTHS),
         place("an arrow's touch", COUNT_TOUCH, reinterpret_cast<void*>(&onTouch), &countTouch, TOUCH, TOUCH_LENGTHS)};
     // All or nothing: with one of the two alone a headshot would double only sometimes.
-    static MsprSubscription *pairs, *ticks;
+    MsprSubscription *pairs{}, *ticks{};
     MsprHook* hooks[2]{};
     auto status = sdk->subscribe(MSPR_EVENT_REF_PAIRED, paired, nullptr, &pairs);
     if (status == MSPR_OK) status = sdk->subscribe(MSPR_EVENT_TES_TICK, countWaiting, nullptr, &ticks);
     for (int i = 0; i < 2 && status == MSPR_OK; ++i) status = sdk->hookCreate(&specs[i], &hooks[i]);
     if (status == MSPR_OK) status = sdk->hookInstall(hooks, 2);
-    if (status != MSPR_OK) sdk->logf(owner, "headshots: the game's own numbers stay, %s", sdk->statusName(status));
-    return status == MSPR_OK;
+    if (status == MSPR_OK) return true;
+    // Installation is atomic. Only created handles and successful subscriptions remain.
+    for (auto* hook : hooks) if (hook) {
+        const auto rc = sdk->hookRelease(hook);
+        if (rc != MSPR_OK) sdk->logf(owner, "arrows hookRelease status=%d", int(rc));
+    }
+    for (auto* sub : {ticks, pairs}) if (sub) {
+        const auto rc = sdk->unsubscribe(sub);
+        if (rc != MSPR_OK) sdk->logf(owner, "arrows unsubscribe %s status=%d",
+                                     sub == ticks ? "TES_TICK" : "REF_PAIRED", int(rc));
+    }
+    sdk->logf(owner, "headshots: the game's own numbers stay, %s status=%d", sdk->statusName(status), int(status));
+    return false;
 }
 
 // VAmmunition:OnBounce gives an arrow the time it stays in what it hit. In a person it asks whether the bone's name has
@@ -279,6 +287,8 @@ void* staysOn;
 
 // Unreal's game thread. Whether a weapon is in the hand is its business alone, the TES side only hears of it.
 Costs keyCost{"weapon keys"};
+// Four frame callbacks per press. Include early exits and the eventual release.
+Costs keyFrameCost{"weapon key frames"};
 MsprWeak player;
 MsprUObject* controller() {
     if (auto* alive = sdk->ue->weakGet(&player)) return alive;
@@ -303,6 +313,7 @@ constexpr int FRAMES_DOWN = 4;
 int framesLeft;
 MsprSubscription* finger;
 void letGo(void*, const MsprEvent*) {
+    Measure timer{keyFrameCost};
     if (--framesLeft > 0) return;
     if (auto* pc = controller()) tell(pc, "ReadyItemInput_Released", "ToggleDrawWeaponReleased");
     if (finger && sdk->unsubscribe(finger) == MSPR_OK) finger = nullptr;
@@ -348,7 +359,10 @@ void watchWeaponKeys() {
     }
     if (status == MSPR_OK) status = sdk->hookInstall(hooks, 2);
     if (status == MSPR_OK) return;
-    for (auto* hook : hooks) if (hook) sdk->hookRelease(hook);
+    for (auto* hook : hooks) if (hook) {
+        const auto rc = sdk->hookRelease(hook);
+        if (rc != MSPR_OK) sdk->logf(owner, "weapon keys hookRelease status=%d", int(rc));
+    }
     sdk->logf(owner, "quick keys take the weapon off as in the game, %s", sdk->statusName(status));
 }
 
@@ -386,14 +400,19 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
     if (!MSPR_API_COMPATIBLE(api) || !MSPR_RULES_HAS(api->rules, hook) || !MSPR_SCENE_HAS(api->scene, locations)) return 1;
     sdk = api;
     owner = self;
+    // WORLD is required. Refuse before installing either pair or changing arrow lifetime.
+    static MsprSubscription* worlds;
+    const auto worldStatus = api->subscribe(MSPR_EVENT_WORLD, world, nullptr, &worlds);
+    if (worldStatus != MSPR_OK) {
+        api->logf(self, "Combat subscribe WORLD status=%d", int(worldStatus));
+        return 1;
+    }
     // These places are taken by their address, so only on the build they were read from.
     if (api->gameTimeDateStamp != GAME_BUILD) api->logf(self, "another build of the game, its own numbers and quick keys stay");
     else {
         if (watchArrows()) keepArrowsInHeads();
         watchWeaponKeys();
     }
-    static MsprSubscription* worlds;
-    if (api->subscribe(MSPR_EVENT_WORLD, world, nullptr, &worlds) != MSPR_OK) return 1;
     MsprRuleHook* hook{};
     const auto status = api->rules->hook(MSPR_RULE_DAMAGE, MSPR_RULE_BEFORE | MSPR_RULE_PLAYER_ACTOR, onDamage, nullptr, &hook);
     if (status != MSPR_OK) api->logf(self, "headshots: the game's own numbers stay, %s", api->statusName(status));
