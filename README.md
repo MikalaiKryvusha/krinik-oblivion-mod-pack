@@ -197,7 +197,7 @@ The tables list 191 mods across all Full configurations. Seven entries require R
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (41) · 27 Dec, 21:04 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Ray-traced water changes reflections. It requires a graphics card with ray tracing support and is off by default. |
+| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (42) · 27 Dec, 23:57 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Ray-traced water changes reflections. It requires a graphics card with ray tracing support and is off by default. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
 | 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (1) · 27 Dec, 16:21 | Krinik | Your breath shows in the cold, and so does that of people and horses nearby. Water drips off you after rain or a swim. |
 | 43 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
@@ -614,7 +614,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (41) · 27 дек, 21:04 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Трассировка лучей в воде меняет отражения. Для неё нужна видеокарта с поддержкой трассировки лучей. По умолчанию эта настройка выключена. |
+| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (42) · 27 дек, 23:57 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Трассировка лучей в воде меняет отражения. Для неё нужна видеокарта с поддержкой трассировки лучей. По умолчанию эта настройка выключена. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
 | 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (1) · 27 дек, 16:21 | Krinik | На морозе у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли. |
 | 43 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |

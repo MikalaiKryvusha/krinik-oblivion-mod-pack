@@ -448,6 +448,12 @@ local levels = {
 local mark = "ue4ss/Mods/KrinikOblivionGraphics/levels.txt"
 local MARK = 3
 local written = ""      -- the file as it is
+local unpublished       -- .new is the only copy until the rename succeeds
+local function publish()
+    if not os.rename(mark..".new",mark) then return false end
+    written,unpublished=unpublished,nil
+    return true
+end
 local adopted = false
 local function saves()
     local s=FindFirstOf("AltarGameUserSetting")
@@ -456,10 +462,12 @@ end
 local function read(map,key) return map:Contains(key) and map:Find(key):get():ToString() or nil end
 local function same(a,b) return a==b or tonumber(a)~=nil and tonumber(a)==tonumber(b) end
 local function marked()
-    local f=io.open(mark,"rb") or io.open(mark..".new","rb")      -- the game went down between the two steps of put(): the new file is whole
+    local primary=io.open(mark,"rb")
+    local f=primary or io.open(mark..".new","rb")
     if not f then return 0,{} end
     written=f:read("a") or ""
     f:close()
+    if not primary then unpublished=written end
     local done,kept=tonumber(written:sub(1,4)) or 0,{}
     -- Since 3 there are lines behind the mark, and the last one is closed. The script up to build 40 wrote over the old file: one that broke off gives its whole lines, half a line has no third word, the
     -- rows it lost take the quality levels as on a first start. GAP: a file cut exactly behind a line cannot be told from a whole one.
@@ -476,12 +484,18 @@ local function put(text)
     local good=f:write(text)
     good=f:close() and good
     if not good then os.remove(fresh) return false end
-    os.remove(mark)
-    return os.rename(fresh,mark)
+    local removed,_,errno=os.remove(mark)
+    if not removed and errno~=2 then return false end  -- only ENOENT is safe on the first write
+    unpublished=text
+    return publish()
 end
 -- After the first start and whenever the page of settings has been left: the game has saved by then what it saves.
 local function remember()
     if not adopted then return end
+    if unpublished and not publish() then
+        print("[KrinikOblivionGraphics] the recovered sliders are still in levels.txt.new\n")
+        return
+    end
     local s,saved,default=saves()
     if not s then return end
     local names={}
@@ -492,7 +506,6 @@ local function remember()
     local text=("%-4d\n"):format(MARK)..table.concat(names,"\n").."\n"     -- the blanks: the script of 0.4.6 reads a number in the first four bytes
     if text==written then return end
     if not put(text) then print("[KrinikOblivionGraphics] the numbers of the sliders cannot be written\n") return end
-    written=text
 end
 local function adoptLevels()
     if adopted then return end
