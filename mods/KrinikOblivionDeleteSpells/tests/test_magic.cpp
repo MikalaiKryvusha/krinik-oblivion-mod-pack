@@ -2,6 +2,12 @@
 #include "magic.cpp"
 #include <cassert>
 #include <iostream>
+#include <cstdarg>
+#include <cstdlib>
+
+// Keep negative controls noninteractive even when testing a broken build.
+#undef assert
+#define assert(c) do { if (!(c)) { std::cerr << "FAIL " #c << '\n'; std::exit(2); } } while(false)
 
 struct MsprUObject { int id{}; };
 struct MsprUClass : MsprUObject {};
@@ -9,7 +15,9 @@ struct MsprUFunction { const char* name{}; uint32_t size{}; };
 struct MsprFProperty { const char* name{}; };
 namespace test {
 using namespace magic_ui;
-MsprUObject objects[10]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}};
+MsprUObject objects[16]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12}, {13}, {14}, {15}};
+int top=10, hidden=0;
+std::string screen, modelText;
 MsprUClass cls;
 MsprFProperty prop;
 MsprUFunction fn;
@@ -20,20 +28,32 @@ int inventory = 3, item = 2, added = 0, watches = 0;
 uint8_t category = 4, type = 4;
 std::string title;
 const char* language = "ru";
-void logfStub(MsprMod*, const char*, ...) {}
+std::string logLines;
+MsprGameThreadTask pending{};
+int inputError{}, queueError{}, objectError{}, wrongThread{};
+void logfStub(MsprMod*, const char* fmt, ...) {
+    char line[512]{};
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(line, sizeof line, fmt, args);
+    va_end(args);
+    logLines += std::string(line) + "\n";
+}
 bool is(const char* x, const char* y) { return !std::strcmp(x, y); }
 
 MsprStatus lookup(const MsprUClass*, const char* name, MsprUFunction** result) {
     fn.name = name;
-    fn.size = is(name, "AddInputHint") ? 40 : is(name, "Get Bound Action Widget") ? 16 :
+    fn.size = is(name, "Update Hint Key For Keyboard") ? 0 : is(name, "GetText") ? 24 : is(name, "Conv_TextToString") ? 40 : is(name, "AddInputHint") ? 40 : is(name, "Get Bound Action Widget") ? 16 :
               is(name, "GetInventoryIndex") ? 4 : 1;
     *result = &fn;
     return MSPR_OK;
 }
 
-MsprStatus invoke(MsprUObject*, MsprUFunction* f, void* params, uint32_t size) {
+MsprStatus invoke(MsprUObject* object, MsprUFunction* f, void* params, uint32_t size) {
     assert(size == f->size);
-    if (is(f->name, "IsActivated")) *static_cast<uint8_t*>(params) = active;
+    if (is(f->name, "GetText")) *static_cast<MsprFText*>(params) = {};
+    else if (is(f->name, "IsVisible")) *static_cast<uint8_t*>(params) = object->id!=hidden;
+    else if (is(f->name, "IsActivated")) *static_cast<uint8_t*>(params) = active;
     else if (is(f->name, "GetInventoryIndex")) *static_cast<int*>(params) = inventory;
     else if (is(f->name, "Get Bound Action Widget")) {
         Object* value = mounted ? &objects[5] : nullptr;
@@ -41,7 +61,7 @@ MsprStatus invoke(MsprUObject*, MsprUFunction* f, void* params, uint32_t size) {
     } else if (is(f->name, "AddInputHint")) {
         ++added;
         mounted = true;
-    } else if (!is(f->name, "SetVisibility")) return MSPR_E_ARGS;
+    } else if (!is(f->name, "Update Hint Key For Keyboard") && !is(f->name, "Conv_TextToString") && !is(f->name, "SetVisibility")) return MSPR_E_ARGS;
     return MSPR_OK;
 }
 
@@ -49,10 +69,14 @@ MsprStatus readField(const void*, const MsprFProperty* p, uint32_t, void* data, 
     if (is(p->name, "InventoryIndex")) *static_cast<int*>(data) = inventory;
     else if (is(p->name, "Category")) *static_cast<uint8_t*>(data) = category;
     else if (is(p->name, "Type")) *static_cast<uint8_t*>(data) = type;
+    else if (is(p->name, "ReturnValue")) *static_cast<MsprFText*>(data) = {};
     else if (is(p->name, "Name")) *static_cast<MsprFString*>(data) = {};
     else {
         if (size != sizeof(Object*)) return MSPR_E_ARGS;
-        *static_cast<Object**>(data) = &objects[is(p->name, "CurrentHoveredItem") ? item :
+        *static_cast<Object**>(data) = &objects[is(p->name,"EnhancedInputAction") ? 7 : is(p->name,"ModalStack") ? 9 :
+            is(p->name,"DisplayedWidget") ? top : is(p->name,"WBP_MessageMenuSpecific_Default") ? 11 :
+            is(p->name,"message_text") ? 12 : is(p->name,"rich_text_block") ? 13 :
+            is(p->name, "CurrentHoveredItem") ? item :
             is(p->name, "VMagicMenuViewModel") ? 3 : 4];
     }
     return MSPR_OK;
@@ -70,14 +94,35 @@ void setup() {
     ue.isValid = [](const Object* obj) { return int(obj != nullptr); };
     ue.weakGet = [](const MsprWeak* w) { return w->index ? &objects[w->index] : nullptr; };
     ue.weakMake = [](const Object* obj, MsprWeak* w) -> MsprStatus { w->index = obj->id; return MSPR_OK; };
-    ue.watchInput = [](uint32_t, int32_t, uint32_t, MsprInputHandler, void*, MsprInputWatch**) -> MsprStatus {
+    ue.runOnGameThread = [](MsprGameThreadTask task, void*) -> MsprStatus {
+        assert(!pending);
+        if (queueError) return queueError;
+        pending = task;
+        return MSPR_OK;
+    };
+    ue.watchInput = [](uint32_t, int32_t, uint32_t, MsprInputHandler, void*, MsprInputWatch** out) -> MsprStatus {
+        if (inputError) return inputError;
+        *out = reinterpret_cast<MsprInputWatch*>(&inputError);
         ++watches; return MSPR_OK;
     };
-    ue.watchNewObjectsByPath = [](const char*, uint32_t, MsprNewObjectHandler, void*, MsprObjectWatch**) -> MsprStatus {
+    ue.unwatchInput = [](MsprInputWatch* h) -> MsprStatus {
+        assert(h == reinterpret_cast<MsprInputWatch*>(&inputError));
+        --watches; return MSPR_OK;
+    };
+    ue.watchNewObjectsByPath = [](const char* path, uint32_t flags, MsprNewObjectHandler, void*, MsprObjectWatch** out) -> MsprStatus {
+        if (!thread) { ++wrongThread; return MSPR_E_STATE; }
+        assert(is(path, menuPath) && flags == MSPR_WATCH_EXACT);
+        if (objectError) return objectError;
+        *out = reinterpret_cast<MsprObjectWatch*>(&objectError);
         ++watches; return MSPR_OK;
+    };
+    ue.unwatchNewObjects = [](MsprObjectWatch* h) -> MsprStatus {
+        assert(thread && h == reinterpret_cast<MsprObjectWatch*>(&objectError));
+        --watches; return MSPR_OK;
     };
     ue.gameLanguage = [](const char** out) -> MsprStatus { *out = language; return MSPR_OK; };
     ue.classOf = [](const Object*) { return &cls; };
+    ue.outerOf = [](const Object*) -> Object* { return &objects[4]; };
     ue.isA = [](const Object*, const MsprUClass*) { return 1; };
     ue.findClass = [](const char*, MsprUClass** out) -> MsprStatus { *out = &cls; return MSPR_OK; };
     ue.findProperty = [](const MsprUStruct*, const char* n, MsprFProperty** p) -> MsprStatus {
@@ -85,6 +130,10 @@ void setup() {
     };
     ue.propertyInfo = [](const MsprFProperty* p, MsprPropertyInfo* out) -> MsprStatus {
         out->inner = &objects[6]; out->kind = is(p->name, "Name") ? MSPR_PROP_STR : MSPR_PROP_STRUCT;
+        if ((promptActive || (fn.name && is(fn.name,"GetInputActionKeyText"))) && is(p->name, "ReturnValue")) {
+            out->kind = MSPR_PROP_TEXT;
+            out->elementSize = sizeof(MsprFText);
+        }
         return MSPR_OK;
     };
     ue.readProperty = readField;
@@ -96,33 +145,153 @@ void setup() {
     };
     ue.callFunction = invoke;
     ue.stringToUtf8 = [](const MsprFString*, char* buf, uint32_t cap, uint32_t*) -> MsprStatus {
-        strcpy_s(buf, cap, "Ясновидение"); return MSPR_OK;
+        strcpy_s(buf, cap, promptActive ? modelText.c_str() : "Ясновидение"); return MSPR_OK;
     };
     ue.constructObject = [](const MsprUClass*, Object*, const char*, uint32_t, Object** out) -> MsprStatus {
         *out = &objects[7]; return MSPR_OK;
     };
     ue.textFromUtf8 = [](const char* text, MsprFText*) -> MsprStatus { title = text; return MSPR_OK; };
     ue.textRelease = [](MsprFText*) {};
+    ue.defaultObjectOf = [](const MsprUClass*) -> Object* { return &objects[4]; };
+}
+
+void rollback() {
+    static int entries{}, handles[24]{}, left{};
+    static bool refuse=true;
+    api.log=[](MsprMod*,const char*) {};
+    ue.hookCall=[](MsprUFunction*,uint32_t,MsprCallHandler,void*,MsprCallHandle** out)->MsprStatus {
+        if (entries==1 && refuse) return MSPR_E_LIMIT;
+        *out=reinterpret_cast<MsprCallHandle*>(&handles[entries++]); ++left; return MSPR_OK;
+    };
+    ue.hookFunction=[](MsprUFunction*,uint32_t,MsprPeHandler,void*,MsprPeHandle** out)->MsprStatus {
+        *out=reinterpret_cast<MsprPeHandle*>(&handles[entries++]); ++left; return MSPR_OK;
+    };
+    ue.unhookCall=[](MsprCallHandle*)->MsprStatus {
+        if (refuse) return MSPR_E_FREEZE;
+        --left; return MSPR_OK;
+    };
+    ue.unhookFunction=[](MsprPeHandle*)->MsprStatus { --left;return MSPR_OK; };
+    MsprNewObject made{};
+    made.cls=&cls;
+    install(nullptr,&made);
+    install(nullptr,&made);
+    const bool held=onEnter!=nullptr && entries==1 && left==1;
+    refuse=false;
+    install(nullptr,&made);
+    const int before=left;
+    detach();
+    std::cout<<"UI release retained="<<held<<" before detach="<<before<<" after="<<left<<'\n';
+    assert(held && before==9 && !left);
+    // E_STATE can mean a dead handle. Consult the SDK before counting it as still live.
+    onEnter=reinterpret_cast<MsprCallHandle*>(&handles[0]);
+    api.handlerState=[](const void*,uint32_t*)->MsprStatus {return MSPR_E_STATE;};
+    ue.unhookCall=[](MsprCallHandle*)->MsprStatus {return MSPR_E_STATE;};
+    detach();
+    assert(!onEnter);
+    install(nullptr,&made);
+    assert(left==9);
 }
 
 void run() {
     setup();
     assert(MsprSdkModInit(&api, nullptr) == 1 && watches == 0);
     canStart = true;
-    assert(MsprSdkModInit(&api, nullptr) == 0 && watches == 2);
+    thread = false;
+    auto dispatch = [] {
+        assert(pending);
+        auto task = pending;
+        pending = nullptr;
+        thread = true;
+        task(nullptr);
+        thread = false;
+    };
+    // At load time a direct new-object watch returns MSPR_E_STATE.
+    const int first = MsprSdkModInit(&api, nullptr);
+    std::cout << "init=" << first << " off-thread watches=" << wrongThread
+              << " native starts=" << nativeStarts << '\n';
+    assert(!first && pending && !wrongThread && !nativeStarts);
+    objectError = MSPR_E_STATE;
+    dispatch();
+    assert(!watches && !inputs && !menuWatch && !nativeStarts);
+    assert(logLines.find("watchNewObjectsByPath status=2") != std::string::npos);
+    objectError = 0;
+    inputError = MSPR_E_LIMIT;
+    assert(MsprSdkModInit(&api, nullptr) == 1 && !watches && !pending && !nativeStarts);
+    assert(logLines.find("watchInput status=17") != std::string::npos);
+    inputError = 0;
+    queueError = MSPR_E_NOT_READY;
+    assert(MsprSdkModInit(&api, nullptr) == 1 && !watches && !pending && !nativeStarts);
+    assert(logLines.find("runOnGameThread status=18") != std::string::npos);
+    queueError = 0;
+    nativeOK = false;
+    assert(!MsprSdkModInit(&api, nullptr));
+    dispatch();
+    assert(!watches && !inputs && !menuWatch && nativeStarts == 1);
+    nativeOK = true;
+    assert(!MsprSdkModInit(&api, nullptr));
+    dispatch();
+    assert(watches == 2 && nativeStarts == 2 && !wrongThread);
+    std::cout << logLines;
+    thread = true;
+    rollback();
     assert(chord(true, false, false) && !chord(true, true, false) && chord(false, false, true));
     MsprCall event{};
     event.function = &fn;
     event.context = &objects[1];
     event.parms = &objects[4];
+    MsprFText slot{};
+    event.result = &slot;
+    message(nullptr, &event);
+    assert(observedPrompt.empty());
+    enter(nullptr, &event);
+    auto present = [&] {
+        promptActive=true; ++promptId; permitted=0; top=10; hidden=0;
+        event.context=&objects[14];
+        event.result=&slot;
+        observedPrompt.clear();
+        modelText.clear();
+        message(nullptr,&event);
+        assert(promptActive && !permitted && observedPrompt.empty());
+        modelText="KrinikSpellPrompt";
+        message(nullptr,&event);
+        assert(observedPrompt==modelText && shown.bound && !permitted);
+        modelText=screen=expectedText;
+    };
+    for (auto* q : {"Удалить заклинание «Звездный свет»?", "Delete the spell “Star Light”?"}) {
+        expectedText=q;
+        present(); answer(nullptr,&event); assert(permitted==promptId);
+        modelText="?"; message(nullptr,&event); assert(!permitted && !promptActive);
+        present(); answer(nullptr,&event); event.result=nullptr; message(nullptr,&event); assert(!permitted);
+        present(); modelText="?"; answer(nullptr,&event); assert(!permitted);
+        present(); top=15; answer(nullptr,&event); assert(!permitted);
+        present(); event.context=&objects[15]; answer(nullptr,&event); assert(!permitted);
+        for (int h : {10,11,12,13}) { present(); hidden=h; answer(nullptr,&event); assert(!permitted); }
+        present(); top=15; modelText="KrinikSpellPrompt"; message(nullptr,&event); assert(!promptActive);
+    }
+    top=10; hidden=0; promptActive=false; event.context=&objects[1];
+    event.result = nullptr;
     enter(nullptr, &event);
     show(nullptr, &event);
     show(nullptr, &event);
-    assert(added == 1 && title == "Del  Удалить");
+    assert(added == 1 && title == "Удалить");
+    MsprCall hintEvent{};
+    hintEvent.function=&fn;
+    hintEvent.context=&objects[6];
+    hintEvent.result=&slot;
+    fn.name="GetInputActionKeyText";
+    keyText(nullptr,&hintEvent);
+    assert(title=="Удалить");
+    hintEvent.context=&objects[5];
+    keyText(nullptr,&hintEvent);
+    assert(title=="Del");
     language = "en";
     mounted = false;
     show(nullptr, &event);
-    assert(added == 2 && title == "Del  Delete");
+    assert(added == 2 && title == "Delete");
+    fn.name="GetInputActionKeyText";
+    keyText(nullptr,&hintEvent);
+    assert(title=="Del");
+    fn.name=nullptr;
     MsprCall observed = event;
     observed.context = &objects[2];
     observed.result = &objects[6];
@@ -170,6 +339,14 @@ void run() {
     for (int i = 0; i < 10000; ++i) properties(nullptr, &observed);
     std::cout << "mock UI passed, 10000 property observations in "
               << std::chrono::duration<double, std::milli>(Clock::now() - begin).count() << " ms\n";
+    const int previous=cancels;
+    MsprCall next=event;
+    next.context=&objects[9];
+    enter(nullptr,&next);
+    exitMenu(nullptr,&event);
+    assert(cancels==previous+1 && live(menu)==next.context);
+    exitMenu(nullptr,&next);
+    assert(cancels==previous+2);
 }
 }  // namespace test
 

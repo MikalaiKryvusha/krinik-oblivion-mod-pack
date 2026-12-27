@@ -27,7 +27,7 @@
 // this plugin. One call of the soul trap and the pairs of calls "size of the soul, then its charge" or "then its word"
 // get new targets. Two blocks that remove the used gem, of the recharge window and of the altar, call this plugin, and
 // two that look up the largest cost, of the altar and of the page of an effect.
-// No tick, no polling, no allocation outside a capture.
+// No tick or polling. A worn empty from an earlier version needs one native ExtraSoul on first count.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -39,7 +39,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionSmartSoulGems"
-#define VERSION "0.5.0"
+#define VERSION "0.5.1"
 
 namespace {
 using U = std::uint32_t;
@@ -191,9 +191,10 @@ float strengthOf(float cost, float factor, int held) {
 // One thread and one row at a time, so the row's gem is remembered between these calls.
 struct Row { Load load; int full{}; } row;
 Row rowOf(Item* item) {
-    const Scale scale;
     const auto gem = gemOf(item);
-    if (!gem.capacity || !scale.usable()) return {};
+    if (!gem.capacity) return {};
+    const Scale scale;
+    if (!scale.usable()) return {};
     const auto load = loadOf(scale, item->lists ? item->lists->data : nullptr, gem.born, gem.capacity);
     return {load, scale.of[gem.capacity] - load.wear};
 }
@@ -214,9 +215,54 @@ int wordOfItem(Item* item) {
 }
 const char* wordFor(int size) { return size < 8 ? wordOf(size) : words[size - 8]; }
 
+// 676F54C supplies the name copied into the inventory vector, before the hover panel
+// is ever asked for a gem. The native formatter resolves the two localization keys.
+const char* inventoryName(Item* item) {
+    const auto name = at<const char* (*)(Item*)>(0x663d360)(item);
+    if (!name || std::strncmp(name, "LOC_FN_", 7) != 0) return name;
+    const auto now = rowOf(item);
+    if (!now.full || !name[7]) return name;
+    // The formatter splits on whitespace. Leave literals, oversized keys and
+    // preformatted arguments alone. Bound the scan even for a foreign override.
+    // The caller copies the bytes immediately, in the same TES menu invocation.
+    static char label[256];
+    constexpr char prefix[] = "LOC_AS_KrinikGemCharge ";
+    constexpr auto offset = sizeof prefix - 1;
+    std::size_t length = 7;
+    while (name[length]) {
+        if (length >= sizeof label - offset - 16 || static_cast<unsigned char>(name[length]) <= ' ') return name;
+        ++length;
+    }
+    std::memcpy(label, prefix, offset);
+    std::memcpy(label + offset, name, length);
+    const int n = snprintf(label + offset + length, 16, " %d/%d", now.load.charge, now.full);
+    return n > 0 && n < 16 ? label : name;
+}
+
+// A 0.5.0 empty may have only ExtraTimeLeft. The native count and row lookup ignore
+// that type but both give ExtraSoul its own row, including a soul of size zero.
+int countGemRows(Item* item) {
+    if (item && item->lists && item->object && item->object->id != star) {
+        const auto gem = gemOf(item);
+        if (gem.capacity && !gem.born) {
+            for (auto node = item->lists; node && node->data; node = node->next) {
+                void* list = node->data;
+                if (at<void* (*)(void*, Byte)>(0x6617370)(list, 0x2f)) continue;
+                const float packed = timeOf(list);
+                if (!(packed >= step && packed < step * step)) continue;
+                const int wear = static_cast<int>(packed) / step;
+                if (packed != static_cast<float>(wear * step)) continue;
+                const Scale scale;
+                if (scale.usable() && wear < scale.of[gem.capacity]) setSoul(list, 0);
+            }
+        }
+    }
+    return at<int (*)(Item*)>(0x6639ef0)(item);
+}
+
 void write(const Scale& scale, void* list, Load load) {
     const int size = load.charge ? scale.sizeFor(load.charge) : 0;
-    if (size) setSoul(list, size);
+    if (size || load.wear) setSoul(list, size);
     else removeSoul(list);
     if (load.wear || load.charge != scale.of[size]) setTime(list, static_cast<float>(load.wear * step + load.charge));
     else if (timeOf(list) > 0) removeTime(list);
@@ -436,15 +482,18 @@ void afterEnchanting(Byte* menu) { spend(*reinterpret_cast<Item**>(menu + 0x58),
 
 // The body of the replaced function becomes the board for the jumps.
 constexpr U board = 0x66401d0, boardEnd = 0x6640272, boardPrint = 0xcb8c3fd4;
-constexpr U jumpSize = 14;
+constexpr U jumpSize = 12;
 constexpr U slot(U number) { return board + number * jumpSize; }
 constexpr U toCharge = slot(0), toZero = slot(1), toCapture = slot(2), toFull = slot(3), toWordOfItem = slot(4), toWord = slot(5),
-    toWeapon = slot(6), toRecharge = slot(7), toAltar = slot(8), toLimit = slot(9), toStrength = slot(10), same = slot(11);
+    toWeapon = slot(6), toRecharge = slot(7), toAltar = slot(8), toLimit = slot(9), toStrength = slot(10),
+    toName = slot(11), toCount = slot(12), same = slot(13);
 constexpr Byte echo[]{0x89, 0xc8, 0xc3};  // mov eax, ecx; ret
 static_assert(toCharge == board && same + sizeof echo <= boardEnd);
 struct Call { U place, before, after; };
 constexpr U sizeOfItem = 0x6640140, setting = 0x69303d0, word = 0x6930350, strength = 0x68a9c40;
 constexpr Call calls[]{
+    {0x676f54c, 0x663d360, toName},
+    {0x663cd8c, 0x6639ef0, toCount}, {0x663cebb, 0x6639ef0, toCount},
     {0x69ab633, 0x66486c0, toCapture},
     {0x675d9ee, sizeOfItem, toZero}, {0x675d9f5, setting, same},  // a gem's row at the altar
     {0x67702b0, sizeOfItem, toZero}, {0x67702b7, setting, same},  // a gem's row in the inventory
@@ -484,10 +533,11 @@ U fingerprint(const Byte* first, const Byte* last) {
 }
 
 template <class F> void jump(Byte* place, F target) {
-    const Byte code[jumpSize - sizeof(std::uint64_t)]{0xff, 0x25};
+    // Keep all entries inside the original guarded body. RAX is volatile in the x64 ABI.
+    const Byte code[jumpSize]{0x48, 0xb8, 0,0,0,0,0,0,0,0, 0xff, 0xe0};
     const auto address = reinterpret_cast<std::uint64_t>(target);
     std::memcpy(place, code, sizeof code);
-    std::memcpy(place + sizeof code, &address, sizeof address);
+    std::memcpy(place + 2, &address, sizeof address);
 }
 
 bool put(Byte* place, const Byte* bytes, std::size_t size) {
@@ -524,6 +574,8 @@ U install(Byte* image) {
     jump(body + (toAltar - board), afterEnchanting);
     jump(body + (toLimit - board), limitOf);
     jump(body + (toStrength - board), strengthOf);
+    jump(body + (toName - board), inventoryName);
+    jump(body + (toCount - board), countGemRows);
     std::memcpy(body + (same - board), echo, sizeof echo);
     // The board first: a call must never point at the old code.
     if (!put(image + board, body, sizeof body)) return board;

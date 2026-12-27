@@ -18,14 +18,11 @@
 #include "msprsdk_rules.h"
 #include "build_info.h"
 
-MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
-    sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
-    {1,0,0,KOMP_BUILD}, "krinik.oblivion.difficultysettings", "KrinikOblivionDifficultySettings", "Krinik",
-    0,0,0,0,
+#include "krinik_manifest.hpp"
+KRINIK_MANIFEST("krinik.oblivion.difficultysettings", "KrinikOblivionDifficultySettings", 1, 0, 0, Gameplay,
     "One smooth difficulty slider changes the damage you deal and the damage you take.",
     "", "",
-    "Одна плавная шкала сложности меняет урон, который наносит герой, и урон, который он получает."
-};
+    "Одна плавная шкала сложности меняет урон, который наносит герой, и урон, который он получает.");
 
 namespace {
 constexpr uint32_t exeStamp = 0xf19077a4, exeSize = 0x9e1e000;

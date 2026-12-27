@@ -14,7 +14,8 @@
 #include "msprsdk_save.h"
 #include "rules.hpp"
 
-MSPR_MOD_MANIFEST_FULL_RU("krinik.oblivion.fourrings", "KrinikOblivionFourRings", "Krinik", 1, 0, 0, MSPR_API_VERSION, 0, 0, 0,
+#include "krinik_manifest.hpp"
+KRINIK_MANIFEST("krinik.oblivion.fourrings", "KrinikOblivionFourRings", 1, 0, 0, Gameplay,
     "Wear four rings, two on each hand. Every ring is seen on a finger of its own.", "", "esp:UnlimitedRingsRedux.esp",
     "Носите четыре кольца, по два на каждой руке. Каждое кольцо видно на своём пальце.");
 
@@ -457,15 +458,24 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
         spec.flags = MSPR_HOOK_RELOCATE | MSPR_HOOK_CHAIN;
         if (status = api->hookCreate(&spec, &hooks[i]); status != MSPR_OK) api->logf(self, "%s: %s", spec.name, api->statusName(status));
     }
-    static MsprSubscription* saves;
+    MsprSubscription* saves{};
     if (status == MSPR_OK) status = api->subscribe(MSPR_EVENT_SAVE, saved, nullptr, &saves);
     if (status == MSPR_OK) status = api->hookInstall(hooks, static_cast<uint32_t>(std::size(hooks)));   // all or nothing
     if (status != MSPR_OK) {
-        for (auto* hook : hooks) if (hook) api->hookRelease(hook);
-        api->logf(self, "the game keeps its two rings, %s", api->statusName(status));
+        if (saves) {
+            const auto rc = api->unsubscribe(saves);
+            if (rc != MSPR_OK) api->logf(self, "FourRings unsubscribe SAVE status=%d", int(rc));
+        }
+        for (auto* hook : hooks) if (hook) {
+            const auto rc = api->hookRelease(hook);
+            if (rc != MSPR_OK) api->logf(self, "FourRings hookRelease status=%d", int(rc));
+        }
+        api->logf(self, "the game keeps its two rings, %s status=%d", api->statusName(status), int(status));
         return 1;
     }
-    api->ue->runOnGameThread(start, nullptr);
+    // The inventory preview is optional. Its failure must not undo the installed ring hooks.
+    const auto queued = api->ue->runOnGameThread(start, nullptr);
+    if (queued != MSPR_OK) api->logf(self, "FourRings inventory figure runOnGameThread status=%d", int(queued));
     api->logf(self, "KrinikOblivionFourRings 1.0.0 build %u %s API=%u", unsigned(KOMP_BUILD), KOMP_TIME, api->version);
     return 0;
 }
