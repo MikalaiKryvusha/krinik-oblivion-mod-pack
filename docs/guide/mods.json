@@ -670,6 +670,26 @@
     "author": "electionis"
   },
   {
+    "id": "3876",
+    "name": "Pell’s Gate – Quaint addon · Krinik Modified",
+    "category": "World visuals",
+    "ru": "В Пеллс-Гейте появились ферма, огород и пристань с лодками.",
+    "en": "Pell’s Gate has a farm, a garden and a landing stage with boats.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/3876",
+    "ruOnly": false,
+    "author": "monkeyangie"
+  },
+  {
+    "id": "4043",
+    "name": "Miaura’s Elven Gardens Enchanted · Krinik Modified",
+    "category": "World visuals",
+    "ru": "Эльфийские сады в столице зазеленели: цветы, плющ, старые статуи и светлячки.",
+    "en": "The Elven Gardens of the capital are green again: flowers, ivy, old statues and fireflies.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4043",
+    "ruOnly": false,
+    "author": "mistressmiaura"
+  },
+  {
     "id": "3371",
     "name": "Arena - Infinitum",
     "category": "Adventures",
@@ -818,6 +838,106 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2471",
     "ruOnly": false,
     "author": "ContextMaker"
+  },
+  {
+    "id": "2207",
+    "name": "ORWO – Oblivion Remastered Wilderness Overhaul · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В лесах, на болотах и в горах Сиродила водятся новые звери, в каждой местности свои.",
+    "en": "New beasts live in the forests, swamps and mountains of Cyrodiil, each region has its own.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2207",
+    "ruOnly": false,
+    "author": "Maddensterror02"
+  },
+  {
+    "id": "4028",
+    "name": "ORWO – Ghosts and Spirits · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В руинах и склепах встречаются новые призраки и духи.",
+    "en": "New ghosts and spirits haunt the ruins and crypts.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4028",
+    "ruOnly": false,
+    "author": "Maddensterror02"
+  },
+  {
+    "id": "4173",
+    "name": "Dangerous Waters · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В глубокой воде водятся крупные опасные рыбы, на мелководье крабы.",
+    "en": "Large, dangerous fish live in deep water, crabs in the shallows.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4173",
+    "ruOnly": false,
+    "author": "masoelcaveman"
+  },
+  {
+    "id": "2228",
+    "name": "Dynamic AI Behavior – Animals · Krinik Modified",
+    "category": "Adventures",
+    "ru": "Звери по-разному встречают героя: одни нападают, другие уходят.",
+    "en": "Animals meet you in different ways: some attack, others leave.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2228",
+    "ruOnly": false,
+    "author": "Regret"
+  },
+  {
+    "id": "4040",
+    "name": "Max Possible Oblivion Gates · Krinik Modified",
+    "category": "Adventures",
+    "ru": "Закрытые врата Обливиона могут открыться снова.",
+    "en": "Oblivion gates you have closed can open again.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4040",
+    "ruOnly": false,
+    "author": "Yofigi"
+  },
+  {
+    "id": "2973",
+    "name": "Enhanced Goblin Wars · Krinik Modified",
+    "category": "Adventures",
+    "ru": "Племена гоблинов воюют между собой чаще.",
+    "en": "The goblin tribes go to war with each other more often.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2973",
+    "ruOnly": false,
+    "author": "NaiadGirl"
+  },
+  {
+    "id": "4405",
+    "name": "Lived In – Empire Heart · Krinik Modified",
+    "category": "Adventures",
+    "ru": "У пристани, у моста и у Университета рядом с Имперским городом появились жители, таверна и дома.",
+    "en": "People, a tavern and houses have appeared by the docks, the bridge and the University of the Imperial City.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4405",
+    "ruOnly": false,
+    "author": "Drommerenn"
+  },
+  {
+    "id": "4497",
+    "name": "Outer Suburbs ALL-IN-ONE · Krinik Modified",
+    "category": "Adventures",
+    "ru": "За стенами Анвила, Коррола и Лейавина и у Брина-Кросс выросли новые места с жителями. Два дома можно купить.",
+    "en": "New places with people have grown outside the walls of Anvil, Chorrol and Leyawiin and at Brina Cross. Two houses are for sale.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/4497",
+    "ruOnly": false,
+    "author": "Skullzy"
+  },
+  {
+    "id": "1797",
+    "name": "Wither’s Lodge · Krinik Modified",
+    "category": "Adventures",
+    "ru": "В снегах над Эпплвотчем стоит обставленный дом, герой может в нём поселиться. Смотритель торгует, сокровища автора мы убрали.",
+    "en": "A furnished house stands in the snow above Applewatch, and you can live there. Its keeper trades. The pack leaves out the treasures of the original mod.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/1797",
+    "ruOnly": false,
+    "author": "WitherAwayyy"
+  },
+  {
+    "id": "2892",
+    "name": "Unmarked Locations Pack – Imperial City Isle · Krinik Modified",
+    "category": "Adventures",
+    "ru": "На острове столицы спрятаны места, которых нет на карте.",
+    "en": "Places that are not on the map are hidden on the island of the capital.",
+    "url": "https://www.nexusmods.com/oblivionremastered/mods/2892",
+    "ruOnly": false,
+    "author": "Gerald"
   },
   {
     "id": "krinikoblivionslowmotion",
