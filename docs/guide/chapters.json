@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "cover": {
     "title": "Krinik Oblivion Mod Pack",
     "image": "art/storefront/komp-cover.webp",
@@ -189,6 +189,10 @@
           {
             "title": "Имена героя и класса",
             "body": "С русским текстом герою и собственному классу можно дать русское имя. С английским текстом игра не принимает кириллицу при вводе, но сохранения героя с русским именем загружаются на обоих языках."
+          },
+          {
+            "title": "Задания в обеих редакциях",
+            "body": "Вернуться в Гильдию магов можно после первого и второго изгнания. В обоих заданиях при сдаче ингредиентов гильдия забирает нужное количество вампирской пыли.\nИлав заканчивает заклинание, прежде чем начать разговор."
           }
         ]
       },
@@ -229,7 +233,11 @@
           },
           {
             "title": "Как копить души в камне",
-            "body": "Наложите на противника «Захват душ» и победите его. Душа дольётся в неполный камень, а остаток перейдёт в следующий. Например, душа крысы даёт заряд 150. Если затем поймать душу на 800, в великом камне станет 950 из 1600.\nГерой берёт из камня ровно столько заряда, сколько нужно оружию, а алтарь зачарования забирает весь заряд. Камень от этого изнашивается и потом вмещает меньше: если из камня 450/1600 взять 329, в нём останется 121/1271. Пустой камень можно вновь заполнить, а когда он не вмещает уже ничего, он исчезает. Звезда Азуры не изнашивается."
+            "body": "Наложите на противника «Захват душ» и победите его. Душа дольётся в неполный камень, а остаток перейдёт в следующий. Например, душа крысы даёт заряд 150. Если затем поймать душу на 800, в великом камне станет 950 из 1600.\nГерой берёт из камня ровно столько заряда, сколько нужно оружию, а алтарь зачарования забирает весь заряд. Камень от этого изнашивается и потом вмещает меньше: если из камня 450/1600 взять 329, в нём останется 121/1271. Пустой камень можно вновь заполнить, а когда он не вмещает уже ничего, он исчезает. Звезда Азуры не изнашивается.\nВ инвентаре у каждого камня душ указан заряд. Например, если в пустой великий камень поймать души трёх крыс, рядом с названием появится 450/1600. Пустые камни лежат отдельной стопкой."
+          },
+          {
+            "title": "Как удалить заклинание",
+            "body": "В меню «Магия» выберите ненужное заклинание. Нажмите «Удалить» или клавишу Delete. Сверьте название в вопросе. Подтвердите удаление или откажитесь, чтобы оставить заклинание."
           },
           {
             "title": "Алтарь зачарования и алтарь заклинаний",
@@ -269,7 +277,7 @@
           },
           {
             "title": "Панель быстрого доступа",
-            "body": "Восемь ячеек быстрого доступа видны внизу экрана, даже когда оружие убрано. Если панель должна прятаться вместе с оружием, измените это в настройках Quickbar."
+            "body": "Восемь ячеек быстрого доступа видны внизу экрана, даже когда оружие убрано. Если панель должна прятаться вместе с оружием, измените это в настройках Quickbar.\nБыстрая клавиша оружия позволяет достать его и убрать. Если герой держит меч или лук, нажмите быструю клавишу этого оружия. Герой уберёт его, как при нажатии F. Нажмите ещё раз, чтобы достать оружие."
           },
           {
             "title": "Счётчик FPS",
@@ -289,7 +297,7 @@
           },
           {
             "title": "Как включить трассировку лучей в воде",
-            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите строку «Трассировка лучей в воде» и нажмите «Применить изменения». Вода отразит весь мир вокруг героя, даже когда он поднял лук. Настройке нужна видеокарта с трассировкой лучей. Частота кадров при этом заметно падает, поэтому сначала настройка выключена."
+            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите строку «Трассировка лучей в воде» и нажмите «Применить изменения». Вода отразит весь мир вокруг героя, даже когда он поднял лук. Настройке нужна видеокарта с трассировкой лучей. Частота кадров при этом заметно падает, поэтому сначала настройка выключена. Игра запоминает ваш выбор при следующем запуске."
           },
           {
             "title": "Как доехать до другого города",
@@ -309,11 +317,201 @@
           },
           {
             "title": "Где искать вход в подвал",
-            "body": "Подвалы есть в шести домах героя. В Бруме, Бравиле, Корроле, Лейавине и Чейдинхоле ищите люк внутри дома. В Портовом районе Имперского города спуститесь по лестнице со стороны набережной, для входа нужен ключ от хижины. Спутники могут остаться снаружи."
+            "body": "Подвалы есть в шести домах героя. В Бруме, Бравиле, Корроле, Лейавине и Чейдинхоле ищите люк внутри дома. В Портовом районе Имперского города спуститесь по лестнице со стороны набережной, для входа нужен ключ от хижины. Спутники могут остаться снаружи.\nВ подвалах домов в Бруме и Чейдинхоле можно оставить вещи в письменных столах. После долгой отлучки вещи останутся на месте."
           },
           {
             "title": "Как получить ключ от Шпиля Фросткрег",
             "body": "Пройдите цепочку заданий Гильдии магов до конца, и вместе с мантией архимага герой получит ключ от Шпиля Фросткрег."
+          },
+          {
+            "title": "Дыхание и капли воды",
+            "body": "На морозе видно дыхание героя, прохожих и лошадей. После дождя или купания с героя ещё некоторое время стекают капли воды."
+          },
+          {
+            "title": "Когда возвращаются камни Варла и Велкинд",
+            "body": "Если вы собрали камни Варла и Велкинд в айлейдских руинах, проведите три игровых дня подряд за их пределами. Камни появятся вновь вместе с врагами и добычей."
+          },
+          {
+            "title": "Поручение слуге и кормление вампира",
+            "body": "Когда вы отправите слугу с поручением, можете сразу покинуть логово. Слуга вернётся в срок.\nСрок до следующей стадии вампиризма игра отсчитывает от последнего кормления."
+          },
+          {
+            "title": "Предметы и персонажи",
+            "body": "Сложенный лист и записку с раскопок можно заметить на земле. У зелья восстановления удачи появился свой флакон. У даэдрического топора видны лезвие и рукоять.\nУ двенадцати стражников убрали лишние рубашки и штаны. Для одиннадцати персонажей игра верно определяет, нужны ли они для заданий."
+          },
+          {
+            "title": "Тени оружия и время над компасом",
+            "body": "Когда при виде от первого лица исчезает тень героя, вместе с ней исчезают тени лука и колчана. Это работает и после поездки с кучером.\nВремя видно над компасом. Отдельную панель с часами убрали."
+          },
+          {
+            "title": "Где посмотреть версию мода",
+            "body": "Откройте меню «Моды». У модов Криника для боя, скрытности, замедления времени, сложности, интерфейса, четырёх колец и удаления заклинаний указаны раздел и версия."
+          }
+        ]
+      },
+      {
+        "title": "По городам и дорогам Сиродила",
+        "intro": "В полной сборке за стенами городов появились дома, лавки и таверны. Если присматриваете себе жильё, у Брина-Кросс продаётся поместье с подземным ходом, а в порту Лейавина можно купить маяк.",
+        "sections": [
+          {
+            "title": "Где искать пропавшего алхимика",
+            "body": "В Портовом районе Имперского города к западу от пристани стоит таверна «Разбитая бочка». Расспросите Агни Крепкую Руку о Ремане Капрении. Так начнётся задание «Пропавший алхимик». Он лечил больных и раненых в Портовом районе.\nПоиски начните у кладбища. Реман жил в заброшенной часовне Аркея. Когда алхимик не варил зелья, он любил посидеть у воды.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/waterfront_ru.webp",
+                "caption": "Агни в таверне «Разбитая бочка» и начало задания «Пропавший алхимик»"
+              }
+            ]
+          },
+          {
+            "title": "От пристани до Университета",
+            "body": "На набережной стоят дома Марозов и Смотрящей-за-Овцами. У причала ищите корабль «Рыба-убийца» со средней и нижней палубами. Загляните также к городскому мосту и в Университет волшебства.\nВ часовне сохранился алтарь Аркея. Из Университета мы убрали дополнительный алтарь создания заклинаний и россыпь велкиндских камней."
+          },
+          {
+            "title": "Дворик в Эльфийских садах",
+            "body": "К западу от Торгового района Имперского города лежат Эльфийские сады. Среди плюща и виноградных лоз стоят айлейдские статуи. У статуи Дибеллы горят свечи, а над цветами вьются светлячки.\nВо дворе у входа в канализацию найдёте спальник и мешок. В кустах поблизости спрятан сундук. Там, где по ночам бывает Фатис Улес, ищите бочку со свечами. Уличные бочки остались у прежних владельцев.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/elven_gardens.webp",
+                "caption": "Цветы и светлячки у статуи Дибеллы в Эльфийских садах"
+              }
+            ]
+          },
+          {
+            "title": "Тайники на острове Имперского города",
+            "body": "Этих мест нет на карте. На западном берегу острова ищите лодку с парой вёсел. К югу от моста из Вейе в столицу, среди полуразрушенных айлейдских колонн, стоит небольшая статуя. У её подножия спрятана шкатулка.\nНа востоке острова у двух палаток есть костёр, котелок и мишень для стрельбы. На севере у сломанной изгороди сохранился виноградный пресс. Возле построек сохранилась и кормушка.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/isle.webp",
+                "caption": "Статуя и шкатулка среди айлейдских колонн к югу от моста"
+              }
+            ]
+          },
+          {
+            "title": "Ферма в Пеллс-Гейте",
+            "body": "Пеллс-Гейт находится к югу от Имперского города. От Старого моста идите на юго-восток к таверне «Спящая кобыла», где можно встретить Кандис Коржин. На ферме рядом с таверной растут кукуруза и мандрагора. У пристани стоят две лодки. К западу от колодца среди льна виднеется маленькое кладбище.\nЖители Пеллс-Гейта остались прежними. Двух собак, связанных с другими заданиями, мы оставили там, где их можно встретить в оригинальной игре.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/pells_gate.webp",
+                "caption": "Ферма и пристань с лодками в Пеллс-Гейте"
+              }
+            ]
+          },
+          {
+            "title": "Домик Уизера в горах",
+            "body": "В домике Уизера можно поселиться. Эпплвотч находится к западу от Брумы. Оттуда поднимайтесь на северо-запад по заснеженному склону. Ищите лестницу со статуей Мары. На карте домик называется «Дом на отшибе».\nВ дом ведут парадная дверь и колодец. В домике живут смотритель, три горных льва и две собаки. У смотрителя есть 400 золотых на торговлю. Мы убрали из дома коллекцию оружия и доспехов, драгоценности и четыре алтаря. Стойки, витрины и полки оставили для ваших трофеев.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/lodge.webp",
+                "caption": "Лестница и статуя Мары у входа в домик Уизера"
+              },
+              {
+                "file": "docs/releases/media/0.6.0/lodge_inside.webp",
+                "caption": "Смотритель домика у витрин для трофеев"
+              }
+            ]
+          },
+          {
+            "title": "Набережная Анвила",
+            "body": "От портовых ворот Анвила идите на запад вдоль берега. Рядом с постоялым двором Дарий Нелхим открыл лавку «Божественные кинжалы Нелхима». Товар для неё игра подбирает так же, как для кузнецов Сиродила. У Дария есть 800 золотых на торговлю.\nК югу от лавки, у корабля, стоит сторожевая башня. За потайной дверью в башне скрывается логово некроманта. Алтари зачарования и создания заклинаний мы отсюда убрали.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/suburbs.webp",
+                "caption": "Вход в лавку кинжалов у порта Анвила"
+              }
+            ]
+          },
+          {
+            "title": "Поместье «Хиллридж» у Брина-Кросс",
+            "body": "От таверны Брина-Кросс идите на юг. У входа в поместье ищите табличку «Продаётся». За дом просят 40 000 золотых. В поместье работает бармен Герберт. Из подвала идёт подземный ход к Имперской крепости.\nКазну в подземелье охраняют четыре легионера. На месте каждой из тринадцати стопок золота мы оставили по одной монете.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/homes_ru.webp",
+                "caption": "Цены поместья «Хиллридж» и маяка в Лейавине на табличках у входа"
+              }
+            ]
+          },
+          {
+            "title": "Роща Коррола и Забытая часовня",
+            "body": "За северными воротами Коррола стоят жилые дома и сторожевая башня. В роще живут библиотекарь и Аван Селентус. Если хотите найти Забытую часовню, осмотрите вход в пещеру к западу от домов.\nВ часовне скрывается вампирское логово. Мы убрали из него камень, который при одном прикосновении обращал героя в вампира."
+          },
+          {
+            "title": "Маяк Лейавина",
+            "body": "От замка Лейавина спускайтесь на юг к кораблям. В порту служат начальник порта и портовая стража. Сам маяк стоит к юго-западу от причалов. На табличке «Продаётся» у входа указана цена в 25 000 золотых.\nВ маяке есть подвал и тайное убежище убийцы. В трёх хранилищах маяка и шестнадцати хранилищах «Хиллриджа» мы отключили пополнение запасов. Товары Герберта в поместье хранятся отдельно."
+          },
+          {
+            "title": "Перед сменой редакции сборки",
+            "body": "Новые дома и их сундуки входят только в полную сборку. Перед переходом на «Исправленную ваниль» или удалением сборки заберите свои вещи и выйдите из дома в место, которое есть в оригинальной игре. Сделайте отдельное сохранение. Закройте игру и скопируйте папку SaveGames в другое место."
+          },
+          {
+            "title": "Кого можно встретить на охоте",
+            "body": "В лесах, на равнинах и в горах Сиродила водятся разные звери. На охоте можно встретить матёрого оленя, матёрого кабана или снежного волка. С охоты можно принести шкуры и мясо.\nВ лесу в одной группе бывает до четырёх зверей. На заснеженных горных дорогах звери появляются по одному. Поблизости может оказаться ещё одна группа.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/wildlife.webp",
+                "caption": "Зверь на открытом склоне среди травы"
+              }
+            ]
+          },
+          {
+            "title": "Как звери реагируют на героя",
+            "body": "При виде бегущего героя волк ведёт себя агрессивнее. Когда герой крадётся, волк держится осторожнее. При тяжёлом ранении хищник теряет уверенность. Мирную собаку можно спугнуть, если подбежать к ней вплотную.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/animals.webp",
+                "caption": "Волк замечает бегущего героя"
+              }
+            ]
+          },
+          {
+            "title": "На мелководье и на глубине",
+            "body": "На мелководье можно встретить старого грязевого краба. На глубине встречаются молодые и гигантские рыбы-убийцы. Если выбор стоит между этими двумя рыбами, шанс встретить молодую вдвое выше.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/waters.webp",
+                "caption": "Рыба-убийца на глубине"
+              }
+            ]
+          },
+          {
+            "title": "Кто бродит в склепах",
+            "body": "В склепах и руинах, где встречается нежить, теперь есть призрачные гончие, фантомы и восставшие. Среди восставших встречаются часовые и чародеи.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/ghosts.webp",
+                "caption": "Восставший чародей в арке форта Эш"
+              }
+            ]
+          },
+          {
+            "title": "За что воюют гоблины",
+            "body": "Гоблины крадут у соседних племён тотемы. Если тотем оказывается в логове соперников, вождь с отрядом отправляется за ним. Такой отряд можно встретить по дороге между пещерами. Каждый игровой день у племён появляется шанс начать новую войну.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/goblins.webp",
+                "caption": "Вождь ведёт отряд гоблинов за тотемом"
+              }
+            ]
+          },
+          {
+            "title": "Даэдра вдали от врат",
+            "body": "В лесах и полях Сиродила можно встретить даэдра даже вдали от врат Обливиона. В начале игры они попадаются редко. В разгар Кризиса Обливиона такие встречи учащаются.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/daedra.webp",
+                "caption": "Даэдра в открытом поле вдали от врат"
+              }
+            ]
+          },
+          {
+            "title": "Когда врата Обливиона могут открыться вновь",
+            "body": "На месте закрытых случайных врат могут открыться новые. Для этого должно пройти не меньше семи игровых суток. У каждого места свой срок. К сюжетным вратам это правило не относится.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/gate.webp",
+                "caption": "Одно место после закрытия врат и после нового открытия"
+              }
+            ]
           }
         ]
       },
@@ -350,11 +548,15 @@
               ],
               [
                 "Спрятать интерфейс для снимка экрана и вернуть его",
-                "Нажмите Delete"
+                "Во время игры вне меню «Магия» нажмите Delete"
               ],
               [
                 "Удалить заклинание",
-                "В меню магии зажмите левый Shift и щёлкните по заклинанию левой кнопкой мыши. На вопрос «Удалить это заклинание?» ответьте согласием"
+                "В меню «Магия» выберите заклинание, нажмите «Удалить» или Delete и проверьте название перед подтверждением"
+              ],
+              [
+                "Достать или убрать оружие",
+                "Нажмите быструю клавишу этого оружия"
               ]
             ],
             "keyboard": true,
@@ -382,7 +584,7 @@
         "sections": [
           {
             "title": "Сохранения",
-            "body": "Ваши сохранения лаунчер не трогает: после удаления сборки они остаются на месте."
+            "body": "Перед удалением сборки заберите вещи из новых домов и выйдите в место, которое есть в основной игре. Сделайте отдельное сохранение и скопируйте папку SaveGames в другое место. Лаунчер оставляет сохранения персонажей на диске."
           },
           {
             "title": "Папка .komp",
@@ -482,7 +684,7 @@
               "Автор сборки, Николай Кривуша (Кот Криник), претендует только на сборку и на лаунчер. Автору сборки принадлежат подбор модов, порядок их загрузки и настройки, моды Криника, лаунчер KrinikOblivionLauncher, оформление и тексты сборки. На материалы, права на которые ему не принадлежат, автор сборки не претендует.",
               "Сборка распространяется бесплатно. Сборка не содержит самой игры и работает только поверх установленной копии Oblivion Remastered.",
               "Сборка предоставляется «как есть» (as is), без каких-либо гарантий, явных или подразумеваемых, в том числе без гарантии пригодности для определённой цели. Автор сборки не несёт ответственности за любой ущерб, потерю сохранений или данных и иные последствия установки и использования сборки.",
-              "Правообладатель, который считает, что сборка затрагивает его права, может написать автору сборки по адресам из раздела [«Автор сборки и ссылки»](#ru-ch-9)."
+              "Правообладатель, который считает, что сборка затрагивает его права, может написать автору сборки по адресам из раздела [«Автор сборки и ссылки»](#ru-ch-10)."
             ],
             "after": "Спасибо и приятной игры!"
           }
@@ -702,6 +904,10 @@
           {
             "title": "Character and class names",
             "body": "With Russian text selected, you can give your character and custom class a Russian name. With English text, the game does not accept Cyrillic letters, but saves of a character with a Russian name still load."
+          },
+          {
+            "title": "Quests in both editions",
+            "body": "You can rejoin the Mages Guild after both your first and second expulsion. The guild takes the correct amount of Vampire Dust each time you turn in the ingredients.\nIlav finishes casting before the conversation begins."
           }
         ]
       },
@@ -742,7 +948,11 @@
           },
           {
             "title": "Saving souls in a gem",
-            "body": "Cast Soul Trap on an enemy and defeat it. The soul tops up a partly filled gem, and what is left goes into the next one. For example, the soul of a rat gives 150 charge. Catch a soul worth 800 after it, and your grand soul gem holds 950 of 1600.\nA weapon takes only the charge it needs, and the altar of enchanting takes all of it. The gem wears down with this and holds less from then on: take 329 out of a gem at 450/1600, and 121/1271 is left. You can fill an empty gem again, and a gem that can hold nothing more is gone. Azura’s Star never wears down."
+            "body": "Cast Soul Trap on an enemy and defeat it. The soul tops up a partly filled gem, and what is left goes into the next one. For example, the soul of a rat gives 150 charge. Catch a soul worth 800 after it, and your grand soul gem holds 950 of 1600.\nA weapon takes only the charge it needs, and the altar of enchanting takes all of it. The gem wears down with this and holds less from then on: take 329 out of a gem at 450/1600, and 121/1271 is left. You can fill an empty gem again, and a gem that can hold nothing more is gone. Azura’s Star never wears down.\nYour inventory shows the charge beside each soul gem’s name. Trap three rat souls in an empty Grand Soul Gem and its row reads 450/1600. Empty gems stack separately."
+          },
+          {
+            "title": "Delete a spell",
+            "body": "In the Magic menu, select the spell you want to remove. Click Delete or press the Delete key. Check the name in the question before you confirm. Decline to keep the spell."
           },
           {
             "title": "The two altars",
@@ -782,7 +992,7 @@
           },
           {
             "title": "Quickbar",
-            "body": "Your eight quick slots stay at the bottom of the screen even when your weapon is sheathed. If you want the bar to hide along with the weapon, change that in the Quickbar settings."
+            "body": "Your eight quick slots stay at the bottom of the screen even when your weapon is sheathed. If you want the bar to hide along with the weapon, change that in the Quickbar settings.\nPress a weapon’s hotkey to draw it. If you already have that sword or bow in hand, the hotkey puts it away, just like F. Press it again to draw."
           },
           {
             "title": "FPS counter",
@@ -802,7 +1012,7 @@
           },
           {
             "title": "Turn on ray-traced water",
-            "body": "Open Settings, select Graphics, turn on Ray-traced water and click “Apply Changes”. The water then mirrors the whole world around you, even with your bow raised. This setting needs a graphics card with ray tracing. It noticeably lowers the frame rate, so it is off at first."
+            "body": "Open Settings, select Graphics, turn on Ray-traced water and click “Apply Changes”. The water then mirrors the whole world around you, even with your bow raised. This setting needs a graphics card with ray tracing. It noticeably lowers the frame rate, so it is off at first. The game remembers your choice the next time you launch it."
           },
           {
             "title": "Travel to another town",
@@ -822,11 +1032,201 @@
           },
           {
             "title": "Find a basement",
-            "body": "Six of your homes have basements. In Bruma, Bravil, Chorrol, Leyawiin and Cheydinhal, look for a hatch inside the house. In the Imperial City Waterfront, use the ladder by the water, you need the shack key to enter. Followers may stay outside."
+            "body": "Six of your homes have basements. In Bruma, Bravil, Chorrol, Leyawiin and Cheydinhal, look for a hatch inside the house. In the Imperial City Waterfront, use the ladder by the water, you need the shack key to enter. Followers may stay outside.\nThe desks in the basements of your homes in Bruma and Cheydinhal keep your belongings while you’re away."
           },
           {
             "title": "Get the key to Frostcrag Spire",
             "body": "Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes."
+          },
+          {
+            "title": "Breath and water droplets",
+            "body": "In cold weather you can see your breath and that of passersby and horses. Water drips from your character for a while after rain or a swim."
+          },
+          {
+            "title": "When Varla and Welkynd Stones return",
+            "body": "After collecting Varla and Welkynd Stones, stay out of those Ayleid ruins for three consecutive in-game days. The stones return along with the enemies and loot."
+          },
+          {
+            "title": "Servant errands and vampire feeding",
+            "body": "You can leave the lair as soon as you send your servant on an errand. The servant returns on time.\nThe timer for the next stage of vampirism starts when you last fed."
+          },
+          {
+            "title": "Items and characters",
+            "body": "You can spot the folded sheet and the note from the dig on the ground. The Restore Luck potion has its own bottle. You can see the blade and haft of the Daedric axe.\nTwelve guards no longer carry extra shirts and trousers. The game now correctly identifies whether eleven characters are needed for quests."
+          },
+          {
+            "title": "Weapon shadows and the clock",
+            "body": "In first person, the shadows of your bow and quiver disappear with your character’s shadow, including after a coach ride.\nYou can read the time above the compass. The separate clock panel has been removed."
+          },
+          {
+            "title": "Find a mod’s version",
+            "body": "Open the Mods menu to see the category and version of Krinik’s mods for combat, stealth, slow motion, difficulty, the HUD, four rings and spell deletion."
+          }
+        ]
+      },
+      {
+        "title": "Towns and trails of Cyrodiil",
+        "intro": "The Full edition adds homes, shops and taverns beyond the city walls. If you’re looking for a place of your own, consider the manor with an underground passage near Brina Cross or the lighthouse in Leyawiin. Both are for sale.",
+        "sections": [
+          {
+            "title": "Where to look for the missing alchemist",
+            "body": "On the Imperial City Waterfront, head west from the docks to The Broken Barrel. Ask Agni Strong-Arm about Reman Caprenius to start The Missing Alchemist. Reman cared for the sick and wounded on the Waterfront.\nStart your search by the graveyard. Reman lived here in the abandoned Chapel of Arkay. When he wasn’t brewing potions, he liked to sit by the water.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/waterfront_en.webp",
+                "caption": "Agni at The Broken Barrel and the start of The Missing Alchemist"
+              }
+            ]
+          },
+          {
+            "title": "From the docks to the Arcane University",
+            "body": "The Marose family and Wool-Watcher have homes on the Waterfront. Look for The Slaughterfish at the docks. The ship has a middle deck and a lower deck. The city bridge and the Arcane University are also worth a visit.\nThe chapel still has its altar to Arkay. We removed the extra Altar of Spellmaking and the cache of Welkynd Stones from the University."
+          },
+          {
+            "title": "A courtyard in the Elven Gardens",
+            "body": "The Elven Gardens lie west of the Imperial City Market District. Ayleid statues stand among ivy and grapevines. Candles burn at the foot of Dibella’s statue, and fireflies drift over the flowers.\nLook for a bedroll and a sack in the courtyard by the sewer entrance. A chest lies hidden in the bushes nearby. Look for a barrel topped with candles where Fathis Ules sometimes sits at night. The original street barrels still belong to their owners.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/elven_gardens.webp",
+                "caption": "Fireflies among the flowers at Dibella’s statue in the Elven Gardens"
+              }
+            ]
+          },
+          {
+            "title": "Hidden places on the Imperial City Isle",
+            "body": "You won’t find these spots on the map. Look for a rowboat and a pair of oars on the western shore. South of the bridge from Weye to the city, a small statue stands among broken Ayleid columns. There’s a jewelry box at its feet.\nOn the east side of the island, two tents stand by a campfire, a cooking pot and an archery target. In the north, look for a wine press by a broken fence. A feeding stall stands near the farm buildings.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/isle.webp",
+                "caption": "A statue and jewelry box among the Ayleid columns south of the bridge"
+              }
+            ]
+          },
+          {
+            "title": "The farm at Pell’s Gate",
+            "body": "Pell’s Gate lies south of the Imperial City. Head southeast from the Old Bridge to The Sleeping Mare, where you can meet Candice Corgine. Corn and mandrake grow on the farm next door. Two boats sit by the dock. West of the well, look for a small cemetery among the flax.\nThe village has its original residents. We left two dogs tied to other quests in their original locations.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/pells_gate.webp",
+                "caption": "The farm and boats at the Pell’s Gate dock"
+              }
+            ]
+          },
+          {
+            "title": "Wither’s Lodge",
+            "body": "You can make Wither’s Lodge your home. Start at Applewatch, west of Bruma, and climb the snowy slope to the northwest. Look for the statue of Mara beside the stairs. The map calls this place Isolated House.\nEnter through the front door or take the passage down the well. The Keeper of the Lodge lives here with three mountain lions and two dogs. He has 400 gold to trade. We removed the collection of arms and armor, the gems and four altars. The racks, display cases and shelves are yours to fill with trophies.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/lodge.webp",
+                "caption": "Steps and a statue of Mara at the entrance to Wither’s Lodge"
+              },
+              {
+                "file": "docs/releases/media/0.6.0/lodge_inside.webp",
+                "caption": "The keeper beside the trophy cases in Wither’s Lodge"
+              }
+            ]
+          },
+          {
+            "title": "Anvil Waterfront",
+            "body": "From Anvil Dock Gate, head west along the shore. Darius Nelhiem runs Nelhiem’s Divine Daggers near Anvil Lodgings. His stock comes from the same selection as the goods at Cyrodiil’s smithies. He has 800 gold to trade.\nSouth of the shop, a watchtower stands by the ship. A secret door in the tower conceals a necromancer’s lair. We removed the Altars of Enchanting and Spellmaking from the tower.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/suburbs.webp",
+                "caption": "The dagger shop near Anvil docks"
+              }
+            ]
+          },
+          {
+            "title": "Hillridge Manor at Brina Cross",
+            "body": "Head south from Brina Cross Inn and look for the For Sale sign at the entrance to Hillridge Manor. The asking price is 40,000 gold. Herbert tends the bar inside. An underground passage connects the cellar to the Imperial Stronghold.\nFour legionaries guard the underground treasury. We left a single coin in each of the thirteen spots that held stacks of gold.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/homes_en.webp",
+                "caption": "The sale signs at Hillridge Manor and Leyawiin lighthouse"
+              }
+            ]
+          },
+          {
+            "title": "Chorrol Grove and the Forgotten Chapel",
+            "body": "Beyond Chorrol’s North Gate you’ll find houses and a guard tower. The librarian and Avan Selentus live in the grove. To find the Forgotten Chapel, look for a cave entrance west of the houses.\nThe chapel hides a vampire lair. We removed the stone that turned you into a vampire with a single touch."
+          },
+          {
+            "title": "Leyawiin Lighthouse",
+            "body": "Head south from Castle Leyawiin toward the ships. The harbour master and port guards work here. The lighthouse stands southwest of the docks. The For Sale sign at the entrance lists a price of 25,000 gold.\nThe lighthouse has a basement and an assassin’s hideout. We turned off restocking for three storage containers in the lighthouse and sixteen in Hillridge Manor. Herbert keeps his stock separate at the manor."
+          },
+          {
+            "title": "Before switching editions",
+            "body": "The new homes and their containers belong to the Full edition. Before switching to Fixed Vanilla or removing the pack, collect your belongings and move to a location in the original game. Make a separate save, close the game and back up your SaveGames folder."
+          },
+          {
+            "title": "Hunting in the wild",
+            "body": "The forests, plains and mountains of Cyrodiil are home to different animals. Look out for trophy bucks, trophy boars and snow wolves. You can bring back pelts, hides and meat.\nA single forest group can have up to four animals. On snowy mountain roads, animals appear singly. You may run into another group nearby.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/wildlife.webp",
+                "caption": "A wild animal on a grassy slope"
+              }
+            ]
+          },
+          {
+            "title": "How animals react to you",
+            "body": "A wolf that spots you running becomes more aggressive. It’s more cautious when you sneak. A badly wounded predator loses confidence. Running right up to a friendly dog can scare it away.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/animals.webp",
+                "caption": "A wolf spots the running player"
+              }
+            ]
+          },
+          {
+            "title": "In the shallows and the depths",
+            "body": "Watch for elder mud crabs in the shallows. In deeper water, you may encounter a slaughterling or a giant slaughterfish. Of the two, the younger fish is twice as likely to appear.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/waters.webp",
+                "caption": "A slaughterfish in deep water"
+              }
+            ]
+          },
+          {
+            "title": "Hauntings in the crypts",
+            "body": "Spirit hounds, phantoms and revenants join the undead in crypts and ruins. The revenants include sentinels and sorcerers.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/ghosts.webp",
+                "caption": "A revenant sorcerer in a Fort Ash archway"
+              }
+            ]
+          },
+          {
+            "title": "What goblins fight over",
+            "body": "Goblin tribes steal each other’s totems. When a totem ends up in a rival tribe’s lair, the war chief leads a party to retrieve it. You may meet them on the road between caves. Each game day brings a chance of a new war.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/goblins.webp",
+                "caption": "A goblin war chief leads a party to retrieve a totem"
+              }
+            ]
+          },
+          {
+            "title": "Daedra beyond the gates",
+            "body": "Daedra roam the woods and fields of Cyrodiil, even far from Oblivion gates. Encounters are rare at first and become more frequent at the height of the Oblivion Crisis.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/daedra.webp",
+                "caption": "Daedra in the open, far from an Oblivion gate"
+              }
+            ]
+          },
+          {
+            "title": "When an Oblivion gate can reopen",
+            "body": "After you close a random gate, another can open at that site once at least seven in-game days have passed. Each site has its own waiting period. Story gates follow their own rules.",
+            "pendingImages": [
+              {
+                "file": "docs/releases/media/0.6.0/gate.webp",
+                "caption": "The same site after a gate closes and after another opens"
+              }
+            ]
           }
         ]
       },
@@ -863,11 +1263,15 @@
               ],
               [
                 "Hide the interface for a screenshot and bring it back",
-                "Press Delete"
+                "Press Delete during gameplay outside the Magic menu"
               ],
               [
                 "Delete a spell",
-                "In the Magic menu, hold Left Shift and left-click the spell. Then confirm the deletion"
+                "In the Magic menu, select a spell and click Delete or press the Delete key. Check the name before confirming"
+              ],
+              [
+                "Draw or sheathe a weapon",
+                "Press that weapon’s hotkey"
               ]
             ],
             "keyboard": true,
@@ -895,7 +1299,7 @@
         "sections": [
           {
             "title": "Your saves",
-            "body": "The launcher does not touch your saves: they stay where they are after the pack is removed."
+            "body": "Before removing the pack, collect your belongings from the new homes and move to a location in the base game. Make a separate save and back up your SaveGames folder. The launcher leaves character saves on disk."
           },
           {
             "title": "The .komp folder",
@@ -995,7 +1399,7 @@
               "The pack author, Mikalai Kryvusha (KOT KRINIK), claims only the pack and the launcher: the choice of mods, their load order and settings, Krinik's mods, the KrinikOblivionLauncher launcher, and the pack's design and texts. He lays no claim to material he holds no rights to.",
               "The pack is free. It does not include the game itself and runs only on top of an installed copy of Oblivion Remastered.",
               "The pack is provided “as is”, without warranty of any kind, express or implied, including any warranty of fitness for a particular purpose. The pack author is not liable for any damage, loss of saves or data, or other consequences of installing and using the pack.",
-              "A rights holder who believes the pack affects their rights can write to the pack author at the addresses in [The author and links](#en-ch-9)."
+              "A rights holder who believes the pack affects their rights can write to the pack author at the addresses in [The author and links](#en-ch-10)."
             ],
             "after": "Thank you, and enjoy the game!"
           }
