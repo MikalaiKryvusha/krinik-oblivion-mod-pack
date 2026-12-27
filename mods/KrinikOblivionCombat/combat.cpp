@@ -1,4 +1,4 @@
-// KrinikOblivionCombat: an arrow in the head deals double damage and stays in it.
+// KrinikOblivionCombat: an arrow in the head deals double damage and stays in it. A quick key puts the worn weapon away.
 // The rule changes one number of the game's own calculation, before the game applies its difficulty.
 // Everything about hiding is in KrinikOblivionStealth, each of the two works without the other.
 #include "krinik_mspr.hpp"
@@ -10,9 +10,9 @@ MSPR_MOD_EXPORT const MsprModManifest MsprSdkModManifest = {
     sizeof(MsprModManifest), MSPR_MOD_MANIFEST_MAGIC, MSPR_API_VERSION, MSPR_API_VERSION,
     {1,0,0,KOMP_BUILD}, "krinik.oblivion.combat", "KrinikOblivionCombat", "Krinik",
     0,0,0,0,
-    "An arrow in the head deals double damage and stays in it.",
+    "An arrow in the head deals double damage and stays in it. Pressing the quick key of your weapon again puts it away and draws it.",
     "", "ue4ss:BowHeadshotDamage",
-    "Стрела в голову наносит двойной урон и остаётся в ней торчать."
+    "Стрела в голову наносит двойной урон и остаётся в ней торчать. Повторное нажатие быстрой клавиши убирает оружие на место и снова достаёт его."
 };
 
 namespace {
@@ -264,10 +264,100 @@ void flash(void*) {
     if (!frames && sdk->subscribe(MSPR_EVENT_GAME_FRAME, frame, nullptr, &frames) != MSPR_OK) paint(WHITE);
 }
 
+// ---------------------------------------------------------------- a quick key on the weapon the hero wears
+
+// The game takes such a weapon off, so it vanishes from the hand. Here it goes to its place and comes back, by the two
+// functions of the player's own key for that (KUMM bug 206). [NOT-TESTED] in the game.
+// The TES thread. For a worn thing the quick key says «off» through 0x6726E60(form, used, on) and right behind it takes the
+// thing off, 0x65CBD90. Nobody else says that a used key takes something off, so the word marks the weapon that stays.
+constexpr uint32_t SAY_KEY = 0x6726E60, TAKE_OFF = 0x65CBD90, FORM_KIND = 0x8, FORM_WEAPON = 0x21;
+using SayKey = void (*)(void* form, bool used, bool on);
+using TakeOff = bool (*)(void* actor, void* form, int count, void* data, bool, bool, bool);
+SayKey sayKey;
+TakeOff takeOff;
+void* staysOn;
+
+// Unreal's game thread. Whether a weapon is in the hand is its business alone, the TES side only hears of it.
+Costs keyCost{"weapon keys"};
+MsprWeak player;
+MsprUObject* controller() {
+    if (auto* alive = sdk->ue->weakGet(&player)) return alive;
+    MsprUClass* cls{};
+    if (sdk->ue->findClass("/Script/Altar.VEnhancedAltarPlayerController", &cls) != MSPR_OK || !cls) return nullptr;
+    MsprUObject* found{};
+    sdk->ue->forEachObject(cls, [](void* user, MsprUObject* object) {
+        if (object == sdk->ue->defaultObjectOf(sdk->ue->classOf(object))) return 0;
+        *static_cast<MsprUObject**>(user) = object;
+        return 1;
+    }, &found);
+    if (found) sdk->ue->weakMake(found, &player);
+    return found;
+}
+// The key has two listeners and exactly one of them acts, as the game has given the control to Unreal or to the TES side.
+void tell(MsprUObject* pc, const char* one, const char* other) {
+    for (const char* name : {one, other})
+        if (!call(pc, name, nullptr, 0)) sdk->logf(owner, "%s was not called", name);
+}
+// A press and a release in the same frame cancel each other, so the key stays down for some frames, as under a finger.
+constexpr int FRAMES_DOWN = 4;
+int framesLeft;
+MsprSubscription* finger;
+void letGo(void*, const MsprEvent*) {
+    if (--framesLeft > 0) return;
+    if (auto* pc = controller()) tell(pc, "ReadyItemInput_Released", "ToggleDrawWeaponReleased");
+    if (finger && sdk->unsubscribe(finger) == MSPR_OK) finger = nullptr;
+}
+void pressReady(void*) {
+    Measure measure{keyCost};
+    if (framesLeft > 0) return;
+    auto* pc = controller();
+    if (!pc) return sdk->logf(owner, "a quick key on the weapon: no controller, it stays where it is");
+    framesLeft = FRAMES_DOWN;
+    if (!finger && sdk->subscribe(MSPR_EVENT_GAME_FRAME, letGo, nullptr, &finger) != MSPR_OK) {
+        framesLeft = 0;   // nobody would let the key go
+        return sdk->logf(owner, "a quick key on the weapon: no frames, it stays where it is");
+    }
+    tell(pc, "ReadyItemInput_Pressed", "ToggleDrawWeaponPressed");
+    sdk->logf(owner, "a quick key on the worn weapon draws it or puts it away");
+}
+
+void onKeyWord(void* form, bool used, bool on) {
+    staysOn = form && used && !on && at<uint8_t>(form, FORM_KIND) == FORM_WEAPON ? form : nullptr;
+    if (!staysOn) sayKey(form, used, on);
+}
+bool onTakeOff(void* actor, void* form, int count, void* data, bool a, bool b, bool c) {
+    const bool stays = staysOn && staysOn == form;
+    staysOn = nullptr;
+    if (stays && sdk->ue->runOnGameThread(pressReady, nullptr) == MSPR_OK) return false;
+    return takeOff(actor, form, count, data, a, b, c);
+}
+void watchWeaponKeys() {
+    static constexpr uint8_t WORD[] = {0x48,0x89,0x5c,0x24,0x10, 0x48,0x89,0x74,0x24,0x18, 0x55, 0x57, 0x41,0x54, 0x41,0x56};
+    static constexpr uint8_t WORD_LENGTHS[] = {5, 5, 1, 1, 2, 2};
+    static constexpr uint8_t OFF[] = {0x48,0x89,0x5c,0x24,0x08, 0x48,0x89,0x6c,0x24,0x10, 0x48,0x89,0x74,0x24,0x18, 0x48,0x89,0x7c,0x24,0x20};
+    static constexpr uint8_t OFF_LENGTHS[] = {5, 5, 5, 5};
+    MsprHookSpec specs[] = {
+        place("the word about a quick key", SAY_KEY, reinterpret_cast<void*>(&onKeyWord), &sayKey, WORD, WORD_LENGTHS),
+        place("taking off", TAKE_OFF, reinterpret_cast<void*>(&onTakeOff), &takeOff, OFF, OFF_LENGTHS)};
+    // KrinikOblivionFourRings listens to the same word. Both or none: with one of the two the key would do half of it.
+    MsprHook* hooks[2]{};
+    MsprStatus status = MSPR_OK;
+    for (int i = 0; i < 2 && status == MSPR_OK; ++i) {
+        specs[i].flags = MSPR_HOOK_CHAIN;
+        status = sdk->hookCreate(&specs[i], &hooks[i]);
+    }
+    if (status == MSPR_OK) status = sdk->hookInstall(hooks, 2);
+    if (status == MSPR_OK) return;
+    for (auto* hook : hooks) if (hook) sdk->hookRelease(hook);
+    sdk->logf(owner, "quick keys take the weapon off as in the game, %s", sdk->statusName(status));
+}
+
+// ---------------------------------------------------------------- both: a new world
+
 void world(void*, const MsprEvent* event) {
     const auto* change = static_cast<const MsprWorldChange*>(event->data);
     if (change && change->phase == MSPR_WORLD_LEFT) waiting.drop(nullptr);   // its arrows go with it
-    if (change && change->phase == MSPR_WORLD_READY) reticle.get();   // found behind the loading screen, not in the middle of a fight
+    if (change && change->phase == MSPR_WORLD_READY) reticle.get(), controller();   // found behind the loading screen, not in the middle of a fight
 }
 
 // ---------------------------------------------------------------- the TES thread: the rule
@@ -296,9 +386,12 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
     if (!MSPR_API_COMPATIBLE(api) || !MSPR_RULES_HAS(api->rules, hook) || !MSPR_SCENE_HAS(api->scene, locations)) return 1;
     sdk = api;
     owner = self;
-    // Two places are taken by their address, so only on the build they were read from.
-    if (api->gameTimeDateStamp != GAME_BUILD) api->logf(self, "headshots: another build of the game, its own numbers stay");
-    else if (watchArrows()) keepArrowsInHeads();
+    // These places are taken by their address, so only on the build they were read from.
+    if (api->gameTimeDateStamp != GAME_BUILD) api->logf(self, "another build of the game, its own numbers and quick keys stay");
+    else {
+        if (watchArrows()) keepArrowsInHeads();
+        watchWeaponKeys();
+    }
     static MsprSubscription* worlds;
     if (api->subscribe(MSPR_EVENT_WORLD, world, nullptr, &worlds) != MSPR_OK) return 1;
     MsprRuleHook* hook{};
