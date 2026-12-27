@@ -236,5 +236,29 @@ local function adopt(context)
 end
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", adopt)
 adopt()
+
+-- Removing a dialogue light rig broadcasts ActivateWeaponShadows even when the
+-- player is still in first person. Use its native inverse on the same actor.
+local function equipmentShadow(context)
+    if not valid(player) or not player:IsLocalPlayerController() or player.POV ~= FIRST then return end
+    local pawn = player:K2_GetPawn()
+    if not valid(pawn) then return end
+    local body = pawn.Mesh
+    if not valid(body) or (body.CastShadow and (body.bCastHiddenShadow or
+        (body:IsVisible() and not body.bHiddenInGame))) then return end
+    local gear, actor = pawn.WeaponsPairingComponent, context:get()
+    if not valid(gear) or not valid(actor) then return end
+    local quiver = gear.QuiverActor
+    if not valid(quiver) or actor:GetAddress() ~= quiver:GetAddress() then
+        local weapon = gear.WeaponActor
+        if not valid(weapon) or actor:GetAddress() ~= weapon:GetAddress() then return end
+        local bow = StaticFindObject("/Script/Altar.VWeapon_Bow")
+        if not valid(bow) or not actor:IsA(bow) then return end
+    end
+    actor:DeactivateWeaponShadows()
+end
+RegisterHook("/Script/Altar.VWeapon:ActivateWeaponShadows", function() end, function(context)
+    timed("dialogue weapon shadows", equipmentShadow, context)
+end)
 log(("build 9, distance %.0f"):format(distance))
 return true
