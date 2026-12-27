@@ -1,7 +1,8 @@
 -- Reflections in the water by hardware rays, a row of the Graphics page, off by default. KUMM plan 143.
 -- The game takes the reflection from the finished picture. What the bow covers or what lies beyond the edge of the screen
 -- is missing in the water. With the option on, rays look for it in the world itself and the picture is not used.
--- Numbers and the way to them: researches/132_instances.md, «water by hardware rays». [TESTED: 2026-12-23 · build 12, KUMM testcases/reports/2026-12-23_komp_water_switch.md. The far land of build 13 is NOT-TESTED in the module]
+-- Numbers and the way to them: researches/132_instances.md, «water by hardware rays». [TESTED: 2026-12-27 · build 39 in the game,
+-- KUMM testcases/reports/2026-12-27_komp_perf210.md. Build 40, a question to the card that breaks off, is tested without the game alone]
 local M = {}
 -- The game keeps the choice under this name among its saved settings. The engine does not know it.
 M.key = "KrinikOblivionGraphics.WaterRays"
@@ -100,6 +101,7 @@ local function after(wait, fn)
 end
 
 -- The game answers «no» on every card while the variable is 0, so it is asked with 1. Both changes fall into one frame.
+-- nil: the question broke off and the card has said nothing, the next one asks anew. Only an answer is kept. KUMM bug 315.
 local function capable()
     if able~=nil then return able end
     local was=get(rays)
@@ -108,7 +110,8 @@ local function capable()
         return StaticFindObject("/Script/Altar.Default__VDebugGraphicsSettingWidget"):IsHardwareRayTracingSupportedByHardware()
     end)
     if was==0 and not try(set,rays,0) then set(rays,0) end      -- left at 1 it would pass for the light of the player
-    able=asked and answer==true
+    if not asked then log("the game did not say whether the video card traces rays: "..tostring(answer)) return nil end
+    able=answer==true
     log("the video card "..(able and "traces rays" or "does not trace rays").." ("..tostring(answer)..")")
     return able
 end
@@ -167,9 +170,12 @@ function step()
     end)
 end
 
--- true: the choice stands. false: the card has no rays, everything stays as it was.
+-- true: the choice stands. false: the card has no rays, nil: the game did not say, with both everything stays as it was.
 function M.choose(value)
-    if value and not capable() then return false end
+    if value then
+        local card=capable()
+        if not card then return card end
+    end
     goal=value
     step()
     return true

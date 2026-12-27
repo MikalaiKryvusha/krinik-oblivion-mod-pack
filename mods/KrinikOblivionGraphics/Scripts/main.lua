@@ -308,7 +308,7 @@ local function levelChanged(w,v)
     if class~="WBP_Modern_Settings_StepsWidget_C" and class~="WBP_Modern_Settings_PresetsWidget_C" then return end
     if class=="WBP_Modern_Settings_StepsWidget_C" and isWater(w) then
         if not water.choose(v:get()>=0.5) then
-            -- No rays in this card: the row goes back to «off» through the game's own way, which saves it too.
+            -- No rays in this card, or no answer to this click: the row goes back to «off» through the game's own way, which saves it too.
             ExecuteInGameThreadAfterFrames(2,function()
                 if w:IsValid() then w.StepsBox:SelectSteps(0,false) end
             end)
@@ -501,15 +501,17 @@ local function adoptLevels()
     if #changes>0 then s:ApplyAltarCVARSettings(false) end
     if #changes>0 or done<MARK then print("[KrinikOblivionGraphics] sliders set from the quality levels or the last game: "..#changes.."\n") end
 end
--- The choice of the player from the last game. Once, as soon as the saved settings are known.
+-- The choice of the player from the last game. Once, as soon as the saved settings are known and the game has said whether the card can do it.
+-- Without an answer his choice stays and the next world asks again, only a «no» of the card is written over it. KUMM bug 315.
 local wet = false
 local function startWater()
     if wet then return end
     local s,saved=saves()
     if not s or not saved:Contains(water.key) then return end
-    wet=true
-    if read(saved,water.key)~="1" then return end
-    if not water.choose(true) then s:AddOrUpdateSettingsToSave({ConsoleCommand=water.key.." 0"}) end
+    if read(saved,water.key)~="1" then wet=true return end
+    local stands=water.choose(true)
+    wet=stands~=nil
+    if stands==false then s:AddOrUpdateSettingsToSave({ConsoleCommand=water.key.." 0"}) end
 end
 -- The numbers of the last game that no engine knows, each once, as soon as the saved settings have it.
 local unheard = {}
