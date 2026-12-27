@@ -9,7 +9,7 @@ local rays = "r.Lumen.HardwareRayTracing"
 -- The player's own switch of the game for the whole light, the row «Lumen Hardware RT».
 local own = "Altar.GraphicsOptions.EnableHardwareRaytracing"
 local level = "Altar.GraphicsOptions.ReflectionQuality"
-local R, S, G, N = "r.Lumen.Reflections.", "r.LumenScene.", "r.RayTracing.Geometry.", "r.RayTracing.Nanite."
+local R, S, G = "r.Lumen.Reflections.", "r.LumenScene.", "r.RayTracing.Geometry."
 local reflections = {
     {R.."Allow",1},                       -- 0 on the two lower levels of reflection quality
     {R.."ScreenTraces",0}, {R.."DistantScreenTraces",0}, {R.."SampleSceneColorAtHit",0},
@@ -26,20 +26,20 @@ local others = {}
 for _,part in ipairs({"r.Lumen.ScreenProbeGather.", S.."DirectLighting.", S.."Radiosity.", "r.Lumen.RadianceCache.", "r.Lumen.TranslucencyVolume."}) do
     others[#others+1]={part.."HardwareRayTracing",0}
 end
--- Rays see simplified trees, and 25 of 44 kinds have lost their leaves in them. So they get the true ones in a coarse form. The
--- limit comes first: without it the card builds everything in one frame. The mode is never set back before the exit of the game.
-local meshes = {{N.."CutError",40}, {N.."MaxBuiltPrimitivesPerFrame",43000}, {N.."Mode",1}, {N.."ForceUpdateVisible",1}}
+-- Rays see simplified trees, and 25 of 44 kinds have lost their leaves in them. OblivionPerfFix puts them back while a tree loads,
+-- RayTracedLeavesFix, 2.1.0 on. Up to build 38 the rays got the true trees instead, r.RayTracing.Nanite.Mode 1: the same speed, 0.6 to
+-- 1.4 GB more of the card, KUMM testcases/reports/2026-12-27_komp_perf210.md.
 -- What a level of reflection quality writes itself, Scalability.ini of game 1.512. The two lower ones leave the other two names alone.
 local levels = {
     [0]={{R.."Allow",0}}, [1]={{R.."Allow",0}},
     [2]={{R.."Allow",1},{R.."DownsampleFactor",2},{R.."MaxRoughnessToTraceForFoliage",0.2}},
     [3]={{R.."Allow",1},{R.."DownsampleFactor",1},{R.."MaxRoughnessToTraceForFoliage",0.4}},
 }
--- With true meshes the video driver hung twice when the ray world was changed under running rays. So every change happens
--- between two pauses without rays. Frames, the menu may be open.
+-- The video driver hung twice when the ray world was changed under running rays, with the true trees of those days. Every change still
+-- happens between two pauses without rays. Frames, the menu may be open.
 local pause = 30
 
-local goal, on, busy, ready, able = false, false, false, false, nil
+local goal, on, busy, able = false, false, false, nil
 local late = false -- a level was chosen or a new world came while the switch was at work
 local before, light = {}, 0
 
@@ -151,10 +151,6 @@ function step()
     after(quiet,function()
         light=get(own)
         if want then
-            if not ready then
-                for _,row in ipairs(meshes) do set(row[1],row[2]) end
-                ready=true
-            end
             write(reflections)
             land(true)
             if light==0 then write(others) end
