@@ -7,8 +7,8 @@
 // - Rings, signs and enchanted things count in every number of a brew, point for point.
 // - A level above 99 asks for the points of that level. Rings make no level dearer.
 //
-// How it is done. Fifteen calls of the game get another target and 26 bytes in front of the bottles are written anew, so the menu hands us
-// its herbs. Nothing runs outside of the alchemy menu, the pages that list the effects of a herb and the price of a level: no tick, no hook of
+// How it is done. Seventeen calls of the game get another target and 26 bytes in front of the bottles are written anew, so the menu hands us
+// its herbs. Nothing runs outside of weapon calculations, the alchemy menu, the pages that list the effects of a herb and the price of a level: no tick, no hook of
 // a shared function, no setting is written, the save knows nothing of it. When one of the places is not the known code, nothing is changed at all.
 // Where the numbers and addresses come from: researches/201_skills_beyond_100.md and plans/185_epic176_alchemy.md of the pack.
 #define WIN32_LEAN_AND_MEAN
@@ -23,7 +23,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionHeroLeveling"
-#define VERSION "0.1.0"
+#define VERSION "0.2.0"
 
 namespace {
 using U = std::uint32_t;
@@ -151,7 +151,37 @@ int livingRank(Byte* actor, int skill) { return function<int (*)(int)>(rankOf)(l
 
 // ---- the places --------------------------------------------------------------------------------------------------
 struct Call { U at, stock; void* target; };
+// Interview 072. The game still applies the weapon base, slope, attribute and attack factors.
+constexpr U luckRoutine = 0x68a2bd0;
+float weaponSkill(int skill, int fortune) {
+    return whole * law(function<float (*)(int, int)>(luckRoutine)(skill, fortune));
+}
+
+// 1846 may load before or after this plugin. Only its four-byte selection differs.
+U weaponConflict(const Byte* image) {
+    constexpr Byte original[]{
+        0x48, 0x83, 0xec, 0x18, 0x66, 0x0f, 0x6e, 0x05, 0xec, 0x1d, 0x71, 0x02,
+        0x48, 0x8d, 0x04, 0x24, 0x0f, 0x5b, 0xc0, 0xc7, 0x04, 0x24, 0x00, 0x00,
+        0xc8, 0x42, 0x66, 0x0f, 0x6e, 0xc9, 0x48, 0x8d, 0x4c, 0x24, 0x20, 0x0f,
+        0x5b, 0xc9, 0x66, 0x0f, 0x6e, 0xd2, 0x0f, 0x5b, 0xd2, 0xf3, 0x0f, 0x59,
+        0x15, 0xd3, 0x1d, 0x71, 0x02, 0xf3, 0x0f, 0x58, 0xd0, 0x0f, 0x57, 0xc0,
+        0xf3, 0x0f, 0x58, 0xd1, 0x0f, 0x2f, 0x15, 0x0d, 0xd2, 0xe6, 0x01, 0xf3,
+        0x0f, 0x11, 0x54, 0x24, 0x20, 0x48, 0x0f, 0x46, 0xc1, 0xf3, 0x0f, 0x10,
+        0x08, 0x0f, 0x2f, 0xc1, 0x77, 0x03, 0x0f, 0x28, 0xc1, 0x48, 0x83, 0xc4,
+        0x18, 0xc3
+    };
+    constexpr Byte uncapped[]{0x48, 0x89, 0xc8, 0x90};
+    constexpr U limit = 0x68a2c1d - luckRoutine;
+    const auto code = image + luckRoutine;
+    if (std::memcmp(code, original, limit)) return luckRoutine;
+    if (std::memcmp(code + limit, original + limit, 4) && std::memcmp(code + limit, uncapped, 4)) return luckRoutine + limit;
+    if (std::memcmp(code + limit + 4, original + limit + 4, sizeof original - limit - 4)) return luckRoutine + limit + 4;
+    return 0;
+}
+
 const Call calls[]{
+    {0x6823489, luckRoutine, reinterpret_cast<void*>(&weaponSkill)},
+    {0x6823632, luckRoutine, reinterpret_cast<void*>(&weaponSkill)},
     {0x67a453a, 0x65b17e0, reinterpret_cast<void*>(&skillOfMenu)},
     {0x67a468d, bothRoutine, reinterpret_cast<void*>(&bothByLaw)},
     {0x67a46c7, timeRoutine, reinterpret_cast<void*>(&oneByLaw<timeRoutine>)},
@@ -193,6 +223,7 @@ bool put(Byte* place, const Byte* bytes, std::size_t size) {
 
 // 0 when connected, otherwise the first address that is not the known game, or the step that failed. Then nothing has changed.
 U install(Byte* image, std::size_t size) {
+    if (const U conflict = weaponConflict(image)) return conflict;
     Byte code[sizeof practiceStock];
     for (const auto& call : calls) {
         callTo(code, call.at, call.stock);
