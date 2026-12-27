@@ -1223,8 +1223,8 @@
     "id": "krinikoblivionheroleveling",
     "name": "KrinikOblivionHeroLeveling",
     "category": "Skills and gathering",
-    "ru": "«Алхимия» растёт выше 100, и с каждым очком зелья становятся сильнее и действуют дольше. С навыка 25 из одной варки может выйти несколько бутылок. Вещи, которые повышают алхимию, учитываются в варке полностью.",
-    "en": "Alchemy keeps growing past 100, and every point makes your potions stronger and longer lasting. From 25 on, one brew can fill several bottles. Gear that raises your Alchemy counts in full when you brew.",
+    "ru": "«Алхимия», «Стрельба», «Клинки» и «Дробящее оружие» растут и после 100. С каждым очком зелья становятся сильнее и действуют дольше, а выстрелы и удары наносят больше урона, хотя прибавка к урону постепенно уменьшается. Начиная с «Алхимии» 25 из одной варки может выйти несколько бутылок. Вещи, которые повышают алхимию, учитываются в варке полностью.",
+    "en": "Alchemy, Marksman, Blade and Blunt keep growing past 100. Every point makes your potions stronger and longer lasting. Your shots and strikes deal more damage, by a little less with each point. From Alchemy 25 on, one brew can fill several bottles. Gear that raises your Alchemy counts in full when you brew.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionHeroLeveling",
     "ruOnly": false,
     "author": "Krinik"

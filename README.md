@@ -300,7 +300,7 @@ The tables list 184 mods across all Full configurations. Seven entries require R
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 123 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.2.0 · 27 Dec, 16:48 | Krinik | Alchemy keeps growing past 100, and every point makes your potions stronger and longer lasting. From 25 on, one brew can fill several bottles. Gear that raises your Alchemy counts in full when you brew. |
+| 123 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.2.0 · 27 Dec, 16:48 | Krinik | Alchemy, Marksman, Blade and Blunt keep growing past 100. Every point makes your potions stronger and longer lasting. Your shots and strikes deal more damage, by a little less with each point. From Alchemy 25 on, one brew can fill several bottles. Gear that raises your Alchemy counts in full when you brew. |
 | 124 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.1 · 27 Dec, 16:19 | Krinik | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. |
 | 125 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.3.0 · 24 Dec, 02:28 | Krinik | The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too. |
 | | KrinikCast<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. |
@@ -710,7 +710,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 123 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.2.0 · 27 дек, 16:48 | Krinik | «Алхимия» растёт выше 100, и с каждым очком зелья становятся сильнее и действуют дольше. С навыка 25 из одной варки может выйти несколько бутылок. Вещи, которые повышают алхимию, учитываются в варке полностью. |
+| 123 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.2.0 · 27 дек, 16:48 | Krinik | «Алхимия», «Стрельба», «Клинки» и «Дробящее оружие» растут и после 100. С каждым очком зелья становятся сильнее и действуют дольше, а выстрелы и удары наносят больше урона, хотя прибавка к урону постепенно уменьшается. Начиная с «Алхимии» 25 из одной варки может выйти несколько бутылок. Вещи, которые повышают алхимию, учитываются в варке полностью. |
 | 124 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.1 · 27 дек, 16:19 | Krinik | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. |
 | 125 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.3.0 · 24 дек, 02:28 | Krinik | Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать. |
 | | KrinikCast<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. |
