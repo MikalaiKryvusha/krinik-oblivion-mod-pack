@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "171",
+        "number": "184",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -681,7 +681,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 171 мод, а с английским текстом и оригинальными голосами их 162. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 184 мода, а с английским текстом и оригинальными голосами их 175. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
       "columns": [
         "№",
         "Мод",
@@ -754,8 +754,8 @@
             "21 дек, 18:33"
           ],
           "KrinikOblivionCombat": [
-            "1.0.0 (7)",
-            "27 дек, 16:27"
+            "1.0.0 (8)",
+            "27 дек, 18:00"
           ],
           "KrinikOblivionStealth": [
             "1.0.0 (2)",
@@ -766,7 +766,7 @@
             "27 дек, 16:06"
           ],
           "KrinikOblivionHeroLeveling": [
-            "0.1.0",
+            "0.2.0",
             "25 дек, 14:17"
           ],
           "KrinikOblivionSmartSoulGems": [
@@ -790,20 +790,20 @@
             "20 дек, 17:43"
           ],
           "KrinikOblivionIcons": [
-            "0.5.1",
+            "0.6.0",
             "25 дек, 19:56"
           ],
           "KrinikOblivionFourRings": [
-            "1.0.0 (5)",
-            "27 дек, 16:06"
+            "1.0.0 (6)",
+            "27 дек, 18:00"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",
             "20 дек, 17:43"
           ],
           "KrinikOblivionDeleteSpells": [
-            "1.0.0 (4)",
-            "27 дек, 16:27"
+            "1.0.0 (8)",
+            "27 дек, 19:44"
           ]
         }
       }
@@ -1392,7 +1392,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 171 mods with Russian text and voices, or 162 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 184 mods with Russian text and voices, or 175 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
       "columns": [
         "#",
         "Mod",
@@ -1465,8 +1465,8 @@
             "21 Dec, 18:33"
           ],
           "KrinikOblivionCombat": [
-            "1.0.0 (7)",
-            "27 Dec, 16:27"
+            "1.0.0 (8)",
+            "27 Dec, 18:00"
           ],
           "KrinikOblivionStealth": [
             "1.0.0 (2)",
@@ -1477,7 +1477,7 @@
             "27 Dec, 16:06"
           ],
           "KrinikOblivionHeroLeveling": [
-            "0.1.0",
+            "0.2.0",
             "25 Dec, 14:17"
           ],
           "KrinikOblivionSmartSoulGems": [
@@ -1501,20 +1501,20 @@
             "20 Dec, 17:43"
           ],
           "KrinikOblivionIcons": [
-            "0.5.1",
+            "0.6.0",
             "25 Dec, 19:56"
           ],
           "KrinikOblivionFourRings": [
-            "1.0.0 (5)",
-            "27 Dec, 16:06"
+            "1.0.0 (6)",
+            "27 Dec, 18:00"
           ],
           "KrinikQuestCompatibility": [
             "1.0.0 (1)",
             "20 Dec, 17:43"
           ],
           "KrinikOblivionDeleteSpells": [
-            "1.0.0 (4)",
-            "27 Dec, 16:27"
+            "1.0.0 (8)",
+            "27 Dec, 19:44"
           ]
         }
       }
