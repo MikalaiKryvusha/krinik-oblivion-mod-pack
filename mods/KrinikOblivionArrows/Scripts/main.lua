@@ -10,7 +10,7 @@ local LIE_S = 600
 local SETTINGS = "/Script/Altar.Default__VOblivionRuntimeSettings"
 local PLACES = {{"ArrowDurationAfterCollideForEnv", "ground and walls"}, {"ArrowDurationAfterCollideForPawns", "bodies"}}
 
-local function log(s) print("[KrinikOblivionTweaks] " .. s .. "\n") end
+local function log(s) print("[KrinikOblivionArrows] " .. s .. "\n") end
 
 ExecuteInGameThread(function()
     local settings = StaticFindObject(SETTINGS)

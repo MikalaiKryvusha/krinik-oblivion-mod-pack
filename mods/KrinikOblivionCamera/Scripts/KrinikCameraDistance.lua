@@ -21,7 +21,8 @@ local FACTOR = 1.15             -- one notch changes the distance by 15 %, so ne
 local MOVE_S = 0.3              -- how long the camera travels after a notch
 local RIDING_MIN = 320          -- closer than this the game never shows a rider
 local REST_MS = 2000            -- the distance is stored after the wheel has rested
-local FILE = "ue4ss/Mods/KrinikOblivionTweaks/camera_distance.txt"
+local FILE = "ue4ss/Mods/KrinikOblivionCamera/camera_distance.txt"
+local LEGACY = "ue4ss/Mods/KrinikOblivionTweaks/camera_distance.txt"
 local FIRST, CLOSE, FAR = 0, 1, 2         -- EVPlayerPOVType
 local NOTCH = 120               -- one notch of the wheel in the input value
 
@@ -29,15 +30,50 @@ local function valid(o) return o and o:IsValid() end
 local function log(s) print("[KrinikCameraDistance] " .. s .. "\n") end
 local library = StaticFindObject("/Script/EnhancedInput.Default__EnhancedInputLibrary")
 
-local function stored()
-    local f = io.open(FILE, "rb")
-    if not f then return end
-    local n = tonumber(f:read(16) or "")
-    f:close()
-    -- A comparison with NaN is false, so a damaged file falls back to the game's distance too.
+local function stored(path)
+    local f, _, code = io.open(path, "rb")
+    if not f then return nil, code == 2 end
+    local text = f:read(17)
+    if not f:close() or not text or #text > 16 then return end
+    local n = tonumber(text:match("^%s*(%d+)%s*$") or "")
     if n and n >= MIN and n <= MAX then return n end
 end
-local distance = stored() or 310
+
+-- Windows rename does not replace a destination. Keep the last complete value
+-- across the two renames, including a process exit between them.
+local PREVIOUS, NEXT = FILE .. ".prev", FILE .. ".new"
+local function save(value)
+    local f = io.open(NEXT, "wb")
+    if not f then return false end
+    local text = ("%.0f"):format(value)
+    local ok = f:write(text)
+    if not f:close() or not ok or stored(NEXT) ~= tonumber(text) then
+        os.remove(NEXT)
+        return false
+    end
+    local _, absent = stored(FILE)
+    if not absent then
+        os.remove(PREVIOUS)
+        if not os.rename(FILE, PREVIOUS) then os.remove(NEXT) return false end
+    end
+    if not os.rename(NEXT, FILE) then
+        if not absent then os.rename(PREVIOUS, FILE) end
+        os.remove(NEXT)
+        return false
+    end
+    os.remove(PREVIOUS)
+    return true
+end
+-- The launcher owns the old scripts, but the distance belongs to the player.
+-- Keep it for rollback. A failed migration can retry on the next launch.
+local distance, missing = stored(FILE)
+if missing then
+    local previous, absent = stored(PREVIOUS)
+    distance = previous
+    if absent then distance = stored(LEGACY) end
+    if distance and not save(distance) then log("Distance import deferred") end
+end
+distance = distance or 310
 
 local cost = {n = 0, sum = 0, worst = 0, events = 0, other = 0, native = 0, switches = 0}
 local function timed(label, fn, ...)
@@ -130,8 +166,7 @@ end
 local resting
 local function store()
     local t = os.clock()
-    local f = io.open(FILE, "wb")
-    if f then f:write(("%.0f"):format(distance)) f:close() end
+    local f = save(distance)
     log(("distance %.0f%s, %d wheel calls, %.0f ms, worst %.0f ms, file %.0f ms, %d other calls max %.0f ms, %d native max %.0f ms"):format(distance, f and "" or " not stored",
         cost.n, cost.sum, cost.worst, (os.clock() - t) * 1000, cost.events, cost.other, cost.switches, cost.native))
     cost.n, cost.sum, cost.worst, cost.events, cost.other = 0, 0, 0, 0, 0

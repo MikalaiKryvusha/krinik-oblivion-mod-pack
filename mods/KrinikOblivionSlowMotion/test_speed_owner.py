@@ -1,7 +1,7 @@
-"""The owner of the speed through its walks, the real one and four broken ones. No game is started: python -B -I -X utf8 test_speed_owner.py
+"""The owner of the speed through its walks, the real one and five broken ones. No game is started: python -B -I -X utf8 test_speed_owner.py
 
 @guard test_speed_owner
-THREAT: the world stays at a tenth, or the wheel and a kill undo each other. PROVED-AGAINST: four broken owners below, each must be seen.
+THREAT: the world stays at a tenth, or the wheel and a kill undo each other. PROVED-AGAINST: five broken owners below, each must be seen.
 GAP: that the game tells the module the key, the kill and the load. ON-REAL-PATH: NOT YET, KUMM testcases/TC_komp_wheel_slow.md
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +14,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 BROKEN = {
+    "a refused frame subscription is ignored": ("if (!world.watch()) return false;", "(void)world.watch();"),
     "a cause that goes takes the other one with it": ("causes &= ~static_cast<unsigned>(cause); settle();", "(void)cause; causes = 0; settle();"),
     "the end of a kill does not look at the wheel": ("causes &= ~static_cast<unsigned>(Kill);\n", "causes = 0;\n"),
     "a load does not let the world go": ("void stop() { causes = 0; settle(); }", "void stop() {}"),

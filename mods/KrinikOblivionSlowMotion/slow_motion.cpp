@@ -101,7 +101,36 @@ struct Dilation {
 Dilation speed;
 float previous;
 bool near(float a,float b) { return std::abs(a-b)<0.0001f; }
+void frame(void*,const MsprEvent*);
 struct GameWorld {
+    MsprSubscription* frames{};
+
+    void unwatch() {
+        if(!frames) return;
+        const auto status=sdk->unsubscribe(frames);
+        if(status==MSPR_OK || status==MSPR_E_STATE) frames=nullptr;
+    }
+
+    bool watch() {
+        // A retained handle may have faulted or outlived its registration.
+        if(frames) {
+            uint32_t state{};
+            const auto status=sdk->handlerState(frames,&state);
+            if(status==MSPR_OK && state==MSPR_HANDLER_RUNNING) return true;
+            if(status==MSPR_E_STATE) frames=nullptr;
+            else if(status==MSPR_OK) unwatch();
+            if(frames) return false;
+        }
+        MsprSubscription* next=nullptr;
+        const auto status=sdk->subscribe(MSPR_EVENT_GAME_FRAME,frame,nullptr,&next);
+        if(status!=MSPR_OK || !next) {
+            sdk->logf(owner,"slow motion refused: frame subscription status=%d",int(status));
+            return false;
+        }
+        frames=next;
+        return true;
+    }
+
     // Only a world at its normal speed is slowed. Another mod's speed stays as it is.
     bool take() {
         float now{};
@@ -119,7 +148,6 @@ struct GameWorld {
     }
 } gameWorld;
 SpeedOwner<GameWorld> owned{gameWorld};
-MsprSubscription* frames;
 Clock::time_point retryAt;
 
 // The game counts regeneration by its own clock: with the wheel open health, magicka and fatigue would come back ten times faster than the world moves.
@@ -136,12 +164,8 @@ void onRegen(void*,MsprRuleCall* call) { // TES thread
     gain.value*=slow;
 }
 
-void frame(void*,const MsprEvent*);
-// What the owner needs right now and nothing else: frames for an end that comes by the clock, the regeneration for the open wheel.
+// Only the wheel changes regeneration.
 void follow() {
-    if(owned.needsFrames()) {
-        if(!frames) sdk->subscribe(MSPR_EVENT_GAME_FRAME,frame,nullptr,&frames);
-    } else if(frames && sdk->unsubscribe(frames)==MSPR_OK) frames=nullptr;
     const bool open=owned.causes&Wheel;
     if(open && !regeneration) {
         regained.store(0);
@@ -152,6 +176,8 @@ void follow() {
     } else if(!open && regeneration && sdk->rules->unhook(regeneration)==MSPR_OK) regeneration=nullptr;
 }
 void frame(void*,const MsprEvent*) {
+    if(!owned.held) { gameWorld.unwatch(); return; }
+    if(!owned.needsFrames()) return;
     const auto now=Clock::now();
     Measure measurement{ueCost,"UE",now};
     if(now<retryAt) return;
@@ -176,10 +202,13 @@ void onPress(void*,const MsprCall*) {
     follow();
 }
 void onRelease(void*,const MsprCall*) {
-    if(!(owned.causes&Wheel)) return;
+    const bool closing=(owned.causes&Wheel)!=0;
+    // A duplicate release can finish a failed return without waiting for another frame.
+    if(!closing && (!owned.held || owned.causes)) return;
     Measure measurement{ueCost,"UE"};
     owned.end(Wheel);
     follow();
+    if(!closing) return;
     float now{};
     const bool known=speed.read(now);
     sdk->logf(owner,"wheel open %.2f s, health of the hero counted %.2f s, speed after it %.3f",
@@ -224,7 +253,7 @@ void loaded(void*,const MsprEvent* event) {
     if(!save || save->phase!=MSPR_SAVE_LOADED || !owned.held) return;
     owned.stop();
     follow();
-    sdk->logf(owner,"a save was loaded in slow motion, the world has its own speed again");
+    sdk->logf(owner,owned.held?"load in slow motion, retrying speed restoration":"load in slow motion, speed released");
 }
 
 // The API 39 header says 3. In 1.512.105 UE IsUnconscious matched 0 -> 6 on sheep
@@ -284,7 +313,7 @@ void onKill(void*,MsprRuleCall* call) {
 } // namespace
 
 MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api,MsprMod* self) {
-    if(!MSPR_API_COMPATIBLE(api) || !MSPR_RULES_HAS(api->rules,actorTraits) ||
+    if(!MSPR_API_COMPATIBLE(api) || !api->handlerState || !MSPR_RULES_HAS(api->rules,actorTraits) ||
        !MSPR_SCENE_HAS(api->scene,actorValues) || !api->rules->actorTraits || !api->scene->actorValues)
         return 1;
     sdk=api; owner=self;

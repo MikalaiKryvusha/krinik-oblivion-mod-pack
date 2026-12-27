@@ -16,7 +16,12 @@ struct MsprFProperty { const char* name{}; };
 namespace test {
 using namespace magic_ui;
 MsprUObject objects[16]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12}, {13}, {14}, {15}};
-int top=10, hidden=0;
+// d527first: the page and message occupy different outer chains.
+Object instance{16}, engine{17}, package{18}, player{19}, hud{20}, primary{21}, tree{22}, level{23};
+Object bodyTree{24}, lineTree{25}, labelTree{26}, foreignHud{27}, foreignTree{28};
+int top=10, hidden=0, missing=0;
+bool foreignLayout=false, foreignMessage=false, labelRead=false;
+void* pendingArg{};
 std::string screen, modelText;
 MsprUClass cls;
 MsprFProperty prop;
@@ -44,6 +49,7 @@ bool is(const char* x, const char* y) { return !std::strcmp(x, y); }
 MsprStatus lookup(const MsprUClass*, const char* name, MsprUFunction** result) {
     fn.name = name;
     fn.size = is(name, "Update Hint Key For Keyboard") ? 0 : is(name, "GetText") ? 24 : is(name, "Conv_TextToString") ? 40 : is(name, "AddInputHint") ? 40 : is(name, "Get Bound Action Widget") ? 16 :
+              is(name, "GetOwningPlayer") || is(name, "GetPrimaryGameLayout") ? 8 :
               is(name, "GetInventoryIndex") ? 4 : 1;
     *result = &fn;
     return MSPR_OK;
@@ -51,7 +57,17 @@ MsprStatus lookup(const MsprUClass*, const char* name, MsprUFunction** result) {
 
 MsprStatus invoke(MsprUObject* object, MsprUFunction* f, void* params, uint32_t size) {
     assert(size == f->size);
-    if (is(f->name, "GetText")) *static_cast<MsprFText*>(params) = {};
+    if (is(f->name, "GetOwningPlayer")) {
+        assert(object==&objects[1]);
+        *static_cast<Object**>(params)=missing==1 ? nullptr : &player;
+    } else if (is(f->name, "GetPrimaryGameLayout")) {
+        assert(object==&hud);
+        *static_cast<Object**>(params)=missing==3 ? nullptr : &primary;
+    } else if (is(f->name, "GetText")) {
+        assert(object==&objects[13]);
+        labelRead=true;
+        *static_cast<MsprFText*>(params) = {};
+    }
     else if (is(f->name, "IsVisible")) *static_cast<uint8_t*>(params) = object->id!=hidden;
     else if (is(f->name, "IsActivated")) *static_cast<uint8_t*>(params) = active;
     else if (is(f->name, "GetInventoryIndex")) *static_cast<int*>(params) = inventory;
@@ -65,7 +81,7 @@ MsprStatus invoke(MsprUObject* object, MsprUFunction* f, void* params, uint32_t 
     return MSPR_OK;
 }
 
-MsprStatus readField(const void*, const MsprFProperty* p, uint32_t, void* data, uint32_t size) {
+MsprStatus readField(const void* source, const MsprFProperty* p, uint32_t, void* data, uint32_t size) {
     if (is(p->name, "InventoryIndex")) *static_cast<int*>(data) = inventory;
     else if (is(p->name, "Category")) *static_cast<uint8_t*>(data) = category;
     else if (is(p->name, "Type")) *static_cast<uint8_t*>(data) = type;
@@ -73,8 +89,15 @@ MsprStatus readField(const void*, const MsprFProperty* p, uint32_t, void* data, 
     else if (is(p->name, "Name")) *static_cast<MsprFString*>(data) = {};
     else {
         if (size != sizeof(Object*)) return MSPR_E_ARGS;
-        *static_cast<Object**>(data) = &objects[is(p->name,"EnhancedInputAction") ? 7 : is(p->name,"ModalStack") ? 9 :
-            is(p->name,"DisplayedWidget") ? top : is(p->name,"WBP_MessageMenuSpecific_Default") ? 11 :
+        auto& out=*static_cast<Object**>(data);
+        if (is(p->name,"MyHUD")) out=source==&player && missing!=2 ? &hud : nullptr;
+        else if (is(p->name,"ModalStack")) out=source==&primary && missing!=4 ? &objects[9] : nullptr;
+        else if (is(p->name,"DisplayedWidget")) out=source==&objects[9] && top ? &objects[top] : nullptr;
+        else if (is(p->name,"WidgetTree")) {
+            out=source==&primary ? &tree : source==&objects[10] ? &bodyTree :
+                source==&objects[11] ? &lineTree : source==&objects[12] ? &labelTree : nullptr;
+        } else out = &objects[is(p->name,"EnhancedInputAction") ? 7 :
+            is(p->name,"WBP_MessageMenuSpecific_Default") ? 11 :
             is(p->name,"message_text") ? 12 : is(p->name,"rich_text_block") ? 13 :
             is(p->name, "CurrentHoveredItem") ? item :
             is(p->name, "VMagicMenuViewModel") ? 3 : 4];
@@ -94,10 +117,10 @@ void setup() {
     ue.isValid = [](const Object* obj) { return int(obj != nullptr); };
     ue.weakGet = [](const MsprWeak* w) { return w->index ? &objects[w->index] : nullptr; };
     ue.weakMake = [](const Object* obj, MsprWeak* w) -> MsprStatus { w->index = obj->id; return MSPR_OK; };
-    ue.runOnGameThread = [](MsprGameThreadTask task, void*) -> MsprStatus {
+    ue.runOnGameThread = [](MsprGameThreadTask task, void* arg) -> MsprStatus {
         assert(!pending);
         if (queueError) return queueError;
-        pending = task;
+        pending = task; pendingArg = arg;
         return MSPR_OK;
     };
     ue.watchInput = [](uint32_t, int32_t, uint32_t, MsprInputHandler, void*, MsprInputWatch** out) -> MsprStatus {
@@ -122,7 +145,19 @@ void setup() {
     };
     ue.gameLanguage = [](const char** out) -> MsprStatus { *out = language; return MSPR_OK; };
     ue.classOf = [](const Object*) { return &cls; };
-    ue.outerOf = [](const Object*) -> Object* { return &objects[4]; };
+    ue.outerOf = [](const Object* obj) -> Object* {
+        if (obj==&objects[1]) return &instance;
+        if (obj==&instance) return &engine;
+        if (obj==&engine) return &package;
+        if (obj==&objects[10] || obj==&objects[15]) return foreignMessage ? &foreignTree : &tree;
+        if (obj==&tree) return &primary;
+        if (obj==&primary) return foreignLayout ? &foreignHud : &hud;
+        if (obj==&hud) return &level;
+        if (obj==&objects[11]) return &bodyTree;
+        if (obj==&objects[12]) return &lineTree;
+        if (obj==&objects[13]) return &labelTree;
+        return nullptr;
+    };
     ue.isA = [](const Object*, const MsprUClass*) { return 1; };
     ue.findClass = [](const char*, MsprUClass** out) -> MsprStatus { *out = &cls; return MSPR_OK; };
     ue.findProperty = [](const MsprUStruct*, const char* n, MsprFProperty** p) -> MsprStatus {
@@ -145,7 +180,9 @@ void setup() {
     };
     ue.callFunction = invoke;
     ue.stringToUtf8 = [](const MsprFString*, char* buf, uint32_t cap, uint32_t*) -> MsprStatus {
-        strcpy_s(buf, cap, promptActive ? modelText.c_str() : "Ясновидение"); return MSPR_OK;
+        strcpy_s(buf, cap, labelRead ? screen.c_str() : promptActive ? modelText.c_str() : "Ясновидение");
+        labelRead=false;
+        return MSPR_OK;
     };
     ue.constructObject = [](const MsprUClass*, Object*, const char*, uint32_t, Object** out) -> MsprStatus {
         *out = &objects[7]; return MSPR_OK;
@@ -202,7 +239,7 @@ void run() {
         auto task = pending;
         pending = nullptr;
         thread = true;
-        task(nullptr);
+        task(pendingArg);
         thread = false;
     };
     // At load time a direct new-object watch returns MSPR_E_STATE.
@@ -244,8 +281,8 @@ void run() {
     message(nullptr, &event);
     assert(observedPrompt.empty());
     enter(nullptr, &event);
-    auto present = [&] {
-        promptActive=true; ++promptId; permitted=0; top=10; hidden=0;
+    auto present = [&](bool delayed=false) {
+        promptActive=true; ++promptId; permitted=0; top=delayed ? 0 : 10; hidden=0;
         event.context=&objects[14];
         event.result=&slot;
         observedPrompt.clear();
@@ -254,15 +291,30 @@ void run() {
         assert(promptActive && !permitted && observedPrompt.empty());
         modelText="KrinikSpellPrompt";
         message(nullptr,&event);
+        if (delayed) {
+            assert(!shown.bound && pending && !permitted);
+            top=10;
+            dispatch();
+            thread=true;
+        }
         assert(observedPrompt==modelText && shown.bound && !permitted);
-        modelText=screen=expectedText;
+        screen=expectedText; // The VM still contains the marker.
     };
     for (auto* q : {"Удалить заклинание «Звездный свет»?", "Delete the spell “Star Light”?"}) {
         expectedText=q;
         present(); answer(nullptr,&event); assert(permitted==promptId);
         modelText="?"; message(nullptr,&event); assert(!permitted && !promptActive);
         present(); answer(nullptr,&event); event.result=nullptr; message(nullptr,&event); assert(!permitted);
-        present(); modelText="?"; answer(nullptr,&event); assert(!permitted);
+        present(); screen="?"; answer(nullptr,&event); assert(!permitted);
+        present(true); answer(nullptr,&event); assert(permitted==promptId);
+        for (int id : {1,2,3,4}) {
+            present(); missing=id; answer(nullptr,&event); assert(!permitted && !promptActive); missing=0;
+        }
+        present(); foreignLayout=true; answer(nullptr,&event); assert(!permitted); foreignLayout=false;
+        present(); foreignMessage=true; answer(nullptr,&event); assert(!permitted); foreignMessage=false;
+        present(); top=0; answer(nullptr,&event); assert(!permitted);
+        present(); screen="KrinikSpellPrompt"; answer(nullptr,&event); assert(!permitted);
+        present(); answer(nullptr,&event); assert(permitted==promptId);
         present(); top=15; answer(nullptr,&event); assert(!permitted);
         present(); event.context=&objects[15]; answer(nullptr,&event); assert(!permitted);
         for (int h : {10,11,12,13}) { present(); hidden=h; answer(nullptr,&event); assert(!permitted); }

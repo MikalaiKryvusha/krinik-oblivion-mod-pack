@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "184",
+        "number": "191",
         "ru": "модов в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -237,11 +237,11 @@
           },
           {
             "title": "Проверка названия заклинания",
-            "body": "В меню «Магия» выберите заклинание и нажмите «Удалить» или клавишу Delete. Игра покажет окно подтверждения с названием выбранного заклинания."
+            "body": "В меню «Магия» выберите заклинание и нажмите «Удалить». В окне подтверждения сверьте название заклинания. Внизу экрана рядом с кнопкой показана клавиша Del."
           },
           {
             "title": "Алтарь зачарования и алтарь заклинаний",
-            "body": "Сила чар зависит от заряда камня и от интеллекта героя. При интеллекте 100 полный великий камень позволяет вложить в вещь 800 единиц чар, а камень с половиной заряда 400. При интеллекте 150 полный камень даёт уже 1077. Постоянные чары на украшениях и доспехах зависят только от заряда камня: полный великий камень прибавит на кольце 61 единицу характеристики, а половина заряда 31.\nНа алтаре заклинаний предел силы растёт вместе с интеллектом: 60 при интеллекте 30, 100 при интеллекте 50 и 200 при интеллекте 100. Дальше он растёт медленнее, но никогда не останавливается.\nУмный герой меньше платит за работу. При интеллекте 100 и выше любое заклинание и любые чары стоят 10 золотых."
+            "body": "Сила чар зависит от заряда камня и от интеллекта героя. При интеллекте 100 полный великий камень позволяет вложить в вещь 800 единиц чар, а камень с половиной заряда 400. При интеллекте 150 полный камень даёт уже 1077. Постоянные чары на украшениях и доспехах зависят только от заряда камня: полный великий камень прибавит на кольце 61 единицу характеристики, а половина заряда 31.\nНа алтаре заклинаний предел силы растёт вместе с интеллектом: 60 при интеллекте 30, 100 при интеллекте 50 и 200 при интеллекте 100. Дальше он растёт медленнее, но никогда не останавливается.\nПеред подтверждением проверьте цену работы на алтаре."
           },
           {
             "title": "Как зачаровать посох",
@@ -253,7 +253,7 @@
           },
           {
             "caption": "Как устроены алтари и камни душ: сила чар, предел заклинания, цена работы и износ камня.",
-            "image": "docs/releases/media/0.4.5/magic_sheet_ru.webp"
+            "image": "docs/releases/media/0.6.0/magic_sheet_ru.webp"
           },
           {
             "caption": "Тринадцать пустых посохов.",
@@ -281,7 +281,7 @@
           },
           {
             "title": "Счётчик FPS",
-            "body": "Включите счётчик в настройках игры, и в углу экрана появится одно число: средняя частота кадров за последние полсекунды. Число обновляется дважды в секунду и не отвлекает от игры."
+            "body": "Включите счётчик в настройках игры. В углу экрана появится средняя частота кадров за последние полсекунды. Счётчик обновляется дважды в секунду."
           },
           {
             "title": "Как рассмотреть предмет крупнее",
@@ -293,11 +293,11 @@
           },
           {
             "title": "Как отодвинуть камеру",
-            "body": "Крутите колесо мыши, и камера отойдёт от героя или приблизится к нему. Подведите камеру вплотную, и игра покажет мир от первого лица. Выбранное расстояние сохранится до следующего запуска игры. Камера держит его и в том случае, когда герой крадётся, целится из лука или едет верхом."
+            "body": "Крутите колесо мыши, и камера отойдёт от героя или приблизится к нему. Подведите камеру вплотную, и игра покажет мир от первого лица. Выбранное расстояние сохранится до следующего запуска игры. Камера держит его и в том случае, когда герой крадётся, целится из лука или едет верхом. При спринте угол обзора остаётся прежним."
           },
           {
             "title": "Как включить трассировку лучей в воде",
-            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите «Трассировку лучей в воде» и нажмите «Применить изменения». Посмотрите на отражение дальнего берега, когда герой поднимает лук.\nДля этой настройки нужна видеокарта с поддержкой трассировки лучей. По умолчанию трассировка выключена. Она снижает частоту кадров. Игра запоминает выбор при следующем запуске."
+            "body": "Откройте «Настройки», перейдите на вкладку «Графика», включите «Трассировку лучей в воде» и нажмите «Применить изменения». Посмотрите на отражение дальнего берега, когда герой поднимает лук.\nДля этой настройки нужна видеокарта с поддержкой трассировки лучей. По умолчанию трассировка выключена. Она снижает частоту кадров. После перезапуска проверьте положение переключателя на вкладке «Графика»."
           },
           {
             "title": "Как доехать до другого города",
@@ -353,11 +353,11 @@
       },
       {
         "title": "По городам и дорогам Сиродила",
-        "intro": "Начните прогулку в Эльфийских садах у статуи Дибеллы. За городом, к югу от моста из Вейе, поищите шкатулку между свечами.",
+        "intro": "Начните прогулку в Эльфийских садах у статуи Дибеллы. За городом, к югу от моста из Вейе, поищите шкатулку между свечами. В описаниях заданий, цен и случайных встреч приведены условия из файлов модов.",
         "sections": [
           {
             "title": "Где искать пропавшего алхимика",
-            "body": "От пристани идите на запад в таверну «Разбитая бочка». Спросите Агни Крепкую Руку о Ремане Капрении. Так начнётся задание «Пропавший алхимик».\nРеман лечил больных и раненых в Портовом районе. Он жил в заброшенной часовне Аркея у кладбища и любил сидеть у воды. Начните поиски у часовни.",
+            "body": "От пристани идите на запад к крыльцу таверны «Разбитая бочка». В задании «Пропавший алхимик» первая зацепка связана с Агни Крепкой Рукой и Реманом Капрением.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/waterfront_ru.webp",
@@ -367,41 +367,40 @@
           },
           {
             "title": "От пристани до Университета",
-            "body": "На набережной стоят дома Марозов и Смотрящей-за-Овцами. У причала стоит корабль «Рыба-убийца». На нём можно спуститься на среднюю и нижнюю палубы. От пристани прогуляйтесь к городским воротам у моста и к Университету волшебства."
+            "body": "От таверны пройдите вдоль набережной к мосту. Дальше путь ведёт к Университету волшебства."
           },
           {
             "title": "Дворик в Эльфийских садах",
-            "body": "Из Торгового района идите на запад в Эльфийские сады. Среди плюща и виноградных лоз стоят айлейдские статуи. У ног Дибеллы среди цветов горят свечи.\nВо дворе у входа в канализацию лежат спальник и мешок. Поищите сундук в кустах поблизости. Уличные бочки по-прежнему принадлежат горожанам.",
+            "body": "Из Торгового района идите на запад в Эльфийские сады. Ищите дворик с плющом на колоннах. У ног Дибеллы среди цветов горят свечи.",
             "image": "docs/releases/media/0.6.0/elven_gardens.webp",
             "caption": "Свечи и цветы у статуи Дибеллы"
           },
           {
             "title": "Тайники на острове Имперского города",
-            "body": "На западном берегу острова Имперского города ищите лодку с парой вёсел. К югу от моста из Вейе среди обломков айлейдских колонн стоит статуя. У её ног спрятана шкатулка.\nНа востоке острова у двух палаток есть костёр, котелок и мишень для стрельбы. На севере у сломанной изгороди сохранился виноградный пресс. На карте эти места не отмечены.",
+            "body": "К югу от моста из Вейе найдите каменный алтарь. На выступе между свечами стоит шкатулка.",
             "image": "docs/releases/media/0.6.0/isle.webp",
             "caption": "Шкатулка между свечами на каменном алтаре"
           },
           {
             "title": "Ферма в Пеллс-Гейте",
-            "body": "Пеллс-Гейт находится к югу от Имперского города. От Старого моста идите на юго-восток к таверне «Спящая кобыла». На ферме рядом с таверной растут кукуруза и мандрагора. У пристани стоят две лодки. К западу от колодца среди льна виднеется маленькое кладбище.",
+            "body": "От Старого моста идите на юго-восток к таверне «Спящая кобыла». За изгородью растёт кукуруза, у пристани стоят две лодки.",
             "image": "docs/releases/media/0.6.0/pells_gate.webp",
             "caption": "Две лодки у пристани в Пеллс-Гейте"
           },
           {
             "title": "Домик Уизера в горах",
-            "body": "От Эпплвотча к западу от Брумы поднимайтесь на северо-запад по заснеженному склону. Ищите лестницу со статуей Мары. На карте домик Уизера называется «Дом на отшибе».\nВ дом можно войти через парадную дверь или спуститься в колодец. Внутри живут смотритель, три горных льва и две собаки. У смотрителя есть 400 золотых на торговлю. В домике можно поселиться и расставить свои трофеи на стойках и в витринах.",
-            "pendingImages": [
-              {
-                "file": "docs/releases/media/0.6.0/lodge.webp",
-                "caption": "Лестница и статуя Мары у входа в домик Уизера"
-              }
-            ],
+            "body": "От Эпплвотча поднимайтесь на северо-запад по заснеженному склону. Ищите лестницу со статуей Мары. У входа горят огни в чашах.",
+            "image": "docs/releases/media/0.6.0/lodge.webp",
+            "caption": "Лестница и статуя Мары у входа в домик Уизера"
+          },
+          {
+            "body": "Внутри за стойкой при свечах вас ждёт смотритель.",
             "image": "docs/releases/media/0.6.0/lodge_inside.webp",
             "caption": "Смотритель за стойкой в домике Уизера"
           },
           {
-            "title": "Набережная Анвила",
-            "body": "От портовых ворот Анвила идите на запад вдоль берега. Рядом с постоялым двором Дарий Нелхим открыл лавку «Божественные кинжалы Нелхима». У Дария есть 800 золотых на торговлю.\nК югу от лавки, у корабля, стоит сторожевая башня. За потайной дверью в башне скрывается логово некроманта.",
+            "title": "Вывеска у порта Анвила",
+            "body": "У портовых ворот Анвила ищите вывеску с наковальней. Она висит на деревянном фасаде над входом.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/suburbs.webp",
@@ -681,7 +680,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 184 мода, а с английским текстом и оригинальными голосами их 175. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят.",
+      "intro": "В полной сборке с русским текстом и озвучкой 191 мод, а с английским текстом и оригинальными голосами их 182. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят. Вместо общего набора настроек за камеру, счётчик FPS, «Хамелеон», стрелы, отметки в алхимии, звук корня Нирна, воду в колодцах, стекло и движение листвы теперь отвечают отдельные моды. Их названия и авторы указаны в таблице состава.",
       "columns": [
         "№",
         "Мод",
@@ -713,10 +712,6 @@
             "1.0.0 (1)",
             "22 дек, 21:01"
           ],
-          "KrinikOblivionTweaks": [
-            "1.0.0 (17)",
-            "27 дек, 15:36"
-          ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (3)",
             "24 дек, 08:40"
@@ -734,8 +729,8 @@
             "27 дек, 16:06"
           ],
           "KrinikOblivionGraphics": [
-            "1.1.0 (40)",
-            "27 дек, 14:13"
+            "1.1.0 (41)",
+            "27 дек, 21:04"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -746,8 +741,8 @@
             "27 дек, 16:21"
           ],
           "KrinikOblivionSlowMotion": [
-            "1.1.0 (4)",
-            "27 дек, 16:06"
+            "1.1.0 (5)",
+            "27 дек, 21:33"
           ],
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
@@ -778,8 +773,8 @@
             "24 дек, 02:28"
           ],
           "KrinikOblivionChameleon": [
-            "1.0.0 (2)",
-            "22 дек, 16:31"
+            "1.0.0 (3)",
+            "27 дек, 21:55"
           ],
           "KrinikOblivionRussianLocalisation": [
             "1.0.0 (1)",
@@ -802,8 +797,40 @@
             "20 дек, 17:43"
           ],
           "KrinikOblivionDeleteSpells": [
-            "1.0.0 (8)",
-            "27 дек, 19:44"
+            "1.0.0 (9)",
+            "27 дек, 21:33"
+          ],
+          "KrinikOblivionCamera": [
+            "1.0.0 (2)",
+            "27 дек, 22:01"
+          ],
+          "KrinikOblivionFPSCounter": [
+            "1.0.0 (1)",
+            "27 дек, 21:55"
+          ],
+          "KrinikOblivionArrows": [
+            "1.0.0 (1)",
+            "27 дек, 21:55"
+          ],
+          "KrinikOblivionAlchemyMarks": [
+            "1.0.0 (1)",
+            "27 дек, 21:55"
+          ],
+          "KrinikOblivionNirnrootSound": [
+            "1.0.0 (1)",
+            "27 дек, 21:55"
+          ],
+          "KrinikOblivionWells": [
+            "1.0.0 (1)",
+            "27 дек, 21:55"
+          ],
+          "KrinikOblivionGlass": [
+            "1.0.0 (1)",
+            "27 дек, 21:55"
+          ],
+          "KrinikOblivionFoliageMotion": [
+            "1.0.0 (1)",
+            "27 дек, 21:55"
           ]
         }
       }
@@ -948,11 +975,11 @@
           },
           {
             "title": "Checking a spell before removal",
-            "body": "Select a spell in the Magic menu and click Delete or press the Delete key. The confirmation prompt shows the name of the selected spell."
+            "body": "Select a spell in the Magic menu and click Delete. Check the spell name in the confirmation window. The bottom bar shows Del beside the button."
           },
           {
             "title": "The two altars",
-            "body": "The strength of an enchantment depends on the charge of the gem and on your Intelligence. At 100 Intelligence a full grand soul gem lets you put 800 points into an item, and a gem at half charge 400. At 150 Intelligence a full gem gives 1077. Constant effects on jewelry and armor depend on the charge alone: a full grand soul gem adds 61 points of an attribute to a ring, and half the charge adds 31.\nAt the altar of spell making the limit grows with your Intelligence: magnitude 60 at 30 Intelligence, 100 at 50 and 200 at 100. Above 100 it grows more slowly and never stops.\nA clever mage pays less. From 100 Intelligence on, any spell and any enchantment costs 10 gold."
+            "body": "The strength of an enchantment depends on the charge of the gem and on your Intelligence. At 100 Intelligence a full grand soul gem lets you put 800 points into an item, and a gem at half charge 400. At 150 Intelligence a full gem gives 1077. Constant effects on jewelry and armor depend on the charge alone: a full grand soul gem adds 61 points of an attribute to a ring, and half the charge adds 31.\nAt the altar of spell making the limit grows with your Intelligence: magnitude 60 at 30 Intelligence, 100 at 50 and 200 at 100. Above 100 it grows more slowly and never stops.\nCheck the fee at the altar before confirming."
           },
           {
             "title": "Enchanting a staff",
@@ -964,7 +991,7 @@
           },
           {
             "caption": "How the altars and the soul gems work: the strength of an enchantment, the limit of a spell, the fee and the wear of a gem.",
-            "image": "docs/releases/media/0.4.5/magic_sheet_en.webp"
+            "image": "docs/releases/media/0.6.0/magic_sheet_en.webp"
           },
           {
             "caption": "The thirteen blank staves.",
@@ -992,7 +1019,7 @@
           },
           {
             "title": "FPS counter",
-            "body": "Turn the counter on in the game settings, and a single number appears in the corner of the screen: the average frame rate over the last half second. It updates twice a second and stays out of your way."
+            "body": "Enable the FPS counter in Settings. It shows the average frame rate over the last half second in the corner of the screen and updates twice a second."
           },
           {
             "title": "Inspect an inventory icon",
@@ -1004,11 +1031,11 @@
           },
           {
             "title": "Move the camera back",
-            "body": "Turn the mouse wheel to move the camera away from your character or closer. Bring it all the way in, and the game switches to first person. The distance you choose is kept the next time you start the game. The camera also holds it while you sneak, draw a bow or ride."
+            "body": "Turn the mouse wheel to move the camera away from your character or closer. Bring it all the way in, and the game switches to first person. The distance you choose is kept the next time you start the game. The camera also holds it while you sneak, draw a bow or ride.Sprinting leaves the field of view unchanged."
           },
           {
             "title": "Turn on ray-traced water",
-            "body": "Open Settings, go to Graphics, turn on Ray-traced water and click “Apply Changes”. Watch the reflection of the far shore as you raise your bow.\nThis option requires a graphics card that supports ray tracing. It lowers the frame rate, so it’s off by default. The game remembers your choice the next time you play."
+            "body": "Open Settings, go to Graphics, turn on Ray-traced water and click “Apply Changes”. Watch the reflection of the far shore as you raise your bow.\nThis option requires a graphics card that supports ray tracing. It lowers the frame rate, so it’s off by default. After restarting, check the switch on the Graphics tab."
           },
           {
             "title": "Travel to another town",
@@ -1064,11 +1091,11 @@
       },
       {
         "title": "Towns and trails of Cyrodiil",
-        "intro": "Start at Dibella’s statue in the Elven Gardens. Outside the city, south of the bridge from Weye, look for a small box between the candles.",
+        "intro": "Start at Dibella’s statue in the Elven Gardens. Outside the city, south of the bridge from Weye, look for a small box between the candles. Quest conditions, prices and encounter rules below come from the mod files.",
         "sections": [
           {
             "title": "Where to look for the missing alchemist",
-            "body": "Head west from the docks to The Broken Barrel. Ask Agni Strong-Arm about Reman Caprenius to start The Missing Alchemist.\nReman treated the sick and wounded on the Waterfront. He lived in the abandoned Chapel of Arkay by the graveyard and liked to sit by the water. Start your search at the chapel.",
+            "body": "Walk west from the docks to the porch of The Broken Barrel. The first clue in The Missing Alchemist concerns Agni Strong-Arm and Reman Caprenius.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/waterfront_en.webp",
@@ -1078,41 +1105,40 @@
           },
           {
             "title": "From the docks to the Arcane University",
-            "body": "The Marose family and Wool-Watcher live on the Waterfront. Look for The Slaughterfish at the docks and explore its middle and lower decks. From the docks you can walk to the city gate by the bridge and the Arcane University."
+            "body": "From the tavern, follow the Waterfront toward the bridge and continue to the Arcane University."
           },
           {
             "title": "A courtyard in the Elven Gardens",
-            "body": "Head west from the Market District to the Elven Gardens. Ayleid statues stand among ivy and grapevines. Candles burn among flowers at the foot of Dibella’s statue.\nLook for a bedroll and a sack by the sewer entrance. A chest lies hidden in the nearby bushes. The original street barrels still belong to the townsfolk.",
+            "body": "Head west from the Market District into the Elven Gardens. Look for a courtyard with ivy on the pillars. Candles burn among the flowers at Dibella’s feet.",
             "image": "docs/releases/media/0.6.0/elven_gardens.webp",
             "caption": "Candles and flowers at Dibella’s statue"
           },
           {
             "title": "Hidden places on the Imperial City Isle",
-            "body": "On the western shore of the Imperial City Isle, look for a boat with a pair of oars. South of the bridge from Weye, a small statue stands among broken Ayleid columns. A jewelry box lies hidden at its feet.\nTo the east, two tents stand beside a campfire, a cooking pot and an archery target. To the north, look for a wine press by a broken fence. None of these spots has a map marker.",
+            "body": "South of the bridge from Weye, look for a carved stone altar. A small box sits on the ledge between the candles.",
             "image": "docs/releases/media/0.6.0/isle.webp",
             "caption": "A small box between candles on a stone altar"
           },
           {
             "title": "The farm at Pell’s Gate",
-            "body": "Pell’s Gate lies south of the Imperial City. Head southeast from the Old Bridge to The Sleeping Mare. Corn and mandrake grow on the farm next door. Two boats sit by the dock. Look west of the well for a small cemetery among the flax.",
+            "body": "Head southeast from the Old Bridge toward The Sleeping Mare. Corn grows behind the fence and two boats lie alongside the jetty.",
             "image": "docs/releases/media/0.6.0/pells_gate.webp",
             "caption": "Two boats at the Pell’s Gate dock"
           },
           {
             "title": "Wither’s Lodge",
-            "body": "Start at Applewatch, west of Bruma, and climb the snowy slope to the northwest. Look for the statue of Mara beside the stairs. Wither’s Lodge appears on your map as Isolated House.\nWalk through the front door or climb down the well. The keeper shares the lodge with three mountain lions and two dogs. He has 400 gold to trade. You can live here and display your trophies on the racks and in the cases.",
-            "pendingImages": [
-              {
-                "file": "docs/releases/media/0.6.0/lodge.webp",
-                "caption": "Steps and a statue of Mara at the entrance to Wither’s Lodge"
-              }
-            ],
+            "body": "Climb the snowy slope northwest of Applewatch. Look for the stairs beside the statue of Mara and the burning braziers at the entrance.",
+            "image": "docs/releases/media/0.6.0/lodge.webp",
+            "caption": "Steps and a statue of Mara at the entrance to Wither’s Lodge"
+          },
+          {
+            "body": "Inside, the keeper stands behind a candlelit counter.",
             "image": "docs/releases/media/0.6.0/lodge_inside.webp",
             "caption": "The keeper behind the counter at Wither’s Lodge"
           },
           {
-            "title": "Anvil Waterfront",
-            "body": "From Anvil Dock Gate, head west along the shore. Darius Nelhiem runs Nelhiem’s Divine Daggers near Anvil Lodgings. He has 800 gold to trade.\nSouth of the shop, look for a watchtower by the ship. A secret door in the tower leads to a necromancer’s lair.",
+            "title": "The sign by Anvil docks",
+            "body": "Near Anvil Dock Gate, look for a sign bearing an anvil on the wooden storefront.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/suburbs.webp",
@@ -1392,7 +1418,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 184 mods with Russian text and voices, or 175 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features.",
+      "intro": "Full includes 191 mods with Russian text and voices, or 182 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features. Camera controls, the FPS counter, Chameleon, arrows, alchemy markers, Nirnroot sound, well water, glass and foliage motion now have separate mods. The mod list gives their names and credits.",
       "columns": [
         "#",
         "Mod",
@@ -1424,10 +1450,6 @@
             "1.0.0 (1)",
             "22 Dec, 21:01"
           ],
-          "KrinikOblivionTweaks": [
-            "1.0.0 (17)",
-            "27 Dec, 15:36"
-          ],
           "KrinikOblivionCharacterSaver": [
             "0.9.0 (3)",
             "24 Dec, 08:40"
@@ -1445,8 +1467,8 @@
             "27 Dec, 16:06"
           ],
           "KrinikOblivionGraphics": [
-            "1.1.0 (40)",
-            "27 Dec, 14:13"
+            "1.1.0 (41)",
+            "27 Dec, 21:04"
           ],
           "KrinikOblivionMagicLight": [
             "1.0.0 (1)",
@@ -1457,8 +1479,8 @@
             "27 Dec, 16:21"
           ],
           "KrinikOblivionSlowMotion": [
-            "1.1.0 (4)",
-            "27 Dec, 16:06"
+            "1.1.0 (5)",
+            "27 Dec, 21:33"
           ],
           "KrinikOblivionAutoConfirmPoison": [
             "1.0.0 (1)",
@@ -1489,8 +1511,8 @@
             "24 Dec, 02:28"
           ],
           "KrinikOblivionChameleon": [
-            "1.0.0 (2)",
-            "22 Dec, 16:31"
+            "1.0.0 (3)",
+            "27 Dec, 21:55"
           ],
           "KrinikOblivionRussianLocalisation": [
             "1.0.0 (1)",
@@ -1513,8 +1535,40 @@
             "20 Dec, 17:43"
           ],
           "KrinikOblivionDeleteSpells": [
-            "1.0.0 (8)",
-            "27 Dec, 19:44"
+            "1.0.0 (9)",
+            "27 Dec, 21:33"
+          ],
+          "KrinikOblivionCamera": [
+            "1.0.0 (2)",
+            "27 Dec, 22:01"
+          ],
+          "KrinikOblivionFPSCounter": [
+            "1.0.0 (1)",
+            "27 Dec, 21:55"
+          ],
+          "KrinikOblivionArrows": [
+            "1.0.0 (1)",
+            "27 Dec, 21:55"
+          ],
+          "KrinikOblivionAlchemyMarks": [
+            "1.0.0 (1)",
+            "27 Dec, 21:55"
+          ],
+          "KrinikOblivionNirnrootSound": [
+            "1.0.0 (1)",
+            "27 Dec, 21:55"
+          ],
+          "KrinikOblivionWells": [
+            "1.0.0 (1)",
+            "27 Dec, 21:55"
+          ],
+          "KrinikOblivionGlass": [
+            "1.0.0 (1)",
+            "27 Dec, 21:55"
+          ],
+          "KrinikOblivionFoliageMotion": [
+            "1.0.0 (1)",
+            "27 Dec, 21:55"
           ]
         }
       }

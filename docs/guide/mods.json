@@ -20,16 +20,6 @@
     "author": "Krinik"
   },
   {
-    "id": "krinikobliviontweaks",
-    "name": "KrinikOblivionTweaks",
-    "category": "Interface and camera",
-    "ruOnly": false,
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
-    "ru": "Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Стекло перегонных кубов, реторт, песочных часов и хрустальных шаров стало заметным: у него есть край и блики. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis.",
-    "en": "The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The glass of alembics, retorts, hourglasses and crystal balls can be seen now, with an edge and highlights. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis.",
-    "author": "Krinik"
-  },
-  {
     "id": "krinikoblivionicons",
     "name": "KrinikOblivionIcons",
     "category": "Interface and camera",
@@ -85,8 +75,28 @@
     "category": "Interface and camera",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDeleteSpells",
-    "ru": "В меню магии выберите ненужное заклинание и нажмите «Удалить» или клавишу Delete. Игра назовёт его и спросит, удалить ли. Мод развивает идею Delete Spells автора xConfused.",
-    "en": "In the Magic menu, select a spell you no longer need and press «Delete» or the Delete key. The game names it and asks before it goes. Builds on the idea of Delete Spells by xConfused.",
+    "ru": "В меню «Магия» выберите заклинание и нажмите «Удалить». В окне подтверждения сверьте название заклинания. Внизу экрана рядом с кнопкой показана клавиша Del. Мод развивает идею Delete Spells автора xConfused.",
+    "en": "Select a spell in the Magic menu and click Delete. Check the spell name in the confirmation window. The bottom bar shows Del beside the button. Based on Delete Spells by xConfused.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivioncamera",
+    "name": "KrinikOblivionCamera",
+    "category": "Interface and camera",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionCamera",
+    "ru": "Колесо мыши меняет расстояние до героя. Камера запоминает выбранную дистанцию. При спринте угол обзора остаётся прежним.",
+    "en": "Use the mouse wheel to set the camera distance. The camera remembers your choice, and sprinting keeps the same field of view.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionfpscounter",
+    "name": "KrinikOblivionFPSCounter",
+    "category": "Interface and camera",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionFPSCounter",
+    "ru": "Счётчик в углу экрана показывает частоту кадров и обновляется дважды в секунду.",
+    "en": "The FPS counter in the corner of the screen updates twice a second.",
     "author": "Krinik"
   },
   {
@@ -383,8 +393,8 @@
     "id": "krinikobliviongraphics",
     "name": "KrinikOblivionGraphics",
     "category": "Light and weather",
-    "ru": "На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Если включить «Трассировку лучей в воде», вода отразит весь мир вокруг героя, даже когда он поднял лук. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает.",
-    "en": "The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and the water mirrors the whole world around you, even with your bow raised. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate.",
+    "ru": "На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Трассировка лучей в воде меняет отражения. Для неё нужна видеокарта с поддержкой трассировки лучей. По умолчанию эта настройка выключена.",
+    "en": "The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Ray-traced water changes reflections. It requires a graphics card with ray tracing support and is off by default.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionGraphics",
     "ruOnly": false,
     "author": "Krinik"
@@ -528,6 +538,46 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/3689",
     "ruOnly": false,
     "author": "War"
+  },
+  {
+    "id": "krinikoblivionnirnrootsound",
+    "name": "KrinikOblivionNirnrootSound",
+    "category": "World visuals",
+    "ruOnly": false,
+    "url": "",
+    "ru": "Корень Нирна слышен вчетверо дальше. По идее Chokamah, автора Loud Nirnroot Range.",
+    "en": "You can hear Nirnroot from four times as far away. Based on Loud Nirnroot Range by Chokamah.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionwells",
+    "name": "KrinikOblivionWells",
+    "category": "World visuals",
+    "ruOnly": false,
+    "url": "",
+    "ru": "Во многих колодцах видна вода. По идее electionis, автора Oh Well.",
+    "en": "You can see water in many wells. Based on Oh Well by electionis.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionglass",
+    "name": "KrinikOblivionGlass",
+    "category": "World visuals",
+    "ruOnly": false,
+    "url": "",
+    "ru": "По бликам и краям стекла видна форма перегонных кубов, реторт, песочных часов и хрустальных шаров.",
+    "en": "Highlights and visible glass edges reveal the shape of alembics, retorts, hourglasses and crystal balls.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionfoliagemotion",
+    "name": "KrinikOblivionFoliageMotion",
+    "category": "World visuals",
+    "ruOnly": false,
+    "url": "",
+    "ru": "Листва меньше мерцает на ветру. Ошибку в шейдерах игры нашёл viktor2097.",
+    "en": "Leaves flicker less in the wind. viktor2097 found the error in the game’s shaders.",
+    "author": "Krinik"
   },
   {
     "id": "white-ayleid-ruins-8k-variant",
@@ -683,8 +733,8 @@
     "id": "4043",
     "name": "Miaura’s Elven Gardens Enchanted · Krinik Modified",
     "category": "World visuals",
-    "ru": "Эльфийские сады в столице зазеленели: цветы, плющ, старые статуи и светлячки.",
-    "en": "The Elven Gardens of the capital are green again: flowers, ivy, old statues and fireflies.",
+    "ru": "У статуи Дибеллы в Эльфийских садах среди цветов горят свечи, по колоннам вьётся плющ.",
+    "en": "In the Elven Gardens, candles burn among flowers at Dibella’s statue and ivy climbs the pillars.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4043",
     "ruOnly": false,
     "author": "mistressmiaura"
@@ -843,8 +893,8 @@
     "id": "2207",
     "name": "ORWO – Oblivion Remastered Wilderness Overhaul · Krinik Modified",
     "category": "Adventures",
-    "ru": "В лесах, на болотах и в горах Сиродила водятся новые звери, в каждой местности свои.",
-    "en": "New beasts live in the forests, swamps and mountains of Cyrodiil, each region has its own.",
+    "ru": "Мод меняет состав диких зверей в разных областях Сиродила.",
+    "en": "Changes the regional wildlife lists in Cyrodiil.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2207",
     "ruOnly": false,
     "author": "Maddensterror02"
@@ -853,8 +903,8 @@
     "id": "4028",
     "name": "ORWO – Ghosts and Spirits · Krinik Modified",
     "category": "Adventures",
-    "ru": "В руинах и склепах встречаются новые призраки и духи.",
-    "en": "New ghosts and spirits haunt the ruins and crypts.",
+    "ru": "Добавляет призраков и духов в списки нежити для руин и склепов.",
+    "en": "Adds ghosts and spirits to the undead lists for ruins and crypts.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4028",
     "ruOnly": false,
     "author": "Maddensterror02"
@@ -863,8 +913,8 @@
     "id": "4173",
     "name": "Dangerous Waters · Krinik Modified",
     "category": "Adventures",
-    "ru": "В глубокой воде водятся крупные опасные рыбы, на мелководье крабы.",
-    "en": "Large, dangerous fish live in deep water, crabs in the shallows.",
+    "ru": "Дополняет списки водных обитателей рыбами-убийцами и грязевыми крабами.",
+    "en": "Adds slaughterfish and mud crabs to aquatic encounter lists.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4173",
     "ruOnly": false,
     "author": "masoelcaveman"
@@ -873,8 +923,8 @@
     "id": "2228",
     "name": "Dynamic AI Behavior – Animals · Krinik Modified",
     "category": "Adventures",
-    "ru": "Звери по-разному встречают героя: одни нападают, другие уходят.",
-    "en": "Animals meet you in different ways: some attack, others leave.",
+    "ru": "Меняет реакцию зверей на бег и скрытное передвижение героя.",
+    "en": "Changes how animals react to running and sneaking.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2228",
     "ruOnly": false,
     "author": "Regret"
@@ -883,8 +933,8 @@
     "id": "309",
     "name": "Better Oblivion Crisis – Daedra Roam Wilderness – OBR · Krinik Modified",
     "category": "Adventures",
-    "ru": "В лесах и полях Сиродила можно встретить даэдра даже вдали от врат Обливиона. В разгар Кризиса они встречаются чаще.",
-    "en": "You can encounter Daedra in the forests and fields of Cyrodiil, even far from an Oblivion gate. They appear more often at the height of the Crisis.",
+    "ru": "Шанс встречи с даэдра в дикой местности зависит от этапа Кризиса Обливиона.",
+    "en": "The chance of a wilderness Daedra encounter depends on the stage of the Oblivion Crisis.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/309",
     "ruOnly": false,
     "author": "Arx Vallium"
@@ -893,8 +943,8 @@
     "id": "4040",
     "name": "Max Possible Oblivion Gates · Krinik Modified",
     "category": "Adventures",
-    "ru": "Закрытые врата Обливиона могут открыться снова.",
-    "en": "Oblivion gates you have closed can open again.",
+    "ru": "Мод задаёт срок для каждого места, где закрылись случайные врата. Новые врата могут появиться не раньше чем через семь игровых суток. Сюжетные врата исключены.",
+    "en": "The mod sets a separate timer for each random gate site. Another gate may open there after at least seven in-game days. Story gates are excluded.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4040",
     "ruOnly": false,
     "author": "Yofigi"
@@ -903,8 +953,8 @@
     "id": "2973",
     "name": "Enhanced Goblin Wars · Krinik Modified",
     "category": "Adventures",
-    "ru": "Племена гоблинов воюют между собой чаще.",
-    "en": "The goblin tribes go to war with each other more often.",
+    "ru": "Мод меняет правила борьбы гоблинов за племенные тотемы.",
+    "en": "Changes how goblin tribes compete for their totems.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2973",
     "ruOnly": false,
     "author": "NaiadGirl"
@@ -913,8 +963,8 @@
     "id": "4405",
     "name": "Lived In – Empire Heart · Krinik Modified",
     "category": "Adventures",
-    "ru": "У пристани, у моста и у Университета рядом с Имперским городом появились жители, таверна и дома.",
-    "en": "People, a tavern and houses have appeared by the docks, the bridge and the University of the Imperial City.",
+    "ru": "К западу от пристани Имперского города стоит таверна «Разбитая бочка».",
+    "en": "The Broken Barrel stands west of the Imperial City docks.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4405",
     "ruOnly": false,
     "author": "Drommerenn"
@@ -923,8 +973,8 @@
     "id": "4497",
     "name": "Outer Suburbs ALL-IN-ONE · Krinik Modified",
     "category": "Adventures",
-    "ru": "За стенами Анвила, Коррола и Лейавина и у Брина-Кросс выросли новые места с жителями. Два дома можно купить.",
-    "en": "New places with people have grown outside the walls of Anvil, Chorrol and Leyawiin and at Brina Cross. Two houses are for sale.",
+    "ru": "Мод расширяет пригороды Анвила, Коррола и Лейавина и окрестности Брина-Кросс.",
+    "en": "Expands the outskirts of Anvil, Chorrol and Leyawiin and the area around Brina Cross.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4497",
     "ruOnly": false,
     "author": "Skullzy"
@@ -933,8 +983,8 @@
     "id": "1797",
     "name": "Wither’s Lodge · Krinik Modified",
     "category": "Adventures",
-    "ru": "В снегах над Эпплвотчем стоит обставленный дом, герой может в нём поселиться. Смотритель торгует, сокровища автора мы убрали.",
-    "en": "A furnished house stands in the snow above Applewatch, and you can live there. Its keeper trades. The pack leaves out the treasures of the original mod.",
+    "ru": "На заснеженном склоне над Эпплвотчем стоит домик Уизера. Внутри за стойкой вас ждёт смотритель.",
+    "en": "Wither’s Lodge stands on a snowy slope above Applewatch. Look for the keeper behind the counter.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1797",
     "ruOnly": false,
     "author": "WitherAwayyy"
@@ -943,8 +993,8 @@
     "id": "2892",
     "name": "Unmarked Locations Pack – Imperial City Isle · Krinik Modified",
     "category": "Adventures",
-    "ru": "На острове столицы спрятаны места, которых нет на карте.",
-    "en": "Places that are not on the map are hidden on the island of the capital.",
+    "ru": "К югу от моста из Вейе на каменном алтаре между свечами стоит шкатулка.",
+    "en": "South of the bridge from Weye, a small box sits between the candles on a stone altar.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/2892",
     "ruOnly": false,
     "author": "Gerald"
@@ -1007,6 +1057,16 @@
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionFourRings",
     "ru": "Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх.",
     "en": "Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first.",
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionarrows",
+    "name": "KrinikOblivionArrows",
+    "category": "Combat and equipment",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionArrows",
+    "ru": "Выпущенные стрелы остаются на земле десять минут. По идее AniHVX, автора Longer Arrow Duration.",
+    "en": "Arrows stay on the ground for ten minutes after you shoot them. Based on Longer Arrow Duration by AniHVX.",
     "author": "Krinik"
   },
   {
@@ -1243,10 +1303,20 @@
     "id": "krinikoblivionmagicaltars",
     "name": "KrinikOblivionMagicAltars",
     "category": "Skills and gathering",
-    "ru": "Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать.",
-    "en": "The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too.",
+    "ru": "Интеллект повышает предел силы заклинаний и чар. Перед подтверждением проверьте цену работы на алтаре. Зачаровывать можно и посохи.",
+    "en": "Intelligence raises the power limit for spells and enchantments. Check the fee at the altar before confirming. You can also enchant staves.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionMagicAltars",
     "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionalchemymarks",
+    "name": "KrinikOblivionAlchemyMarks",
+    "category": "Skills and gathering",
+    "ruOnly": false,
+    "url": "",
+    "ru": "В фильтрах алхимии цветки отмечают эффекты, для которых у вас есть ингредиенты. По идее nathdev, автора Alchemy Menu Enhanced.",
+    "en": "Flowers in the alchemy filters mark effects you can brew with the ingredients you have. Based on Alchemy Menu Enhanced by nathdev.",
     "author": "Krinik"
   },
   {
@@ -1473,10 +1543,10 @@
     "id": "krinikoblivionchameleon",
     "name": "KrinikOblivionChameleon",
     "category": "Characters and armor",
-    "ru": "«Хамелеон» охватывает героя вместе с доспехами, оружием и щитом. Эффект виден от первого и от третьего лица.",
-    "en": "Chameleon covers your character along with armor, weapon and shield. You can see it in first and third person.",
-    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionTweaks",
     "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionChameleon",
+    "ru": "«Хамелеон» действует на героя, доспехи, оружие и щит от первого и третьего лица. Когда эффект заканчивается, герой и снаряжение снова выглядят как прежде.",
+    "en": "Chameleon affects your character, armor, weapon and shield in first and third person. When the effect ends, your character and gear regain their usual appearance.",
     "author": "Krinik"
   },
   {

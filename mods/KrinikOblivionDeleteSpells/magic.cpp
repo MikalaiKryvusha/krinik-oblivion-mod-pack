@@ -103,19 +103,24 @@ std::string localized(const void* data, MsprFProperty* p) {
     return result;
 }
 
-// The menu and the modal stack belong to the same primary layout. Do not
-// search the global object table or accept a hidden template or another HUD.
+// The Magic page belongs to GameInstance. Only the player's HUD owns the
+// primary layout. Resolve it again on presentation and on every answer.
 Object* currentDialog() {
-    Object* parent = live(menu);
-    for (int i=0; parent && i<12; ++i) {
-        if (auto* stack=objectField(parent,"ModalStack")) {
-            auto* dialog=objectField(stack,"DisplayedWidget");
-            auto* type=klass("/Game/UI/Modern/ModalLayer/Messages/WBP_ModernMenu_Message.WBP_ModernMenu_Message_C");
-            return dialog && type && sdk->ue->isA(dialog,type) ? dialog : nullptr;
-        }
-        parent=sdk->ue->outerOf(parent);
-    }
-    return nullptr;
+    auto* page=live(menu);
+    Object* controller{};
+    if (!page || !call(page,"GetOwningPlayer",&controller,sizeof controller) ||
+        !controller || !sdk->ue->isValid(controller)) return nullptr;
+    auto* hud=objectField(controller,"MyHUD");
+    Object* root{};
+    if (!hud || !call(hud,"GetPrimaryGameLayout",&root,sizeof root) ||
+        !root || !sdk->ue->isValid(root) || sdk->ue->outerOf(root)!=hud) return nullptr;
+    auto* stack=objectField(root,"ModalStack");
+    auto* dialog=objectField(stack,"DisplayedWidget");
+    if (!dialog) return nullptr;
+    auto* type=klass("/Game/UI/Modern/ModalLayer/Messages/WBP_ModernMenu_Message.WBP_ModernMenu_Message_C");
+    if (!type || !sdk->ue->isA(dialog,type)) return nullptr;
+    auto* tree=objectField(root,"WidgetTree");
+    return tree && sdk->ue->outerOf(dialog)==tree ? dialog : nullptr;
 }
 
 bool visible(Object* obj) {

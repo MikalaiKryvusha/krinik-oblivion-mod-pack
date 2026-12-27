@@ -1,6 +1,7 @@
 // The owner of the speed through the cases of KUMM testcases/TC_komp_wheel_slow.md, a model of the world in place of the game. test_speed_owner.py compiles and runs it.
 #include <cmath>
 #include <cstdio>
+#include <initializer_list>
 #include "speed_owner.hpp"
 
 using namespace slowmotion;
@@ -12,6 +13,16 @@ struct Model {
     float speed = 1.f;
     bool stuck = false;     // a write fails
     int writes = 0;
+    bool refuse = false, watching = false;
+    int subscriptions = 0;
+    bool watch() {
+        if (watching) return true;
+        if (refuse) return false;
+        watching = true;
+        ++subscriptions;
+        return true;
+    }
+    void unwatch() { watching = false; }
     bool take() {
         if (std::abs(speed - 1.f) > 1e-4f || stuck) return false;
         speed = 0.1f; ++writes;
@@ -31,7 +42,7 @@ struct Walk {
     SpeedOwner<Model> owner{world};
     Clock::time_point now{};
     explicit Walk(const char* text) : name(text) {}
-    void wait(int ms) { now += milliseconds(ms); if (owner.needsFrames()) owner.tick(now); }
+    void wait(int ms) { now += milliseconds(ms); if (world.watching && owner.needsFrames()) owner.tick(now); }
     void want(float speed, bool frames, const char* when) {
         if (std::abs(world.speed - speed) < 1e-4f && owner.needsFrames() == frames) return;
         ++failed;
@@ -41,6 +52,42 @@ struct Walk {
 } // namespace
 
 int main() {
+    for (Cause cause : {Kill, Wheel}) {
+        Walk w("frame subscription refused");
+        w.world.refuse = true;
+        if (w.owner.begin(cause, w.now) || w.world.writes || w.world.watching || w.owner.held || w.owner.causes) {
+            ++failed;
+            std::printf("FAIL %s: accepted cause %u without a callback\n", w.name, unsigned(cause));
+        }
+        w.want(1, false, "refused");
+        w.world.refuse = false;
+        if (!w.owner.begin(cause, w.now) || !w.world.watching) ++failed;
+        if (cause == Kill) w.wait(700); else w.owner.end(Wheel);
+        w.want(1, false, "retry completed");
+        if (w.world.watching || w.world.subscriptions != 1) ++failed;
+    }
+    { Walk w("repeated release restores before the next frame");
+      w.owner.begin(Wheel, w.now);
+      w.world.stuck = true;
+      w.owner.end(Wheel);
+      w.want(.1f, true, "failed return");
+      if (!w.world.watching) ++failed;
+      w.world.stuck = false;
+      w.owner.end(Wheel);
+      w.want(1, false, "second release");
+      if (w.world.watching || w.world.writes != 2) ++failed; }
+    { Walk w("one subscription for overlapping causes");
+      w.owner.begin(Wheel, w.now);
+      w.world.refuse = true;
+      if (!w.owner.begin(Kill, w.now)) ++failed;
+      w.owner.end(Wheel); w.owner.end(Wheel);
+      w.wait(699); w.want(.1f, true, "kill still active");
+      if (!w.world.watching || w.world.subscriptions != 1) ++failed;
+      w.wait(1); w.want(1, false, "kill expired");
+      if (w.world.watching) ++failed; }
+    { Walk w("foreign speed releases the unused subscription");
+      w.world.speed = .5f;
+      if (w.owner.begin(Wheel, w.now) || w.world.watching || w.world.writes) ++failed; }
     { Walk w("a kill"); w.owner.begin(Kill, w.now); w.want(.1f, true, "after the blow"); w.wait(690); w.want(.1f, true, "at 0.69 s"); w.wait(20); w.want(1, false, "at 0.71 s"); }
     { Walk w("the wheel"); w.owner.begin(Wheel, w.now); w.want(.1f, false, "open"); w.wait(60000); w.want(.1f, false, "open for a minute"); w.owner.end(Wheel); w.want(1, false, "closed"); }
     { Walk w("the wheel inside a kill"); w.owner.begin(Kill, w.now); w.wait(300); w.owner.begin(Wheel, w.now); w.wait(500); w.want(.1f, false, "the kill is over, the wheel is open");
