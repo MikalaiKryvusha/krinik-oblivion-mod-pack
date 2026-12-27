@@ -14,8 +14,8 @@
 
 [![Pack version 0.5.0](https://img.shields.io/badge/Pack_version-0.5.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 21 + 150](https://img.shields.io/badge/Russian_text_and_voices-21_%2B_150-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 20 + 142](https://img.shields.io/badge/English_text_and_voices-20_%2B_142-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 23 + 148](https://img.shields.io/badge/Russian_text_and_voices-23_%2B_148-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 22 + 140](https://img.shields.io/badge/English_text_and_voices-22_%2B_140-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -148,55 +148,55 @@ The tables list 171 mods across all Full configurations. Seven entries require R
 |---:|---|---|---|
 | 1 | [KrinikOblivionManager](mods/KrinikOblivionManager/)<br>1.0.0 (2) · 24 Dec, 03:37 | Krinik | A Feedback button in the main menu lets you write to the pack's author straight from the game. |
 | 2 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/)<br>1.0.0 (1) · 22 Dec, 21:01 | Krinik | Press Delete to hide the interface for a screenshot and press it again to bring it back. Based on the idea of HideUI by Tewix. |
-| 3 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/)<br>1.0.0 (16) · 25 Dec, 15:06 | Krinik | The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The glass of alembics, retorts, hourglasses and crystal balls can be seen now, with an edge and highlights. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis. |
-| 4 | KrinikOblivionIcons<br>0.5.0 · 25 Dec, 19:56 | Krinik | Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion. |
+| 3 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/)<br>1.0.0 (17) · 27 Dec, 15:36 | Krinik | The mouse wheel moves the camera closer or farther, and the distance you choose is saved. In the alchemy filters, flowers mark the effects you can brew a potion for right now. Arrows lie for ten minutes, Nirnroot can be heard four times as far away, and many wells hold water. The glass of alembics, retorts, hourglasses and crystal balls can be seen now, with an edge and highlights. The FPS counter in the corner updates twice a second. Sprinting no longer widens your field of view. When a magic effect ends, your character and gear look the way they did before. Leaves in the wind flicker less, viktor2097 found the fault in the game's shaders. Builds on the ideas of Alchemy Menu Enhanced by nathdev, Longer Arrow Duration by AniHVX, Loud Nirnroot Range by Chokamah and Oh Well by electionis. |
+| 4 | KrinikOblivionIcons<br>0.5.1 · 25 Dec, 19:56 | Krinik | Inventory icons show the in-game models so you can tell blades apart, see the gem in a ring and recognize ingredients for a potion. |
 | 5 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/)<br>0.9.0 (3) · 24 Dec, 08:40 | Krinik | The Presets tab lets you export a face and use it for another character. |
 | 6 | [KrinikOblivionRussianNames](mods/KrinikOblivionRussianNames/)<br>1.0.0 (5) · 23 Dec, 22:54 | Krinik | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. |
 | 7 | [KrinikOblivionDialogueNames](mods/KrinikOblivionDialogueNames/)<br>1.0.0 (1) · 23 Dec, 16:06 | Krinik | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. |
-| 8 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/)<br>1.0.0 (3) · 24 Dec, 04:40 | Krinik | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. |
-| 9 | [Better HUD Default Size (16:9)](https://www.nexusmods.com/oblivionremastered/mods/13) | Caites WinterElfeas | Your character's gauges sit in the lower-left corner of a widescreen display. |
-| 10 | [No Annoying Messages](https://www.nexusmods.com/oblivionremastered/mods/141) | Sasquatch | Some notifications appear in the upper-left corner, where you can read them on the move. |
-| 11 | [No Vignettes](https://www.nexusmods.com/oblivionremastered/mods/177) | Caites | The edges of the screen no longer darken when you sneak or get hurt. |
-| 12 | [Better Infoboxes](https://www.nexusmods.com/oblivionremastered/mods/222) | Caites | Prompts have a fully transparent background and thinly outlined text. The pack uses the Outlined w Prompt Vanilla Font variant. |
-| 13 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | The camera sits higher, directly behind your character. |
-| 14 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | With your weapon sheathed, you can turn the camera freely around your character. |
-| 15 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Shows your eight quick slots along the bottom of the screen. |
-| 16 | [Resource HUD MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers. For some players, this panel stays off. |
-| 17 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Press E to confirm your choice in most menus. |
-| 18 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Whatever you wear or hold is highlighted in purple in your inventory. |
-| 19 | [Display Date Time Location](https://www.nexusmods.com/oblivionremastered/mods/4370) | yakuzadeso | Adds the date, time and location to the menu. The panel may be missing in this version. |
+| 8 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/)<br>1.0.0 (4) · 27 Dec, 16:06 | Krinik | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. |
+| 9 | [KrinikOblivionDeleteSpells](mods/KrinikOblivionDeleteSpells/)<br>1.0.0 (4) · 27 Dec, 16:27 | Krinik | In the Magic menu, select a spell you no longer need and press «Delete» or the Delete key. The game names it and asks before it goes. Builds on the idea of Delete Spells by xConfused. |
+| 10 | [Better HUD Default Size (16:9)](https://www.nexusmods.com/oblivionremastered/mods/13) | Caites WinterElfeas | Your character's gauges sit in the lower-left corner of a widescreen display. |
+| 11 | [No Annoying Messages](https://www.nexusmods.com/oblivionremastered/mods/141) | Sasquatch | Some notifications appear in the upper-left corner, where you can read them on the move. |
+| 12 | [No Vignettes](https://www.nexusmods.com/oblivionremastered/mods/177) | Caites | The edges of the screen no longer darken when you sneak or get hurt. |
+| 13 | [Better Infoboxes](https://www.nexusmods.com/oblivionremastered/mods/222) | Caites | Prompts have a fully transparent background and thinly outlined text. The pack uses the Outlined w Prompt Vanilla Font variant. |
+| 14 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | The camera sits higher, directly behind your character. |
+| 15 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | With your weapon sheathed, you can turn the camera freely around your character. |
+| 16 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Shows your eight quick slots along the bottom of the screen. |
+| 17 | [Resource HUD MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Shows health, magicka and fatigue as numbers. For some players, this panel stays off. |
+| 18 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Press E to confirm your choice in most menus. |
+| 19 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Whatever you wear or hold is highlighted in purple in your inventory. |
 | 20 | [NL-Tag Remover](https://www.nexusmods.com/oblivionremastered/mods/473) | Meridiano | Item names lose the [NL] tag that some mods leave behind. |
 | 21 | [Active Effects HUD Icons Fix](https://www.nexusmods.com/oblivionremastered/mods/4994) | Wolfmark | The icons on the screen show exactly which magic effects are active. |
 | 22 | [Configurable Unvoiced Dialogue](https://www.nexusmods.com/oblivionremastered/mods/5767) | DerHeimataerde | A line without a voice stays on the screen long enough to read. |
-| 23 | [Delete Spells](https://www.nexusmods.com/oblivionremastered/mods/2440) | xConfused | In the Magic menu, hold left Shift and click a spell you no longer need. The game asks whether to delete it. |
 
 ### Maps and travel
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 24 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | Player homes, shrines, standing stones and Ayleid wells appear on the map. |
-| 25 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | Every new map marker has its own name, so similar places are easy to tell apart. |
-| 26 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian text only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
-| 27 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
-| 28 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | The map page of your journal gets a new layout. |
-| 29 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | In a town or indoors, the map opens on a local plan centered on your character. |
-| 30 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Press M again to close the map and get back to the game. |
-| 31 | [No Starting Map Markers · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/259) | PushTheWinButton | Towns are on the map from the start. Fast travel to a town opens after your first visit. |
-| 32 | [Better Cyrodiil Travel · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1496) | MarinBestGirl | For gold, a coachman at the stables or a guide in a Mages Guild hall takes you to another town. |
-| 33 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Whistle to call your horse. |
-| 34 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | Shadowmere has a black saddle and a brown bridle. Other horses keep their original saddles. |
-| 35 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · Russian text only | Lavallet | The prompts for calling your horse appear in Russian. |
-| 36 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Quest companions can run, so you spend less time waiting for them. |
-| 37 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | Ten minutes pass in Cyrodiil for every minute you play, so the days last longer. |
-| 38 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | The hours go by faster while you sleep or wait. |
-| 39 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | The map marks every quest you are on. Point at a marker to see the quest and its goal, and click it to track that quest. The ] and [ keys switch quests while you play. |
+| 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | Player homes, shrines, standing stones and Ayleid wells appear on the map. |
+| 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | Every new map marker has its own name, so similar places are easy to tell apart. |
+| 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · Russian text only | Mixxa77 and Almalesbian | The new place names on the map appear in Russian. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · Russian text only | madis | Gives you a gold, high-resolution world map labeled in Russian, as in the 1C translation. |
+| 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | The map page of your journal gets a new layout. |
+| 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | In a town or indoors, the map opens on a local plan centered on your character. |
+| 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Press M again to close the map and get back to the game. |
+| 30 | [No Starting Map Markers · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/259) | PushTheWinButton | Towns are on the map from the start. Fast travel to a town opens after your first visit. |
+| 31 | [Better Cyrodiil Travel · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1496) | MarinBestGirl | For gold, a coachman at the stables or a guide in a Mages Guild hall takes you to another town. |
+| 32 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Whistle to call your horse. |
+| 33 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | Shadowmere has a black saddle and a brown bridle. Other horses keep their original saddles. |
+| 34 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · Russian text only | Lavallet | The prompts for calling your horse appear in Russian. |
+| 35 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Quest companions can run, so you spend less time waiting for them. |
+| 36 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | Ten minutes pass in Cyrodiil for every minute you play, so the days last longer. |
+| 37 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | The hours go by faster while you sleep or wait. |
+| 38 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | The map marks every quest you are on. Point at a marker to see the quest and its goal, and click it to track that quest. The ] and [ keys switch quests while you play. |
 
 ### Light and weather
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (38) · 25 Dec, 23:58 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and the water mirrors the whole world around you, even with your bow raised. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. |
-| 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (40) · 27 Dec, 14:13 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Turn on Ray-traced water, and the water mirrors the whole world around you, even with your bow raised. It is off at first: it needs a graphics card with ray tracing and noticeably lowers the frame rate. |
+| 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
+| 41 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (1) · 27 Dec, 16:21 | Krinik | Your breath shows in the cold, and so does that of people and horses nearby. Water drips off you after rain or a swim. |
 | 42 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 43 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
 | 44 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain. |
@@ -253,12 +253,12 @@ The tables list 171 mods across all Full configurations. Seven entries require R
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 83 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/)<br>1.1.0 (3) · 24 Dec, 22:58 | Krinik | Time slows to 10% while the shortcut wheel is open and for 0.7 seconds after you kill or knock out an enemy. Builds on the idea of Slow Motion Shortcut Wheel by Xorberax. |
+| 83 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/)<br>1.1.0 (4) · 27 Dec, 16:06 | Krinik | Time slows to 10% while the shortcut wheel is open and for 0.7 seconds after you kill or knock out an enemy. Builds on the idea of Slow Motion Shortcut Wheel by Xorberax. |
 | 84 | [KrinikOblivionAutoConfirmPoison](mods/KrinikOblivionAutoConfirmPoison/)<br>1.0.0 (1) · 21 Dec, 18:33 | Krinik | Your character applies poison to a weapon with no confirmation window, from the inventory and the quick-access bar. |
-| 85 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/)<br>1.0.0 (4) · 23 Dec, 15:07 | Krinik | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. |
-| 86 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/)<br>1.0.0 (1) · 23 Dec, 15:07 | Krinik | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. |
-| 87 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/)<br>1.0.0 (4) · 22 Dec, 21:49 | Krinik | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. |
-| 88 | [KrinikOblivionFourRings](mods/KrinikOblivionFourRings/)<br>1.0.0 (4) · 25 Dec, 19:47 | Krinik | Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first. |
+| 85 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/)<br>1.0.0 (7) · 27 Dec, 16:27 | Krinik | An arrow to the head deals double damage and stays there. Builds on the idea of Bow Headshot UE4SS by zkan. |
+| 86 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/)<br>1.0.0 (2) · 27 Dec, 16:06 | Krinik | Your Sneak skill hides you and makes blows, shots and spells from hiding stronger, and the skill has no ceiling. Builds on the ideas of Better Sneak by Priler and SpellSneak by AddieCat. |
+| 87 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/)<br>1.0.0 (5) · 27 Dec, 16:06 | Krinik | The Difficulty slider changes damage smoothly from −100 to 100. Every 50 points double or halve it. |
+| 88 | [KrinikOblivionFourRings](mods/KrinikOblivionFourRings/)<br>1.0.0 (5) · 27 Dec, 16:06 | Krinik | Your character wears four rings, two on each hand, and every one of them shows on its own finger. To put on a fifth, take one off first. |
 | 89 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | The crosshair becomes a small dot. |
 | 90 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | A hit no longer flashes a marker on the crosshair. |
 | 91 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | A health bar over each enemy shows how much fight they have left. |
@@ -286,7 +286,7 @@ The tables list 171 mods across all Full configurations. Seven entries require R
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
 | 110 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.1.0 · 25 Dec, 14:17 | Krinik | Alchemy keeps growing past 100, and every point makes your potions stronger and longer lasting. From 25 on, one brew can fill several bottles. Gear that raises your Alchemy counts in full when you brew. |
-| 111 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.0 · 24 Dec, 02:28 | Krinik | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. |
+| 111 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.1 · 24 Dec, 02:28 | Krinik | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. |
 | 112 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.3.0 · 24 Dec, 02:28 | Krinik | The higher your Intelligence, the stronger the spells and enchantments you can make at the altars, and the less you pay. At 100 Intelligence any work costs 10 gold. Staves can be enchanted too. |
 | | KrinikCast<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. |
 | 113 | [Simple Uncapped Skills · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. Armorer grows with practice up to 100. |
@@ -409,8 +409,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.5.0](https://img.shields.io/badge/Версия_сборки-0.5.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 21 + 150](https://img.shields.io/badge/Русский_текст_и_озвучка-21_%2B_150-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 20 + 142](https://img.shields.io/badge/Английский_текст_и_озвучка-20_%2B_142-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 23 + 148](https://img.shields.io/badge/Русский_текст_и_озвучка-23_%2B_148-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 22 + 140](https://img.shields.io/badge/Английский_текст_и_озвучка-22_%2B_140-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -543,55 +543,55 @@ Thank you, and enjoy the game!
 |---:|---|---|---|
 | 1 | [KrinikOblivionManager](mods/KrinikOblivionManager/)<br>1.0.0 (2) · 24 дек, 03:37 | Krinik | Кнопка «Отзыв» в главном меню помогает быстро написать автору сборки. |
 | 2 | [KrinikOblivionHideUI](mods/KrinikOblivionHideUI/)<br>1.0.0 (1) · 22 дек, 21:01 | Krinik | Клавиша Delete прячет интерфейс для снимка, а повторное нажатие возвращает его. Мод повторяет идею HideUI автора Tewix. |
-| 3 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/)<br>1.0.0 (16) · 25 дек, 15:06 | Krinik | Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Стекло перегонных кубов, реторт, песочных часов и хрустальных шаров стало заметным: у него есть край и блики. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis. |
-| 4 | KrinikOblivionIcons<br>0.5.0 · 25 дек, 19:56 | Krinik | В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья. |
+| 3 | [KrinikOblivionTweaks](mods/KrinikOblivionTweaks/)<br>1.0.0 (17) · 27 дек, 15:36 | Krinik | Колесо мыши приближает и отдаляет камеру, и выбранное расстояние сохраняется. В фильтрах алхимии цветки отмечают эффекты, зелье с которыми можно сварить сейчас. Стрелы лежат десять минут, корень Нирна слышен вчетверо дальше, а во многих колодцах видна вода. Стекло перегонных кубов, реторт, песочных часов и хрустальных шаров стало заметным: у него есть край и блики. Счётчик FPS в углу экрана обновляется дважды в секунду. При спринте угол обзора больше не расширяется. Когда заканчивается магический эффект, герой и его снаряжение выглядят как прежде. Листва на ветру меньше мерцает, ошибку в шейдерах игры нашёл viktor2097. Мод развивает идеи Alchemy Menu Enhanced автора nathdev, Longer Arrow Duration автора AniHVX, Loud Nirnroot Range автора Chokamah и Oh Well автора electionis. |
+| 4 | KrinikOblivionIcons<br>0.5.1 · 25 дек, 19:56 | Krinik | В инвентаре видны сами вещи из игры. По рисунку можно отличить один клинок от другого, рассмотреть камень в кольце и узнать траву для зелья. |
 | 5 | [KrinikOblivionCharacterSaver](mods/KrinikOblivionCharacterSaver/)<br>0.9.0 (3) · 24 дек, 08:40 | Krinik | На вкладке «Облики» можно сохранить внешность героя в файл и загрузить её для другого персонажа. |
 | 6 | [KrinikOblivionRussianNames](mods/KrinikOblivionRussianNames/)<br>1.0.0 (5) · 23 дек, 22:54 | Krinik | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. |
 | 7 | [KrinikOblivionDialogueNames](mods/KrinikOblivionDialogueNames/)<br>1.0.0 (1) · 23 дек, 16:06 | Krinik | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. |
-| 8 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/)<br>1.0.0 (3) · 24 дек, 04:40 | Krinik | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. |
-| 9 | [Better HUD Default Size (16:9)](https://www.nexusmods.com/oblivionremastered/mods/13) | Caites WinterElfeas | Шкалы героя стоят в левом нижнем углу широкого экрана. |
-| 10 | [No Annoying Messages](https://www.nexusmods.com/oblivionremastered/mods/141) | Sasquatch | Часть уведомлений появляется в левом верхнем углу, и их можно читать на ходу. |
-| 11 | [No Vignettes](https://www.nexusmods.com/oblivionremastered/mods/177) | Caites | Края экрана не темнеют, когда герой крадётся или ранен. |
-| 12 | [Better Infoboxes](https://www.nexusmods.com/oblivionremastered/mods/222) | Caites | Фон подсказок полностью прозрачный, а текст обведён тонким контуром. В сборке стоит вариант Outlined w Prompt Vanilla Font. |
-| 13 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | Камера поднята выше и стоит прямо за спиной героя. |
-| 14 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | С убранным оружием камеру можно свободно вращать вокруг героя. |
-| 15 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Внизу экрана видны восемь ячеек быстрого доступа. |
-| 16 | [Resource HUD MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается. |
-| 17 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Выбор в большинстве меню подтверждает клавиша E. |
-| 18 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Надетые вещи и оружие в руках выделены в инвентаре фиолетовым. |
-| 19 | [Display Date Time Location](https://www.nexusmods.com/oblivionremastered/mods/4370) | yakuzadeso | Мод добавляет в меню дату, время и название места. В этой версии панель может не появиться. |
+| 8 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/)<br>1.0.0 (4) · 27 дек, 16:06 | Krinik | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. |
+| 9 | [KrinikOblivionDeleteSpells](mods/KrinikOblivionDeleteSpells/)<br>1.0.0 (4) · 27 дек, 16:27 | Krinik | В меню магии выберите ненужное заклинание и нажмите «Удалить» или клавишу Delete. Игра назовёт его и спросит, удалить ли. Мод развивает идею Delete Spells автора xConfused. |
+| 10 | [Better HUD Default Size (16:9)](https://www.nexusmods.com/oblivionremastered/mods/13) | Caites WinterElfeas | Шкалы героя стоят в левом нижнем углу широкого экрана. |
+| 11 | [No Annoying Messages](https://www.nexusmods.com/oblivionremastered/mods/141) | Sasquatch | Часть уведомлений появляется в левом верхнем углу, и их можно читать на ходу. |
+| 12 | [No Vignettes](https://www.nexusmods.com/oblivionremastered/mods/177) | Caites | Края экрана не темнеют, когда герой крадётся или ранен. |
+| 13 | [Better Infoboxes](https://www.nexusmods.com/oblivionremastered/mods/222) | Caites | Фон подсказок полностью прозрачный, а текст обведён тонким контуром. В сборке стоит вариант Outlined w Prompt Vanilla Font. |
+| 14 | [Centered Camera](https://www.nexusmods.com/oblivionremastered/mods/1814) | Raphael | Камера поднята выше и стоит прямо за спиной героя. |
+| 15 | [Player Camera – Stop Looking at My Back · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2998) | igroshev1990 | С убранным оружием камеру можно свободно вращать вокруг героя. |
+| 16 | [Quickbar MSPR](https://www.nexusmods.com/oblivionremastered/mods/5803) | Galreonis team | Внизу экрана видны восемь ячеек быстрого доступа. |
+| 17 | [Resource HUD MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5804) | Galreonis team | Показывает здоровье, магию и запас сил числами. У части игроков эта панель не включается. |
+| 18 | [Press to Confirm – E variant](https://www.nexusmods.com/oblivionremastered/mods/1206) | slowpard | Выбор в большинстве меню подтверждает клавиша E. |
+| 19 | [Equipped Item Colors](https://www.nexusmods.com/oblivionremastered/mods/1064) | Misberave | Надетые вещи и оружие в руках выделены в инвентаре фиолетовым. |
 | 20 | [NL-Tag Remover](https://www.nexusmods.com/oblivionremastered/mods/473) | Meridiano | Из названий вещей пропадает служебная пометка [NL], которую оставляют некоторые моды. |
 | 21 | [Active Effects HUD Icons Fix](https://www.nexusmods.com/oblivionremastered/mods/4994) | Wolfmark | Значки на экране точно показывают, какие магические эффекты действуют на героя. |
 | 22 | [Configurable Unvoiced Dialogue](https://www.nexusmods.com/oblivionremastered/mods/5767) | DerHeimataerde | Реплика без озвучки остаётся на экране столько времени, сколько нужно, чтобы её прочитать. |
-| 23 | [Delete Spells](https://www.nexusmods.com/oblivionremastered/mods/2440) | xConfused | В меню магии удерживайте левый Shift и щёлкните ненужное заклинание. Игра спросит, удалить ли его. |
 
 ### Карта и путешествия
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 24 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | На карте отмечены дома героя, святилища, особые камни и айлейдские колодцы. |
-| 25 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | У каждой новой отметки на карте своё название, и похожие места легко различить. |
-| 26 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским текстом | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
-| 27 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
-| 28 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | Страница карты в журнале героя получает новое оформление. |
-| 29 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
-| 30 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
-| 31 | [No Starting Map Markers · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/259) | PushTheWinButton | Города видны на карте сразу. Быстрое перемещение к городу открывается после первого посещения. |
-| 32 | [Better Cyrodiil Travel · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1496) | MarinBestGirl | За золото героя отвезёт в другой город кучер у конюшен или перенесёт проводник в отделении Гильдии магов. |
-| 33 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Своего коня можно подозвать свистом. |
-| 34 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет. |
-| 35 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским текстом | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
-| 36 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
-| 37 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
-| 38 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
-| 39 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название и цель, и щёлкните по ней, чтобы выбрать задание. Клавиши ] и [ переключают задания во время игры. |
+| 23 | [Additional Map Markers](https://www.nexusmods.com/oblivionremastered/mods/479) | Mixxa77 | На карте отмечены дома героя, святилища, особые камни и айлейдские колодцы. |
+| 24 | [Additional Map Markers Overhaul](https://www.nexusmods.com/oblivionremastered/mods/3404) | Almalesbian | У каждой новой отметки на карте своё название, и похожие места легко различить. |
+| 25 | [Additional Map Markers Overhaul RU](https://www.nexusmods.com/oblivionremastered/mods/3915) · только с русским текстом | Mixxa77 and Almalesbian | Названия новых мест на карте написаны по-русски. |
+| 26 | [Russian Map Textures 1C](https://www.nexusmods.com/oblivionremastered/mods/1843) · только с русским текстом | madis | Золотистая карта мира в высоком разрешении подписана по-русски, как в переводе 1С. |
+| 27 | [Better Map Menu](https://www.nexusmods.com/oblivionremastered/mods/2159) | Caites | Страница карты в журнале героя получает новое оформление. |
+| 28 | [Auto Local Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1119) | Cosmin G | В городе и в доме карта открывается местным планом с героем в центре. |
+| 29 | [M To Close Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1212) | Cosmin G | Повторное нажатие M закрывает карту и возвращает в игру. |
+| 30 | [No Starting Map Markers · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/259) | PushTheWinButton | Города видны на карте сразу. Быстрое перемещение к городу открывается после первого посещения. |
+| 31 | [Better Cyrodiil Travel · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1496) | MarinBestGirl | За золото героя отвезёт в другой город кучер у конюшен или перенесёт проводник в отделении Гильдии магов. |
+| 32 | [Horse Whistle](https://www.nexusmods.com/oblivionremastered/mods/153) | PushTheWinButton | Своего коня можно подозвать свистом. |
+| 33 | [Shadowmere DB Saddle Fix](https://www.nexusmods.com/oblivionremastered/mods/698) | ProhagonCreations | У Тенегрив чёрное седло и коричневая уздечка. Сёдла других лошадей сохраняют прежний цвет. |
+| 34 | [Horse Whistle RU](https://www.nexusmods.com/oblivionremastered/mods/3155) · только с русским текстом | Lavallet | Подсказки о том, как подозвать коня, выводятся по-русски. |
+| 35 | [Quest NPCs Run OBR](https://www.nexusmods.com/oblivionremastered/mods/219) | Dispensation | Спутники по заданиям умеют бегать, и ждать их приходится реже. |
+| 36 | [Adjusted Timescale](https://www.nexusmods.com/oblivionremastered/mods/258) | Zzyxzz | За минуту игры в Сиродиле проходит десять минут, и день длится дольше. |
+| 37 | [Faster Sleep and Wait](https://www.nexusmods.com/oblivionremastered/mods/1659) | xConfused | Когда герой спит или ждёт, часы бегут быстрее. |
+| 38 | [Show All Active Quest Markers on Map · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5886) | SmcBoyardee | На карте отмечены все взятые задания. Наведите курсор на метку, чтобы увидеть название и цель, и щёлкните по ней, чтобы выбрать задание. Клавиши ] и [ переключают задания во время игры. |
 
 ### Свет и погода
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (38) · 25 дек, 23:58 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Если включить «Трассировку лучей в воде», вода отразит весь мир вокруг героя, даже когда он поднял лук. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. |
-| 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
+| 39 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (40) · 27 дек, 14:13 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Если включить «Трассировку лучей в воде», вода отразит весь мир вокруг героя, даже когда он поднял лук. Сначала она выключена: ей нужна видеокарта с трассировкой лучей, и частота кадров заметно падает. |
+| 40 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
+| 41 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (1) · 27 дек, 16:21 | Krinik | На морозе у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли. |
 | 42 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 43 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
 | 44 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается. |
@@ -648,12 +648,12 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 83 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/)<br>1.1.0 (3) · 24 дек, 22:58 | Krinik | Время идёт в десять раз медленнее, пока открыто колесо быстрого доступа, и 0,7 секунды после убийства или нокаута. Мод развивает идею Slow Motion Shortcut Wheel автора Xorberax. |
+| 83 | [KrinikOblivionSlowMotion](mods/KrinikOblivionSlowMotion/)<br>1.1.0 (4) · 27 дек, 16:06 | Krinik | Время идёт в десять раз медленнее, пока открыто колесо быстрого доступа, и 0,7 секунды после убийства или нокаута. Мод развивает идею Slow Motion Shortcut Wheel автора Xorberax. |
 | 84 | [KrinikOblivionAutoConfirmPoison](mods/KrinikOblivionAutoConfirmPoison/)<br>1.0.0 (1) · 21 дек, 18:33 | Krinik | Выберите яд в инвентаре или на панели быстрого доступа, и герой сразу нанесёт его на оружие. |
-| 85 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/)<br>1.0.0 (4) · 23 дек, 15:07 | Krinik | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. |
-| 86 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/)<br>1.0.0 (1) · 23 дек, 15:07 | Krinik | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. |
-| 87 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/)<br>1.0.0 (4) · 22 дек, 21:49 | Krinik | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. |
-| 88 | [KrinikOblivionFourRings](mods/KrinikOblivionFourRings/)<br>1.0.0 (4) · 25 дек, 19:47 | Krinik | Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх. |
+| 85 | [KrinikOblivionCombat](mods/KrinikOblivionCombat/)<br>1.0.0 (7) · 27 дек, 16:27 | Krinik | Стрела в голову наносит двойной урон и остаётся в голове противника. Мод развивает идею Bow Headshot UE4SS автора zkan. |
+| 86 | [KrinikOblivionStealth](mods/KrinikOblivionStealth/)<br>1.0.0 (2) · 27 дек, 16:06 | Krinik | Навык скрытности прячет героя и усиливает удары, выстрелы и заклинания из укрытия, потолка у навыка нет. Мод развивает идеи Better Sneak автора Priler и SpellSneak автора AddieCat. |
+| 87 | [KrinikOblivionDifficultySettings](mods/KrinikOblivionDifficultySettings/)<br>1.0.0 (5) · 27 дек, 16:06 | Krinik | Шкала «Сложность» плавно меняет урон от −100 до 100. Каждые 50 делений усиливают или ослабляют его вдвое. |
+| 88 | [KrinikOblivionFourRings](mods/KrinikOblivionFourRings/)<br>1.0.0 (5) · 27 дек, 16:06 | Krinik | Герой носит четыре кольца, по два на каждой руке, и каждое видно на своём пальце. Чтобы надеть пятое, сначала снимите одно из четырёх. |
 | 89 | [Better Reticle](https://www.nexusmods.com/oblivionremastered/mods/164) | Caites | Прицел превращается в маленькую точку. |
 | 90 | [No Hit Marker](https://www.nexusmods.com/oblivionremastered/mods/18) | Stentorious | При попадании на прицеле больше не вспыхивает отметка. |
 | 91 | [Enemy Threat MSPR](https://www.nexusmods.com/oblivionremastered/mods/5805) | Galreonis team | Полоска здоровья над противником показывает, сколько сил у него осталось. |
@@ -681,7 +681,7 @@ Thank you, and enjoy the game!
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
 | 110 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.1.0 · 25 дек, 14:17 | Krinik | «Алхимия» растёт выше 100, и с каждым очком зелья становятся сильнее и действуют дольше. С навыка 25 из одной варки может выйти несколько бутылок. Вещи, которые повышают алхимию, учитываются в варке полностью. |
-| 111 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.0 · 24 дек, 02:28 | Krinik | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. |
+| 111 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.1 · 24 дек, 02:28 | Krinik | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. |
 | 112 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.3.0 · 24 дек, 02:28 | Krinik | Чем выше интеллект героя, тем более сильные заклинания и чары он создаёт на алтарях и тем меньше платит. При интеллекте 100 любая работа стоит 10 золотых. Посохи тоже можно зачаровать. |
 | | KrinikCast<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. |
 | 113 | [Simple Uncapped Skills · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. «Оружейник» растёт от практики до 100. |
