@@ -428,7 +428,7 @@
           },
           {
             "title": "Перед сменой редакции сборки",
-            "body": "Новые дома и шесть подвалов доступны только в полной сборке. Перед переходом на «Исправленную ваниль» или удалением сборки заберите вещи из новых домов и из подвалов шести домов героя. Если не можете унести всё сразу, перенесите вещи за несколько раз в своё безопасное хранилище из основной игры. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место."
+            "body": "Новые дома и шесть подвалов доступны только в полной сборке. Перед переходом на «Исправленную ваниль» или удалением сборки заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Если не можете унести всё сразу, перенесите вещи за несколько раз в своё безопасное хранилище из основной игры. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место."
           },
           {
             "title": "Кого можно встретить на охоте",
@@ -561,7 +561,7 @@
           },
           {
             "title": "Как сменить редакцию, текст или озвучку",
-            "body": "Перед переходом на «Исправленную ваниль» заберите вещи из новых домов и из подвалов шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.\nМеняйте настройки при закрытой игре. В лаунчере откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит файлы на вашем диске и покажет, сколько нужно скачать и сколько места потребуется."
+            "body": "Перед переходом на «Исправленную ваниль» заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.\nМеняйте настройки при закрытой игре. В лаунчере откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит файлы на вашем диске и покажет, сколько нужно скачать и сколько места потребуется."
           }
         ]
       },
@@ -571,7 +571,7 @@
         "sections": [
           {
             "title": "Сохранения",
-            "body": "Перед удалением сборки заберите вещи из новых домов и из подвалов шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место. Лаунчер оставляет сохранения персонажей на диске."
+            "body": "Перед удалением сборки заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место. Лаунчер оставляет сохранения персонажей на диске."
           },
           {
             "title": "Папка .komp",
@@ -1166,7 +1166,7 @@
           },
           {
             "title": "Before switching editions",
-            "body": "Fixed Vanilla does not include the new homes or the six added basements. Before switching to Fixed Vanilla or removing the pack, take your belongings out of the new homes and the basements added to six existing homes. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder."
+            "body": "Fixed Vanilla does not include the new homes or the six added basements. Before switching to Fixed Vanilla or removing the pack, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder."
           },
           {
             "title": "Hunting in the wild",
@@ -1299,7 +1299,7 @@
           },
           {
             "title": "Changing the edition, text or voices",
-            "body": "Before switching to Fixed Vanilla, take your belongings out of the new homes and the basements added to six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.\nWith the game closed, open “Mod pack settings” in the launcher. To change just the voices, leave the text language as it is, choose the voices you want and click “Apply”. The launcher checks local files and shows the download size and free space required."
+            "body": "Before switching to Fixed Vanilla, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.\nWith the game closed, open “Mod pack settings” in the launcher. To change just the voices, leave the text language as it is, choose the voices you want and click “Apply”. The launcher checks local files and shows the download size and free space required."
           }
         ]
       },
@@ -1309,7 +1309,7 @@
         "sections": [
           {
             "title": "Your saves",
-            "body": "Before removing the pack, take your belongings out of the new homes and the basements added to six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder. The launcher leaves character saves on disk."
+            "body": "Before removing the pack, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder. The launcher leaves character saves on disk."
           },
           {
             "title": "The .komp folder",

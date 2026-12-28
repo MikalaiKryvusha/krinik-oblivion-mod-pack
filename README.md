@@ -53,7 +53,7 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.
 >
-> Before switching to Fixed Vanilla or removing the pack, take your belongings out of the new homes and the basements added to six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.
+> Before switching to Fixed Vanilla or removing the pack, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.
 >
 > To install 0.6.0 over an earlier version, open Launcher 0.6.0 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first.
 
@@ -132,7 +132,7 @@ Close the game. Open “Mod pack settings”, check the game folder and click �
 
 ## Removal
 
-Before removing the pack or switching to Fixed Vanilla, take your belongings out of the new homes and the basements added to six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.
+Before removing the pack or switching to Fixed Vanilla, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.
 
 Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves. If you have changed the settings files of any mods, it saves them in `.komp/repair-backups` inside the game folder. The launcher then shows how much disk space the setup files of the pack take up and asks whether to delete them.
 
@@ -470,7 +470,7 @@ Thank you, and enjoy the game!
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.
 >
-> Перед переходом на «Исправленную ваниль» или удалением сборки заберите вещи из новых домов и из подвалов шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.
+> Перед переходом на «Исправленную ваниль» или удалением сборки заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.
 >
 > Чтобы перейти на 0.6.0, откройте лаунчер 0.6.0 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер».
 
@@ -549,7 +549,7 @@ Thank you, and enjoy the game!
 
 ## Удаление
 
-Перед удалением сборки или переходом на «Исправленную ваниль» заберите вещи из новых домов и из подвалов шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.
+Перед удалением сборки или переходом на «Исправленную ваниль» заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.
 
 Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте. Если вы меняли файлы настроек модов, лаунчер сохранит их в папке `.komp/repair-backups` внутри папки игры. Затем он покажет, сколько места занимают установочные файлы сборки, и спросит, удалить ли их.
 
