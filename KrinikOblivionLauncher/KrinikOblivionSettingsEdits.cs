@@ -116,6 +116,7 @@ sealed class SettingsEdit
             if (eq < 1 || active == null || !active.TryGetValue(line.Substring(0, eq).Trim(), out var edit)) continue;
             if (!found.Add(edit)) throw Bad();
             // The key is there, more is not asked for.
+            // TEMP_MIGRATION 2026-12-28 | launcher 0.6.0 | from Full Quickbar history missing the first edit | preserve an existing key on the deferred pass | remove when preserveQuickbar retires and DefaultOnly still protects user settings
             if (edit.DefaultOnly || preserveQuickbar && edit.Id == LegacyVisible) continue;
             int start = eq + 1;
             while (start < line.Length && (line[start] == ' ' || line[start] == '\t')) start++;

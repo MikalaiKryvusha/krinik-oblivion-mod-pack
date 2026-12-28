@@ -70,7 +70,7 @@ local distance, missing = stored(FILE)
 if missing then
     local previous, absent = stored(PREVIOUS)
     distance = previous
-    if absent then distance = stored(LEGACY) end
+    if absent then distance = stored(LEGACY) end  -- TEMP_MIGRATION 2026-12-28 | pack 0.6.0 | from Tweaks camera_distance.txt | import the old distance only after both current copies are missing | remove when no supported upgrade reads the Tweaks path
     if distance and not save(distance) then log("Distance import deferred") end
 end
 distance = distance or 310

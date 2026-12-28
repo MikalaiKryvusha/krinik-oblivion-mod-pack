@@ -78,6 +78,7 @@
       notice(`Доступна новая версия сборки ${data.availableVersion}`, game.installed ? 'Обновить сборку' :
         inspectPlans && 'Скачать сборку', () => send('get-pack'));
     } else if (data.downloadedVersion) {
+      // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from bundled same-version upgrades | label a local revision separately in the WebView | remove when PostFeed no longer sends localRevision
       notice(data.localRevision ? `Доступно обновление состава ${data.downloadedVersion}` :
         `Доступна новая версия сборки ${data.downloadedVersion}`, 'Обновить сборку', () => send('update-pack'));
     } else if (feedLabels[data.status]) {

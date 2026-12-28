@@ -200,6 +200,7 @@ internal sealed class InstallTransaction(Planner planner, string payloadRoot, st
         finally { foreach (var instance in running) instance.Dispose(); }
         var installed = planner.Inspect(root, startup: true).Installed
             ?? throw new InvalidOperationException("Проверьте состояние сборки перед запуском.");
+        // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from receipts without launch | infer OBSE or bootstrap from installed files | remove when every supported receipt declares its entry
         var entry = installed.Launch?.Entry ?? (installed.Files.Any(file => Matches(file.Path, Obse)) ? Obse : Bootstrap);
         var path = At(root, entry);
         var start = new ProcessStartInfo(path)

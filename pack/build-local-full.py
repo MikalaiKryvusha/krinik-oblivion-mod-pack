@@ -59,6 +59,7 @@ def assemble(out, game, archives, map_archive, launcher):
     snap = json.loads(LOCK.read_text(encoding="utf-8"))
     base_recipe = (FIXED / "catalog.json").read_bytes()
     catalog = json.loads(base_recipe)
+    # TEMP_MIGRATION 2026-12-28 | pack 0.1.0 | from earlier Fixed and Full 0.1.0 recipes | publish predecessor digests for same-version upgrades | remove when no supported local revision needs those predecessor lists
     catalog["fixedBaseRecipe"] = hashlib.sha256(base_recipe).hexdigest()
     catalog["previousRecipe"] = hashlib.sha256((ROOT / "compat/dec10-010/catalog.json").read_bytes()).hexdigest()
     catalog["previousRecipes"] = [hashlib.sha256((ROOT / "compat/manager-010/catalog.json").read_bytes()).hexdigest(),

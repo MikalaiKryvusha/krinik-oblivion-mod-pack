@@ -1295,6 +1295,7 @@ sealed class BuildUpdate
     bool MatchesInstallation(KompPlanner planner)
     {
         var saved = KompPlanner.ReadJournal(GameDir);
+        // TEMP_MIGRATION 2026-12-28 | launcher 0.6.0 | from receipts without a usable recipeId | accept a matching release in the local settings check | remove when all supported receipts carry a recipe digest
         return saved != null && saved.Version == planner.Release &&
                (!Komp.IsDigest(saved.RecipeId) || Komp.Matches(saved.RecipeId, planner.RecipeId));
     }

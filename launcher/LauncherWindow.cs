@@ -344,6 +344,7 @@ internal sealed class LauncherWindow : Form
                         finally { activeDownload = null; }
                     }
                     break;
+                // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from recognized same-version recipes | plan a local revision upgrade before the normal version gate | remove when no predecessor revisions remain supported
                 case "update-pack" when initialCatalog is not null && initialPlanner.Succeeds(game.Installed):
                     busy = true;
                     confirmed = null;
@@ -387,6 +388,7 @@ internal sealed class LauncherWindow : Form
                     if (intent is not ("install" or "remove") || target is not ("fixed" or "full" or "clean")
                         || language is not ("ru" or "en")) return;
                     busy = true;
+                    // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from recognized same-version recipes | pair the bundled target with the predecessor planner | remove when local revision upgrades retire
                     var migrate = initialCatalog is not null && initialPlanner.Succeeds(game.Installed);
                     var sourcePlanner = migrate ? initialPlanner : planner;
                     var sourceRecipe = migrate ? initialCatalog : catalogFile;
@@ -584,6 +586,7 @@ internal sealed class LauncherWindow : Form
             }
             cached = receipt?.RecipeId is not null ? downloads.InstalledRecipe(receipt.RecipeId)
                 : downloads.Cached(initial.Fingerprint, receipt?.Version);
+            // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from Dec10 and Manager 0.1.0 receipts | recover the matching bundled recipe by digest on cache miss | remove when both predecessor digests retire
             if (cached is null && initialPlanner.Succeeds(receipt))
             {
                 foreach (var edition in new[] { "dec10-010", "manager-010" })
@@ -594,6 +597,7 @@ internal sealed class LauncherWindow : Form
                     break;
                 }
             }
+            // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from local 0.1.0 receipts without recipeId | recognize local-010 after inspecting its files | remove when supported receipts all carry a recipe digest
             if (receipt is { RecipeId: null } && initial.Status != "interrupted" && cached is null)
             {
                 var legacy = Path.Combine(AppContext.BaseDirectory, "compat", "local-010", "catalog.json");
@@ -631,6 +635,7 @@ internal sealed class LauncherWindow : Form
     private async void PostFeed()
     {
         if (IsDisposed) return;
+        // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from recognized same-version recipes | offer a bundled revision as downloaded | remove when local revision upgrades retire
         if (initialCatalog is not null && initialPlanner.Succeeds(game.Installed))
         {
             ++feedView;

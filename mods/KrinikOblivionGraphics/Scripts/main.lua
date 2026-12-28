@@ -471,7 +471,7 @@ local function marked()
     local done,kept=tonumber(written:sub(1,4)) or 0,{}
     -- Since 3 there are lines behind the mark, and the last one is closed. The script up to build 40 wrote over the old file: one that broke off gives its whole lines, half a line has no third word, the
     -- rows it lost take the quality levels as on a first start. GAP: a file cut exactly behind a line cannot be told from a whole one.
-    local whole=done<3 or #written>5 and written:sub(-1)=="\n"
+    local whole=done<3 or #written>5 and written:sub(-1)=="\n"  -- TEMP_MIGRATION 2026-12-28 | pack 0.6.0 | from pre-3 levels.txt markers without rows | accept a bare mark without reinitializing existing sliders | remove when supported marker files all have rows and truncation checks remain
     for name,number,level in written:gmatch("\n(%S+) (%S+) (%S+)") do kept[name]={number=number,level=level} end
     if not whole then print("[KrinikOblivionGraphics] the file of the sliders broke off, what it lost takes the quality levels\n") done=0 end
     return done,kept

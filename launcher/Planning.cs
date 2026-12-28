@@ -90,6 +90,7 @@ internal sealed class Planner
     }
 
     internal string? Release => catalog?.Release;
+    // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from earlier 0.1.0 recipe digests | recognize an allowed predecessor at the same release number | remove when revision upgrades retire
     internal bool Succeeds(InstalledPack? installed) => installed?.RecipeId is { } id &&
         catalog is not null && catalog.Release == installed.Version &&
         (Matches(id, catalog.PreviousRecipe) || catalog.PreviousRecipes?.Any(previous => Matches(id, previous)) == true);
@@ -176,6 +177,7 @@ internal sealed class Planner
             if (installed.Version != catalog.Release)
                 return new("outdated", root, catalog.GameVersion, catalog.GameBuild, fingerprint, installed);
             var profile = catalog.Profiles.SingleOrDefault(p => p.Id == installed.Profile && p.Language == installed.Language);
+            // TEMP_MIGRATION 2026-12-28 | launcher 0.2.0 | from digestless or Fixed base receipts | admit those predecessors subject to journal validation | remove when all supported receipts identify the full catalogue
             var knownRecipe = installed.RecipeId is null || Matches(RecipeId, installed.RecipeId) ||
                 installed.Profile == "fixed" && Matches(catalog.FixedBaseRecipe, installed.RecipeId);
             if (installed.Version != catalog.Release || !knownRecipe || profile is null ||

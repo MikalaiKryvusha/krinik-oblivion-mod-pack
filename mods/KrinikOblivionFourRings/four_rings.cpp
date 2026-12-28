@@ -152,6 +152,7 @@ void evenOut(Byte* actor) {
         auto& ring = now.ring[i];
         if (hands.hand[ring.hand] <= rings::fingers) continue;
         const int other = 1 - ring.hand;
+        // TEMP_MIGRATION 2026-12-28 | pack 0.6.0 | from Redux saves through 0.4.6 with rings marked on the right | redistribute excess right-hand marks on outfit refresh | remove when these saves retire and both hand limits remain enforced for current inputs
         if (hands.hand[other] < rings::fingers) {
             const auto mark = function<void (*)(void*, bool, bool)>(setMark);
             mark(ring.data, false, ring.hand);

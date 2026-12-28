@@ -271,6 +271,7 @@ static class Games
         var receipt = InstalledJournal(root);
         if (!UsableJournal(receipt)) return null;
         string entry = receipt.Launch?.Entry;
+        // TEMP_MIGRATION 2026-12-28 | launcher 0.6.0 | from installation receipts without launch | infer the Full loader or game entry until reinstall | remove when all supported receipts declare their entry
         if (receipt.Launch == null)
         {
             // Legacy receipts predate explicit launch instructions.

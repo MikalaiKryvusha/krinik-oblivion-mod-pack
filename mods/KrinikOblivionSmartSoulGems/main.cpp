@@ -241,6 +241,7 @@ const char* inventoryName(Item* item) {
 
 // A 0.5.0 empty may have only ExtraTimeLeft. The native count and row lookup ignore
 // that type but both give ExtraSoul its own row, including a soul of size zero.
+// TEMP_MIGRATION 2026-12-28 | pack 0.6.0 | from 0.5.0 worn empties with only ExtraTimeLeft | add zero ExtraSoul on count, preserving wear | remove when no supported save needs this repair and both count redirects retire
 int countGemRows(Item* item) {
     if (item && item->lists && item->object && item->object->id != star) {
         const auto gem = gemOf(item);
@@ -493,6 +494,7 @@ struct Call { U place, before, after; };
 constexpr U sizeOfItem = 0x6640140, setting = 0x69303d0, word = 0x6930350, strength = 0x68a9c40;
 constexpr Call calls[]{
     {0x676f54c, 0x663d360, toName},
+    // TEMP_MIGRATION 2026-12-28 | pack 0.6.0 | from 0.5.0 worn empties without ExtraSoul | route both row counts through the repair | remove when countGemRows retires and both original calls remain intact
     {0x663cd8c, 0x6639ef0, toCount}, {0x663cebb, 0x6639ef0, toCount},
     {0x69ab633, 0x66486c0, toCapture},
     {0x675d9ee, sizeOfItem, toZero}, {0x675d9f5, setting, same},  // a gem's row at the altar
@@ -575,6 +577,7 @@ U install(Byte* image) {
     jump(body + (toLimit - board), limitOf);
     jump(body + (toStrength - board), strengthOf);
     jump(body + (toName - board), inventoryName);
+    // TEMP_MIGRATION 2026-12-28 | pack 0.6.0 | from 0.5.0 worn empties without ExtraSoul | connect slot toCount to countGemRows | remove when both redirects retire, preserving other slots
     jump(body + (toCount - board), countGemRows);
     std::memcpy(body + (same - board), echo, sizeof echo);
     // The board first: a call must never point at the old code.

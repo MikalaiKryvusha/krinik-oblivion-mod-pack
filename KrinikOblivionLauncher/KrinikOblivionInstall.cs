@@ -659,6 +659,7 @@ sealed class KompPlanner
                 {
                     if (Komp.Matches(Komp.Hash(file), journal.RecipeId)) return dir;
                 }
+                // TEMP_MIGRATION 2026-12-28 | launcher 0.6.0 | from receipts without a usable recipeId | locate a candidate catalogue by release alone | remove when all supported receipts identify their recipe by digest
                 else if (KompPlanner.Load(dir).Release == journal.Version) return dir;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException ||
@@ -920,6 +921,7 @@ sealed class KompPlanner
             var file = new FileInfo(path);
             if (!file.Exists) return null;
             if (prior == null) return item.Original ?? item.Sha256;   // Whatever it holds is backed up. Being there is enough.
+            // TEMP_MIGRATION 2026-12-28 | launcher 0.6.0 | from receipts lacking sizes even for ordinary files | defer hashing unsized non-settings until locked install | remove when ordinary files always have sizes and kept settings still get read
             bool same = prior.Bytes.HasValue ? file.Length == prior.Bytes && file.LastWriteTimeUtc.Ticks == prior.WriteTime
                                              : !KompArtifact.IsSettings(prior.Path, prior.Original);
             return same ? prior.Sha256 : read(path);
@@ -1185,6 +1187,7 @@ sealed class KompInstall
         // Full 0.4.1 was the first catalog with this rule. A legacy installer
         // could omit its receipt. Carry uncertainty across a switch to Fixed.
         const string visible = SettingsEdit.LegacyVisible;
+        // TEMP_MIGRATION 2026-12-28 | launcher 0.6.0 | from Full >= 0.4.1 receipts missing quickbar.keep-visible.1 | carry possible manual choices across Fixed | remove when all supported receipts record the edit and no deferred flag remains
         next.PreserveQuickbar = prior != null && !next.AppliedEdits.Contains(visible) &&
             (prior.PreserveQuickbar || (prior.Profile == "full" &&
              ReleaseNumber.Parse(prior.Version) >= ReleaseNumber.Parse("0.4.1")));

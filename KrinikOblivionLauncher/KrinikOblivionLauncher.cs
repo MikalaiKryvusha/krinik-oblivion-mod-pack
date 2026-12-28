@@ -194,6 +194,7 @@ static class KrinikOblivionLauncher
         if (seen != null && seen.Contains("|")) long.TryParse(seen.Substring(seen.LastIndexOf('|') + 1), out seenTicks);
         // Отметка без «|» — от прежнего признака (папка Conan, «нет»): это первый взгляд на папки Oblivion, старые падения только запоминаются
         // (2026-12-12 01:32 лаунчер предложил отчёт о падении 23:53 прошлого дня как о новом).
+        // TEMP_MIGRATION 2026-12-28 | launcher 0.6.0 | from unseparated crash markers | seed the new timestamp without reporting a historical crash | remove when old markers retire and first-run and corrupt-state checks remain
         if (seen == null || !seen.Contains("|") || newest == null || newest.CreationTimeUtc.Ticks <= seenTicks)
         { MetalWindow.Log("отчёты о падениях: запомнил последний (" + stamp + ")"); return; }
         MetalWindow.Log("падение " + newest.Name + ": предлагаю написать отзыв");
