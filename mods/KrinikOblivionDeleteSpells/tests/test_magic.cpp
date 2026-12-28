@@ -1,5 +1,19 @@
 // A controlled reflection surface for the real callbacks. Never load a game or delete a spell.
+// Exercise actual click dispatch without consulting a physical keyboard or controller.
+#include "krinik_mspr.hpp"
+#include <Xinput.h>
+static int heldKey;
+static WORD padButtons;
+static SHORT testKey(int key) { return key == heldKey ? SHORT(-32768) : 0; }
+static DWORD testPad(DWORD, XINPUT_STATE* state) {
+    state->Gamepad.wButtons = padButtons;
+    return ERROR_SUCCESS;
+}
+#define GetAsyncKeyState testKey
+#define XInputGetState testPad
 #include "magic.cpp"
+#undef GetAsyncKeyState
+#undef XInputGetState
 #include <cassert>
 #include <iostream>
 #include <cstdarg>
@@ -35,7 +49,7 @@ std::string title;
 const char* language = "ru";
 std::string logLines;
 MsprGameThreadTask pending{};
-int inputError{}, queueError{}, objectError{}, wrongThread{};
+int queueError{}, objectError{}, wrongThread{};
 void logfStub(MsprMod*, const char* fmt, ...) {
     char line[512]{};
     va_list args;
@@ -99,6 +113,7 @@ MsprStatus readField(const void* source, const MsprFProperty* p, uint32_t, void*
         } else out = &objects[is(p->name,"EnhancedInputAction") ? 7 :
             is(p->name,"WBP_MessageMenuSpecific_Default") ? 11 :
             is(p->name,"message_text") ? 12 : is(p->name,"rich_text_block") ? 13 :
+            is(p->name, "SelectedItem") ? 2 :
             is(p->name, "CurrentHoveredItem") ? item :
             is(p->name, "VMagicMenuViewModel") ? 3 : 4];
     }
@@ -123,15 +138,9 @@ void setup() {
         pending = task; pendingArg = arg;
         return MSPR_OK;
     };
-    ue.watchInput = [](uint32_t, int32_t, uint32_t, MsprInputHandler, void*, MsprInputWatch** out) -> MsprStatus {
-        if (inputError) return inputError;
-        *out = reinterpret_cast<MsprInputWatch*>(&inputError);
-        ++watches; return MSPR_OK;
-    };
-    ue.unwatchInput = [](MsprInputWatch* h) -> MsprStatus {
-        assert(h == reinterpret_cast<MsprInputWatch*>(&inputError));
-        --watches; return MSPR_OK;
-    };
+    // A keyboard watcher would restore the global Delete shortcut.
+    ue.watchInput = nullptr;
+    ue.unwatchInput = nullptr;
     ue.watchNewObjectsByPath = [](const char* path, uint32_t flags, MsprNewObjectHandler, void*, MsprObjectWatch** out) -> MsprStatus {
         if (!thread) { ++wrongThread; return MSPR_E_STATE; }
         assert(is(path, menuPath) && flags == MSPR_WATCH_EXACT);
@@ -249,13 +258,9 @@ void run() {
     assert(!first && pending && !wrongThread && !nativeStarts);
     objectError = MSPR_E_STATE;
     dispatch();
-    assert(!watches && !inputs && !menuWatch && !nativeStarts);
+    assert(!watches && !menuWatch && !nativeStarts);
     assert(logLines.find("watchNewObjectsByPath status=2") != std::string::npos);
     objectError = 0;
-    inputError = MSPR_E_LIMIT;
-    assert(MsprSdkModInit(&api, nullptr) == 1 && !watches && !pending && !nativeStarts);
-    assert(logLines.find("watchInput status=17") != std::string::npos);
-    inputError = 0;
     queueError = MSPR_E_NOT_READY;
     assert(MsprSdkModInit(&api, nullptr) == 1 && !watches && !pending && !nativeStarts);
     assert(logLines.find("runOnGameThread status=18") != std::string::npos);
@@ -263,11 +268,11 @@ void run() {
     nativeOK = false;
     assert(!MsprSdkModInit(&api, nullptr));
     dispatch();
-    assert(!watches && !inputs && !menuWatch && nativeStarts == 1);
+    assert(!watches && !menuWatch && nativeStarts == 1);
     nativeOK = true;
     assert(!MsprSdkModInit(&api, nullptr));
     dispatch();
-    assert(watches == 2 && nativeStarts == 2 && !wrongThread);
+    assert(watches == 1 && nativeStarts == 2 && !wrongThread);
     std::cout << logLines;
     thread = true;
     rollback();
@@ -335,28 +340,35 @@ void run() {
     assert(title=="Удалить");
     hintEvent.context=&objects[5];
     keyText(nullptr,&hintEvent);
-    assert(title=="Del");
+    assert(title=="Shift + ЛКМ");
     language = "en";
     mounted = false;
     show(nullptr, &event);
     assert(added == 2 && title == "Delete");
     fn.name="GetInputActionKeyText";
     keyText(nullptr,&hintEvent);
-    assert(title=="Del");
+    assert(title=="Shift + LMB");
     fn.name=nullptr;
     MsprCall observed = event;
     observed.context = &objects[2];
     observed.result = &objects[6];
     properties(nullptr, &observed);
     assert(currentSpellIndex() == 3 && currentMagicViewModel() == &objects[3]);
-    MsprInput input{};
-    input.keyText = "Delete";
-    input.action = MSPR_KEY_PRESSED;
-    assert(key(nullptr, &input) == 1 && requests == 1 && asked == 3 && spelling == "Ясновидение");
-    input.action = MSPR_KEY_REPEAT;
-    assert(!key(nullptr, &input));
+    auto click = [&] { return clickItem(nullptr,&objects[1],&fn,&objects[2],0); };
+    assert(!click() && !requests);
+    heldKey = VK_DELETE;
+    assert(!click() && !requests);
+    heldKey = VK_LSHIFT;
+    assert(click() == MSPR_PE_SKIP && requests == 1 && asked == 3 && spelling == "Ясновидение");
+    heldKey = 0;
+    padButtons = XINPUT_GAMEPAD_A;
+    assert(!click() && requests == 1);
+    padButtons |= XINPUT_GAMEPAD_BACK;
+    assert(click() == MSPR_PE_SKIP && requests == 2 && asked == 3);
+    padButtons = 0;
+    assert(!click() && requests == 2);
     assert(!clickButton(nullptr, &objects[6], nullptr, nullptr, 0));
-    assert(clickButton(nullptr, &objects[5], nullptr, nullptr, 0) == MSPR_PE_SKIP && requests == 2);
+    assert(clickButton(nullptr, &objects[5], nullptr, nullptr, 0) == MSPR_PE_SKIP && requests == 3);
     item = 8;
     assert(!request() && currentSpellIndex() == -1);
     item = 2;
@@ -382,7 +394,7 @@ void run() {
     active = false; assert(!request() && !currentMagicViewModel()); active = true;
     thread = false; assert(!request() && currentSpellIndex() == -1); thread = true;
     exitMenu(nullptr, &event);
-    assert(cancels == 1 && requests == 4 && !request());
+    assert(cancels == 1 && requests == 5 && !request());
     enter(nullptr, &event);
     assert(!request());
     properties(nullptr, &observed);

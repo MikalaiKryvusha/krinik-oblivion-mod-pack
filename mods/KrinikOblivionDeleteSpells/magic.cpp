@@ -23,7 +23,6 @@ MsprWeak menu{}, footer{}, action{}, button{}, hovered{}, installed{};
 MsprCallHandle *onFooter{}, *onExit{}, *onEnter{}, *onProps{}, *onMessage{}, *onAnswer{}, *onKeyText{};
 MsprPeHandle *onItem{}, *onButton{};
 MsprObjectWatch* menuWatch{};
-MsprInputWatch* inputs{};
 Selection selected;
 Costs cost{"Magic UI"};
 Costs propertyCost{"Magic properties"};
@@ -293,13 +292,7 @@ bool request(Object* clicked = nullptr) {
     return true;
 }
 
-int key(void*, const MsprInput* input) {
-    if (input->action != MSPR_KEY_PRESSED || !input->keyText || std::strcmp(input->keyText, "Delete") ||
-        !sdk->ue->isGameThread() || !connected || !bindingsReady ||
-        (input->flags & (MSPR_INPUT_FLAG_CTRL | MSPR_INPUT_FLAG_ALT | MSPR_INPUT_FLAG_SHIFT))) return 0;
-    return request() ? 1 : 0;
-}
-
+// Magic already receives row clicks. Read modifiers only for the clicked item.
 bool modifier() {
     XINPUT_STATE state{};
     constexpr WORD combo = XINPUT_GAMEPAD_BACK | XINPUT_GAMEPAD_A;
@@ -343,7 +336,10 @@ void keyText(void*, const MsprCall* event) {
     if (!event->result || !info(ret,meta) || meta.kind!=MSPR_PROP_TEXT ||
         meta.elementSize!=sizeof(MsprFText)) return;
     MsprFText keyLabel{};
-    if (sdk->ue->textFromUtf8("Del",&keyLabel)!=MSPR_OK) return;
+    const char* language{};
+    if (sdk->ue->gameLanguage(&language) != MSPR_OK || !language) return;
+    const char* shortcut = std::strcmp(language, "ru") == 0 ? "Shift + ЛКМ" : "Shift + LMB";
+    if (sdk->ue->textFromUtf8(shortcut, &keyLabel) != MSPR_OK) return;
     auto* result=static_cast<MsprFText*>(event->result);
     sdk->ue->textRelease(result);
     *result=keyLabel;
@@ -485,7 +481,6 @@ void install(void*, const MsprNewObject* created) {
 }
 
 void failedStart() {
-    release("unwatchInput", inputs, sdk->ue->unwatchInput);
     starting.store(false);
 }
 
@@ -534,22 +529,15 @@ MSPR_MOD_EXPORT int MsprSdkModInit(const MsprSdkApi* api, MsprMod* self) {
     sdk = api;
     owner = self;
     if (!api->ue->gameLanguage || !api->ue->watchNewObjectsByPath || !api->ue->unwatchNewObjects ||
-        !api->ue->watchInput || !api->ue->unwatchInput || !api->ue->runOnGameThread) {
+        !api->ue->runOnGameThread) {
         magic_ui::accepted("UE API", MSPR_E_ARGS);
         magic_ui::starting.store(false);
         return 1;
     }
-    if (!magic_ui::release("unwatchInput", magic_ui::inputs, api->ue->unwatchInput) || !checkDeleteBuild()) {
+    if (!checkDeleteBuild()) {
         magic_ui::starting.store(false);
         return 1;
     }
-    MsprInputWatch* input{};
-    if (!magic_ui::accepted("watchInput", api->ue->watchInput(MSPR_INPUT_KEY, MSPR_INPUT_PRIORITY_WINDOW,
-                                                              0, magic_ui::key, nullptr, &input))) {
-        magic_ui::starting.store(false);
-        return 1;
-    }
-    magic_ui::inputs = input;
     if (!magic_ui::accepted("runOnGameThread", api->ue->runOnGameThread(magic_ui::start, nullptr))) {
         magic_ui::failedStart();
         return 1;
