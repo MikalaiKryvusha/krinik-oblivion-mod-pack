@@ -1183,7 +1183,8 @@ sealed class Launcher
 
     void Play()
     {
-        if (job != null || game == null || GameBusy(Ui.T("box.play.running"), Ui.T("btn.play"), Play)) return;
+        if (job != null || game == null) return;
+        if (!Komp.SecondStand && GameBusy(Ui.T("box.play.running"), Ui.T("btn.play"), Play)) return;
         try
         {
             bool started = KompInstall.Launch(game.Dir, start =>

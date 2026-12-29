@@ -80,9 +80,14 @@ foreach ($name in $env:KOMP_BUILD_IMAGES.Split('|')) {
 
 
 def main():
+    # Keep test-only code and its executable out of the default release build.
+    if sys.argv[1:] not in ([], ["--debug"]):
+        fail("usage: build.py [--debug]")
+    debug = sys.argv[1:] == ["--debug"]
     check_resources()
     v = version()
-    out = HERE / "bin" / f"KrinikOblivionLauncher_{v}.exe"
+    suffix = "_debug" if debug else ""
+    out = HERE / "bin" / f"KrinikOblivionLauncher_{v}{suffix}.exe"
     out.parent.mkdir(parents=True, exist_ok=True)
     refs = [f"-r:{FRAMEWORK_DIR / d}" for d in REFERENCES]
     # Картинки и шрифты окна встраиваются в exe под именем «res.<файл>»: игроку — один файл.
@@ -96,6 +101,8 @@ def main():
     icon = [f"-win32icon:{ICON}"]
     args = [str(find_csc()), "-nologo", "-target:winexe", "-langversion:latest", "-optimize+", "-deterministic", "-utf8output",
             f"-out:{out}", *icon, *refs, *res, *map(str, SOURCES)]
+    if debug:
+        args.append("-define:DEBUG")
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
         manager = Path(temp) / "manager"
         runpy.run_path(str(HERE.parent / "pack/build-manager.py"))["build"](manager)

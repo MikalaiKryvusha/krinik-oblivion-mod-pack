@@ -43,7 +43,7 @@ static class GameStart
         window = IntPtr.Zero;
         bool any = false, failed = false;
         var games = new HashSet<int>();
-        Komp.Running(root, (process, loader) =>
+        Komp.Starting(root, (process, loader) =>
         {
             any = true;
             if (loader) failed |= FailedStart.Box(process.Id) != IntPtr.Zero;

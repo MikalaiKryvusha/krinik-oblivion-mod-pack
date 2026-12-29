@@ -380,6 +380,47 @@ static class Komp
         return any;
     }
 
+#if DEBUG
+    // Two logic stands share an installation. Only B may start next to A.
+    // The operation lock serializes admission. A loader or an unknown image
+    // could be an incomplete launch, so neither counts as an existing stand.
+    internal static readonly bool SecondStand = Environment.GetEnvironmentVariable("KOMP_STAND_ID") == "B";
+    static int priorGame;
+
+    internal static void BindFirstStand(string root)
+    {
+        int first = 0;
+        string expected = At(Real(root), Shipping);
+        Running(root, (p, loader) =>
+        {
+            if (first != 0 || loader || !Matches(ProgramOf(p), expected))
+                throw new InvalidOperationException(Ui.T("box.play.running"));
+            first = p.Id;
+        });
+        if (first == 0) throw new InvalidOperationException("Stand A is not running.");
+        priorGame = first;
+    }
+#else
+    internal static bool SecondStand => false;
+#endif
+
+    // Only the start observer and cancellation use this view. Updates and
+    // installation checks must always see every process in the directory.
+    internal static void Starting(string root, Action<Process, bool> act)
+    {
+#if DEBUG
+        if (SecondStand)
+        {
+            Running(root, (process, loader) =>
+            {
+                if (process.Id != priorGame) act(process, loader);
+            });
+            return;
+        }
+#endif
+        Running(root, act);
+    }
+
     // «Отмена» of a start that has no window yet. The loader goes first, without it nobody makes or lets go a game any more. Behind a window of the
     // game a save may be open, then nothing is ended. True: nothing of this folder runs any more. [TESTED: 2026-12-26 · KUMM komp060_start.py, S2 and S8]
     public static bool CancelStart(string root)
@@ -387,14 +428,16 @@ static class Komp
         foreach (bool loaders in new[] { true, false })
         {
             if (GameStart.Look(root, out _) == GameStart.Seen.Shown) return false;
-            Running(root, (process, loader) =>
+            Starting(root, (process, loader) =>
             {
                 if (loader != loaders || ProgramOf(process) == null) return;
                 try { process.Kill(); process.WaitForExit(FailedStart.Patience); }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) { MetalWindow.Log("запуск не отменён: " + ex.Message); }
             });
         }
-        return !GameRunningFrom(root);
+        bool remaining = false;
+        Starting(root, (process, loader) => remaining = true);
+        return !remaining;
     }
 
     // --- JSON моделей
@@ -1244,6 +1287,14 @@ sealed class KompInstall
         {
             var exe = Games.PlayStart(root);
             if (exe == null) return false;
+#if DEBUG
+            if (Komp.SecondStand)
+            {
+                Komp.BindFirstStand(root);
+                // Never repair or copy the shared installation receipt while A runs.
+                return start(exe);
+            }
+#endif
             if (Komp.GameRunningFrom(root)) throw new InvalidOperationException(Ui.T("box.play.running"));
             // An installation by 0.5.6 or older has no copy of its receipt, an update by it leaves the copy of the version before. A damaged receipt is no
             // reason to touch the copy: the game starts by that copy then, it is the last whole one.
