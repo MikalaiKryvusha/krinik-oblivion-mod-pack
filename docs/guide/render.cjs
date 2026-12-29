@@ -85,7 +85,7 @@ function sectionHtml(section) {
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'
   } else if (section.image) {
-    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : /\/stealth_sheet_/.test(section.image) ? ' class="chart sheet"' : /\/(magic_sheet|staves)_/.test(section.image) ? ' class="chart half"' : /\/(stealth|difficulty)_/.test(section.image) ? ' class="chart"' : ''
+    const figureClass = /feedback-dialog/.test(section.image) ? ' class="feedback-window"' : /\/stealth_sheet_/.test(section.image) ? ' class="chart sheet"' : /\/(magic_sheet|combat_sheet|staves)_/.test(section.image) ? ' class="chart half"' : /\/(stealth|difficulty)_/.test(section.image) ? ' class="chart"' : ''
     html += '<figure' + figureClass + '><img src="' + imageData(section.image) + '" alt="' + escapeHtml(section.caption || section.title || '') + '">'
     if (section.caption) html += '<figcaption>' + inline(section.caption) + '</figcaption>'
     html += '</figure>'

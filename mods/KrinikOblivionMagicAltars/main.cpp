@@ -1,11 +1,10 @@
-// KrinikOblivionMagicAltars. OBSE64, Steam 1.512.105.0 only. [TESTED: 2026-12-24 · runs t1 to t3 · KUMM testcases/reports/2026-12-23_komp045_t2.md]
+// KrinikOblivionMagicAltars. OBSE64, Steam 1.512.105.0 only. [NOT-TESTED] 0.4.0 in game.
 //
 // The Intelligence of the hero decides what the two altars can do and what they cost.
 // - Spells: strength, area and duration of an effect go as far as the settings of the game say for a hero of 50. Up to 100
 //   the limits follow the Intelligence in a straight line, 60 at 30, 100 at 50, 200 at 100. Above 100 they grow slower and
 //   slower and never stop.
-// - The fee of both altars falls from 50 to 100 and stays at 10 gold from there on. Below 50 it is the fee of the game, but
-//   never less than 10.
+// - Both altars use the stock fee through 50, then an inverse square with scale 50. See KUMM interview 075.
 // The limit of an enchantment belongs to KrinikOblivionSmartSoulGems, which owns the two places that read it. The shop that
 // sells finished spells reads the same setting as the altar of spells, its prices stay as they are.
 //
@@ -35,7 +34,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionMagicAltars"
-#define VERSION "0.3.0"
+#define VERSION "0.4.0"
 
 namespace {
 using U = std::uint32_t;
@@ -73,7 +72,6 @@ void line(const char* format, ...) {
 
 // ---- the rules ---------------------------------------------------------------------------------------------------
 constexpr double from = 50, whole = 100;  // Intelligence: where the numbers of the game stand, where the agreed ones stand
-constexpr double leastFee = 10;
 
 // How much of the Intelligence counts for the limits of a spell. 50 gives the limits of the game, 100 twice as much, less than
 // 50 less than the game. At 0 it counts as 1, a slider needs an end.
@@ -84,11 +82,13 @@ double counted(int intelligence) {
 float limitAt(float setting, int intelligence) {
     return static_cast<float>(std::floor(setting * counted(intelligence) / from + 0.5));
 }
-// `stock` is the fee of the game, cut to whole gold as the game does it. The part above 10 shrinks with the square.
-float feeAt(float stock, int intelligence) {
-    const double full = std::max(0.0, std::floor(static_cast<double>(stock)) - leastFee);
-    const double lack = std::clamp((whole - intelligence) / (whole - from), 0.0, 1.0);
-    return static_cast<float>(leastFee + std::floor(full * lack * lack + 0.5));
+// The engine truncates the stock cost first. Multiply before dividing so exact halves round up.
+// Keep an integer menu sum exact even beyond the consecutive integer range of float.
+double feeAt(double stock, int intelligence) {
+    if (!(stock > 0)) return 0;
+    const double mind = std::max<double>(intelligence, from);
+    const double scaled = std::floor(stock) * (from * from) / (mind * mind);
+    return std::max(1.0, std::floor(scaled + 0.5));
 }
 
 // ---- the game ----------------------------------------------------------------------------------------------------
@@ -119,7 +119,7 @@ float limitOf(U setting) {
 float feeOf(float cost, U setting) {
     const float stock = cost * at<float>(setting);
     const int mind = intelligence();
-    return mind < 0 || !(cost > 0) ? stock : feeAt(stock, mind);
+    return mind < 0 || !(cost > 0) ? stock : static_cast<float>(feeAt(stock, mind));
 }
 
 // Constant effects of armour and jewellery. The effect names the gold for one point at +10C. The page of an effect shows this one,
@@ -143,12 +143,12 @@ bool setRange(Byte* effect, int range) { return reinterpret_cast<bool (*)(Byte*,
 float feeOfPoints(Byte* effect, int points) {
     const float stock = static_cast<float>(points) * in<float>(effect, 0x10c);
     const int mind = intelligence();
-    return mind < 0 || !(stock > 0) ? stock : feeAt(stock, mind);
+    return mind < 0 || !(stock > 0) ? stock : static_cast<float>(feeAt(stock, mind));
 }
 void feeOfSum(Byte* menu) {
     int& sum = in<int>(menu, 0x70);
     const int mind = intelligence();
-    if (mind >= 0 && sum > 0) sum = static_cast<int>(feeAt(static_cast<float>(sum), mind));
+    if (mind >= 0 && sum > 0) sum = static_cast<int>(feeAt(sum, mind));
 }
 
 // The altar: a thing has been chosen. item: its row in the hero's pockets, the form at +10.
@@ -368,7 +368,7 @@ void openLog() {
 // The fixture accepts a private copy of the game image only. Its logarithm keeps to SSE2, the emulator of the stand knows no more.
 extern "C" __declspec(dllexport) U testCopy(Byte* image, std::size_t size) { _set_FMA3_enable(0); return install(image, size); }
 extern "C" __declspec(dllexport) float testLimit(float setting, int mind) { return limitAt(setting, mind); }
-extern "C" __declspec(dllexport) float testFee(float stock, int mind) { return feeAt(stock, mind); }
+extern "C" __declspec(dllexport) float testFee(float stock, int mind) { return static_cast<float>(feeAt(stock, mind)); }
 #endif
 
 extern "C" __declspec(dllexport) const VersionData OBSEPlugin_Version{

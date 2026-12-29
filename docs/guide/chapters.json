@@ -72,8 +72,8 @@
     },
     "highlights": [
       {
-        "number": "191",
-        "ru": "модов в полной сборке",
+        "number": "192",
+        "ru": "мода в полной сборке",
         "en": "mods in the Full edition"
       },
       {
@@ -192,7 +192,7 @@
           },
           {
             "title": "Задания в обеих редакциях",
-            "body": "После первого и второго изгнания из Гильдии магов можно восстановить членство. В обоих заданиях гильдия забирает нужное количество вампирской пыли при сдаче ингредиентов.\nИлав заканчивает заклинание, прежде чем начать разговор."
+            "body": "При сдаче ингредиентов после первого и второго изгнания из Гильдии магов игра правильно подсчитывает вампирскую пыль.\nМы исправили задержку между заклинанием Илава и началом разговора."
           }
         ]
       },
@@ -237,11 +237,11 @@
           },
           {
             "title": "Проверка названия заклинания",
-            "body": "В меню «Магия» выберите заклинание и нажмите «Удалить». В окне подтверждения сверьте название заклинания. Внизу экрана рядом с кнопкой показана клавиша Del."
+            "body": "В меню «Магия» зажмите левый Shift и щёлкните по заклинанию левой кнопкой мыши. На геймпаде выберите заклинание, удерживайте View и нажмите A. Перед удалением сверьте название в окне подтверждения."
           },
           {
             "title": "Алтарь зачарования и алтарь заклинаний",
-            "body": "Сила чар зависит от заряда камня и от интеллекта героя. При интеллекте 100 полный великий камень позволяет вложить в вещь 800 единиц чар, а камень с половиной заряда 400. При интеллекте 150 полный камень даёт уже 1077. Постоянные чары на украшениях и доспехах зависят только от заряда камня: полный великий камень прибавит на кольце 61 единицу характеристики, а половина заряда 31.\nНа алтаре заклинаний предел силы растёт вместе с интеллектом: 60 при интеллекте 30, 100 при интеллекте 50 и 200 при интеллекте 100. Дальше он растёт медленнее, но никогда не останавливается.\nПеред подтверждением проверьте цену работы на алтаре."
+            "body": "Сила чар зависит от заряда камня и от интеллекта героя. При интеллекте 100 полный великий камень позволяет вложить в вещь 800 единиц чар, а камень с половиной заряда 400. При интеллекте 150 полный камень даёт уже 1077. Постоянные чары на украшениях и доспехах зависят только от заряда камня: полный великий камень прибавит на кольце 61 единицу характеристики, а половина заряда 31.\nНа алтаре заклинаний предел силы растёт вместе с интеллектом: 60 при интеллекте 30, 100 при интеллекте 50 и 200 при интеллекте 100. Дальше он растёт медленнее, но никогда не останавливается.\nЧем сильнее заклинание или чары, тем дороже они обходятся. При интеллекте выше 50 оба алтаря дают скидку. За работу берут хотя бы одну золотую монету. До 50 включительно скидки нет. Игра округляет общую цену один раз. Половину монеты она округляет в большую сторону. Если при интеллекте 50 вы платите за зачарование кольца 6 100 золотых, то при 100 заплатите 1 525, при 200 всего 381, а при 300 только 169."
           },
           {
             "title": "Как зачаровать посох",
@@ -308,6 +308,14 @@
             "body": "С каждым очком «Алхимии» зелья становятся сильнее и действуют дольше, и после 100 этот рост продолжается. С навыка 25 одна варка может принести несколько бутылок, а на навыке 200 вторая бутылка выходит всегда. Кольца и другие вещи, которые повышают «Алхимию», учитываются полностью.\nКаждая бутылка приносит опыт: 5 очков за одну траву, 10 за две, 20 за три и 40 за четыре.\nЧтобы узнать, какие зелья можно сварить сейчас, откройте фильтры в меню алхимии. Если для эффекта хватает трав, то по обе стороны его названия стоят цветки."
           },
           {
+            "title": "Как растут «Стрельба», «Клинки» и «Дробящее оружие»",
+            "body": "Эти навыки растут и после 100. С каждым очком выстрелы и удары наносят больше урона, но каждая следующая прибавка чуть меньше предыдущей."
+          },
+          {
+            "caption": "Урон клинков, дробящего оружия и лука при навыке от 0 до 400.",
+            "image": "docs/releases/media/0.6.0/combat_sheet_ru.webp"
+          },
+          {
             "title": "Как растёт навык магии",
             "body": "Каждое сотворённое заклинание приносит опыт один раз, даже если оно пролетело мимо цели. Если герою не хватило магии и заклинание не получилось, опыта не будет."
           },
@@ -317,7 +325,7 @@
           },
           {
             "title": "Где искать вход в подвал",
-            "body": "В шести домах героя есть подвалы. В Бруме, Бравиле, Корроле, Лейавине и Чейдинхоле ищите люк внутри дома. В Портовом районе Имперского города спуститесь по лестнице со стороны набережной. Для входа нужен ключ от хижины. Спутники могут остаться снаружи.\nВ полной сборке 0.6.0 содержимое письменных столов в подвалах Брумы и Чейдинхола больше не обновляется автоматически. Если в прежней версии вы оставили там вещи, заберите их до обновления и сделайте отдельное сохранение."
+            "body": "В шести домах героя есть подвалы. В Бруме, Бравиле, Корроле, Лейавине и Чейдинхоле ищите люк внутри дома. В Портовом районе Имперского города спуститесь по лестнице со стороны набережной. Для входа нужен ключ от хижины. Спутники могут остаться снаружи.\nВ полной сборке 0.6.0 мы отключили автоматическое обновление содержимого двух письменных столов в подвалах домов в Бруме и Чейдинхоле. Перед обновлением заберите из них свои вещи и сделайте отдельное сохранение."
           },
           {
             "title": "Как получить ключ от Шпиля Фросткрег",
@@ -357,7 +365,7 @@
         "sections": [
           {
             "title": "Где искать пропавшего алхимика",
-            "body": "От пристани идите на запад к крыльцу таверны «Разбитая бочка». В задании «Пропавший алхимик» первая зацепка связана с Агни Крепкой Рукой и Реманом Капрением.",
+            "body": "От пристани идите на запад к крыльцу таверны «Разбитая бочка». В задании «Пропавший алхимик» поговорите с Агни Крепкой Рукой о Ремане Капрении. Когда найдёте ключ от заброшенной часовни Аркея, вернитесь к Агни. У вас будет два варианта ответа. Агни оставит ключ вам в обоих случаях.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/waterfront_ru.webp",
@@ -383,7 +391,7 @@
           },
           {
             "title": "Ферма в Пеллс-Гейте",
-            "body": "От Старого моста идите на юго-восток к таверне «Спящая кобыла». За изгородью растёт кукуруза, у пристани стоят две лодки.",
+            "body": "От Старого моста идите на юго-восток к таверне «Спящая кобыла». За изгородью растёт кукуруза, у пристани стоят две лодки. Рядом с полем ищите небольшое кладбище.",
             "image": "docs/releases/media/0.6.0/pells_gate.webp",
             "caption": "Две лодки у пристани в Пеллс-Гейте"
           },
@@ -424,11 +432,11 @@
           },
           {
             "title": "Маяк Лейавина",
-            "body": "От замка Лейавина спускайтесь на юг к кораблям. К юго-западу от причалов стоит маяк. На табличке «Продаётся» у входа указана цена в 25 000 золотых.\nВ маяке есть подвал и тайное убежище убийцы. В трёх хранилищах маяка и шестнадцати хранилищах поместья «Хиллридж» запасы не пополняются. Товары Герберта хранятся отдельно."
+            "body": "От замка Лейавина спускайтесь на юг к кораблям. К юго-западу от причалов стоит маяк. На табличке «Продаётся» у входа указана цена в 25 000 золотых.\nВ маяке есть подвал и тайное убежище убийцы. В трёх хранилищах маяка и шестнадцати хранилищах поместья «Хиллридж» мы отключили пополнение запасов. Герберт хранит товары отдельно. Проверьте, разрешено ли вам пользоваться хранилищем, прежде чем оставить в нём вещи."
           },
           {
             "title": "Перед сменой редакции сборки",
-            "body": "Новые дома и шесть подвалов доступны только в полной сборке. Перед переходом на «Исправленную ваниль» или удалением сборки заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Если не можете унести всё сразу, перенесите вещи за несколько раз в своё безопасное хранилище из основной игры. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место."
+            "body": "Новые дома и шесть подвалов доступны только в полной сборке. Перед переходом с полной сборки на «Исправленную ваниль» или удалением полной сборки заберите свои вещи из всех хранилищ, которые добавила сборка. Проверьте новые дома, подвалы шести домов героя и места за их пределами, в том числе на набережной Портового района. Если всё сразу не унести, перенесите вещи за несколько раз в своё надёжное хранилище из основной игры. Выйдите на городскую улицу, например в Бруме. Сохраните игру вручную в новой ячейке, закройте её и скопируйте папку SaveGames в другое место. Сохраните и прежнюю копию.\nЕсли при загрузке игра предупредит, что не хватает модов, оставьте прежнее сохранение нетронутым. Чтобы забрать вещи, вернитесь к той же версии полной сборки и загрузите копию сохранения, сделанную до перехода."
           },
           {
             "title": "Кого можно встретить на охоте",
@@ -539,7 +547,7 @@
               ],
               [
                 "Открыть окно подтверждения",
-                "В меню «Магия» выберите заклинание и нажмите «Удалить» или клавишу Delete"
+                "В меню «Магия» зажмите левый Shift и щёлкните по заклинанию левой кнопкой мыши"
               ],
               [
                 "Достать или убрать оружие",
@@ -553,25 +561,25 @@
       },
       {
         "title": "Обновление и смена варианта",
-        "intro": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.",
+        "intro": "Перед обновлением полной сборки до 0.6.0 проверьте письменные столы в подвалах своих домов в Бруме и Чейдинхоле. Заберите свои вещи и сохраните игру вручную в новой ячейке.",
         "sections": [
           {
             "title": "Обновление",
-            "body": "Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nПромежуточные выпуски можно пропускать. Лаунчер сравнит ваши файлы с новой версией, скачает недостающие и до начала загрузки покажет её объём.\nЕсли вы изменили файл настроек мода, а в новой версии сборки этот файл такой же, ваши настройки останутся в игре. Если файл обновился, лаунчер предупредит вас до скачивания и сохранит ваш файл в папке .komp\\repair-backups внутри папки игры.\nСвои настройки мода OblivionPerfFix удобнее записывать в файл OblivionPerfFixCustom.ini, он лежит рядом с OblivionPerfFix.ini. Обновления сборки его не меняют.\nПосле обновления лаунчер предложит удалить установочные файлы прежних версий и покажет, сколько места освободится на диске."
+            "body": "Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.\nЕсли вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.\nПромежуточные выпуски можно пропускать. Лаунчер сравнит ваши файлы с новой версией, скачает недостающие и до начала загрузки покажет её объём.\nЕсли вы изменили файл настроек мода, а в новой версии сборки этот файл такой же, ваши настройки останутся в игре. Если файл обновился, лаунчер предупредит вас до скачивания и сохранит ваш файл в папке .komp\\repair-backups внутри папки игры.\nСвои настройки мода OblivionPerfFix удобнее записывать в файл OblivionPerfFixCustom.ini, он лежит рядом с OblivionPerfFix.ini. Обновления сборки его не меняют.\nПосле обновления лаунчер предложит удалить установочные файлы прежних версий и покажет, сколько места освободится на диске."
           },
           {
             "title": "Как сменить редакцию, текст или озвучку",
-            "body": "Перед переходом на «Исправленную ваниль» заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.\nМеняйте настройки при закрытой игре. В лаунчере откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит файлы на вашем диске и покажет, сколько нужно скачать и сколько места потребуется."
+            "body": "Перед переходом с полной сборки на «Исправленную ваниль» или удалением полной сборки заберите свои вещи из всех хранилищ, которые добавила сборка. Проверьте новые дома, подвалы шести домов героя и места за их пределами, в том числе на набережной Портового района. Если всё сразу не унести, перенесите вещи за несколько раз в своё надёжное хранилище из основной игры. Выйдите на городскую улицу, например в Бруме. Сохраните игру вручную в новой ячейке, закройте её и скопируйте папку SaveGames в другое место. Сохраните и прежнюю копию.\nМеняйте настройки при закрытой игре. В лаунчере откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит файлы на вашем диске и покажет, сколько нужно скачать и сколько места потребуется."
           }
         ]
       },
       {
         "title": "Удаление сборки",
-        "intro": "Чтобы вернуть исходные файлы игры, запустите лаунчер и нажмите «Удалить сборку».",
+        "intro": "Сначала перенесите свои вещи и сделайте резервную копию сохранений.",
         "sections": [
           {
             "title": "Сохранения",
-            "body": "Перед удалением сборки заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место. Лаунчер оставляет сохранения персонажей на диске."
+            "body": "Перед переходом с полной сборки на «Исправленную ваниль» или удалением полной сборки заберите свои вещи из всех хранилищ, которые добавила сборка. Проверьте новые дома, подвалы шести домов героя и места за их пределами, в том числе на набережной Портового района. Если всё сразу не унести, перенесите вещи за несколько раз в своё надёжное хранилище из основной игры. Выйдите на городскую улицу, например в Бруме. Сохраните игру вручную в новой ячейке, закройте её и скопируйте папку SaveGames в другое место. Сохраните и прежнюю копию. Лаунчер оставляет сохранения персонажей на диске.\nЧтобы вернуть исходные файлы игры, запустите лаунчер и нажмите «Удалить сборку»."
           },
           {
             "title": "Папка .komp",
@@ -680,7 +688,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 191 мод, а с английским текстом и оригинальными голосами их 182. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят. Вместо общего набора настроек за камеру, счётчик FPS, «Хамелеон», стрелы, отметки в алхимии, звук корня Нирна, воду в колодцах, стекло и движение листвы теперь отвечают отдельные моды. Их названия и авторы указаны в таблице состава.",
+      "intro": "В полной сборке с русским текстом и озвучкой 192 мода, а с английским текстом и оригинальными голосами их 183. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят. Вместо общего набора настроек за камеру, счётчик FPS, «Хамелеон», стрелы, отметки в алхимии, звук корня Нирна, воду в колодцах, стекло и движение листвы теперь отвечают отдельные моды. Их названия и авторы указаны в таблице состава.",
       "columns": [
         "№",
         "Мод",
@@ -769,8 +777,8 @@
             "27 дек, 16:19"
           ],
           "KrinikOblivionMagicAltars": [
-            "0.3.0",
-            "24 дек, 02:28"
+            "0.4.0",
+            "28 дек, 15:14"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (3)",
@@ -797,8 +805,8 @@
             "20 дек, 17:43"
           ],
           "KrinikOblivionDeleteSpells": [
-            "1.0.0 (9)",
-            "27 дек, 21:33"
+            "1.0.0 (10)",
+            "28 дек, 19:00"
           ],
           "KrinikOblivionCamera": [
             "1.0.0 (2)",
@@ -831,6 +839,10 @@
           "KrinikOblivionFoliageMotion": [
             "1.0.0 (1)",
             "27 дек, 21:55"
+          ],
+          "KrinikOblivionSkeletons": [
+            "1.0.0 (2)",
+            "29 дек, 12:46"
           ]
         }
       }
@@ -930,7 +942,7 @@
           },
           {
             "title": "Quests in both editions",
-            "body": "You can rejoin the Mages Guild after either expulsion. Both reinstatement quests take the correct amount of Vampire Dust when you hand in the ingredients.\nIlav finishes casting before he starts talking to you."
+            "body": "The game counts Vampire Dust correctly when you hand in ingredients after your first and second expulsions from the Mages Guild.\nWe corrected the delay between Ilav’s spell and the start of the conversation."
           }
         ]
       },
@@ -975,11 +987,11 @@
           },
           {
             "title": "Checking a spell before removal",
-            "body": "Select a spell in the Magic menu and click Delete. Check the spell name in the confirmation window. The bottom bar shows Del beside the button."
+            "body": "In the Magic menu, hold left Shift and left-click the spell. On a controller, select the spell, hold View and press A. Check the name before confirming."
           },
           {
             "title": "The two altars",
-            "body": "The strength of an enchantment depends on the charge of the gem and on your Intelligence. At 100 Intelligence a full grand soul gem lets you put 800 points into an item, and a gem at half charge 400. At 150 Intelligence a full gem gives 1077. Constant effects on jewelry and armor depend on the charge alone: a full grand soul gem adds 61 points of an attribute to a ring, and half the charge adds 31.\nAt the altar of spell making the limit grows with your Intelligence: magnitude 60 at 30 Intelligence, 100 at 50 and 200 at 100. Above 100 it grows more slowly and never stops.\nCheck the fee at the altar before confirming."
+            "body": "The strength of an enchantment depends on the charge of the gem and on your Intelligence. At 100 Intelligence a full grand soul gem lets you put 800 points into an item, and a gem at half charge 400. At 150 Intelligence a full gem gives 1077. Constant effects on jewelry and armor depend on the charge alone: a full grand soul gem adds 61 points of an attribute to a ring, and half the charge adds 31.\nAt the altar of spell making the limit grows with your Intelligence: magnitude 60 at 30 Intelligence, 100 at 50 and 200 at 100. Above 100 it grows more slowly and never stops.\nMore powerful spells and enchantments cost more to create. Both altars offer a discount above 50 Intelligence. The minimum fee is one gold coin. There is no discount at 50 Intelligence or below. The game rounds the total once, with half a coin rounded up. Suppose you have 50 Intelligence and enchanting a ring costs 6,100 gold. At 100 Intelligence you pay 1,525 for the same enchantment, at 200 you pay 381 and at 300 just 169."
           },
           {
             "title": "Enchanting a staff",
@@ -1046,6 +1058,14 @@
             "body": "Every point of Alchemy makes your potions stronger and longer lasting, and this goes on past 100. From skill 25 on, one brew can fill several bottles, and at 200 you always get a second one. Rings and other gear that raise your Alchemy count in full.\nEach bottle brings experience: 5 points for one ingredient, 10 for two, 20 for three and 40 for four.\nTo see what you can brew right now, open the filters in the alchemy menu. Flowers stand on both sides of an effect when you have the ingredients for it."
           },
           {
+            "title": "How Marksman, Blade and Blunt grow",
+            "body": "These skills keep growing past 100. Every point makes your shots and strikes deal more damage, and each point adds a little less than the one before."
+          },
+          {
+            "caption": "Damage of blades, blunt weapons and bows at skill 0 to 400.",
+            "image": "docs/releases/media/0.6.0/combat_sheet_en.webp"
+          },
+          {
             "title": "Gain magic experience",
             "body": "Every spell you cast earns experience once, even if it misses. If you run short of magicka and the spell fails, you earn none."
           },
@@ -1055,7 +1075,7 @@
           },
           {
             "title": "Find a basement",
-            "body": "Six of your homes have basements. Look for an indoor hatch in Bruma, Bravil, Chorrol, Leyawiin and Cheydinhal. On the Imperial City Waterfront, take the ladder down by the water. You’ll need the key to the shack. Followers may stay outside.\nFull 0.6.0 disables automatic resets for the basement desks in Bruma and Cheydinhal. If you left items there in an earlier version, take them out and make a separate save before updating."
+            "body": "Six of your homes have basements. Look for an indoor hatch in Bruma, Bravil, Chorrol, Leyawiin and Cheydinhal. On the Imperial City Waterfront, take the ladder down by the water. You’ll need the key to the shack. Followers may stay outside.\nFull 0.6.0 turns off automatic restocking for the two basement desks in Bruma and Cheydinhal. Take your items out and make a separate save before updating."
           },
           {
             "title": "Get the key to Frostcrag Spire",
@@ -1095,7 +1115,7 @@
         "sections": [
           {
             "title": "Where to look for the missing alchemist",
-            "body": "Walk west from the docks to the porch of The Broken Barrel. The first clue in The Missing Alchemist concerns Agni Strong-Arm and Reman Caprenius.",
+            "body": "Walk west from the docks to the porch of The Broken Barrel. In The Missing Alchemist, ask Agni Strong-Arm about Reman Caprenius. Once you find the key to the abandoned Chapel of Arkay, return to Agni. You can choose either reply and keep the key.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/waterfront_en.webp",
@@ -1121,7 +1141,7 @@
           },
           {
             "title": "The farm at Pell’s Gate",
-            "body": "Head southeast from the Old Bridge toward The Sleeping Mare. Corn grows behind the fence and two boats lie alongside the jetty.",
+            "body": "Head southeast from the Old Bridge toward The Sleeping Mare. Corn grows behind the fence and two boats lie alongside the jetty. Look for a small cemetery by the field.",
             "image": "docs/releases/media/0.6.0/pells_gate.webp",
             "caption": "Two boats at the Pell’s Gate dock"
           },
@@ -1162,11 +1182,11 @@
           },
           {
             "title": "Leyawiin Lighthouse",
-            "body": "Head south from Castle Leyawiin toward the ships. The lighthouse stands southwest of the docks. The For Sale sign by the entrance lists a price of 25,000 gold.\nThe lighthouse has a cellar and a hidden assassin’s hideout. Three containers in the lighthouse and sixteen at Hillridge Manor do not restock. Herbert keeps his merchandise separate."
+            "body": "Head south from Castle Leyawiin toward the ships. The lighthouse stands southwest of the docks. The For Sale sign by the entrance lists a price of 25,000 gold.\nThe lighthouse has a cellar and a hidden assassin’s hideout. We turned off restocking for three containers in the lighthouse and sixteen at Hillridge Manor. Herbert keeps his merchandise separate. Use only containers you have permission to access."
           },
           {
             "title": "Before switching editions",
-            "body": "Fixed Vanilla does not include the new homes or the six added basements. Before switching to Fixed Vanilla or removing the pack, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder."
+            "body": "Fixed Vanilla does not include the new homes or the six added basements. Before switching from Full to Fixed Vanilla or removing Full, collect your belongings from every storage location the pack added. Check the new homes, the basements of six existing homes and places outside them, including the Imperial City Waterfront. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot, close the game and back up your SaveGames folder. Keep your earlier backup too.\nIf the game warns you about missing mods when loading, leave the original save untouched. To retrieve your items, restore the same Full version and load a copy of the save you made before switching."
           },
           {
             "title": "Hunting in the wild",
@@ -1277,7 +1297,7 @@
               ],
               [
                 "Open the spell removal prompt",
-                "Select a spell in the Magic menu and click Delete or press the Delete key"
+                "Hold left Shift and left-click the spell in the Magic menu"
               ],
               [
                 "Draw or sheathe a weapon",
@@ -1291,25 +1311,25 @@
       },
       {
         "title": "Updates and changing the edition",
-        "intro": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.",
+        "intro": "Before updating the Full edition to 0.6.0, check the basement desks in your homes in Bruma and Cheydinhal. Take out your belongings and make a manual save in a new slot.",
         "sections": [
           {
             "title": "Updates",
-            "body": "If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares your files with the new version, downloads what is missing and shows the size before the download starts.\nIf you have changed the settings file of a mod and the new version of the pack has the same file, your settings stay in the game. If the file has been updated, the launcher tells you before the download and saves your file in the .komp\\repair-backups folder inside the game folder.\nIt is easier to keep your own OblivionPerfFix settings in OblivionPerfFixCustom.ini, next to OblivionPerfFix.ini. Pack updates never change that file.\nAfter an update, the launcher offers to delete the setup files of earlier versions and shows how much disk space you would get back."
+            "body": "Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.\nIf the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.\nYou can skip releases. The launcher compares your files with the new version, downloads what is missing and shows the size before the download starts.\nIf you have changed the settings file of a mod and the new version of the pack has the same file, your settings stay in the game. If the file has been updated, the launcher tells you before the download and saves your file in the .komp\\repair-backups folder inside the game folder.\nIt is easier to keep your own OblivionPerfFix settings in OblivionPerfFixCustom.ini, next to OblivionPerfFix.ini. Pack updates never change that file.\nAfter an update, the launcher offers to delete the setup files of earlier versions and shows how much disk space you would get back."
           },
           {
             "title": "Changing the edition, text or voices",
-            "body": "Before switching to Fixed Vanilla, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.\nWith the game closed, open “Mod pack settings” in the launcher. To change just the voices, leave the text language as it is, choose the voices you want and click “Apply”. The launcher checks local files and shows the download size and free space required."
+            "body": "Before switching from Full to Fixed Vanilla or removing Full, collect your belongings from every storage location the pack added. Check the new homes, the basements of six existing homes and places outside them, including the Imperial City Waterfront. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot, close the game and back up your SaveGames folder. Keep your earlier backup too.\nWith the game closed, open “Mod pack settings” in the launcher. To change just the voices, leave the text language as it is, choose the voices you want and click “Apply”. The launcher checks local files and shows the download size and free space required."
           }
         ]
       },
       {
         "title": "Removing the pack",
-        "intro": "To restore the original game files, open the launcher and click “Remove mod pack”.",
+        "intro": "Move your belongings and back up your saves first.",
         "sections": [
           {
             "title": "Your saves",
-            "body": "Before removing the pack, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder. The launcher leaves character saves on disk."
+            "body": "Before switching from Full to Fixed Vanilla or removing Full, collect your belongings from every storage location the pack added. Check the new homes, the basements of six existing homes and places outside them, including the Imperial City Waterfront. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot, close the game and back up your SaveGames folder. Keep your earlier backup too. The launcher leaves character saves on disk.\nTo restore the original game files, open the launcher and click “Remove mod pack”."
           },
           {
             "title": "The .komp folder",
@@ -1418,7 +1438,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 191 mods with Russian text and voices, or 182 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features. Camera controls, the FPS counter, Chameleon, arrows, alchemy markers, Nirnroot sound, well water, glass and foliage motion now have separate mods. The mod list gives their names and credits.",
+      "intro": "Full includes 192 mods with Russian text and voices, or 183 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features. Camera controls, the FPS counter, Chameleon, arrows, alchemy markers, Nirnroot sound, well water, glass and foliage motion now have separate mods. The mod list gives their names and credits.",
       "columns": [
         "#",
         "Mod",
@@ -1507,8 +1527,8 @@
             "27 Dec, 16:19"
           ],
           "KrinikOblivionMagicAltars": [
-            "0.3.0",
-            "24 Dec, 02:28"
+            "0.4.0",
+            "28 Dec, 15:14"
           ],
           "KrinikOblivionChameleon": [
             "1.0.0 (3)",
@@ -1535,8 +1555,8 @@
             "20 Dec, 17:43"
           ],
           "KrinikOblivionDeleteSpells": [
-            "1.0.0 (9)",
-            "27 Dec, 21:33"
+            "1.0.0 (10)",
+            "28 Dec, 19:00"
           ],
           "KrinikOblivionCamera": [
             "1.0.0 (2)",
@@ -1569,6 +1589,10 @@
           "KrinikOblivionFoliageMotion": [
             "1.0.0 (1)",
             "27 Dec, 21:55"
+          ],
+          "KrinikOblivionSkeletons": [
+            "1.0.0 (2)",
+            "29 Dec, 12:46"
           ]
         }
       }

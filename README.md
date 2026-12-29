@@ -14,8 +14,8 @@
 
 [![Pack version 0.5.0](https://img.shields.io/badge/Pack_version-0.5.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 30 + 161](https://img.shields.io/badge/Russian_text_and_voices-30_%2B_161-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 29 + 153](https://img.shields.io/badge/English_text_and_voices-29_%2B_153-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 31 + 161](https://img.shields.io/badge/Russian_text_and_voices-31_%2B_161-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 30 + 153](https://img.shields.io/badge/English_text_and_voices-30_%2B_153-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -45,15 +45,19 @@ Cyrodiil awaits. Its world is now richer, more vibrant, and more enjoyable to ex
 
 ## What’s new in 0.6.0
 
-**Pell’s Gate now has a farm and a dock.** Look for corn behind the fence and two boats by the jetty. In the Elven Gardens, candles burn among the flowers at a new shrine to Dibella.
+**In Full, Pell’s Gate now has a farm and a dock.** Look for corn behind the fence and two boats by the jetty. In the Elven Gardens, candles burn among the flowers at a new shrine to Dibella.
 
 <p align="center"><img src="docs/releases/media/0.6.0/pells_gate.webp" width="960" alt="Two boats at the new dock in Pell’s Gate"></p>
 
+**Both editions.** The game counts Vampire Dust correctly when you hand in ingredients after your first and second expulsions from the Mages Guild. We corrected the delay between Ilav’s spell and the start of the conversation.
+
 > **Before you install**
+>
+> **Before updating the Full edition to 0.6.0**, check the basement desks in your homes in Bruma and Cheydinhal. If you left anything there, take it out while you still have the previous version installed. Make a manual save in a new slot.
 >
 > Close the game and back up the SaveGames folder under Documents/My Games/Oblivion Remastered/Saved. Keep that copy until you have checked that your character loads.
 >
-> Before switching to Fixed Vanilla or removing the pack, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.
+> **Before switching from Full to Fixed Vanilla or removing Full**, collect your belongings from every storage location the pack added. Check the new homes, the basements of six existing homes and places outside them, including the Imperial City Waterfront. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot, close the game and back up your SaveGames folder. Keep your earlier backup too.
 >
 > To install 0.6.0 over an earlier version, open Launcher 0.6.0 and click “Update mod pack”. In an earlier launcher, click “Update launcher” first.
 
@@ -91,11 +95,13 @@ With Russian voices, the people of Cyrodiil speak with the 1C dub of the origina
 
 <p align="center"><img src="docs/releases/media/0.4.3/difficulty_scale_en.webp" width="640" alt="Every 50 points of the slider change the damage you deal and the damage you take twofold"></p>
 
-**Magic and enchanting.** A soul gem stores charge from each soul you trap. Intelligence raises the power limit for spells and enchantments. Check the fee at the altar before confirming. Enchant a blank staff to cast at range, by touch or on yourself.
+**Magic and enchanting.** A soul gem stores charge from each soul you trap. Intelligence raises the power limit for spells and enchantments. More powerful spells and enchantments cost more to create. Both altars offer a discount above 50 Intelligence. The minimum fee is one gold coin. Enchant a blank staff to cast at range, by touch or on yourself.
 
 <p align="center"><img src="docs/releases/media/0.6.0/magic_sheet_en.webp" width="760" alt="The altars and the soul gems: the strength of an enchantment, the limit of a spell, the fee, the wear of a gem"></p>
 
-**Growth without a limit.** Skills and attributes climb past 100 and go on making your character stronger. Sneak helps you stay hidden and strike from hiding, Intelligence strengthens the spells and enchantments you make at an altar, and every point of Alchemy brings stronger potions and more bottles from one brew. We work through the skills one by one, version after version.
+**Growth without a limit.** Skills and attributes climb past 100 and go on making your character stronger. Sneak helps you stay hidden and strike from hiding, Marksman, Blade and Blunt put more force behind your shots and strikes, Intelligence strengthens the spells and enchantments you make at an altar, and every point of Alchemy brings stronger potions and more bottles from one brew. We work through the skills one by one, version after version.
+
+<p align="center"><img src="docs/releases/media/0.6.0/combat_sheet_en.webp" width="760" alt="Bow, Blade and Blunt damage at skill levels from 0 to 400"></p>
 
 <p align="center"><img src="docs/releases/media/0.5.0/alchemy_sheet_en.webp" width="760" alt="Alchemy from 0 to 400: potion strength, bottles from one brew, the chance of the next bottle and the healing of one potion"></p>
 
@@ -118,6 +124,8 @@ If a file is already present at a path used by the mod pack, the launcher backs 
 
 If the launcher cannot find the game, click “Choose game folder” and select the folder where Oblivion Remastered is installed.
 
+**Before updating the Full edition to 0.6.0**, check the basement desks in your homes in Bruma and Cheydinhal. If you left anything there, take it out while you still have the previous version installed. Make a manual save in a new slot, close the game and back up your SaveGames folder.
+
 If the launcher and the mod pack both have updates, click “Update launcher” first. After the launcher restarts, you can select “Update mod pack”. Each “What’s new” link opens the release notes in the language of the launcher.
 
 Close the game and open “Mod pack settings”. To change just the voices, leave the text language as it is, choose the voices you want and click “Apply”. The launcher checks local files and shows the download size and free space required.
@@ -132,7 +140,7 @@ Close the game. Open “Mod pack settings”, check the game folder and click �
 
 ## Removal
 
-Before removing the pack or switching to Fixed Vanilla, collect your belongings from all storage added by the pack, including the new homes and the basements of six existing homes. Go outside to a city street, for example in Bruma. Make a manual save in a new slot. Close the game and back up your SaveGames folder.
+Before switching from Full to Fixed Vanilla or removing Full, collect your belongings from every storage location the pack added. Check the new homes, the basements of six existing homes and places outside them, including the Imperial City Waterfront. If you cannot carry everything at once, make several trips to a safe storage container you own in the base game. Go outside to a city street, for example in Bruma. Make a manual save in a new slot, close the game and back up your SaveGames folder. Keep your earlier backup too.
 
 Close the game, open “Mod pack settings”, check the game folder and click “Remove mod pack”. The launcher restores the original game files and keeps your saves. If you have changed the settings files of any mods, it saves them in `.komp/repair-backups` inside the game folder. The launcher then shows how much disk space the setup files of the pack take up and asks whether to delete them.
 
@@ -142,7 +150,7 @@ Click “Feedback” in the launcher window. In both editions, the same button s
 
 ## Krinik Oblivion Mod Pack contents
 
-The tables list 191 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 182 mods. The badges count entries credited to Krinik first and the other authors’ entries second. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. KrinikCast and KrinikQuestCompatibility have no number: they ship as part of other mods.
+The tables list 192 mods across all Full configurations. Seven entries require Russian text and two require Russian voices. English text with the original voices uses 183 mods. The badges count entries credited to Krinik first and the other authors’ entries second. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. KrinikCast and KrinikQuestCompatibility have no number: they ship as part of other mods.
 
 ### Interface and camera
 
@@ -155,7 +163,7 @@ The tables list 191 mods across all Full configurations. Seven entries require R
 | 5 | [KrinikOblivionRussianNames](mods/KrinikOblivionRussianNames/)<br>1.0.0 (5) · 23 Dec, 22:54 | Krinik | In the Russian version, your character and custom class can have Russian names. Saves of such a character load in both the Russian and English versions. |
 | 6 | [KrinikOblivionDialogueNames](mods/KrinikOblivionDialogueNames/)<br>1.0.0 (1) · 23 Dec, 16:06 | Krinik | In conversations, the speaker's name is written right on the picture, with no dark plate behind it. |
 | 7 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/)<br>1.0.0 (4) · 27 Dec, 16:06 | Krinik | The compass is smaller, and you can see the world through its paper. The game's time of day stands above it. |
-| 8 | [KrinikOblivionDeleteSpells](mods/KrinikOblivionDeleteSpells/)<br>1.0.0 (9) · 27 Dec, 21:33 | Krinik | Select a spell in the Magic menu and click Delete. Check the spell name in the confirmation window. The bottom bar shows Del beside the button. Based on Delete Spells by xConfused. |
+| 8 | [KrinikOblivionDeleteSpells](mods/KrinikOblivionDeleteSpells/)<br>1.0.0 (10) · 28 Dec, 19:00 | Krinik | In the Magic menu, hold left Shift and left-click the spell. On a controller, select the spell, hold View and press A. Check the name before confirming. Based on Delete Spells by xConfused. |
 | 9 | [KrinikOblivionCamera](mods/KrinikOblivionCamera/)<br>1.0.0 (2) · 27 Dec, 22:01 | Krinik | Use the mouse wheel to set the camera distance. The camera remembers your choice, and sprinting keeps the same field of view. |
 | 10 | [KrinikOblivionFPSCounter](mods/KrinikOblivionFPSCounter/)<br>1.0.0 (1) · 27 Dec, 21:55 | Krinik | The FPS counter in the corner of the screen updates twice a second. |
 | 11 | [Better HUD Default Size (16:9)](https://www.nexusmods.com/oblivionremastered/mods/13) | Caites WinterElfeas | Your character's gauges sit in the lower-left corner of a widescreen display. |
@@ -308,7 +316,7 @@ The tables list 191 mods across all Full configurations. Seven entries require R
 |---:|---|---|---|
 | 129 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.2.0 · 27 Dec, 16:48 | Krinik | Alchemy, Marksman, Blade and Blunt keep growing past 100. Every point makes your potions stronger and longer lasting. Your shots and strikes deal more damage, by a little less with each point. From Alchemy 25 on, one brew can fill several bottles. Gear that raises your Alchemy counts in full when you brew. |
 | 130 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.1 · 27 Dec, 16:19 | Krinik | A trapped soul tops up a partly filled gem until it is full. The recharge window and the altar show the exact charge, for example 450/1600. A gem holds less after it has given charge away. |
-| 131 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.3.0 · 24 Dec, 02:28 | Krinik | Intelligence raises the power limit for spells and enchantments. Check the fee at the altar before confirming. You can also enchant staves. |
+| 131 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.4.0 · 28 Dec, 15:14 | Krinik | Intelligence raises the power limit for spells and enchantments. More powerful spells and enchantments cost more to create. Both altars offer a discount above 50 Intelligence. The minimum fee is one gold coin. You can also enchant staves. |
 | 132 | KrinikOblivionAlchemyMarks<br>1.0.0 (1) · 27 Dec, 21:55 | Krinik | Flowers in the alchemy filters mark effects you can brew with the ingredients you have. Based on Alchemy Menu Enhanced by nathdev. |
 | | KrinikCast<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | An adaptation of Magic Skill Leveling Fixed by Maegfaer. You earn experience for casting a spell even if you miss. |
 | 133 | [Simple Uncapped Skills · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Skills can rise above 100. Armorer grows with practice up to 100. |
@@ -370,22 +378,23 @@ The tables list 191 mods across all Full configurations. Seven entries require R
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
 | 176 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 Dec, 17:43 · Russian text only | Krinik | Translates quests, dialogue, items and notices of ten mods into Russian. |
+| 177 | KrinikOblivionSkeletons<br>1.0.0 (2) · 29 Dec, 12:46 | Krinik | The bones of two skeletons on the shore of Lake Rumare stay in place as you approach. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. |
-| 177 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
-| 178 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.1.0) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
-| 179 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
-| 180 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
-| 181 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
-| 182 | [Mainspring Loader MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Loads Mainspring modules and opens their settings in the game. |
-| 183 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Merges mod changes into files the game can read. |
-| 184 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Fixes the echo of voices in the Arboretum of the Imperial City. |
-| 185 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Fixes Umbacano's muffled voice in the finale of “Secrets of the Ayleids”. |
-| 186 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Turns the roar of the fire on the Anvil lighthouse down by 20 dB. |
-| 187 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | In Ayleid ruins, gas hurts you only while you are within nine meters of the trap. |
-| 188 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | Chests and the inventory show every item, even with several stacks of repaired gear or filled soul gems inside. |
-| 189 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Gives chests, barrels and sacks sounds of their own when you open and close them. |
-| 190 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Makes the game steadier, also right after you load a save. |
-| 191 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Gives Welkynd and Varla stones their sound back when you use their power. |
+| 178 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | The unofficial patch fixes bugs in the base game and its Deluxe content. |
+| 179 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.1.0) | LTSharpe and contributors | Reworks the game's engine in depth: higher FPS and far fewer lags and freezes. |
+| 180 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Adds the scripting commands that the Full edition's mods need. |
+| 181 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Helps OBSE plugins find the functions they need in this version of the game. |
+| 182 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Runs the scripts that change the map, the camera and the interface. |
+| 183 | [Mainspring Loader MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Loads Mainspring modules and opens their settings in the game. |
+| 184 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Merges mod changes into files the game can read. |
+| 185 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Fixes the echo of voices in the Arboretum of the Imperial City. |
+| 186 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Fixes Umbacano's muffled voice in the finale of “Secrets of the Ayleids”. |
+| 187 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Turns the roar of the fire on the Anvil lighthouse down by 20 dB. |
+| 188 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | In Ayleid ruins, gas hurts you only while you are within nine meters of the trap. |
+| 189 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | Chests and the inventory show every item, even with several stacks of repaired gear or filled soul gems inside. |
+| 190 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Gives chests, barrels and sacks sounds of their own when you open and close them. |
+| 191 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Makes the game steadier, also right after you load a save. |
+| 192 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Gives Welkynd and Varla stones their sound back when you use their power. |
 
 ## The author and links
 
@@ -431,8 +440,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.5.0](https://img.shields.io/badge/Версия_сборки-0.5.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 30 + 161](https://img.shields.io/badge/Русский_текст_и_озвучка-30_%2B_161-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 29 + 153](https://img.shields.io/badge/Английский_текст_и_озвучка-29_%2B_153-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 31 + 161](https://img.shields.io/badge/Русский_текст_и_озвучка-31_%2B_161-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 30 + 153](https://img.shields.io/badge/Английский_текст_и_озвучка-30_%2B_153-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -462,15 +471,19 @@ Thank you, and enjoy the game!
 
 ## Что нового в 0.6.0
 
-**В Пеллс-Гейте появились ферма и пристань.** За изгородью растёт кукуруза, у причала стоят две лодки. В Эльфийских садах среди цветов горят свечи у новой статуи Дибеллы.
+**В полной сборке у Пеллс-Гейта появились ферма и пристань.** За изгородью растёт кукуруза, у причала стоят две лодки. В Эльфийских садах среди цветов горят свечи у новой статуи Дибеллы.
 
 <p align="center"><img src="docs/releases/media/0.6.0/pells_gate.webp" width="960" alt="Две лодки у новой пристани в Пеллс-Гейте"></p>
 
+**Обе редакции.** При сдаче ингредиентов после первого и второго изгнания из Гильдии магов игра правильно подсчитывает вампирскую пыль. Мы исправили задержку между заклинанием Илава и началом разговора.
+
 > **Перед установкой**
+>
+> **Перед обновлением полной сборки до 0.6.0** проверьте письменные столы в подвалах своих домов в Бруме и Чейдинхоле. Если там лежат ваши вещи, заберите их в прежней версии сборки и сохраните игру вручную в новой ячейке.
 >
 > Закройте игру и скопируйте папку SaveGames из «Документы/My Games/Oblivion Remastered/Saved» в другое место. Сохраните копию, пока не убедитесь, что ваш герой загружается.
 >
-> Перед переходом на «Исправленную ваниль» или удалением сборки заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.
+> **Перед переходом с полной сборки на «Исправленную ваниль» или удалением полной сборки** заберите свои вещи из всех хранилищ, которые добавила сборка. Проверьте новые дома, подвалы шести домов героя и места за их пределами, в том числе на набережной Портового района. Если всё сразу не унести, перенесите вещи за несколько раз в своё надёжное хранилище из основной игры. Выйдите на городскую улицу, например в Бруме. Сохраните игру вручную в новой ячейке, закройте её и скопируйте папку SaveGames в другое место. Сохраните и прежнюю копию.
 >
 > Чтобы перейти на 0.6.0, откройте лаунчер 0.6.0 и нажмите «Обновить сборку». Если у вас более ранняя версия лаунчера, сначала нажмите «Обновить лаунчер».
 
@@ -508,11 +521,13 @@ Thank you, and enjoy the game!
 
 <p align="center"><img src="docs/releases/media/0.4.3/difficulty_scale_ru.webp" width="640" alt="Каждые 50 делений шкалы меняют вдвое урон героя и урон по герою"></p>
 
-**Магия и чары.** Камень душ копит заряд с каждой пойманной душой. На алтарях интеллект повышает предел силы заклинаний и чар. Перед подтверждением проверьте цену работы на алтаре. Пустой посох можно зачаровать для удара на расстоянии, касания или действия на себя.
+**Магия и чары.** Камень душ копит заряд с каждой пойманной душой. На алтарях интеллект повышает предел силы заклинаний и чар. Чем сильнее заклинание или чары, тем дороже они обходятся. При интеллекте выше 50 оба алтаря дают скидку. За работу берут хотя бы одну золотую монету. Пустой посох можно зачаровать для удара на расстоянии, касания или действия на себя.
 
 <p align="center"><img src="docs/releases/media/0.6.0/magic_sheet_ru.webp" width="760" alt="Алтари и камни душ: сила чар, предел заклинания, цена работы, износ камня"></p>
 
-**Рост без предела.** Навыки и характеристики растут выше 100 и продолжают усиливать героя. Скрытность помогает красться и бить из укрытия, интеллект делает сильнее заклинания и чары с алтаря, а «Алхимия» с каждым очком даёт более сильные зелья и больше бутылок из одной варки. Мы дорабатываем навыки один за другим, от версии к версии.
+**Рост без предела.** Навыки и характеристики растут выше 100 и продолжают усиливать героя. Скрытность помогает красться и бить из укрытия, «Стрельба», «Клинки» и «Дробящее оружие» прибавляют силы выстрелам и ударам, интеллект делает сильнее заклинания и чары с алтаря, а «Алхимия» с каждым очком даёт более сильные зелья и больше бутылок из одной варки. Мы дорабатываем навыки один за другим, от версии к версии.
+
+<p align="center"><img src="docs/releases/media/0.6.0/combat_sheet_ru.webp" width="760" alt="Как меняется урон от выстрела и удара при навыке от 0 до 400"></p>
 
 <p align="center"><img src="docs/releases/media/0.5.0/alchemy_sheet_ru.webp" width="760" alt="Алхимия от 0 до 400: сила зелья, число бутылок, шанс следующей бутылки и лечение одним зельем"></p>
 
@@ -535,6 +550,8 @@ Thank you, and enjoy the game!
 
 Если лаунчер не нашёл игру, нажмите «Указать папку игры» и выберите папку, в которой установлен Oblivion Remastered.
 
+**Перед обновлением полной сборки до 0.6.0** проверьте письменные столы в подвалах своих домов в Бруме и Чейдинхоле. Если там лежат ваши вещи, заберите их в прежней версии сборки и сохраните игру вручную в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.
+
 Если вышли новые версии лаунчера и сборки, сначала нажмите «Обновить лаунчер». После перезапуска появится кнопка «Обновить сборку». По ссылке «Что нового» можно прочитать об изменениях на языке лаунчера.
 
 Закройте игру и откройте «Настройки сборки». Чтобы сменить только голоса, оставьте язык текста прежним, выберите озвучку и нажмите «Применить». Лаунчер проверит местные файлы и покажет, сколько нужно скачать и сколько места потребуется на диске.
@@ -549,7 +566,7 @@ Thank you, and enjoy the game!
 
 ## Удаление
 
-Перед удалением сборки или переходом на «Исправленную ваниль» заберите вещи из всех хранилищ, которые добавила сборка. Проверьте и новые дома, и подвалы шести домов героя. Выйдите на улицу, например в Бруме. Сделайте ручное сохранение в новой ячейке. Закройте игру и скопируйте папку SaveGames в другое место.
+Перед переходом с полной сборки на «Исправленную ваниль» или удалением полной сборки заберите свои вещи из всех хранилищ, которые добавила сборка. Проверьте новые дома, подвалы шести домов героя и места за их пределами, в том числе на набережной Портового района. Если всё сразу не унести, перенесите вещи за несколько раз в своё надёжное хранилище из основной игры. Выйдите на городскую улицу, например в Бруме. Сохраните игру вручную в новой ячейке, закройте её и скопируйте папку SaveGames в другое место. Сохраните и прежнюю копию.
 
 Закройте игру, откройте «Настройки сборки», проверьте папку игры и нажмите «Удалить сборку». Лаунчер вернёт исходные файлы игры. Сохранения останутся на месте. Если вы меняли файлы настроек модов, лаунчер сохранит их в папке `.komp/repair-backups` внутри папки игры. Затем он покажет, сколько места занимают установочные файлы сборки, и спросит, удалить ли их.
 
@@ -559,7 +576,7 @@ Thank you, and enjoy the game!
 
 ## Состав сборки Krinik Oblivion Mod Pack
 
-В полной сборке 191 мод, и все они стоят в таблицах ниже. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 182 мода. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. У KrinikCast и KrinikQuestCompatibility номера нет: они работают в составе других модов.
+В полной сборке 192 мода, и все они стоят в таблицах ниже. Семь пометок относятся к русскому тексту, ещё две к русской озвучке. Вариант с английским текстом и оригинальными голосами включает 183 мода. На значках в начале страницы первое число показывает, сколько строк в списке приходится на моды Криника, второе указывает на работы других авторов. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. У KrinikCast и KrinikQuestCompatibility номера нет: они работают в составе других модов.
 
 ### Интерфейс и камера
 
@@ -572,7 +589,7 @@ Thank you, and enjoy the game!
 | 5 | [KrinikOblivionRussianNames](mods/KrinikOblivionRussianNames/)<br>1.0.0 (5) · 23 дек, 22:54 | Krinik | В русской версии герою и своему классу можно дать русское имя. Сохранения такого героя загружаются и в русской, и в английской версии. |
 | 6 | [KrinikOblivionDialogueNames](mods/KrinikOblivionDialogueNames/)<br>1.0.0 (1) · 23 дек, 16:06 | Krinik | В разговоре имя собеседника написано прямо на картинке, без тёмной подложки. |
 | 7 | [KrinikOblivionHUD](mods/KrinikOblivionHUD/)<br>1.0.0 (4) · 27 дек, 16:06 | Krinik | Компас стал меньше, и сквозь его бумагу виден мир. Над компасом написано, который час в игре. |
-| 8 | [KrinikOblivionDeleteSpells](mods/KrinikOblivionDeleteSpells/)<br>1.0.0 (9) · 27 дек, 21:33 | Krinik | В меню «Магия» выберите заклинание и нажмите «Удалить». В окне подтверждения сверьте название заклинания. Внизу экрана рядом с кнопкой показана клавиша Del. Мод развивает идею Delete Spells автора xConfused. |
+| 8 | [KrinikOblivionDeleteSpells](mods/KrinikOblivionDeleteSpells/)<br>1.0.0 (10) · 28 дек, 19:00 | Krinik | В меню «Магия» зажмите левый Shift и щёлкните по заклинанию левой кнопкой мыши. На геймпаде выберите заклинание, удерживайте View и нажмите A. Перед удалением сверьте название в окне подтверждения. Мод развивает идею Delete Spells автора xConfused. |
 | 9 | [KrinikOblivionCamera](mods/KrinikOblivionCamera/)<br>1.0.0 (2) · 27 дек, 22:01 | Krinik | Колесо мыши меняет расстояние до героя. Камера запоминает выбранную дистанцию. При спринте угол обзора остаётся прежним. |
 | 10 | [KrinikOblivionFPSCounter](mods/KrinikOblivionFPSCounter/)<br>1.0.0 (1) · 27 дек, 21:55 | Krinik | Счётчик в углу экрана показывает частоту кадров и обновляется дважды в секунду. |
 | 11 | [Better HUD Default Size (16:9)](https://www.nexusmods.com/oblivionremastered/mods/13) | Caites WinterElfeas | Шкалы героя стоят в левом нижнем углу широкого экрана. |
@@ -725,7 +742,7 @@ Thank you, and enjoy the game!
 |---:|---|---|---|
 | 129 | [KrinikOblivionHeroLeveling](mods/KrinikOblivionHeroLeveling/)<br>0.2.0 · 27 дек, 16:48 | Krinik | «Алхимия», «Стрельба», «Клинки» и «Дробящее оружие» растут и после 100. С каждым очком зелья становятся сильнее и действуют дольше, а выстрелы и удары наносят больше урона, хотя прибавка к урону постепенно уменьшается. Начиная с «Алхимии» 25 из одной варки может выйти несколько бутылок. Вещи, которые повышают алхимию, учитываются в варке полностью. |
 | 130 | [KrinikOblivionSmartSoulGems](mods/KrinikOblivionSmartSoulGems/)<br>0.5.1 · 27 дек, 16:19 | Krinik | Пойманная душа доливается в неполный камень, пока он не заполнится. Окно перезарядки и алтарь показывают точный заряд, например 450/1600. Чем больше заряда камень отдал, тем меньше он вмещает. |
-| 131 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.3.0 · 24 дек, 02:28 | Krinik | Интеллект повышает предел силы заклинаний и чар. Перед подтверждением проверьте цену работы на алтаре. Зачаровывать можно и посохи. |
+| 131 | [KrinikOblivionMagicAltars](mods/KrinikOblivionMagicAltars/)<br>0.4.0 · 28 дек, 15:14 | Krinik | Интеллект повышает предел силы заклинаний и чар. Чем сильнее заклинание или чары, тем дороже они обходятся. При интеллекте выше 50 оба алтаря дают скидку. За работу берут хотя бы одну золотую монету. Зачаровывать можно и посохи. |
 | 132 | KrinikOblivionAlchemyMarks<br>1.0.0 (1) · 27 дек, 21:55 | Krinik | В фильтрах алхимии цветки отмечают эффекты, для которых у вас есть ингредиенты. По идее nathdev, автора Alchemy Menu Enhanced. |
 | | KrinikCast<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Доработка Magic Skill Leveling Fixed автора Maegfaer. Герой получает опыт за сотворение заклинания даже при промахе. |
 | 133 | [Simple Uncapped Skills · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2445) | Swampfox | Навыки можно развивать выше 100. «Оружейник» растёт от практики до 100. |
@@ -787,22 +804,23 @@ Thank you, and enjoy the game!
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
 | 176 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 дек, 17:43 · только с русским текстом | Krinik | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. |
+| 177 | KrinikOblivionSkeletons<br>1.0.0 (2) · 29 дек, 12:46 | Krinik | У двух скелетов на берегу озера Румаре кости остаются на месте, когда герой подходит ближе. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. |
-| 177 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
-| 178 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.1.0) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
-| 179 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
-| 180 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
-| 181 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
-| 182 | [Mainspring Loader MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Подключает модули Mainspring и открывает их настройки в игре. |
-| 183 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Собирает изменения модов в файлы, которые читает игра. |
-| 184 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Исправляет эхо голосов в Дендрарии Имперского города. |
-| 185 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Исправляет приглушённый голос Умбакано в финале задания «Тайны айлейдов». |
-| 186 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Убавляет гул огня на маяке Анвила на 20 дБ. |
-| 187 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | В айлейдских руинах газ ранит героя, только пока герой ближе девяти метров к ловушке. |
-| 188 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | В сундуках и в инвентаре видны все вещи, даже если там лежит несколько стопок починенных предметов или заполненных камней душ. |
-| 189 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Добавляет сундукам, бочкам и мешкам собственные звуки, когда герой их открывает и закрывает. |
-| 190 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Делает игру устойчивее, в том числе сразу после загрузки сохранения. |
-| 191 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Возвращает звук камням Велкинд и Варла, когда герой использует их силу. |
+| 178 | [Unofficial Oblivion Remastered Patch](https://www.nexusmods.com/oblivionremastered/mods/477) | The Unofficial Patch Project Team | Неофициальный патч исправляет ошибки основной игры и дополнений Deluxe. |
+| 179 | [OblivionPerfFix](https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/releases/tag/v2.1.0) | LTSharpe and contributors | Мод глубоко перерабатывает движок игры: FPS выше, а лагов и фризов радикально меньше. |
+| 180 | [OBSE64](https://www.nexusmods.com/oblivionremastered/mods/282) | Ian Patterson | Добавляет игровым скриптам команды, которые нужны модам полной сборки. |
+| 181 | [Address Library for OBSE Plugins](https://www.nexusmods.com/oblivionremastered/mods/4475) | meh321 | Помогает плагинам OBSE находить нужные функции в этой версии игры. |
+| 182 | [UE4SS](https://www.nexusmods.com/oblivionremastered/mods/32) | UE4SS-RE | Запускает скрипты, которые меняют карту, камеру и интерфейс. |
+| 183 | [Mainspring Loader MSPR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5799) | Galreonis team | Подключает модули Mainspring и открывает их настройки в игре. |
+| 184 | [MagicLoader](https://www.nexusmods.com/oblivionremastered/mods/1966) | VibrantLGBT | Собирает изменения модов в файлы, которые читает игра. |
+| 185 | [IC Arboretum Echo Fix](https://www.nexusmods.com/oblivionremastered/mods/5720) | electionis | Исправляет эхо голосов в Дендрарии Имперского города. |
+| 186 | [Nenalata Ruin Muffle Fix](https://www.nexusmods.com/oblivionremastered/mods/5728) | electionis | Исправляет приглушённый голос Умбакано в финале задания «Тайны айлейдов». |
+| 187 | [Anvil Lighthouse Fire SFX Fix](https://www.nexusmods.com/oblivionremastered/mods/5689) | electionis | Убавляет гул огня на маяке Анвила на 20 дБ. |
+| 188 | [Gas Trap Bug Fix](https://www.nexusmods.com/oblivionremastered/mods/5891) | Belthan | В айлейдских руинах газ ранит героя, только пока герой ближе девяти метров к ловушке. |
+| 189 | [Container and Inventory Menu Fix](https://www.nexusmods.com/oblivionremastered/mods/4978) | Wolfmark | В сундуках и в инвентаре видны все вещи, даже если там лежит несколько стопок починенных предметов или заполненных камней душ. |
+| 190 | [Unique Container Sound](https://www.nexusmods.com/oblivionremastered/mods/4957) | electionis | Добавляет сундукам, бочкам и мешкам собственные звуки, когда герой их открывает и закрывает. |
+| 191 | [Remastered Stability Fixes](https://www.nexusmods.com/oblivionremastered/mods/5884) | DerHeimataerde | Делает игру устойчивее, в том числе сразу после загрузки сохранения. |
+| 192 | [Welkynd and Varla Stone Use Sound](https://www.nexusmods.com/oblivionremastered/mods/5874) | ArcaneUniversityDropout | Возвращает звук камням Велкинд и Варла, когда герой использует их силу. |
 
 ## Автор сборки и ссылки
 

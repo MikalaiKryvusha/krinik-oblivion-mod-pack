@@ -75,8 +75,8 @@
     "category": "Interface and camera",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionDeleteSpells",
-    "ru": "В меню «Магия» выберите заклинание и нажмите «Удалить». В окне подтверждения сверьте название заклинания. Внизу экрана рядом с кнопкой показана клавиша Del. Мод развивает идею Delete Spells автора xConfused.",
-    "en": "Select a spell in the Magic menu and click Delete. Check the spell name in the confirmation window. The bottom bar shows Del beside the button. Based on Delete Spells by xConfused.",
+    "ru": "В меню «Магия» зажмите левый Shift и щёлкните по заклинанию левой кнопкой мыши. На геймпаде выберите заклинание, удерживайте View и нажмите A. Перед удалением сверьте название в окне подтверждения. Мод развивает идею Delete Spells автора xConfused.",
+    "en": "In the Magic menu, hold left Shift and left-click the spell. On a controller, select the spell, hold View and press A. Check the name before confirming. Based on Delete Spells by xConfused.",
     "author": "Krinik"
   },
   {
@@ -1303,8 +1303,8 @@
     "id": "krinikoblivionmagicaltars",
     "name": "KrinikOblivionMagicAltars",
     "category": "Skills and gathering",
-    "ru": "Интеллект повышает предел силы заклинаний и чар. Перед подтверждением проверьте цену работы на алтаре. Зачаровывать можно и посохи.",
-    "en": "Intelligence raises the power limit for spells and enchantments. Check the fee at the altar before confirming. You can also enchant staves.",
+    "ru": "Интеллект повышает предел силы заклинаний и чар. Чем сильнее заклинание или чары, тем дороже они обходятся. При интеллекте выше 50 оба алтаря дают скидку. За работу берут хотя бы одну золотую монету. Зачаровывать можно и посохи.",
+    "en": "Intelligence raises the power limit for spells and enchantments. More powerful spells and enchantments cost more to create. Both altars offer a discount above 50 Intelligence. The minimum fee is one gold coin. You can also enchant staves.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionMagicAltars",
     "ruOnly": false,
     "author": "Krinik"
@@ -1759,6 +1759,16 @@
     "en": "Translates quests, dialogue, items and notices of ten mods into Russian.",
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionRussianLocalisation",
     "ruOnly": true,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikoblivionskeletons",
+    "name": "KrinikOblivionSkeletons",
+    "category": "Fixes and mod support",
+    "ru": "У двух скелетов на берегу озера Румаре кости остаются на месте, когда герой подходит ближе.",
+    "en": "The bones of two skeletons on the shore of Lake Rumare stay in place as you approach.",
+    "url": "",
+    "ruOnly": false,
     "author": "Krinik"
   },
   {
