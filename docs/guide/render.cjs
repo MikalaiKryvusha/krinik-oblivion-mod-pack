@@ -236,7 +236,9 @@ function catalogHtml(part, mods, lang) {
       const name = m.url ? '<a href="' + escapeHtml(m.url) + '">' + title + '</a>' : title
       const label = m.bundled ? c.bundled : m.voiceOnly ? c.russianVoice : m.ruOnly ? c.russianOnly : ''
       const mark = label ? '<span class="locale">' + escapeHtml(label) + '</span>' : ''
-      const build = m.author === 'Krinik' ? '<span class="build">' + escapeHtml(c.builds.values[m.name].join(' · ')) + '</span>' : ''
+      const source = m.author === 'Krinik' ? m.name : m.krinikBuild
+      const prefix = m.krinikBuild ? escapeHtml(m.krinikBuild) + '<br>' : ''
+      const build = source ? '<span class="build">' + prefix + escapeHtml(c.builds.values[source].join(' · ')) + '</span>' : ''
       return '<tr><td class="n">' + number + '</td><td class="name">' + name + build + mark + '</td><td>' + escapeHtml(m.author || '') +
         '</td><td>' + inline(m[lang]) + '</td></tr>'
     }).join('')

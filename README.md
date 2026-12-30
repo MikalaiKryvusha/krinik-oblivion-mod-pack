@@ -273,7 +273,7 @@ The tables list 192 mods across all Full configurations. Seven entries require R
 | 95 | [Max Possible Oblivion Gates · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4040) | Yofigi | The mod sets a separate timer for each random gate site. Another gate may open there after at least seven in-game days. Story gates are excluded. |
 | 96 | [Enhanced Goblin Wars · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2973) | NaiadGirl | Changes how goblin tribes compete for their totems. |
 | 97 | [Lived In – Empire Heart · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4405) | Drommerenn | The Broken Barrel stands west of the Imperial City docks. |
-| 98 | [Outer Suburbs ALL-IN-ONE · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4497) | Skullzy | Expands the outskirts of Anvil, Chorrol and Leyawiin and the area around Brina Cross. |
+| 98 | [Outer Suburbs ALL-IN-ONE · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4497) · KrinikAnvilDock 1.0.0 (1) · 29 Dec, 22:06 | Skullzy | Expands the outskirts of Anvil, Chorrol and Leyawiin and the area around Brina Cross. |
 | 99 | [Wither’s Lodge · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1797) | WitherAwayyy | Wither’s Lodge stands on a snowy slope above Applewatch. Look for the keeper behind the counter. |
 | 100 | [Unmarked Locations Pack – Imperial City Isle · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2892) | Gerald | South of the bridge from Weye, a small box sits between the candles on a stone altar. |
 
@@ -699,7 +699,7 @@ Thank you, and enjoy the game!
 | 95 | [Max Possible Oblivion Gates · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4040) | Yofigi | Мод задаёт срок для каждого места, где закрылись случайные врата. Новые врата могут появиться не раньше чем через семь игровых суток. Сюжетные врата исключены. |
 | 96 | [Enhanced Goblin Wars · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2973) | NaiadGirl | Мод меняет правила борьбы гоблинов за племенные тотемы. |
 | 97 | [Lived In – Empire Heart · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4405) | Drommerenn | К западу от пристани Имперского города стоит таверна «Разбитая бочка». |
-| 98 | [Outer Suburbs ALL-IN-ONE · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4497) | Skullzy | Мод расширяет пригороды Анвила, Коррола и Лейавина и окрестности Брина-Кросс. |
+| 98 | [Outer Suburbs ALL-IN-ONE · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4497) · KrinikAnvilDock 1.0.0 (1) · 29 дек, 22:06 | Skullzy | Мод расширяет пригороды Анвила, Коррола и Лейавина и окрестности Брина-Кросс. |
 | 99 | [Wither’s Lodge · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1797) | WitherAwayyy | На заснеженном склоне над Эпплвотчем стоит домик Уизера. Внутри за стойкой вас ждёт смотритель. |
 | 100 | [Unmarked Locations Pack – Imperial City Isle · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2892) | Gerald | К югу от моста из Вейе на каменном алтаре между свечами стоит шкатулка. |
 
