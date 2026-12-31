@@ -14,8 +14,8 @@
 
 [![Pack version 0.5.0](https://img.shields.io/badge/Pack_version-0.5.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#install-and-play)
-[![Russian text and voices 31 + 161](https://img.shields.io/badge/Russian_text_and_voices-31_%2B_161-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
-[![English text and voices 30 + 153](https://img.shields.io/badge/English_text_and_voices-30_%2B_153-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![Russian text and voices 34 + 158](https://img.shields.io/badge/Russian_text_and_voices-34_%2B_158-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
+[![English text and voices 33 + 150](https://img.shields.io/badge/English_text_and_voices-33_%2B_150-8E44AD.svg?style=flat-square)](#krinik-oblivion-mod-pack-contents)
 
 <p align="center">
   <a href="#two-editions">Editions</a> · <a href="#what-the-full-krinik-oblivion-mod-pack-brings">What the full pack brings</a> · <a href="#install-and-play">Install</a> · <a href="#feedback">Feedback</a> · <a href="#krinik-oblivion-mod-pack-contents">Mod list</a> · <a href="#the-author-and-links">Links</a>
@@ -250,27 +250,27 @@ The tables list 192 mods across all Full configurations. Seven entries require R
 
 | # | Mod | Author | What changes for the player |
 |---:|---|---|---|
-| 75 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | The Grand Champion can return to the Arena and choose how many challengers to face. |
-| 76 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | Fighters Guild halls offer contracts to hunt monsters and Daedra. |
-| 77 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | New contracts await in the Dark Brotherhood Sanctuary. |
-| 78 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | The Garden of Dareloth offers jobs to steal items or falsify records. |
-| 79 | [Higher Thieves' Guild Fence Amounts · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/732) | LameJames | The Thieves Guild wants five times as much loot fenced: 250 gold before the first special job and 5,000 before the last. |
-| 80 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | The Mages Guild has new work: study beasts, craft staves and deliver elixirs. |
-| 81 | [Radiant Mages Guild Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers. |
-| 82 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | After defeating Umaril, you can answer prayers and defend people from attack. |
-| 83 | [Radiant Knights of the Nine Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | Knights can seek lost holy relics for the Priory of the Nine. |
-| 84 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | Inns and castles offer paid work in the surrounding county. |
-| 85 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | Castles pay a hundred gold for proof of a bandit leader’s death. |
-| 86 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | Over a hundred unmarked locations await outside the cities. |
-| 87 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · Russian text only | Lavallet | Translates Little Locations into Russian. |
-| 88 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | Six player homes have basements. Followers may stay at the entrance. |
-| 89 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes. |
-| 90 | [ORWO – Oblivion Remastered Wilderness Overhaul · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2207) | Maddensterror02 | Changes the regional wildlife lists in Cyrodiil. |
-| 91 | [ORWO – Ghosts and Spirits · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4028) | Maddensterror02 | Adds ghosts and spirits to the undead lists for ruins and crypts. |
-| 92 | [Dangerous Waters · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4173) | masoelcaveman | Adds slaughterfish and mud crabs to aquatic encounter lists. |
-| 93 | [Dynamic AI Behavior – Animals · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2228) | Regret | Changes how animals react to running and sneaking. |
-| 94 | [Better Oblivion Crisis – Daedra Roam Wilderness – OBR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/309) | Arx Vallium | The chance of a wilderness Daedra encounter depends on the stage of the Oblivion Crisis. |
-| 95 | [Max Possible Oblivion Gates · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4040) | Yofigi | The mod sets a separate timer for each random gate site. Another gate may open there after at least seven in-game days. Story gates are excluded. |
+| 75 | KrinikOblivionAI<br>1.0.0 (1) · 31 Dec, 23:41 | Krinik | Animals notice how you move. Wolves, bears and mountain lions leave you alone if you sneak past at a distance and charge if you run up close. Boars, rats, dogs and mudcrabs usually flee but sometimes attack first. A wounded animal breaks off the fight. |
+| 76 | KrinikOblivionDaedraEncounters<br>1.0.0 (1) · 31 Dec, 23:41 | Krinik | You can meet Daedra far from any gate, alone or in groups of two or three. The more experienced your character, the stronger they are. These encounters become more frequent during the Oblivion Crisis. |
+| 77 | KrinikOblivionGates<br>1.0.0 (4) · 30 Dec, 22:14 | Krinik | After you close a random gate, at least seven in-game days must pass before another can open at that site. Each site has its own cooldown. Story gates keep their original rules. |
+| 78 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | The Grand Champion can return to the Arena and choose how many challengers to face. |
+| 79 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | Fighters Guild halls offer contracts to hunt monsters and Daedra. |
+| 80 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | New contracts await in the Dark Brotherhood Sanctuary. |
+| 81 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | The Garden of Dareloth offers jobs to steal items or falsify records. |
+| 82 | [Higher Thieves' Guild Fence Amounts · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/732) | LameJames | The Thieves Guild wants five times as much loot fenced: 250 gold before the first special job and 5,000 before the last. |
+| 83 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | The Mages Guild has new work: study beasts, craft staves and deliver elixirs. |
+| 84 | [Radiant Mages Guild Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | The Mages Guild sends you into dungeons to find ancient relics and hunt necromancers. |
+| 85 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | After defeating Umaril, you can answer prayers and defend people from attack. |
+| 86 | [Radiant Knights of the Nine Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | Knights can seek lost holy relics for the Priory of the Nine. |
+| 87 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | Inns and castles offer paid work in the surrounding county. |
+| 88 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | Castles pay a hundred gold for proof of a bandit leader’s death. |
+| 89 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | Over a hundred unmarked locations await outside the cities. |
+| 90 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · Russian text only | Lavallet | Translates Little Locations into Russian. |
+| 91 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | Six player homes have basements. Followers may stay at the entrance. |
+| 92 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | Finish the Mages Guild questline to receive the key to Frostcrag Spire along with the Arch-Mage’s robes. |
+| 93 | [ORWO – Oblivion Remastered Wilderness Overhaul · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2207) | Maddensterror02 | Changes the regional wildlife lists in Cyrodiil. |
+| 94 | [ORWO – Ghosts and Spirits · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4028) | Maddensterror02 | Adds ghosts and spirits to the undead lists for ruins and crypts. |
+| 95 | [Dangerous Waters · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4173) | masoelcaveman | Adds slaughterfish and mud crabs to aquatic encounter lists. |
 | 96 | [Enhanced Goblin Wars · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2973) | NaiadGirl | Changes how goblin tribes compete for their totems. |
 | 97 | [Lived In – Empire Heart · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4405) | Drommerenn | The Broken Barrel stands west of the Imperial City docks. |
 | 98 | [Outer Suburbs ALL-IN-ONE · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4497) · KrinikAnvilDock 1.0.0 (1) · 29 Dec, 22:06 | Skullzy | Expands the outskirts of Anvil, Chorrol and Leyawiin and the area around Brina Cross. |
@@ -440,8 +440,8 @@ Thank you, and enjoy the game!
 
 [![Версия сборки 0.5.0](https://img.shields.io/badge/Версия_сборки-0.5.0-FF1A8C.svg?style=flat-square)](https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/releases)
 [![Oblivion Remastered 1.512.105.0](https://img.shields.io/badge/Oblivion_Remastered-1.512.105.0-brightgreen.svg?style=flat-square)](#как-установить)
-[![Русский текст и озвучка 31 + 161](https://img.shields.io/badge/Русский_текст_и_озвучка-31_%2B_161-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
-[![Английский текст и озвучка 30 + 153](https://img.shields.io/badge/Английский_текст_и_озвучка-30_%2B_153-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Русский текст и озвучка 34 + 158](https://img.shields.io/badge/Русский_текст_и_озвучка-34_%2B_158-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
+[![Английский текст и озвучка 33 + 150](https://img.shields.io/badge/Английский_текст_и_озвучка-33_%2B_150-8E44AD.svg?style=flat-square)](#состав-сборки-krinik-oblivion-mod-pack)
 
 <p align="center">
   <a href="#два-варианта-сборки">Варианты</a> · <a href="#что-даёт-полная-сборка-krinik-oblivion-mod-pack">Что даёт полная сборка</a> · <a href="#как-установить">Установка</a> · <a href="#отзыв">Отзыв</a> · <a href="#состав-сборки-krinik-oblivion-mod-pack">Состав</a> · <a href="#автор-сборки-и-ссылки">Ссылки</a>
@@ -676,27 +676,27 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 75 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | Великий чемпион может снова выходить на Арену и выбирать число соперников. |
-| 76 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра. |
-| 77 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | В убежище Тёмного братства появляются новые контракты. |
-| 78 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | В саду Дарелота можно получить заказ на кражу или подделку записей. |
-| 79 | [Higher Thieves' Guild Fence Amounts · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/732) | LameJames | Гильдия воров ждёт, что герой сбудет впятеро больше краденого: на 250 золотых перед первым особым поручением и на 5000 перед последним. |
-| 80 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | Гильдия магов даёт новые поручения: изучать зверей, делать посохи и доставлять эликсиры. |
-| 81 | [Radiant Mages Guild Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов. |
-| 82 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | После победы над Умарилом можно вновь откликаться на молитвы жителей и защищать их от нападений. |
-| 83 | [Radiant Knights of the Nine Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | В Приорате Девяти рыцари получают новые задания на поиски священных реликвий. |
-| 84 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | В тавернах и замках можно брать поручения местных жителей за награду. |
-| 85 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | За доказательство гибели главаря разбойников в замке можно получить сто золотых. |
-| 86 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | За пределами городов можно найти больше сотни новых мест без отметок на карте. |
-| 87 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · только с русским текстом | Lavallet | Переводит на русский язык тексты Little Locations. |
-| 88 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | В шести домах героя появились подвалы. Спутники могут остаться у входа. |
-| 89 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага. |
-| 90 | [ORWO – Oblivion Remastered Wilderness Overhaul · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2207) | Maddensterror02 | Мод меняет состав диких зверей в разных областях Сиродила. |
-| 91 | [ORWO – Ghosts and Spirits · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4028) | Maddensterror02 | Добавляет призраков и духов в списки нежити для руин и склепов. |
-| 92 | [Dangerous Waters · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4173) | masoelcaveman | Дополняет списки водных обитателей рыбами-убийцами и грязевыми крабами. |
-| 93 | [Dynamic AI Behavior – Animals · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2228) | Regret | Меняет реакцию зверей на бег и скрытное передвижение героя. |
-| 94 | [Better Oblivion Crisis – Daedra Roam Wilderness – OBR · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/309) | Arx Vallium | Шанс встречи с даэдра в дикой местности зависит от этапа Кризиса Обливиона. |
-| 95 | [Max Possible Oblivion Gates · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4040) | Yofigi | Мод задаёт срок для каждого места, где закрылись случайные врата. Новые врата могут появиться не раньше чем через семь игровых суток. Сюжетные врата исключены. |
+| 75 | KrinikOblivionAI<br>1.0.0 (1) · 31 дек, 23:41 | Krinik | Звери замечают, как движется герой. Волки, медведи и пумы не трогают того, кто крадётся поодаль, и бросаются на того, кто подбежал близко. Кабаны, крысы, собаки и крабы чаще убегают, но порой нападают первыми. Раненый зверь бросает драку. |
+| 76 | KrinikOblivionDaedraEncounters<br>1.0.0 (1) · 31 дек, 23:41 | Krinik | Вдали от врат можно встретить даэдра, поодиночке, вдвоём или втроём. Чем опытнее герой, тем они сильнее. Во время Кризиса Обливиона такие встречи случаются чаще. |
+| 77 | KrinikOblivionGates<br>1.0.0 (4) · 30 дек, 22:14 | Krinik | После закрытия случайных врат пройдёт не меньше семи игровых суток, прежде чем здесь смогут открыться новые. Для каждого места срок отсчитывается отдельно. Сюжетные врата сохраняют свои правила. |
+| 78 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | Великий чемпион может снова выходить на Арену и выбирать число соперников. |
+| 79 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра. |
+| 80 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | В убежище Тёмного братства появляются новые контракты. |
+| 81 | [Thieves Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3529) | ColdTyrant | В саду Дарелота можно получить заказ на кражу или подделку записей. |
+| 82 | [Higher Thieves' Guild Fence Amounts · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/732) | LameJames | Гильдия воров ждёт, что герой сбудет впятеро больше краденого: на 250 золотых перед первым особым поручением и на 5000 перед последним. |
+| 83 | [Mages Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3734) | ColdTyrant | Гильдия магов даёт новые поручения: изучать зверей, делать посохи и доставлять эликсиры. |
+| 84 | [Radiant Mages Guild Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3858) | roymend | Гильдия магов посылает героя в подземелья за древними реликвиями и на поиски некромантов. |
+| 85 | [Knights of the Nine - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/5470) | ColdTyrant | После победы над Умарилом можно вновь откликаться на молитвы жителей и защищать их от нападений. |
+| 86 | [Radiant Knights of the Nine Dungeon Quests · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/5478) | roymend | В Приорате Девяти рыцари получают новые задания на поиски священных реликвий. |
+| 87 | [County Bounties - Bounty Quests for Oblivion Remastered](https://www.nexusmods.com/oblivionremastered/mods/5724) | roymend and ChatGPT | В тавернах и замках можно брать поручения местных жителей за награду. |
+| 88 | [Simple Bounty System](https://www.nexusmods.com/oblivionremastered/mods/5519) | Sasquatch678 | За доказательство гибели главаря разбойников в замке можно получить сто золотых. |
+| 89 | [Little Locations](https://www.nexusmods.com/oblivionremastered/mods/2225) | hpau | За пределами городов можно найти больше сотни новых мест без отметок на карте. |
+| 90 | [Little Locations - Russian](https://www.nexusmods.com/oblivionremastered/mods/4277) · только с русским текстом | Lavallet | Переводит на русский язык тексты Little Locations. |
+| 91 | [House Basements · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4400) | El Ha | В шести домах героя появились подвалы. Спутники могут остаться у входа. |
+| 92 | [Frostcrag Spire as Mages Guild Questline Reward · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2471) | ContextMaker | В конце цепочки заданий Гильдии магов герой получает ключ от Шпиля Фросткрег вместе с мантией архимага. |
+| 93 | [ORWO – Oblivion Remastered Wilderness Overhaul · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2207) | Maddensterror02 | Мод меняет состав диких зверей в разных областях Сиродила. |
+| 94 | [ORWO – Ghosts and Spirits · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4028) | Maddensterror02 | Добавляет призраков и духов в списки нежити для руин и склепов. |
+| 95 | [Dangerous Waters · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4173) | masoelcaveman | Дополняет списки водных обитателей рыбами-убийцами и грязевыми крабами. |
 | 96 | [Enhanced Goblin Wars · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2973) | NaiadGirl | Мод меняет правила борьбы гоблинов за племенные тотемы. |
 | 97 | [Lived In – Empire Heart · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4405) | Drommerenn | К западу от пристани Имперского города стоит таверна «Разбитая бочка». |
 | 98 | [Outer Suburbs ALL-IN-ONE · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/4497) · KrinikAnvilDock 1.0.0 (1) · 29 дек, 22:06 | Skullzy | Мод расширяет пригороды Анвила, Коррола и Лейавина и окрестности Брина-Кросс. |

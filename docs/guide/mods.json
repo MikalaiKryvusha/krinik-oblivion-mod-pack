@@ -740,6 +740,36 @@
     "author": "mistressmiaura"
   },
   {
+    "id": "krinikoblivionai",
+    "name": "KrinikOblivionAI",
+    "category": "Adventures",
+    "ru": "Звери замечают, как движется герой. Волки, медведи и пумы не трогают того, кто крадётся поодаль, и бросаются на того, кто подбежал близко. Кабаны, крысы, собаки и крабы чаще убегают, но порой нападают первыми. Раненый зверь бросает драку.",
+    "en": "Animals notice how you move. Wolves, bears and mountain lions leave you alone if you sneak past at a distance and charge if you run up close. Boars, rats, dogs and mudcrabs usually flee but sometimes attack first. A wounded animal breaks off the fight.",
+    "url": "",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikobliviondaedraencounters",
+    "name": "KrinikOblivionDaedraEncounters",
+    "category": "Adventures",
+    "ru": "Вдали от врат можно встретить даэдра, поодиночке, вдвоём или втроём. Чем опытнее герой, тем они сильнее. Во время Кризиса Обливиона такие встречи случаются чаще.",
+    "en": "You can meet Daedra far from any gate, alone or in groups of two or three. The more experienced your character, the stronger they are. These encounters become more frequent during the Oblivion Crisis.",
+    "url": "",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
+    "id": "krinikobliviongates",
+    "name": "KrinikOblivionGates",
+    "category": "Adventures",
+    "ru": "После закрытия случайных врат пройдёт не меньше семи игровых суток, прежде чем здесь смогут открыться новые. Для каждого места срок отсчитывается отдельно. Сюжетные врата сохраняют свои правила.",
+    "en": "After you close a random gate, at least seven in-game days must pass before another can open at that site. Each site has its own cooldown. Story gates keep their original rules.",
+    "url": "",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
     "id": "3371",
     "name": "Arena - Infinitum",
     "category": "Adventures",
@@ -918,36 +948,6 @@
     "url": "https://www.nexusmods.com/oblivionremastered/mods/4173",
     "ruOnly": false,
     "author": "masoelcaveman"
-  },
-  {
-    "id": "2228",
-    "name": "Dynamic AI Behavior – Animals · Krinik Modified",
-    "category": "Adventures",
-    "ru": "Меняет реакцию зверей на бег и скрытное передвижение героя.",
-    "en": "Changes how animals react to running and sneaking.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/2228",
-    "ruOnly": false,
-    "author": "Regret"
-  },
-  {
-    "id": "309",
-    "name": "Better Oblivion Crisis – Daedra Roam Wilderness – OBR · Krinik Modified",
-    "category": "Adventures",
-    "ru": "Шанс встречи с даэдра в дикой местности зависит от этапа Кризиса Обливиона.",
-    "en": "The chance of a wilderness Daedra encounter depends on the stage of the Oblivion Crisis.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/309",
-    "ruOnly": false,
-    "author": "Arx Vallium"
-  },
-  {
-    "id": "4040",
-    "name": "Max Possible Oblivion Gates · Krinik Modified",
-    "category": "Adventures",
-    "ru": "Мод задаёт срок для каждого места, где закрылись случайные врата. Новые врата могут появиться не раньше чем через семь игровых суток. Сюжетные врата исключены.",
-    "en": "The mod sets a separate timer for each random gate site. Another gate may open there after at least seven in-game days. Story gates are excluded.",
-    "url": "https://www.nexusmods.com/oblivionremastered/mods/4040",
-    "ruOnly": false,
-    "author": "Yofigi"
   },
   {
     "id": "2973",

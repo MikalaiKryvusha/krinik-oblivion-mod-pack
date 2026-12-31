@@ -432,7 +432,9 @@
           },
           {
             "title": "Маяк Лейавина",
-            "body": "От замка Лейавина спускайтесь на юг к кораблям. К юго-западу от причалов стоит маяк. На табличке «Продаётся» у входа указана цена в 25 000 золотых.\nВ маяке есть подвал и тайное убежище убийцы. В трёх хранилищах маяка и шестнадцати хранилищах поместья «Хиллридж» мы отключили пополнение запасов. Герберт хранит товары отдельно. Проверьте, разрешено ли вам пользоваться хранилищем, прежде чем оставить в нём вещи."
+            "body": "От замка Лейавина спускайтесь на юг к кораблям. К юго-западу от причалов стоит маяк. На табличке «Продаётся» у входа указана цена в 25 000 золотых.\nВ маяке есть подвал и тайное убежище убийцы. В трёх хранилищах маяка и шестнадцати хранилищах поместья «Хиллридж» мы отключили пополнение запасов. Герберт хранит товары отдельно. Проверьте, разрешено ли вам пользоваться хранилищем, прежде чем оставить в нём вещи.",
+            "image": "docs/releases/media/0.6.0/lighthouse.webp",
+            "caption": "Маяк в порту Лейавина"
           },
           {
             "title": "Перед сменой редакции сборки",
@@ -847,6 +849,18 @@
           "KrinikAnvilDock": [
             "1.0.0 (1)",
             "29 дек, 22:06"
+          ],
+          "KrinikOblivionGates": [
+            "1.0.0 (4)",
+            "30 дек, 22:14"
+          ],
+          "KrinikOblivionAI": [
+            "1.0.0 (1)",
+            "31 дек, 23:41"
+          ],
+          "KrinikOblivionDaedraEncounters": [
+            "1.0.0 (1)",
+            "31 дек, 23:41"
           ]
         }
       }
@@ -1186,7 +1200,9 @@
           },
           {
             "title": "Leyawiin Lighthouse",
-            "body": "Head south from Castle Leyawiin toward the ships. The lighthouse stands southwest of the docks. The For Sale sign by the entrance lists a price of 25,000 gold.\nThe lighthouse has a cellar and a hidden assassin’s hideout. We turned off restocking for three containers in the lighthouse and sixteen at Hillridge Manor. Herbert keeps his merchandise separate. Use only containers you have permission to access."
+            "body": "Head south from Castle Leyawiin toward the ships. The lighthouse stands southwest of the docks. The For Sale sign by the entrance lists a price of 25,000 gold.\nThe lighthouse has a cellar and a hidden assassin’s hideout. We turned off restocking for three containers in the lighthouse and sixteen at Hillridge Manor. Herbert keeps his merchandise separate. Use only containers you have permission to access.",
+            "image": "docs/releases/media/0.6.0/lighthouse.webp",
+            "caption": "The lighthouse in Leyawiin’s harbor"
           },
           {
             "title": "Before switching editions",
@@ -1601,6 +1617,18 @@
           "KrinikAnvilDock": [
             "1.0.0 (1)",
             "29 Dec, 22:06"
+          ],
+          "KrinikOblivionGates": [
+            "1.0.0 (4)",
+            "30 Dec, 22:14"
+          ],
+          "KrinikOblivionAI": [
+            "1.0.0 (1)",
+            "31 Dec, 23:41"
+          ],
+          "KrinikOblivionDaedraEncounters": [
+            "1.0.0 (1)",
+            "31 Dec, 23:41"
           ]
         }
       }
