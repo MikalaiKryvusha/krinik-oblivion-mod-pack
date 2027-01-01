@@ -1753,6 +1753,16 @@
     "author": "The Unofficial Patch Project Team"
   },
   {
+    "id": "krinikoblivioncellpacing",
+    "name": "KrinikOblivionCellPacing",
+    "category": "Fixes and mod support",
+    "ru": "Когда герой подходит к посёлку, который добавил мод, игра расставляет дома и предметы постепенно. Дорога мимо таких мест идёт плавнее.",
+    "en": "As you approach a settlement added by a mod, the game sets out its houses and objects a few at a time. The way past such places is smoother.",
+    "url": "",
+    "ruOnly": false,
+    "author": "Krinik"
+  },
+  {
     "id": "krinikoblivionrussianlocalisation",
     "name": "KrinikOblivionRussianLocalisation",
     "category": "Fixes and mod support",

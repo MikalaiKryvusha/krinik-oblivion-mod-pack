@@ -1,4 +1,4 @@
-// KrinikOblivionCellPacing. OBSE64, Steam 1.512.105.0 only. [NOT-TESTED] 0.1.0 in game.
+// KrinikOblivionCellPacing. OBSE64, Steam 1.512.105.0 only. [TESTED: 2027-01-01 · 0.1.0 in trials d33 and d35 · KUMM testcases/TC_komp_cell_pacing.md]
 //
 // The things of a cell are made a few at a time while the hero travels, and not all of them in one frame.
 //

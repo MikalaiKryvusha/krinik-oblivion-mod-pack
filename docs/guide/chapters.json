@@ -72,7 +72,7 @@
     },
     "highlights": [
       {
-        "number": "192",
+        "number": "193",
         "ru": "мода в полной сборке",
         "en": "mods in the Full edition"
       },
@@ -690,7 +690,7 @@
     ],
     "catalog": {
       "title": "Состав сборки Krinik Oblivion Mod Pack",
-      "intro": "В полной сборке с русским текстом и озвучкой 192 мода, а с английским текстом и оригинальными голосами их 183. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят. Вместо общего набора настроек за камеру, счётчик FPS, «Хамелеон», стрелы, отметки в алхимии, звук корня Нирна, воду в колодцах, стекло и движение листвы теперь отвечают отдельные моды. Их названия и авторы указаны в таблице состава.",
+      "intro": "В полной сборке с русским текстом и озвучкой 193 мода, а с английским текстом и оригинальными голосами их 184. Моды Криника стоят первыми в своих разделах. Под названием мода указаны версия, номер сборки в скобках и дата 2026 года по минскому времени. Номера соответствуют списку в README. Встроенные компоненты приведены без номера и в общий счёт не входят. Вместо общего набора настроек за камеру, счётчик FPS, «Хамелеон», стрелы, отметки в алхимии, звук корня Нирна, воду в колодцах, стекло и движение листвы теперь отвечают отдельные моды. Их названия и авторы указаны в таблице состава.",
       "columns": [
         "№",
         "Мод",
@@ -861,6 +861,10 @@
           "KrinikOblivionDaedraEncounters": [
             "1.0.0 (1)",
             "31 дек, 23:41"
+          ],
+          "KrinikOblivionCellPacing": [
+            "0.1.0 (1)",
+            "1 янв, 04:23"
           ]
         }
       }
@@ -1458,7 +1462,7 @@
     ],
     "catalog": {
       "title": "Krinik Oblivion Mod Pack contents",
-      "intro": "Full includes 192 mods with Russian text and voices, or 183 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features. Camera controls, the FPS counter, Chameleon, arrows, alchemy markers, Nirnroot sound, well water, glass and foliage motion now have separate mods. The mod list gives their names and credits.",
+      "intro": "Full includes 193 mods with Russian text and voices, or 184 with English text and the original voices. Krinik mods come first in their sections. The version, the build number in parentheses and the date in Minsk time, 2026, stand below the name. Numbers match the README. Bundled components are listed without a number and counted with their parent features. Camera controls, the FPS counter, Chameleon, arrows, alchemy markers, Nirnroot sound, well water, glass and foliage motion now have separate mods. The mod list gives their names and credits.",
       "columns": [
         "#",
         "Mod",
@@ -1629,6 +1633,10 @@
           "KrinikOblivionDaedraEncounters": [
             "1.0.0 (1)",
             "31 Dec, 23:41"
+          ],
+          "KrinikOblivionCellPacing": [
+            "0.1.0 (1)",
+            "1 Jan, 04:23"
           ]
         }
       }
