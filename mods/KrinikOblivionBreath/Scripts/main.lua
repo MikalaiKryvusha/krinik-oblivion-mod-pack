@@ -1,16 +1,22 @@
 -- KrinikOblivionBreath. UE4SS 4.0, game-thread events only.
--- Live coverage and limits: KUMM testcases/reports/2027-01-01_coord58.md and bug 336.
+-- Live coverage and limits: KUMM testcases/reports/2027-01-01_coord58.md, 2027-01-01_coord61.md and bug 336.
 -- The native cloud has a room-sized spawn volume by default. Confine it
 -- to a mouth and let the existing particles disperse after emission stops.
 local CLOUD = "/Game/Art/FX/Environment/NS_Static_GasCloud_01"
-local EMIT, LIFE = 450, 2750
-local PERSON = {reach=19, down=3, size=0.095, rate=8, warm=20}
-local FIRST = {reach=65, down=15, size=0.12, rate=15, warm=30}
-local HORSE = {reach=9, down=5, size=0.145, rate=12, warm=25}
+-- Puffs live 3.1 s and ignore a change of colour once they are born. Ending the
+-- component earlier cuts them off in one frame, bug 336, so LIFE outlasts the last one.
+local EMIT, LIFE = 520, 3900
+local PERSON = {reach=19, down=3, size=0.095, rate=15, warm=20}
+local FIRST = {reach=65, down=15, size=0.12, rate=28, warm=30}
+local HORSE = {reach=9, down=5, size=0.145, rate=22, warm=25}
 local NOSE = "facial_c_skin_nosetip_jnt"
 local FALL = 72
 local DROPS = "/Game/Art/FX/Environment/NS_Static_DrippingWater_01"
-local PERIOD, RADIUS, LIMIT = 3200, 1200, 6
+local PERIOD, RADIUS, LIMIT = 4000, 1200, 6
+-- The system also holds one still veil, born with it and gone with it. Born unseen it
+-- never shows. The puffs born after it take the colour of their moment, up to DENSE.
+local SWELL, STEP, DENSE = 8, 50, 1.6
+local function colour(alpha) return {R=0.90,G=0.96,B=1,A=alpha} end
 local statistics = {snow=0, rain=0, storm=0, pulses=0, queries=0, breath=0, wet=0, faults=0}
 local warned, hooks = {}, {}
 local function log(s) print("[KrinikOblivionBreath] " .. s .. "\n") end
@@ -116,7 +122,7 @@ local function tune(c, puff)
         c:SetVariableFloat(FName("User.WaterDrop_LoopDelay_Max"), 0.31)
     else
         c:SetVariableVec3(FName("User.SystemLocation"), {X=8,Y=8,Z=4})
-        c:SetVariableLinearColor(FName("User.SystemMainColor"), {R=0.90,G=0.96,B=1,A=1})
+        c:SetVariableLinearColor(FName("User.SystemMainColor"), colour(0))
         c:SetVariableFloat(FName("User.SystemSize"), puff.size)
         c:SetVariableFloat(FName("User.SystemSpawnRate"), puff.rate)
     end
@@ -210,9 +216,23 @@ local function player(s)
     return hero, level
 end
 
+local function swell(s)
+    local batch = s.clouds
+    if #batch == 0 then return end
+    for i=1,SWELL do
+        later(s, i*STEP, function()
+            if batch ~= s.clouds then return end
+            local shade = colour(DENSE*i/SWELL)
+            for _, c in ipairs(batch) do
+                safe("swell", function() if valid(c) then c:SetVariableLinearColor(FName("User.SystemMainColor"), shade) end end)
+            end
+        end)
+    end
+end
 local function emitClouds(s,hero)
     safe("hero",attach,s,hero,false)
     safe("pawns",nearby,s,hero)
+    swell(s)
     expire(s,"clouds",EMIT,LIFE)
 end
 local function pulse(s)
