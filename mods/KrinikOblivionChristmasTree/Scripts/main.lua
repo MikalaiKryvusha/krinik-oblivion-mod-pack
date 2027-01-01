@@ -14,7 +14,7 @@ local SINK = 190      -- how deep the trunk stands in the ground
 local SOLID = true      -- the presents hold the hero, nothing on the branches does
 local SPOTS = {
   -- okno
- {X = 36350, Y = -209655, Z = 37142, FACE = 1, SIZE = .9, POINTS = {44}, GIFT = {123, 121, -28, 269, 0.64, 0.03, -0.31}, BOXES = {
+ {X = 36350, Y = -209655, Z = 37142, FACE = 1, SIZE = .9, POINTS = {44,43,26}, GIFT = {251, 189, -51, 268, 0.75, -0.02, -0.38}, BOXES = {
   {12, 194, -49, 41, 83, 59, 49, 5, 3, -0.00, -0.24}, {104, 212, -55, -37, 75, 55, 49, 3, 1, -0.02, -0.29}, {-193, -63, 30, -42, 77, 60, 55, 3, 1, -0.09, -0.34},
   {171, 14, 9, -30, 69, 60, 49, 5, 1, 0.04, -0.33}, {247, -19, 25, 25, 75, 57, 39, 3, 1, 0.10, -0.38}, {-171, 10, 3, -31, 55, 42, 39, 5, 1, -0.03, -0.34},
   {-237, 192, -45, 31, 53, 42, 29, 5, 3, -0.04, -0.22}, {-67, 153, -38, 37, 51, 39, 33, 3, 1, 0.00, -0.26}, {174, 242, -67, 42, 45, 43, 34, 5, 3, -0.05, -0.29},
@@ -22,36 +22,36 @@ local SPOTS = {
   {307, 18, 15, 23, 34, 28, 26, 4, 1, 0.06, -0.34}, {-138, -98, 38, -2, 33, 28, 19, 4, 1, -0.02, -0.31}, {66, 161, -41, -45, 29, 28, 21, 2, 1, 0.00, -0.25},
   {10, 204, -2, 99, 50, 37, 27, 6, 2, -0.00, -0.24}, {167, 32, 56, 0, 41, 37, 25, 3, 2, 0.04, -0.33}, {248, -9, 61, 43, 45, 36, 27, 1, 1, 0.10, -0.38},
  }, CHESTS = {
-  {"orderedchest", 219, 167, -42, 61, 0.32, -0.00, -0.36}, {"jewel", 267, 58, -1, -2, 1.8, 0.06, -0.33}, {"jewel", 201, 79, -11, 61, 1.5, 0.05, -0.35},
+  {"jewel", 267, 58, -1, -2, 1.8, 0.06, -0.33}, {"jewel", 201, 79, -11, 61, 1.5, 0.05, -0.35},
  }},
   -- chasovnya
- {X = 37030, Y = -208740, Z = 36976, FACE = 343, SIZE = .9, POINTS = {36}, GIFT = {123, 121, 26, 250, 0.64, -0.09, 0.23}, BOXES = {
+ {X = 37030, Y = -208740, Z = 36976, FACE = 343, SIZE = .9, POINTS = {36,19,21,25}, GIFT = {274, -177, -77, 255, 0.75, -0.22, 0.16}, BOXES = {
   {-183, 70, 27, 29, 79, 53, 39, 5, 3, -0.06, 0.15}, {174, 19, -9, -39, 71, 63, 51, 1, 1, -0.20, 0.28}, {9, -217, -32, 14, 75, 58, 44, 6, 2, -0.13, 0.12},
-  {-249, 10, 23, 12, 75, 59, 53, 6, 2, -0.07, 0.14}, {225, 145, 24, -15, 80, 62, 48, 3, 2, -0.02, 0.37}, {306, -26, -49, 3, 67, 55, 47, 4, 1, -0.20, 0.31},
+  {-249, 10, 23, 12, 75, 59, 53, 6, 2, -0.07, 0.14}, {174, -162, -52, -15, 80, 62, 48, 3, 2, -0.22, 0.17}, {306, -26, -49, 3, 67, 55, 47, 4, 1, -0.20, 0.31},
   {228, -30, -34, 7, 57, 40, 41, 3, 1, -0.21, 0.30}, {-172, 149, 39, -17, 48, 46, 33, 6, 2, -0.04, 0.16}, {45, 163, 38, -22, 55, 45, 32, 5, 3, -0.01, 0.18},
   {-58, 160, 38, 35, 47, 43, 28, 3, 2, -0.00, 0.18}, {-77, -193, -19, 27, 50, 39, 35, 5, 1, -0.13, 0.08}, {-173, -13, 13, -10, 51, 40, 39, 4, 1, -0.09, 0.14},
   {-241, 144, 41, 33, 46, 39, 28, 2, 1, -0.04, 0.14}, {82, -187, -38, 33, 35, 31, 21, 1, 1, -0.18, 0.16}, {192, 89, 8, -15, 34, 28, 21, 5, 3, -0.16, 0.29},
-  {128, 188, 40, 22, 34, 30, 18, 6, 2, -0.05, 0.19}, {-9, 172, 40, 14, 34, 30, 22, 6, 2, -0.00, 0.18}, {-50, -235, -26, 3, 36, 28, 20, 2, 1, -0.16, 0.08},
+  {239, -105, -57, 22, 34, 30, 18, 6, 2, -0.22, 0.21}, {-9, 172, 40, 14, 34, 30, 22, 6, 2, -0.00, 0.18}, {-50, -235, -26, 3, 36, 28, 20, 2, 1, -0.16, 0.08},
   {175, -43, -26, 38, 32, 30, 21, 5, 3, -0.23, 0.28}, {-123, -174, -11, 33, 32, 29, 22, 1, 1, -0.14, 0.07}, {-17, -270, -35, 40, 31, 25, 22, 3, 2, -0.18, 0.07},
   {-178, 61, 66, 84, 47, 33, 29, 1, 1, -0.06, 0.15}, {182, 6, 40, 13, 43, 39, 28, 5, 3, -0.20, 0.28}, {13, -224, 11, 50, 45, 36, 26, 2, 1, -0.13, 0.12},
-  {-247, 5, 75, 63, 45, 37, 24, 5, 3, -0.07, 0.14}, {222, 132, 69, 14, 48, 38, 29, 1, 1, -0.02, 0.37}, {313, -42, -5, 29, 40, 34, 28, 6, 2, -0.20, 0.31},
+  {-247, 5, 75, 63, 45, 37, 24, 5, 3, -0.07, 0.14}, {171, -175, -7, 14, 48, 38, 29, 1, 1, -0.22, 0.17}, {313, -42, -5, 29, 40, 34, 28, 6, 2, -0.20, 0.31},
  }, CHESTS = {
-  {"orderedchest", 267, 58, -14, 36, 0.32, -0.18, 0.34}, {"jewel", -270, 88, 35, 148, 1.8, -0.06, 0.13}, {"jewel", -114, 137, 35, 170, 1.5, -0.04, 0.18},
+  {"jewel", -270, 88, 35, 148, 1.8, -0.06, 0.13}, {"jewel", -114, 137, 35, 170, 1.5, -0.04, 0.18},
  }},
   -- koster
- {X = 38250, Y = -210160, Z = 36612, FACE = 19, SIZE = .9, POINTS = {79}, GIFT = {178, 14, -14, 291, 0.64, -0.02, 0.01}, BOXES = {
+ {X = 38250, Y = -210160, Z = 36612, FACE = 19, SIZE = .9, POINTS = {79,73,77}, GIFT = {291, 102, -14, 289, 0.75, -0.01, 0.01}, BOXES = {
   {136, -119, -3, 18, 68, 52, 46, 1, 1, 0.07, -0.13}, {152, 98, -10, 12, 67, 60, 39, 6, 2, -0.06, 0.06}, {-165, -82, 10, -8, 67, 55, 59, 6, 2, -0.08, 0.06},
-  {-147, -183, 3, -39, 77, 58, 50, 1, 1, -0.04, 0.04}, {-230, -147, 11, 7, 71, 58, 52, 4, 1, -0.10, 0.06}, {70, 156, -3, 8, 78, 61, 56, 5, 3, -0.04, 0.01},
+  {-147, -183, 3, -39, 77, 58, 50, 1, 1, -0.04, 0.04}, {219, 167, -9, 7, 71, 58, 52, 4, 1, -0.05, 0.04}, {70, 156, -3, 8, 78, 61, 56, 5, 3, -0.04, 0.01},
   {-57, -181, 11, 42, 74, 57, 42, 1, 1, 0.13, -0.06}, {-112, -264, -1, -22, 78, 58, 49, 6, 2, 0.01, 0.05}, {-125, 227, 16, -8, 50, 47, 42, 5, 1, -0.18, 0.04},
-  {-218, -218, 6, -26, 57, 41, 39, 5, 1, -0.09, 0.05}, {301, -59, -11, -8, 50, 46, 37, 5, 1, -0.08, -0.39}, {190, -58, -8, 26, 46, 42, 27, 3, 1, -0.17, -0.17},
-  {-297, 36, 31, 7, 33, 28, 25, 3, 1, -0.13, 0.08}, {71, -151, 3, 25, 33, 31, 25, 3, 1, 0.10, -0.39}, {-205, 122, 25, -11, 31, 30, 22, 5, 1, -0.13, 0.05},
+  {-114, 137, 13, -26, 57, 41, 39, 5, 1, -0.14, -0.01}, {301, -59, -11, -8, 50, 46, 37, 5, 1, -0.08, -0.39}, {190, -58, -8, 26, 46, 42, 27, 3, 1, -0.17, -0.17},
+  {138, 232, -3, 7, 33, 28, 25, 3, 1, -0.01, 0.00}, {71, -151, 3, 25, 33, 31, 25, 3, 1, 0.10, -0.39}, {-205, 122, 25, -11, 31, 30, 22, 5, 1, -0.13, 0.05},
   {-111, -126, 4, 39, 31, 30, 24, 2, 1, -0.04, 0.06}, {24, -165, 6, -17, 28, 30, 24, 6, 2, -0.14, -0.17}, {210, 73, -13, -11, 32, 32, 22, 2, 1, -0.01, 0.04},
   {-78, 245, 8, -4, 30, 28, 24, 6, 2, -0.17, 0.05}, {257, -91, 8, 26, 31, 28, 23, 6, 2, -0.11, -0.03}, {244, 38, -14, -36, 32, 25, 25, 4, 1, -0.00, 0.04},
-  {134, 157, -6, -21, 32, 27, 19, 3, 2, -0.05, 0.06}, {-272, 146, 37, 30, 32, 27, 20, 4, 1, -0.17, 0.06}, {132, -110, 42, 36, 41, 32, 26, 2, 1, 0.07, -0.13},
-  {-163, -86, 68, 33, 40, 34, 25, 3, 1, -0.08, 0.06}, {-141, -181, 53, -7, 46, 36, 24, 6, 2, -0.04, 0.04}, {-228, -149, 63, 59, 43, 36, 22, 1, 1, -0.10, 0.06},
+  {134, 157, -6, -21, 32, 27, 19, 3, 2, -0.05, 0.06}, {-166, 58, 18, 30, 32, 27, 20, 4, 1, -0.09, 0.03}, {132, -110, 42, 36, 41, 32, 26, 2, 1, 0.07, -0.13},
+  {-163, -86, 68, 33, 40, 34, 25, 3, 1, -0.08, 0.06}, {-141, -181, 53, -7, 46, 36, 24, 6, 2, -0.04, 0.04}, {221, 165, 43, 59, 43, 36, 22, 1, 1, -0.05, 0.04},
   {69, 157, 53, 59, 47, 38, 28, 6, 2, -0.04, 0.01}, {-63, -176, 53, 64, 45, 35, 24, 3, 2, 0.13, -0.06}, {-109, -272, 48, 28, 47, 36, 25, 1, 1, 0.01, 0.05},
  }, CHESTS = {
-  {"orderedchest", -211, 194, 30, 162, 0.32, -0.18, 0.06}, {"jewel", -270, 88, 32, 148, 1.8, -0.15, 0.08}, {"jewel", 242, -13, -15, 37, 1.5, -0.01, 0.02},
+  {"jewel", 108, 281, -2, 148, 1.8, -0.02, 0.02}, {"jewel", 242, -13, -15, 37, 1.5, -0.01, 0.02},
  }},
 }
 -- Written by testcases/tools/komp-tree/dress_make.py of KUMM, do not edit. Centimetres in the axes of the tree, the trunk at 0 0.
@@ -276,31 +276,51 @@ local function tell(pc, place, year)
 end
 
 -- The letter. The plugin has one for every year, in the language of the edition, and krinik_tree.py makes its text out of these rows. In the original
--- text of the game an opened letter takes the words of the language the player has chosen. Three lines of a wish, %d is the year, and the hand below.
+-- text of the game an opened letter takes the words of the language the player has chosen. A wish of two or three lines, %d is the year, and the hand below.
 local WISHES = {
-  en = {"Merry Christmas", "and a Happy New Year", "%d!", "— Krinik"},
-  ru = {"С Рождеством", "и Новым", "%d годом!", "— Криник"},
-  de = {"Frohe Weihnachten", "und ein glückliches", "neues Jahr %d!", "— Krinik"},
-  es = {"¡Feliz Navidad", "y próspero", "Año Nuevo %d!", "— Krinik"},
-  fr = {"Joyeux Noël", "et bonne année", "%d !", "— Krinik"},
-  it = {"Buon Natale", "e felice", "anno nuovo %d!", "— Krinik"},
-  ja = {"メリークリスマス！", "%d年も", "よい年になりますように！", "— Krinik"},
-  pl = {"Wesołych Świąt", "i szczęśliwego", "Nowego Roku %d!", "— Krinik"},
-  pt = {"Feliz Natal", "e um próspero", "Ano Novo de %d!", "— Krinik"},
-  zh = {"圣诞快乐！", "%d年", "新年快乐！", "— Krinik"},
+  en = {"Merry Christmas", "and a Happy New Year", "%d!", "Krinik"},
+  ru = {"С Рождеством", "и Новым %d годом!", "", "Криник"},
+  de = {"Frohe Weihnachten", "und ein glückliches", "neues Jahr %d!", "Krinik"},
+  es = {"¡Feliz Navidad", "y próspero", "Año Nuevo %d!", "Krinik"},
+  fr = {"Joyeux Noël", "et bonne année %d !", "", "Krinik"},
+  it = {"Buon Natale", "e felice", "anno nuovo %d!", "Krinik"},
+  ja = {"メリークリスマス！", "%d年もよい年に", "なりますように！", "Krinik"},
+  pl = {"Wesołych Świąt", "i szczęśliwego", "Nowego Roku %d!", "Krinik"},
+  pt = {"Feliz Natal", "e um próspero", "Ano Novo de %d!", "Krinik"},
+  zh = {"圣诞快乐！", "%d年新年快乐！", "", "Krinik"},
 }
--- The game has cut the text of an opened book into lines and has not counted its pages yet. One look at the first lines, and only our letter goes on.
-local function translate(menu)
-  local lines, from = menu:get().AllTextLines, nil
+local WISH, HAND = {size = 56, above = 90}, {size = 48, above = 56}
+-- The game has cut the text of an opened book into lines and has not counted its pages yet. A letter has few lines, and only ours goes on.
+local function letter(menu)
+  local lines = menu:get().AllTextLines
+  local last = #lines
+  if last < 4 or last > 9 then return end
   local function words(i) return lines[i]:GetRichText():ToString():match("^%s*(.-)%s*$") end
-  for i = 1, math.min(#lines, 4) do if words(i) == WISHES.en[1] then from = i break end end
-  local year = from and #lines >= from + 2 and words(from + 2):match("%d+")
-  if not year then return end
-  local said = StaticFindObject("/Script/Engine.Default__KismetInternationalizationLibrary"):GetCurrentLanguage():ToString():lower():sub(1, 2)
-  -- The original text of the game has no Russian. On a Russian system it speaks English, and so does the letter.
-  local wish = said ~= "ru" and said ~= "en" and WISHES[said]
-  if not wish then return end
-  for k = 1, 3 do lines[from + k - 1]:SetRichText(FText((wish[k]:gsub("%%d", year)))) end
+  local from, wish
+  for i = 1, 3 do
+    local said = words(i)
+    for _, edition in ipairs({"en", "ru"}) do if said == WISHES[edition][1] then from, wish = i, WISHES[edition] end end
+    if from then break end
+  end
+  local year = from and from + 3 <= last and (words(from + 1) .. words(from + 2)):match("%d+")
+  if not year or words(last) ~= wish[4] then return end
+  for k = 2, 3 do if words(from + k - 1) ~= wish[k]:gsub("%%d", year) then return end end
+  if wish == WISHES.en then
+    -- The original text of the game has no Russian. On a Russian system it speaks English, and so does the letter.
+    local tongue = StaticFindObject("/Script/Engine.Default__KismetInternationalizationLibrary"):GetCurrentLanguage():ToString():lower():sub(1, 2)
+    wish = tongue ~= "ru" and WISHES[tongue] or wish
+  end
+  local function write(i, text, look, above)
+    local line = lines[i]
+    line:SetRichText(FText((text:gsub("%%d", year))))
+    local rich = line.RichTextBlock.rich_text_block
+    local font = rich.DefaultTextStyleOverride.Font
+    font.Size = look.size
+    rich:SetDefaultFont(font)
+    if above then line:SetPadding({Left = 0, Top = look.above, Right = 0, Bottom = 0}) end
+  end
+  for k = 1, 3 do write(from + k - 1, wish[k], WISH, k == 1) end
+  write(last, wish[4], HAND, true)
 end
 
 -- Turns, as the engine writes them: round an upright axis, and one turn after another.
@@ -471,18 +491,25 @@ local function arrive()
   if not valid(pc) or not pc:IsLocalPlayerController() then return end
   local world = pc:GetWorld()
   if not valid(world) or world:GetFName():ToString() ~= WORLD then return end
-  if standing and standing.world == world:GetAddress() and (standing.done or valid(standing.tree)) then return end
-  standing = nil
-  local began, year = os.clock(), festive()
+  local year = festive()
   local place = season() and lot(year, #SPOTS) or 0
-  tell(pc, place, year)
-  if place == 0 then standing = {world = world:GetAddress(), done = true} return end
-  local tree = plant(pc, SPOTS[place])
-  -- Half a tree is worse than none. It goes again and this world is not asked a second time.
-  local ok, fault = pcall(dress, tree, pc, SPOTS[place])
-  if not ok then tree:K2_DestroyActor() end
-  standing = {world = world:GetAddress(), tree = tree, done = not ok}
-  log(ok and ("the tree stands at place %d of %d, %.0f ms"):format(place, #SPOTS, (os.clock() - began) * 1000) or "no tree: " .. tostring(fault))
+  local same = standing and standing.world == world:GetAddress() and standing.place == place
+  if not (same and (standing.done or valid(standing.tree))) then
+    if standing and standing.world == world:GetAddress() and valid(standing.tree) then standing.tree:K2_DestroyActor() end
+    standing = {world = world:GetAddress(), place = place, done = place == 0}
+    if place > 0 then
+      local began = os.clock()
+      local tree = plant(pc, SPOTS[place])
+      -- Half a tree is worse than none. It goes again and this world is not asked a second time.
+      local ok, fault = pcall(dress, tree, pc, SPOTS[place])
+      if not ok then tree:K2_DestroyActor() end
+      standing.tree, standing.done, standing.failed = tree, not ok, not ok
+      log(ok and ("the tree stands at place %d of %d, %.0f ms"):format(place, #SPOTS, (os.clock() - began) * 1000) or "no tree: " .. tostring(fault))
+    end
+  end
+  -- After every load, also one into the same world: the save that comes may know nothing of this tree. Two commands, and the same stage again changes nothing.
+  -- Without its tree the chest does not come, and one that stands keeps what is in it.
+  if not standing.failed then tell(pc, place, year) end
 end
 local function safe()
   local ok, fault = pcall(arrive)
@@ -496,9 +523,9 @@ end
 do
   -- The first function of a hook on native code runs before the call, the second one behind it.
   local ok, fault = pcall(RegisterHook, "/Script/Altar.VLegacyBookMenu:SplitTextIntoTextLines", function() end, function(menu)
-    local read, why = pcall(translate, menu)
-    if not read then log("the letter stays English: " .. tostring(why)) end
+    local read, why = pcall(letter, menu)
+    if not read then log("the letter stays plain: " .. tostring(why)) end
   end)
-  if not ok then log("no letter in other languages: " .. tostring(fault)) end
+  if not ok then log("the letter stays plain: " .. tostring(fault)) end
 end
 ExecuteInGameThread(safe)
