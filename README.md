@@ -231,7 +231,7 @@ The tables list 194 mods across all Full configurations. Seven entries require R
 | 56 | KrinikOblivionWells<br>1.0.0 (1) · 27 Dec, 21:55 | Krinik | You can see water in many wells. Based on Oh Well by electionis. |
 | 57 | KrinikOblivionGlass<br>1.0.0 (1) · 27 Dec, 21:55 | Krinik | Highlights and visible glass edges reveal the shape of alembics, retorts, hourglasses and crystal balls. |
 | 58 | KrinikOblivionFoliageMotion<br>1.0.0 (1) · 27 Dec, 21:55 | Krinik | Leaves flicker less in the wind. viktor2097 found the error in the game’s shaders. |
-| 59 | [KrinikOblivionChristmasTree](mods/KrinikOblivionChristmasTree/)<br>1.0.0 (3) · 1 Jan, 16:48 | Krinik | From December 24 through January 7, each character can find a present under the Christmas tree in Bruma. Townsfolk gather around the tree in the evening. |
+| 59 | [KrinikOblivionChristmasTree](mods/KrinikOblivionChristmasTree/)<br>1.0.0 (4) · 1 Jan, 17:11 | Krinik | From December 24 through January 7, each character can find a present under the Christmas tree in Bruma. Townsfolk gather around the tree in the evening. |
 | 60 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Ayleid ruins are white again, as in the original Oblivion, with crisp high-resolution textures. |
 | 61 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Tree bark gets sharper, higher-quality textures. |
 | 62 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Grass and ground take on a lusher green. |
@@ -661,7 +661,7 @@ Thank you, and enjoy the game!
 | 56 | KrinikOblivionWells<br>1.0.0 (1) · 27 дек, 21:55 | Krinik | Во многих колодцах видна вода. По идее electionis, автора Oh Well. |
 | 57 | KrinikOblivionGlass<br>1.0.0 (1) · 27 дек, 21:55 | Krinik | По бликам и краям стекла видна форма перегонных кубов, реторт, песочных часов и хрустальных шаров. |
 | 58 | KrinikOblivionFoliageMotion<br>1.0.0 (1) · 27 дек, 21:55 | Krinik | Листва меньше мерцает на ветру. Ошибку в шейдерах игры нашёл viktor2097. |
-| 59 | [KrinikOblivionChristmasTree](mods/KrinikOblivionChristmasTree/)<br>1.0.0 (3) · 1 янв, 16:48 | Krinik | С 24 декабря по 7 января в Бруме стоит рождественская ель. Под ней каждого героя ждёт подарок. По вечерам к ели приходят горожане. |
+| 59 | [KrinikOblivionChristmasTree](mods/KrinikOblivionChristmasTree/)<br>1.0.0 (4) · 1 янв, 17:11 | Krinik | С 24 декабря по 7 января в Бруме стоит рождественская ель. Под ней каждого героя ждёт подарок. По вечерам к ели приходят горожане. |
 | 60 | [White Ayleid Ruins – 8k variant](https://www.nexusmods.com/oblivionremastered/mods/3985) | peonytea | Айлейдские руины выглядят белыми, как в оригинальном Oblivion, и получают чёткие текстуры высокого разрешения. |
 | 61 | [Enhanced Tree Bark](https://www.nexusmods.com/oblivionremastered/mods/4085) | Kemper | Кора деревьев получает более качественные и чёткие текстуры. |
 | 62 | [Greener grass](https://www.nexusmods.com/oblivionremastered/mods/2279) | Alex311281 | Трава и земля окрашены в более сочный зелёный цвет. |
