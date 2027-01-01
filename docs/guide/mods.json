@@ -415,8 +415,8 @@
     "category": "Light and weather",
     "ruOnly": false,
     "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionBreath",
-    "ru": "На морозе у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли.",
-    "en": "Your breath shows in the cold, and so does that of people and horses nearby. Water drips off you after rain or a swim.",
+    "ru": "В снегопад и в Бруме у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли.",
+    "en": "Your breath shows in falling snow and in Bruma, and so does that of people and horses nearby. Water drips off you after rain or a swim.",
     "author": "Krinik"
   },
   {
@@ -763,8 +763,8 @@
     "id": "krinikobliviongates",
     "name": "KrinikOblivionGates",
     "category": "Adventures",
-    "ru": "После закрытия случайных врат пройдёт не меньше семи игровых суток, прежде чем здесь смогут открыться новые. Для каждого места срок отсчитывается отдельно. Сюжетные врата сохраняют свои правила.",
-    "en": "After you close a random gate, at least seven in-game days must pass before another can open at that site. Each site has its own cooldown. Story gates keep their original rules.",
+    "ru": "На месте закрытых случайных врат могут открыться новые, обычно не раньше чем через семь игровых суток. Для каждого места срок отсчитывается отдельно. Сюжетные врата сохраняют свои правила.",
+    "en": "A new random gate may open where you closed one, usually no sooner than seven in-game days later. Each site has its own cooldown. Story gates keep their original rules.",
     "url": "",
     "ruOnly": false,
     "author": "Krinik"
@@ -1474,8 +1474,8 @@
     "id": "1895",
     "name": "Respawning Varla and Welkynd Stones · Krinik Modified",
     "category": "Skills and gathering",
-    "ru": "Камни Варла и Велкинд восстанавливаются за игровые сутки.",
-    "en": "Varla and Welkynd stones return after a day of game time.",
+    "ru": "Камни Варла и Велкинд возвращаются в руины вместе с врагами и добычей.",
+    "en": "Varla and Welkynd stones return to the ruins along with enemies and loot.",
     "url": "https://www.nexusmods.com/oblivionremastered/mods/1895",
     "ruOnly": false,
     "author": "Avalonica"

@@ -207,7 +207,7 @@ The tables list 193 mods across all Full configurations. Seven entries require R
 |---:|---|---|---|
 | 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (42) · 27 Dec, 23:57 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Ray-traced water changes reflections. It requires a graphics card with ray tracing support and is off by default. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
-| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (4) · 1 Jan, 06:41 | Krinik | Your breath shows in the cold, and so does that of people and horses nearby. Water drips off you after rain or a swim. |
+| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (4) · 1 Jan, 06:41 | Krinik | Your breath shows in falling snow and in Bruma, and so does that of people and horses nearby. Water drips off you after rain or a swim. |
 | 43 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 44 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
 | 45 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain. |
@@ -252,7 +252,7 @@ The tables list 193 mods across all Full configurations. Seven entries require R
 |---:|---|---|---|
 | 75 | KrinikOblivionAI<br>1.0.0 (1) · 31 Dec, 23:41 | Krinik | Animals notice how you move. Wolves, bears and mountain lions leave you alone if you sneak past at a distance and charge if you run up close. Boars, rats, dogs and mudcrabs usually flee but sometimes attack first. A wounded animal breaks off the fight. |
 | 76 | KrinikOblivionDaedraEncounters<br>1.0.0 (1) · 31 Dec, 23:41 | Krinik | You can meet Daedra far from any gate, alone or in groups of two or three. The more experienced your character, the stronger they are. These encounters become more frequent during the Oblivion Crisis. |
-| 77 | KrinikOblivionGates<br>1.0.0 (4) · 30 Dec, 22:14 | Krinik | After you close a random gate, at least seven in-game days must pass before another can open at that site. Each site has its own cooldown. Story gates keep their original rules. |
+| 77 | KrinikOblivionGates<br>1.0.0 (4) · 30 Dec, 22:14 | Krinik | A new random gate may open where you closed one, usually no sooner than seven in-game days later. Each site has its own cooldown. Story gates keep their original rules. |
 | 78 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | The Grand Champion can return to the Arena and choose how many challengers to face. |
 | 79 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | Fighters Guild halls offer contracts to hunt monsters and Daedra. |
 | 80 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | New contracts await in the Dark Brotherhood Sanctuary. |
@@ -334,7 +334,7 @@ The tables list 193 mods across all Full configurations. Seven entries require R
 | 145 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Weapons and armor wear out five times more slowly, and each repair earns five times as much Armorer experience. |
 | 146 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Ore and amber veins replenish over time, and clams yield new finds. |
 | 147 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Nirnroot you pick grows back in the same spot over time. |
-| 148 | [Respawning Varla and Welkynd Stones · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Varla and Welkynd stones return after a day of game time. |
+| 148 | [Respawning Varla and Welkynd Stones · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Varla and Welkynd stones return to the ruins along with enemies and loot. |
 | 149 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Silverware, gems, pelts and other odds and ends are worth more. |
 | 150 | [Valuable Clothing and Jewelry · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2967) | SamFisher338 | Clothes and jewelry are worth more. |
 | 151 | [More expensive books · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2716) | ContextMaker | Ordinary books are worth more. Skill books keep their price. |
@@ -377,7 +377,7 @@ The tables list 193 mods across all Full configurations. Seven entries require R
 
 | # | Mod | Author | What changes for you |
 |---:|---|---|---|
-| 176 | KrinikOblivionCellPacing<br>0.1.0 (1) · 1 Jan, 04:23 | Krinik | As you approach a settlement added by a mod, the game sets out its houses and objects a few at a time. The way past such places is smoother. |
+| 176 | KrinikOblivionCellPacing<br>0.1.1 (2) · 1 Jan, 10:36 | Krinik | As you approach a settlement added by a mod, the game sets out its houses and objects a few at a time. The way past such places is smoother. |
 | 177 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 Dec, 17:43 · Russian text only | Krinik | Translates quests, dialogue, items and notices of ten mods into Russian. |
 | 178 | KrinikOblivionSkeletons<br>1.0.0 (2) · 29 Dec, 12:46 | Krinik | The bones of two skeletons on the shore of Lake Rumare stay in place as you approach. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | A compatibility patch that preserves quest-related changes to characters from Basic Bounty System and Little Locations alongside the unofficial patch. |
@@ -634,7 +634,7 @@ Thank you, and enjoy the game!
 |---:|---|---|---|
 | 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (42) · 27 дек, 23:57 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Трассировка лучей в воде меняет отражения. Для неё нужна видеокарта с поддержкой трассировки лучей. По умолчанию эта настройка выключена. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
-| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (4) · 1 янв, 06:41 | Krinik | На морозе у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли. |
+| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (4) · 1 янв, 06:41 | Krinik | В снегопад и в Бруме у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли. |
 | 43 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 44 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
 | 45 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается. |
@@ -679,7 +679,7 @@ Thank you, and enjoy the game!
 |---:|---|---|---|
 | 75 | KrinikOblivionAI<br>1.0.0 (1) · 31 дек, 23:41 | Krinik | Звери замечают, как движется герой. Волки, медведи и пумы не трогают того, кто крадётся поодаль, и бросаются на того, кто подбежал близко. Кабаны, крысы, собаки и крабы чаще убегают, но порой нападают первыми. Раненый зверь бросает драку. |
 | 76 | KrinikOblivionDaedraEncounters<br>1.0.0 (1) · 31 дек, 23:41 | Krinik | Вдали от врат можно встретить даэдра, поодиночке, вдвоём или втроём. Чем опытнее герой, тем они сильнее. Во время Кризиса Обливиона такие встречи случаются чаще. |
-| 77 | KrinikOblivionGates<br>1.0.0 (4) · 30 дек, 22:14 | Krinik | После закрытия случайных врат пройдёт не меньше семи игровых суток, прежде чем здесь смогут открыться новые. Для каждого места срок отсчитывается отдельно. Сюжетные врата сохраняют свои правила. |
+| 77 | KrinikOblivionGates<br>1.0.0 (4) · 30 дек, 22:14 | Krinik | На месте закрытых случайных врат могут открыться новые, обычно не раньше чем через семь игровых суток. Для каждого места срок отсчитывается отдельно. Сюжетные врата сохраняют свои правила. |
 | 78 | [Arena - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3371) | ColdTyrant | Великий чемпион может снова выходить на Арену и выбирать число соперников. |
 | 79 | [Fighter's Guild - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3264) | ColdTyrant | В отделениях Гильдии бойцов можно брать контракты на охоту за чудовищами и даэдра. |
 | 80 | [Dark Brotherhood - Infinitum](https://www.nexusmods.com/oblivionremastered/mods/3170) | ColdTyrant | В убежище Тёмного братства появляются новые контракты. |
@@ -761,7 +761,7 @@ Thank you, and enjoy the game!
 | 145 | [Shade's Repair and Armorer Tweaks – 5x variant](https://www.nexusmods.com/oblivionremastered/mods/3472) | Shadedness | Оружие и доспехи изнашиваются впятеро медленнее, а за каждую починку герой получает впятеро больше опыта в навыке «Оружейник». |
 | 146 | [Respawning Ore and Amber and Clam Deposits](https://www.nexusmods.com/oblivionremastered/mods/2485) | Avalonica | Жилы руды и янтаря со временем восстанавливаются, а в раковинах вновь появляется добыча. |
 | 147 | [Respawning Nirnroot](https://www.nexusmods.com/oblivionremastered/mods/2488) | Avalonica | Сорванный корень Нирна со временем отрастает на прежнем месте. |
-| 148 | [Respawning Varla and Welkynd Stones · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Камни Варла и Велкинд восстанавливаются за игровые сутки. |
+| 148 | [Respawning Varla and Welkynd Stones · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/1895) | Avalonica | Камни Варла и Велкинд возвращаются в руины вместе с врагами и добычей. |
 | 149 | [Valuable Clutter](https://www.nexusmods.com/oblivionremastered/mods/281) | SamFisher338 | Серебряная посуда, самоцветы, шкуры и другие мелкие вещи стоят дороже. |
 | 150 | [Valuable Clothing and Jewelry · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2967) | SamFisher338 | Одежда и украшения стоят дороже. |
 | 151 | [More expensive books · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/2716) | ContextMaker | Обычные книги стоят дороже. Цена книг, которые учат навыкам, прежняя. |
@@ -804,7 +804,7 @@ Thank you, and enjoy the game!
 
 | № | Мод | Автор | Что меняется для игрока |
 |---:|---|---|---|
-| 176 | KrinikOblivionCellPacing<br>0.1.0 (1) · 1 янв, 04:23 | Krinik | Когда герой подходит к посёлку, который добавил мод, игра расставляет дома и предметы постепенно. Дорога мимо таких мест идёт плавнее. |
+| 176 | KrinikOblivionCellPacing<br>0.1.1 (2) · 1 янв, 10:36 | Krinik | Когда герой подходит к посёлку, который добавил мод, игра расставляет дома и предметы постепенно. Дорога мимо таких мест идёт плавнее. |
 | 177 | [KrinikOblivionRussianLocalisation](mods/KrinikOblivionRussianLocalisation/)<br>1.0.0 (1) · 20 дек, 17:43 · только с русским текстом | Krinik | Переводит на русский язык задания, диалоги, предметы и объявления десяти модов. |
 | 178 | KrinikOblivionSkeletons<br>1.0.0 (2) · 29 дек, 12:46 | Krinik | У двух скелетов на берегу озера Румаре кости остаются на месте, когда герой подходит ближе. |
 | | KrinikQuestCompatibility<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Патч совместимости с UORP. Сохраняет важные для заданий изменения персонажей из Basic Bounty System и Little Locations. |

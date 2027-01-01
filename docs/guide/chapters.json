@@ -339,7 +339,7 @@
           },
           {
             "title": "Когда возвращаются камни Варла и Велкинд",
-            "body": "Камни Варла и Велкинд возвращаются вместе с врагами и добычей. Для этого три игровых дня подряд не заходите в айлейдские руины, где вы собрали камни."
+            "body": "В айлейдских руинах сияют камни Варла и Велкинд. Они возвращаются вместе с врагами и добычей. Для этого три игровых дня подряд не заходите в айлейдские руины, где вы собрали камни."
           },
           {
             "title": "Поручение слуге и кормление вампира",
@@ -500,7 +500,7 @@
           },
           {
             "title": "Когда врата Обливиона могут открыться вновь",
-            "body": "На месте закрытых случайных врат могут открыться новые. Для этого должно пройти не меньше семи игровых суток. У каждого места свой срок. К сюжетным вратам это правило не относится.",
+            "body": "На месте закрытых случайных врат могут открыться новые. У каждого места свой срок, обычно не меньше семи игровых суток. Случайные врата изредка открываются и после победы в главном сюжете. К сюжетным вратам это правило не относится.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/gate.webp",
@@ -861,8 +861,8 @@
             "31 дек, 23:41"
           ],
           "KrinikOblivionCellPacing": [
-            "0.1.0 (1)",
-            "1 янв, 04:23"
+            "0.1.1 (2)",
+            "1 янв, 10:36"
           ]
         }
       }
@@ -1109,7 +1109,7 @@
           },
           {
             "title": "When Varla and Welkynd Stones return",
-            "body": "Varla and Welkynd Stones return along with enemies and loot. Stay out of the Ayleid ruins where you collected them for three consecutive in-game days."
+            "body": "Varla and Welkynd Stones glow in the Ayleid ruins and return along with enemies and loot. Stay out of the Ayleid ruins where you collected them for three consecutive in-game days."
           },
           {
             "title": "Servant errands and vampire feeding",
@@ -1270,7 +1270,7 @@
           },
           {
             "title": "When an Oblivion gate can reopen",
-            "body": "A new random gate may open where you closed one. At least seven in-game days must pass first. Each site has its own waiting period. This rule does not apply to story gates.",
+            "body": "A new random gate may open where you closed one. Each site has its own waiting period, usually at least seven in-game days. Once in a while a random gate opens even after you win the main quest. This rule does not apply to story gates.",
             "pendingImages": [
               {
                 "file": "docs/releases/media/0.6.0/gate.webp",
@@ -1631,8 +1631,8 @@
             "31 Dec, 23:41"
           ],
           "KrinikOblivionCellPacing": [
-            "0.1.0 (1)",
-            "1 Jan, 04:23"
+            "0.1.1 (2)",
+            "1 Jan, 10:36"
           ]
         }
       }

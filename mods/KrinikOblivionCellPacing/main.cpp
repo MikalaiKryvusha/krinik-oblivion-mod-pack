@@ -26,7 +26,7 @@
 #include <iterator>
 
 #define NAME "KrinikOblivionCellPacing"
-#define VERSION "0.1.0"
+#define VERSION "0.1.1"
 
 namespace {
 using U = std::uint32_t;
@@ -74,26 +74,28 @@ struct Allowance {
     double work = 0, longest = 0;                                   // what this wait has cost, its longest single run
     U runs = 0;
 
+    // A gap without unfinished work ends a wait. Without this the quiet time up to the next cell counted as waiting and gave it four times the
+    // allowance, 18 ms in the first frame behind a pause of 12 s. Found by the reviewer of 0.6.0, test_pause.
+    bool over(double now) const { return since > 0 && now - waited > again; }
     double hurry(double now) const { return since > 0 && now - since > patience ? std::min((now - since) / patience, 4.0) : 1; }
     // The whole milliseconds the next queue may take. 0: it waits, the step of the game looks at the clock before the first thing.
     U next(double now) {
+        if (over(now)) since = 0;
         const double more = hurry(now);
         left = std::min(left + std::clamp(now - last, 0.0, 1000.0) * share * more, most * more);
         last = now;
         return left >= 1 ? static_cast<U>(left) : 0;
     }
-    // took: ms of the run that just ended. unfinished: the queue has more. Returns true once when a wait of its own is over.
-    bool ran(double now, double took, bool unfinished) {
+    // took: ms of the run that just ended. unfinished: the queue has more.
+    void ran(double now, double took, bool unfinished) {
         left = std::max(left - took, debt);
-        const bool over = since > 0 && now - waited > again;
         if (unfinished) {
-            if (since <= 0 || over) { since = now; work = longest = 0; runs = 0; }
+            if (since <= 0) { since = now; work = longest = 0; runs = 0; }
             waited = now;
         }
         work += took;
         longest = std::max(longest, took);
         ++runs;
-        return over && !unfinished;
     }
 };
 Allowance allowance;
@@ -102,7 +104,7 @@ Allowance allowance;
 constexpr U streamingLimit = 0x8e41670;                             // s.LevelStreamingActorsUpdateTimeLimit, float, ms
 constexpr float loadingLimit = 1000;                                // a few ms in play, 10 s behind a loading screen
 constexpr U answer = 0x8f15fa9;                                     // what the last run of a queue said, the runner notes it there
-constexpr Byte outOfTime = 3;
+constexpr Byte outOfTime = 3, closed = 4;                           // closed: the last command was the end, the game has deleted the queue
 constexpr U table = 0x80, queueKey = 0x40, queueLimit = 0x80;       // of the manager, of an entry of the runner, of a queue
 constexpr U findQueue = 0x4593930, steps = 0x7b026b0;               // Queue* (table, key), the virtual functions of a queue with a limit
 constexpr U limitSwitch = 0x98;                                     // virtual void (bool) of the manager
@@ -125,6 +127,9 @@ void before(Byte* manager, Byte* entry) {
     const auto queue = reinterpret_cast<Byte* (*)(Byte*, U)>(game + findQueue)(manager + table, in<U>(entry, queueKey));
     if (!queue || in<Byte*>(queue, 0) != game + steps) { limit(manager, false); return; }
     began = clockNow();
+    if (allowance.over(began) && allowance.waited - allowance.since > 500)
+        line("things of new cells spread over %.1f s: %.0f ms of work in %u runs, longest %.0f ms",
+             (allowance.waited - allowance.since) / 1000, allowance.work, allowance.runs, allowance.longest);
     in<U>(queue, queueLimit) = allowance.next(began);
     running = queue;
     limit(manager, true);
@@ -132,15 +137,11 @@ void before(Byte* manager, Byte* entry) {
 void after(Byte* manager) {
     limit(manager, true);                                           // as the runner does
     if (!running) return;
-    in<U>(running, queueLimit) = stockLimit;
+    const Byte said = at<Byte>(answer);
+    if (said != closed) in<U>(running, queueLimit) = stockLimit;    // the memory of a closed queue is free already, exe+4596C30
     running = nullptr;
     const double now = clockNow();
-    const double from = allowance.since, last = allowance.waited, work = allowance.work, longest = allowance.longest;
-    const U runs = allowance.runs;
-    if (!allowance.ran(now, now - began, at<Byte>(answer) == outOfTime)) return;
-    if (last - from > 500)
-        line("things of new cells spread over %.1f s: %.0f ms of work in %u runs, longest %.0f ms", (last - from) / 1000, work, runs, longest);
-    allowance.since = 0;
+    allowance.ran(now, now - began, said == outOfTime);
 }
 
 // ---- the places --------------------------------------------------------------------------------------------------
@@ -156,6 +157,8 @@ constexpr Known known[]{
     {0x4590e66, 7, {0x80, 0x3d, 0xd3, 0xd8, 0xd3, 0x04, 0x00}},                                      // cmp byte [limit is on], 0
     {0x4590e7d, 6, {0x8b, 0x83, 0x80, 0x00, 0x00, 0x00}},                                            // mov eax, [queue+80h]
     {0x4590ebb, 2, {0xb0, outOfTime}},                                                               // mov al, 3
+    {0x45910b4, 3, {0x40, 0xb7, closed}},                                                            // mov dil, 4, its answer then
+    {0x45910fe, 11, {0x41, 0x8b, 0xd6, 0x48, 0x8b, 0xcd, 0xe8, 0x27, 0x5b, 0x00, 0x00}},             // a closed queue is deleted here
     {0x458f42d, 8, {0xc7, 0x44, 0x24, 0x20, stockLimit, 0x00, 0x00, 0x00}},                          // the limit a new queue gets
     {0x4593930, 9, {0x8b, 0x41, 0x08, 0x45, 0x33, 0xdb, 0x3b, 0x41, 0x34}},                          // the search
     {0x4881c4f, 6, {0x8b, 0x53, 0x40, 0xff, 0x50, 0x70}}, {0x4881e6e, 6, {0x8b, 0x53, 0x40, 0xff, 0x50, 0x70}},  // edx = [rbx+40h], run
@@ -230,7 +233,14 @@ void openLog() {
 extern "C" __declspec(dllexport) U testCopy(Byte* image, std::size_t size) { return install(image, size); }
 extern "C" __declspec(dllexport) void testReset() { allowance = {}; }
 extern "C" __declspec(dllexport) U testNext(double now) { return allowance.next(now); }
-extern "C" __declspec(dllexport) bool testRan(double now, double took, bool unfinished) { return allowance.ran(now, took, unfinished); }
+extern "C" __declspec(dllexport) void testRan(double now, double took, bool unfinished) { allowance.ran(now, took, unfinished); }
+// The second of the two calls on a queue of the test, as the runner leaves it behind a run that said this. The game is the copy of testCopy.
+extern "C" __declspec(dllexport) void testAfter(Byte* manager, Byte* queue, Byte said) {
+    at<Byte>(answer) = said;
+    running = queue;
+    began = clockNow();
+    after(manager);
+}
 #endif
 
 extern "C" __declspec(dllexport) const VersionData OBSEPlugin_Version{

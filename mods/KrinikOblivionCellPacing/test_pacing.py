@@ -6,7 +6,7 @@
 THREAT:         a village of a mod is made in one frame, or its things never come
 PROVED-AGAINST: a limit for each queue of its own, the mutation in test_shared, and a spoiled byte at every place
 GAP:            the queues here are numbers, the order and the contents of the real ones are the game's
-ON-REAL-PATH:   NOT YET
+ON-REAL-PATH:   laps of 1 January 2027 round the Imperial City, KUMM testcases/reports/2027-01-01_coord57.md
 """
 import ctypes
 import runpy
@@ -48,11 +48,12 @@ class Pacing(unittest.TestCase):
         cls.dll = ctypes.CDLL(str(cls.folder / "fixture.dll"))
         cls.dll.testCopy.argtypes, cls.dll.testCopy.restype = [ctypes.c_void_p, ctypes.c_size_t], ctypes.c_uint
         cls.dll.testNext.argtypes, cls.dll.testNext.restype = [ctypes.c_double], ctypes.c_uint
-        cls.dll.testRan.argtypes, cls.dll.testRan.restype = [ctypes.c_double, ctypes.c_double, ctypes.c_bool], ctypes.c_bool
+        cls.dll.testRan.argtypes, cls.dll.testRan.restype = [ctypes.c_double, ctypes.c_double, ctypes.c_bool], None
+        cls.dll.testAfter.argtypes, cls.dll.testAfter.restype = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ubyte], None
 
     def test_unknown_code_changes_nothing(self):
         base, size = image()
-        for at in (*OFFS, *ONS, 0x4590E66, 0x4590E7D, 0x458F42D, 0x4593930, 0x4881C55, 0xA1D36B):
+        for at in (*OFFS, *ONS, 0x4590E66, 0x4590E7D, 0x458F42D, 0x45910B4, 0x45910FE, 0x4593930, 0x4881C55, 0xA1D36B):
             byte = ctypes.c_ubyte.from_address(base + at)
             byte.value ^= 1
             before = [bytes((ctypes.c_ubyte * 15).from_address(base + a)) for a in (*OFFS, *ONS)]
@@ -76,11 +77,26 @@ class Pacing(unittest.TestCase):
         self.assertNotEqual(targets[0], targets[2])
         self.assertEqual(self.dll.testCopy(base, size), OFFS[0])                    # a second plugin of the kind finds the places taken
 
-    def play(self, queues, frame=1000 / 60, shared=True):
+    def test_deleted_queue(self):
+        """The game deletes a queue whose last command was the end before the second call comes, answer 4. Nothing of it may be written."""
+        base, size = image()
+        self.assertEqual(self.dll.testCopy(base, size), 0)
+        said = []
+        call = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_bool)(lambda _, on: said.append(on))
+        table = (ctypes.c_void_p * 20)(*[ctypes.cast(call, ctypes.c_void_p).value] * 20)
+        manager = (ctypes.c_void_p * 1)(ctypes.addressof(table))
+        for answer, limit in ((4, 0x11111111), (3, 3), (2, 3)):
+            queue = (ctypes.c_uint * 38)(*[0x11111111] * 38)
+            self.dll.testAfter(ctypes.addressof(manager), ctypes.addressof(queue), answer)
+            self.assertEqual(list(queue), [0x11111111] * 32 + [limit] + [0x11111111] * 5, answer)
+        self.assertEqual(said, [True] * 3)
+
+    def play(self, queues, frame=1000 / 60, shared=True, start=None):
         """queues: lists of milliseconds, one for each thing. The runner goes over all of them twice a frame, as the game does. Returns the
-        work of each frame and the moment everything was there."""
-        self.dll.testReset()
-        now, work, queues = 1000.0, [], [list(q) for q in queues]
+        work of each frame and the seconds until everything was there. start: the clock goes on from there, the allowance stays as it is."""
+        if start is None:
+            self.dll.testReset()
+        now, work, queues = start or 1000.0, [], [list(q) for q in queues]
         while any(queues) and len(work) < 6000:
             done = 0.0
             for _ in range(2):
@@ -115,11 +131,19 @@ class Pacing(unittest.TestCase):
             _, seconds = self.play([[0.6] * 3000], frame)
             self.assertLess(seconds, 8, frame)                                      # 1.8 s of work, hurried after two seconds
 
+    def test_pause(self):
+        """A village behind a quiet time costs no more than the first one. Build 1 took the pause for a wait: 12.6 ms after 5 s, 18.6 after 12."""
+        village = [[0.6] * 200]
+        for pause in (400, 5000, 12000, 60000):
+            first, seconds = self.play(village)                                     # from the beginning every time
+            work, _ = self.play(village, start=1000 + seconds * 1000 + pause)
+            self.assertLessEqual(max(work[:5]), max(first[:5]) + 0.7, pause)
+
     def test_quiet_world(self):
         self.dll.testReset()
         for i in range(500):
             self.assertGreaterEqual(self.dll.testNext(1000.0 + i * 16), 1)          # an empty queue takes nothing away
-            self.assertFalse(self.dll.testRan(1000.0 + i * 16, 0.0, False))
+            self.dll.testRan(1000.0 + i * 16, 0.0, False)
 
 
 if __name__ == "__main__":
