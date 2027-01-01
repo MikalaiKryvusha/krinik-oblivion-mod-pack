@@ -580,6 +580,16 @@
     "author": "Krinik"
   },
   {
+    "id": "krinikoblivionchristmastree",
+    "name": "KrinikOblivionChristmasTree",
+    "category": "World visuals",
+    "ruOnly": false,
+    "url": "https://github.com/MikalaiKryvusha/krinik-oblivion-mod-pack/tree/main/mods/KrinikOblivionChristmasTree",
+    "ru": "С 24 декабря по 7 января в Бруме стоит рождественская ель. Под ней каждого героя ждёт подарок. По вечерам к ели приходят горожане.",
+    "en": "From December 24 through January 7, each character can find a present under the Christmas tree in Bruma. Townsfolk gather around the tree in the evening.",
+    "author": "Krinik"
+  },
+  {
     "id": "white-ayleid-ruins-8k-variant",
     "name": "White Ayleid Ruins – 8k variant",
     "category": "World visuals",
