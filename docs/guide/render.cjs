@@ -160,6 +160,8 @@ th,td {padding: 1.8mm 2mm; text-align: left; vertical-align: top; border-bottom:
 th {background: #ece3d1; font-weight: 600; color: #463726;}
 thead {display: table-header-group;} tr, table:not(.mods) {break-inside: avoid;}
 figure {break-inside: avoid; margin: 3mm 0;}
+/* Keep a short illustrated explanation and its screenshot on the same page. */
+p + figure:not(.chart):not(.keys) {break-before: avoid;}
 figure img {display: block; max-width: 100%; width: auto; height: auto; max-height: 92mm; margin: 0 auto; border: .6pt solid #a89780;}
 .feedback-window img {max-height: 105mm;}
 /* A chart brings its own card and frame, three of them fit on a page. */
