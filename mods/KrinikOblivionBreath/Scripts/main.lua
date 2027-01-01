@@ -1,6 +1,8 @@
--- KrinikOblivionBreath, build 1. UE4SS 4.0, game-thread events only.
--- [NOT-TESTED] in game. See NEW_life21_breath.md for the live checks.
-local CLOUD = "/Game/ArtOriginal/meshes/Architecture/quests/NS_se09breathactivate_vfx_Idle"
+-- KrinikOblivionBreath, build 2. UE4SS 4.0, game-thread events only. [NOT-TESTED] in game, KUMM bugs/336_komp_breath_black_squares.md.
+-- The steam of hot food, white and soft. The fog of build 1, NS_se09breathactivate_vfx_Idle, painted black and grey plates.
+-- The steam needs seconds to grow, so every breath starts WARM steps of a sixtieth old.
+local CLOUD = "/Game/Art/FX/Environment/NS_WispySmoke_Food"
+local WARM, SIZE, EMIT, LIFE = 40, 0.8, 700, 2200
 local DROPS = "/Game/Art/FX/Environment/NS_Static_DrippingWater_01"
 local PERIOD, RADIUS, LIMIT = 3200, 1200, 6
 local statistics = {snow=0, rain=0, storm=0, pulses=0, queries=0, breath=0, wet=0, faults=0}
@@ -105,14 +107,10 @@ local function tune(c, wet)
         c:SetVariableFloat(FName("User.WaterDrop_LoopDelay_Min"), 0.20)
         c:SetVariableFloat(FName("User.WaterDrop_LoopDelay_Max"), 0.55)
     else
-        -- The cooked idle exposes five numbered emitters. One short puff.
-        for n=1,5 do c:SetVariableBool(FName("User.Active_"..n), n==1) end
-        c:SetVariableFloat(FName("User.BirthRate_1"), 16)
-        c:SetVariableFloat(FName("User.LifeSpan_1"), 0.85)
-        c:SetVariableFloat(FName("User.InitialRadius_1"), 4)
-        c:SetVariableFloat(FName("User.Speed_1"), 14)
+        c:SetRelativeScale3D({X=SIZE,Y=SIZE,Z=SIZE})
     end
     c:Activate(true)
+    if not wet then c:AdvanceSimulation(WARM, 1/60) end
 end
 local function attach(s, p, wet)
     if not alive(p) then return end
@@ -169,7 +167,8 @@ local function nearby(s, hero)
         local out = {}
         statistics.queries = statistics.queries + 1
         lib:SphereOverlapActors(hero,pos,RADIUS,{2},class,{},out)
-        for _, p in ipairs(out) do safe("candidate", consider, p) end
+        -- The array holds wrappers, the actor comes by get().
+        for _, e in ipairs(out) do safe("candidate", function() consider(e:get()) end) end
     end)
     table.sort(group,function(a,b) return a.d < b.d end)
     for i=1,math.min(#group,LIMIT) do safe("nearby",attach,s,group[i].pawn,false) end
@@ -204,7 +203,7 @@ local function pulse(s)
     if #s.clouds ~= 0 then return end
     safe("hero",attach,s,hero,false)
     safe("pawns",nearby,s,hero)
-    expire(s,"clouds",480,1900)
+    expire(s,"clouds",EMIT,LIFE)
 end
 local function request(s)
     if s.ready and not s.pending then
