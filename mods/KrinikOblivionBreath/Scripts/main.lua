@@ -1,8 +1,14 @@
--- KrinikOblivionBreath, build 2. UE4SS 4.0, game-thread events only. [NOT-TESTED] in game, KUMM bugs/336_komp_breath_black_squares.md.
--- The steam of hot food, white and soft. The fog of build 1, NS_se09breathactivate_vfx_Idle, painted black and grey plates.
--- The steam needs seconds to grow, so every breath starts WARM steps of a sixtieth old.
-local CLOUD = "/Game/Art/FX/Environment/NS_WispySmoke_Food"
-local WARM, SIZE, EMIT, LIFE = 40, 0.8, 700, 2200
+-- KrinikOblivionBreath. UE4SS 4.0, game-thread events only.
+-- Live coverage and limits: KUMM testcases/reports/2027-01-01_coord58.md and bug 336.
+-- The native cloud has a room-sized spawn volume by default. Confine it
+-- to a mouth and let the existing particles disperse after emission stops.
+local CLOUD = "/Game/Art/FX/Environment/NS_Static_GasCloud_01"
+local EMIT, LIFE = 450, 2750
+local PERSON = {reach=19, down=3, size=0.095, rate=8, warm=20}
+local FIRST = {reach=65, down=15, size=0.12, rate=15, warm=30}
+local HORSE = {reach=9, down=5, size=0.145, rate=12, warm=25}
+local NOSE = "facial_c_skin_nosetip_jnt"
+local FALL = 72
 local DROPS = "/Game/Art/FX/Environment/NS_Static_DrippingWater_01"
 local PERIOD, RADIUS, LIMIT = 3200, 1200, 6
 local statistics = {snow=0, rain=0, storm=0, pulses=0, queries=0, breath=0, wet=0, faults=0}
@@ -95,45 +101,63 @@ local function socket(mesh, choices)
     if not valid(mesh) then return end
     for _, key in ipairs(choices) do
         local bone = FName(key)
-        if mesh:DoesSocketExist(bone) then return bone end
+        if mesh:DoesSocketExist(bone) then return bone, key end
     end
 end
-local function tune(c, wet)
-    if wet then
+local function tune(c, puff)
+    if not puff then
         c:SetVariableBool(FName("User.WaterRipple_Enabled"), false)
         c:SetVariableFloat(FName("User.WaterSplash_Size_Scale"), 0)
         c:SetVariableFloat(FName("User.WaterSplash_Drops_Size_Scale"), 0)
         c:SetVariableFloat(FName("User.WaterDrop_Size_Scale"), 0.32)
-        c:SetVariableFloat(FName("User.WaterDrop_LoopDelay_Min"), 0.20)
-        c:SetVariableFloat(FName("User.WaterDrop_LoopDelay_Max"), 0.55)
+        c:SetVariableFloat(FName("User.WaterDrop_Emissive_add"), 0.18)
+        c:SetVariableVec3(FName("User.WaterDrop_SourcePos"), {X=0,Y=0,Z=FALL})
+        c:SetVariableFloat(FName("User.WaterDrop_LoopDelay_Min"), 0.16)
+        c:SetVariableFloat(FName("User.WaterDrop_LoopDelay_Max"), 0.31)
     else
-        c:SetRelativeScale3D({X=SIZE,Y=SIZE,Z=SIZE})
+        c:SetVariableVec3(FName("User.SystemLocation"), {X=8,Y=8,Z=4})
+        c:SetVariableLinearColor(FName("User.SystemMainColor"), {R=0.90,G=0.96,B=1,A=1})
+        c:SetVariableFloat(FName("User.SystemSize"), puff.size)
+        c:SetVariableFloat(FName("User.SystemSpawnRate"), puff.rate)
     end
     c:Activate(true)
-    if not wet then c:AdvanceSimulation(WARM, 1/60) end
+    if puff then c:AdvanceSimulation(puff.warm, 1/60) end
 end
 local function attach(s, p, wet)
     if not alive(p) then return end
     local human = p:IsA("/Script/Altar.VPairedCharacter")
     if not human and not p:IsHorse() then return end
     local mesh = p.Mesh
-    local bone
+    local bone, puff, key
     if wet then
-        bone = socket(mesh, human and {"spine_05","spine_04"} or {"Spine3_M","Spine2_M"})
+        bone = socket(mesh, {"hand_r_anchor","hand_r","spine_05","spine_04"})
+    elseif human then
+        bone = socket(mesh, {"head","Head_Socket"})
+        -- The cloud fades near the eye. Only the player's own first-person
+        -- view needs a longer reach, below the crosshair.
+        puff = same(p,s.pc:K2_GetPawn()) and s.pc.POV == 0 and FIRST or PERSON
     else
-        bone = socket(mesh, human and {"head","Head_Socket"} or {"mouthStart_M","Head_M"})
+        bone, key = socket(mesh, {NOSE,"mouthStart_M","Head_M"})
+        puff = HORSE
     end
     if not bone then warn("socket", "no compatible attachment") return end
     local system = asset(s, wet and DROPS or CLOUD)
     if not valid(system) or state ~= s then return end
     local lib = StaticFindObject("/Script/Niagara.Default__NiagaraFunctionLibrary")
     if not valid(lib) then warn("Niagara","library unavailable") return end
-    local offset = {X=0,Y=0,Z=0}
-    if not wet and human then offset = {X=0,Y=12,Z=-3} end
+    -- KeepWorldPosition converts the initial world point to the socket's axes.
+    -- For dripping water the origin is the bottom of the fall, not the source.
+    local pos = mesh:GetSocketLocation(bone)
+    local dir = wet and p:GetActorRightVector() or p:GetActorForwardVector()
+    local reach, down = wet and 4 or puff.reach, wet and FALL or puff.down
+    if puff == HORSE and key ~= NOSE then
+        reach, down = 51, 24
+    end
+    local offset = {X=pos.X+reach*dir.X,Y=pos.Y+reach*dir.Y,Z=pos.Z-down}
     local c = lib:SpawnSystemAttached(system, mesh, bone, offset, {Pitch=0,Yaw=0,Roll=0},
-                                      0, true, false, 0, true)
+                                      1, true, false, 0, true)
     if not valid(c) then return end
-    local ok, err = pcall(tune, c, wet)
+    local ok, err = pcall(tune, c, puff)
     if not ok or state ~= s then
         safe("rollback", dispose, c)
         if not ok then warn("parameters",err) end
@@ -186,6 +210,11 @@ local function player(s)
     return hero, level
 end
 
+local function emitClouds(s,hero)
+    safe("hero",attach,s,hero,false)
+    safe("pawns",nearby,s,hero)
+    expire(s,"clouds",EMIT,LIFE)
+end
 local function pulse(s)
     s.pending = false
     local hero, level = player(s)
@@ -201,9 +230,21 @@ local function pulse(s)
     local gameplay = StaticFindObject("/Script/Engine.Default__GameplayStatics")
     if valid(gameplay) and gameplay:IsGamePaused(hero) then return end
     if #s.clouds ~= 0 then return end
-    safe("hero",attach,s,hero,false)
-    safe("pawns",nearby,s,hero)
-    expire(s,"clouds",EMIT,LIFE)
+    -- Include the overlap and all Niagara setup. Report on existing events
+    -- only, never schedule work solely to gather timing.
+    local start = os.clock()
+    emitClouds(s,hero)
+    local now = os.clock()
+    local ms = (now-start)*1000
+    s.since = s.since or start
+    s.calls = (s.calls or 0)+1
+    s.total = (s.total or 0)+ms
+    s.worst = math.max(s.worst or 0,ms)
+    if now-s.since >= 60 then
+        log(("cloud setup calls=%d total_ms=%.3f worst_ms=%.3f faults=%d")
+            :format(s.calls,s.total,s.worst,statistics.faults))
+        s.since,s.calls,s.total,s.worst = now,0,0,0
+    end
 end
 local function request(s)
     if s.ready and not s.pending then

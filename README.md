@@ -207,7 +207,7 @@ The tables list 193 mods across all Full configurations. Seven entries require R
 |---:|---|---|---|
 | 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (42) · 27 Dec, 23:57 | Krinik | The Graphics tab has nineteen new sliders for grass, shrubs, shadows, light, fog, clouds, particles, textures, motion blur and detail. Select “Open” in the Adjust in game row, and the game leaves its pause: move a slider and watch the world change. Ray-traced water changes reflections. It requires a graphics card with ray tracing support and is off by default. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 Dec, 17:43 | Krinik | Spells light up your hand, nearby surfaces along the flight path and the point of impact. |
-| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (2) · 1 Jan, 05:58 | Krinik | Your breath shows in the cold, and so does that of people and horses nearby. Water drips off you after rain or a swim. |
+| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (4) · 1 Jan, 06:41 | Krinik | Your breath shows in the cold, and so does that of people and horses nearby. Water drips off you after rain or a swim. |
 | 43 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | The weather over Cyrodiil follows a new pattern: some kinds come more often, others less often. |
 | 44 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | A torch in your hand lights twice the area around you. |
 | 45 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | Distant shores and hills come into view on clear days. Fog thickens at dawn, at dusk and in the rain. |
@@ -634,7 +634,7 @@ Thank you, and enjoy the game!
 |---:|---|---|---|
 | 40 | [KrinikOblivionGraphics](mods/KrinikOblivionGraphics/)<br>1.1.0 (42) · 27 дек, 23:57 | Krinik | На вкладке «Графика» есть девятнадцать новых шкал для травы, кустов, теней, света, тумана, облаков, частиц, текстур, размытия и детализации. Кнопка «Открыть» в строке «Настроить в игре» снимает игру с паузы: двигайте шкалу и смотрите, как меняется мир. Трассировка лучей в воде меняет отражения. Для неё нужна видеокарта с поддержкой трассировки лучей. По умолчанию эта настройка выключена. |
 | 41 | [KrinikOblivionMagicLight](mods/KrinikOblivionMagicLight/)<br>1.0.0 (1) · 20 дек, 17:43 | Krinik | Заклинания освещают руку, стены вдоль пути снаряда и место попадания. |
-| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (2) · 1 янв, 05:58 | Krinik | На морозе у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли. |
+| 42 | [KrinikOblivionBreath](mods/KrinikOblivionBreath/)<br>1.0.0 (4) · 1 янв, 06:41 | Krinik | На морозе у героя, людей и лошадей идёт пар изо рта. После дождя и купания с героя стекают капли. |
 | 43 | [Climates Revised](https://www.nexusmods.com/oblivionremastered/mods/791) | Spifferino | Погода над Сиродилом меняется иначе: одни её виды приходят чаще, другие реже. |
 | 44 | [Brighter Torches](https://www.nexusmods.com/oblivionremastered/mods/2821) | Joldz | Факел в руке освещает вдвое больше пространства вокруг героя. |
 | 45 | [Dynamic Fog Control · Krinik Modified](https://www.nexusmods.com/oblivionremastered/mods/3795) | Northwall1 | В ясный день видны дальние берега и склоны. На рассвете, вечером и в дождь туман сгущается. |

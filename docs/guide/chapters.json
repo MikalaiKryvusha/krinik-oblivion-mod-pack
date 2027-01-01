@@ -333,7 +333,9 @@
           },
           {
             "title": "Дыхание и капли воды",
-            "body": "В Бруме на морозе видно дыхание героя, прохожих и лошадей. После дождя или купания с героя ещё некоторое время стекают капли воды."
+            "body": "В Бруме на морозе видно дыхание героя, прохожих и лошадей. После дождя или купания с героя ещё некоторое время стекают капли воды.",
+            "image": "docs/releases/media/0.6.0/breath.webp",
+            "caption": "У конюшни Брумы в морозный день"
           },
           {
             "title": "Когда возвращаются камни Варла и Велкинд",
@@ -453,12 +455,8 @@
           {
             "title": "Как звери реагируют на героя",
             "body": "Волк при виде бегущего героя ведёт себя агрессивнее. Если герой крадётся, волк держится осторожнее. Тяжело раненный хищник теряет уверенность. Мирную собаку можно спугнуть, если подбежать к ней вплотную.",
-            "pendingImages": [
-              {
-                "file": "docs/releases/media/0.6.0/animals.webp",
-                "caption": "Волк замечает бегущего героя"
-              }
-            ]
+            "image": "docs/releases/media/0.6.0/animals.webp",
+            "caption": "Волк бросается на героя на лесном склоне"
           },
           {
             "title": "На мелководье и на глубине",
@@ -747,8 +745,8 @@
             "20 дек, 17:43"
           ],
           "KrinikOblivionBreath": [
-            "1.0.0 (2)",
-            "1 янв, 05:58"
+            "1.0.0 (4)",
+            "1 янв, 06:41"
           ],
           "KrinikOblivionSlowMotion": [
             "1.1.0 (5)",
@@ -1105,7 +1103,9 @@
           },
           {
             "title": "Breath and water droplets",
-            "body": "In cold weather in Bruma, you can see your breath and that of passersby and horses. Water drips from your character for a while after rain or a swim."
+            "body": "In cold weather in Bruma, you can see your breath and that of passersby and horses. Water drips from your character for a while after rain or a swim.",
+            "image": "docs/releases/media/0.6.0/breath.webp",
+            "caption": "A frosty day at Bruma stables"
           },
           {
             "title": "When Varla and Welkynd Stones return",
@@ -1225,12 +1225,8 @@
           {
             "title": "How animals react to you",
             "body": "Wolves are more aggressive when they see you running and more cautious when you sneak. A badly wounded predator loses confidence. Run straight at a friendly dog and you may scare it away.",
-            "pendingImages": [
-              {
-                "file": "docs/releases/media/0.6.0/animals.webp",
-                "caption": "A wolf spots the running player"
-              }
-            ]
+            "image": "docs/releases/media/0.6.0/animals.webp",
+            "caption": "A wolf lunges at the player on a wooded hillside"
           },
           {
             "title": "In the shallows and the depths",
@@ -1519,8 +1515,8 @@
             "20 Dec, 17:43"
           ],
           "KrinikOblivionBreath": [
-            "1.0.0 (2)",
-            "1 Jan, 05:58"
+            "1.0.0 (4)",
+            "1 Jan, 06:41"
           ],
           "KrinikOblivionSlowMotion": [
             "1.1.0 (5)",
